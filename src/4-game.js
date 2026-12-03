@@ -20,6 +20,10 @@ function onGameData() {
     const news = fresh.filter(f => f.dev !== DEV && (f.at || 0) > data.since - 5000);
     if (news.length) { toast(news[0].text, news[0].emo); buzz(15); }
     if (data.lastStatus === "lobby" && G.status === "live") countdown();
+    // Two teams finishing at the same second can both miss the end; whoever sees it first closes the round.
+    if (G.mode === "teams" && G.status === "live" && G.teams.length && G.teams.every(t => t.done) && !data.closing) {
+      data.closing = true; setTimeout(() => { const g = data.G; if (g && g.status === "live" && g.teams.every(t => t.done)) put(g.gid, "", { ...g.meta, status: "done", endedAt: Date.now() }); refresh(); }, G.meta.host === DEV ? 300 : 2500);
+    }
     if (data.lastStatus === "live" && G.status === "done") { view.tab = "board"; view.cheered = true; }
     if (G.status === "done" && G.mode === "teams" && !ls.get("pubgolf.cer." + G.gid, false)) setTimeout(() => ceremony(G), data.lastStatus ? 600 : 300);
     data.lastStatus = G.status;
@@ -79,7 +83,7 @@ function joinCard(G) {
   const used = new Set(G.teams.map(t => t.emoji));
   const j = view.jd ||= { name: "", emo: pick(TEAM_EMOJI.filter(e => !used.has(e))), names: [] };
   return `<form class="sheet joincard" id="joinform" autocomplete="off">
-    <div><span class="label">Ditt lag</span><h2>Bli med i runden</h2></div>
+    ${G.meta.host === DEV ? `<div><span class="label">Spiller du selv?</span><h2>Lag ditt lag</h2></div>` : `<div><span class="label">Du er invitert til</span><h2>${esc(G.meta.name)}</h2><p class="small invsub">${G.holes.length} hull${G.meta.area ? " på " + esc(G.meta.area) : ""} · ${G.teams.length ? G.teams.length + " lag er med" : "dere er først"}</p></div>`}
     <div class="field"><span class="flabel">Lagnavn</span>
       <div class="row nowrap"><input id="in-tname" maxlength="24" placeholder="Lagnavn, eller trykk 🎲" aria-label="Lagnavn" value="${esc(j.name)}">
       <button type="button" class="soft dicebtn" id="dice" aria-label="Foreslå lagnavn">🎲</button></div></div>
@@ -152,15 +156,17 @@ function renderLobby(G) {
   if (host) setCta(`<button class="primary full" id="startgame" ${G.teams.length ? "" : "disabled"}>${G.teams.length ? `Start runden · ${G.teams.length} lag` : "Venter på første lag …"}</button>`);
   else if (me) setCta(`<button class="primary full ${me.ready ? "isready" : ""}" id="ready">${me.ready ? "Klare ✓ Venter på start" : "Vi er klare!"}</button>`);
   else setCta("");
+  const guestFirst = !host && !me;
   app.innerHTML = `
-    ${ticket(G, { qrOpen: isQrOpen(G) })}
+    ${guestFirst ? "" : ticket(G, { qrOpen: isQrOpen(G) })}
     ${me ? myTeamCard(G, me) : joinCard(G)}
     <div class="lbl-row"><strong>Lagene</strong><span>${G.teams.length ? `${G.teams.length} lag · ${ready} klare` : ""}</span></div>
     ${G.teams.length ? `<div class="lteams">${G.teams.map(t => lobbyTeam(G, t, me, host)).join("")}</div>`
       : `<section class="emptycard waiting"><span class="big">👀</span><div><h3>Ingen lag ennå</h3><p class="small">Vis koden til de andre, eller del lenken i gruppechatten.</p></div></section>`}
     ${!host && me ? `<section class="emptycard busycard">${MASCOT}<div><h3>${me.ready ? "Klare! Venter på verten" : "Trykk «Vi er klare!» når laget er samlet"}</h3><p class="small">Runden starter på alle mobilene samtidig.</p>
       <button class="ghost tiny" id="forcestart">Verten borte? Start herfra</button></div></section>` : ""}
-    ${host ? `<p class="small muted" style="text-align:center">Du er verten. Runden starter for alle når du trykker start.</p>` : ""}`;
+    ${host ? `<p class="small muted" style="text-align:center">Du er verten. Runden starter for alle når du trykker start.</p>` : ""}
+    ${guestFirst ? `<div class="lbl-row"><strong>Flere som skal være med?</strong><span></span></div>${ticket(G, { qrOpen: isQrOpen(G) })}` : ""}`;
   bindTicket(G); bindJoin(G); bindMyTeam(G, me); bindTeamRemove(G);
   const start = () => {
     if (!G.teams.length) return;

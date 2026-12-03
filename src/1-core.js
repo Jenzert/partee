@@ -125,7 +125,7 @@ const buzz = (ms = 8) => { try { navigator.vibrate?.(ms); } catch {} };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ALPHA = "abcdefghjkmnpqrstuvwxyz23456789";
 const uid = (n = 6) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ALPHA[b % 31]).join("");
-const CODE_ALPHA = "abcdefghjkmnpqrstuvwxyz"; // letters only: easy to read out loud in a noisy bar
+const CODE_ALPHA = "abcdefghjkmnprstuvwxyz"; // letters only: easy to read out loud in a noisy bar
 const gameCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), b => CODE_ALPHA[b % CODE_ALPHA.length]).join("");
 let seq = 0;
 const sortKey = () => Date.now().toString(36).padStart(9, "0") + (seq++ % 1296).toString(36).padStart(2, "0") + uid(3);

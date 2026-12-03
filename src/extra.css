@@ -207,3 +207,4 @@ main{overflow-x:clip}
 .photorow figcaption{font-size:.72rem;font-weight:800;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wphoto{width:210px;height:210px;object-fit:cover;border-radius:24px;border:4px solid #fff;transform:rotate(-4deg);box-shadow:0 8px 0 rgba(0,0,0,.35);animation:cnt .7s cubic-bezier(.34,1.8,.64,1)}
 .reveal .wemo.small{font-size:3rem;margin-top:-34px;margin-left:150px;animation:wob 1.6s ease-in-out infinite}
+.invsub{font-weight:700;color:var(--ink-2);margin-top:4px}

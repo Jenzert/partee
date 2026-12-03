@@ -127,7 +127,8 @@ const ALPHA = "abcdefghjkmnpqrstuvwxyz23456789";
 const uid = (n = 6) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ALPHA[b % 31]).join("");
 const CODE_ALPHA = "abcdefghjkmnpqrstuvwxyz"; // letters only: easy to read out loud in a noisy bar
 const gameCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), b => CODE_ALPHA[b % CODE_ALPHA.length]).join("");
-const sortKey = () => Date.now().toString(36).padStart(9, "0") + uid(3);
+let seq = 0;
+const sortKey = () => Date.now().toString(36).padStart(9, "0") + (seq++ % 1296).toString(36).padStart(2, "0") + uid(3);
 const ls = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v) { try { v === null || v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} },

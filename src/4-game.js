@@ -3,9 +3,10 @@ const TAB_ICONS = {
   team: '<path d="M7 21V3.5M7 4h10.5l-2.8 4 2.8 4H7" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
   ref: '<path d="M12 3v3M5 7h14M7 7l-3 7a3 3 0 006 0zM17 7l-3 7a3 3 0 006 0zM12 6v14M8 21h8" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
   board: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
-  route: '<circle cx="6" cy="18" r="2.6" stroke="currentColor" stroke-width="2.4" fill="none"/><circle cx="18" cy="6" r="2.6" stroke="currentColor" stroke-width="2.4" fill="none"/><path d="M8.6 18H15a3 3 0 000-6H9a3 3 0 010-6h6.4" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-dasharray="0.1 4.2"/>',
+  route: '<path d="M12 21.5s-6.5-6.2-6.5-11.2a6.5 6.5 0 0113 0c0 5-6.5 11.2-6.5 11.2z" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle cx="12" cy="10.3" r="2.4" stroke="currentColor" stroke-width="2.4" fill="none"/>',
   people: '<circle cx="9" cy="8" r="3.5" stroke="currentColor" stroke-width="2.5" fill="none"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c1.8.8 3 2.5 3.5 5.2" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
 };
+const CHEERS = [["🍻", "Skål til alle!"], ["🔥", "Vi er on fire"], ["😈", "Vi tar dere!"], ["🐢", "Venter på dere"]];
 const TEAM_TABS = [["team", "Vårt lag", "team"], ["board", "Tavle", "board"], ["route", "Rute", "route"], ["teams", "Lagene", "people"]];
 const REF_TABS = [["ref", "Dommer", "ref"], ["board", "Tavle", "board"], ["route", "Rute", "route"], ["players", "Spillere", "people"]];
 
@@ -19,7 +20,8 @@ function onGameData() {
     const news = fresh.filter(f => f.dev !== DEV && (f.at || 0) > data.since - 5000);
     if (news.length) { toast(news[0].text, news[0].emo); buzz(15); }
     if (data.lastStatus === "lobby" && G.status === "live") countdown();
-    if (data.lastStatus === "live" && G.status === "done") { view.tab = "board"; view.cheered = false; }
+    if (data.lastStatus === "live" && G.status === "done") { view.tab = "board"; view.cheered = true; }
+    if (G.status === "done" && G.mode === "teams" && !ls.get("pubgolf.cer." + G.gid, false)) setTimeout(() => ceremony(G), data.lastStatus ? 600 : 300);
     data.lastStatus = G.status;
   }
   rerender();
@@ -79,7 +81,7 @@ function joinCard(G) {
   return `<form class="sheet joincard" id="joinform" autocomplete="off">
     <div><span class="label">Ditt lag</span><h2>Bli med i runden</h2></div>
     <div class="field"><span class="flabel">Lagnavn</span>
-      <div class="row nowrap"><input id="in-tname" maxlength="24" placeholder="Bogeybanden" aria-label="Lagnavn" value="${esc(j.name)}">
+      <div class="row nowrap"><input id="in-tname" maxlength="24" placeholder="Lagnavn, eller trykk 🎲" aria-label="Lagnavn" value="${esc(j.name)}">
       <button type="button" class="soft dicebtn" id="dice" aria-label="Foreslå lagnavn">🎲</button></div></div>
     <div class="field"><span class="flabel">Maskot</span>
       <div class="emopick" role="radiogroup" aria-label="Maskot">${TEAM_EMOJI.map(e => `<button type="button" role="radio" data-emo="${e}" aria-checked="${j.emo === e}" ${used.has(e) && j.emo !== e ? 'class="taken"' : ""}>${e}</button>`).join("")}</div></div>
@@ -208,6 +210,30 @@ function countdown() {
   tick();
 }
 
+// The big reveal when the last team is in: drumroll, then the winner.
+function ceremony(G) {
+  if (document.querySelector(".ceremony")) return;
+  ls.set("pubgolf.cer." + G.gid, true);
+  const { teamRows, rows } = standings(G);
+  const top = teamRows.filter(r => r.started || r.bonus);
+  const win = top[0], tie = top[1] && Math.abs(top[1].total - top[0].total) < 1e-9;
+  const who = win ? (tie ? top.filter(r => r.rank === 1).map(r => r.tm.emoji).join(" ") : win.tm.emoji) : "🏆";
+  const name = win ? (tie ? "Delt seier!" : win.tm.name) : (rows[0]?.p.name || "Alle");
+  const el = document.createElement("div"); el.className = "ceremony"; el.setAttribute("role", "dialog");
+  el.innerHTML = `<div class="drum"><span class="drumemo">🥁</span><h2>Og vinneren er …</h2></div>`;
+  document.body.appendChild(el); buzz(20);
+  const t = setTimeout(() => {
+    el.innerHTML = `<div class="reveal"><span class="tag">VINNER</span><span class="wemo">${esc(who)}</span><h1>${esc(name)}</h1>
+      ${win ? `<p class="wsub">${fmtAvg(win.total) === "E" ? "Akkurat på par" : fmtAvg(win.total) + " mot par"}${win.won.length ? " · " + esc(win.won.join(", ")) : ""}</p>` : ""}
+      ${top[1] && !tie ? `<p class="small">🥈 ${esc(top[1].tm.emoji)} ${esc(top[1].tm.name)}${top[2] ? ` · 🥉 ${esc(top[2].tm.emoji)} ${esc(top[2].tm.name)}` : ""}</p>` : ""}
+      <button class="primary" id="cerclose">Se hele tavla</button></div>`;
+    confetti(200); buzz(120); setTimeout(() => confetti(140), 900);
+    el.querySelector("#cerclose").onclick = close;
+  }, 2200);
+  const close = () => { clearTimeout(t); el.classList.add("out"); setTimeout(() => el.remove(), 350); view.tab = "board"; rerender(); window.scrollTo(0, 0); };
+  el.addEventListener("click", e => { if (e.target === el) close(); });
+}
+
 /* ---------- bottom sheet ---------- */
 function openSheet(html, bind) {
   closeSheet();
@@ -253,10 +279,10 @@ function scoreRow(G, p, i, h) {
         <button data-rs="${esc(p.id)}" data-d="1" aria-label="Ett slag mer for ${esc(p.name)}">+</button></div>
     </div></div>`;
 }
-function scoreGroup(G, tm, i, h) {
+function scoreGroup(G, tm, i, h, bare = false) {
   const all = tm.players.length && tm.players.every(p => p.ch[i]);
-  return `<section class="teamcard refteam" style="--nc:${tint(tm.k)}">
-    <div class="teamhead"><span class="badge">${esc(tm.emoji)}</span><strong>${esc(tm.name)}</strong>${teamAvgChip(G, tm)}</div>
+  return `<section class="teamcard refteam ${bare ? "bare" : ""}" style="--nc:${tint(tm.k)}">
+    ${bare ? "" : `<div class="teamhead"><span class="badge">${esc(tm.emoji)}</span><strong>${esc(tm.name)}</strong>${teamAvgChip(G, tm)}</div>`}
     ${tm.players.length > 1 || h.challenge ? `<span class="row" style="gap:6px">${tm.players.length > 1 ? `<button class="pen" data-rpar="${esc(tm.id)}" title="Sett par for de som mangler">Alle par</button>` : ""}${h.challenge && tm.players.length ? `<button class="pen ${all ? "won" : ""}" data-rteamch="${esc(tm.id)}">${all ? "✓ Hele laget klarte den" : "★ Hele laget klarte den"}</button>` : ""}</span>` : ""}
     ${tm.players.map(p => scoreRow(G, p, i, h)).join("") || `<p class="small muted">Ingen spillere på laget.</p>`}
   </section>`;
@@ -334,8 +360,7 @@ function rivalLine(G, tm) {
 function tabTeam(G) {
   const tm = G.byId[myTeamId(G.gid)];
   if (!tm) {
-    return `<section class="hero"><h1>Bli med <span class="hl">laget ditt.</span></h1><p class="muted">Lag laget på denne mobilen, så fører dere slurkene selv.</p></section>
-      ${joinCard(G)}
+    return `${joinCard(G)}
       ${G.teams.length ? `<div class="lbl-row"><strong>Er laget ditt allerede med?</strong><span></span></div>
       <div class="stack">${G.teams.map(t => `<button class="list-btn" data-claim="${esc(t.id)}" style="--nc:${tint(t.k)}"><span><strong>${esc(t.emoji)} ${esc(t.name)}</strong><span class="muted small">${t.players.map(p => esc(p.name)).join(", ")}</span></span><span class="chip">Det er oss</span></button>`).join("")}</div>` : ""}
       <button class="ghost" data-go="board" style="align-self:center">Bare se på tavla</button>`;
@@ -363,10 +388,12 @@ function tabTeam(G) {
   setCta(cta, true);
   return `${rivalLine(G, tm)}
     ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : "" })}
-    ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte dere den? Trykk ★ for −1.</p>`)}
-    <div class="lbl-row"><strong>Slurker</strong><span>+ starter på par</span></div>
-    ${scoreGroup(G, tm, i, h)}
+    <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
+    ${scoreGroup(G, tm, i, h, true)}
+    ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte dere den? Trykk ★ ved navnet, eller «Hele laget» over.</p>`)}
     <p class="small muted legend">★ klarte utfordringen (−1) · ⚑ straff (+1)</p>
+    ${G.teams.length > 1 ? `<div class="lbl-row"><strong>Rop til de andre</strong><span>Dukker opp på mobilene deres</span></div>
+    <div class="cheers">${CHEERS.map(([e, t], k) => `<button data-cheer="${k}"><span>${e}</span>${esc(t)}</button>`).join("")}</div>` : ""}
     ${others(G, tm)}`;
 }
 function others(G, tm) {
@@ -391,6 +418,13 @@ function bindTeam(G) {
   bindScoring(G, i);
   document.getElementById("tonow")?.addEventListener("click", () => { view.thole = at; view.reviewing = false; buzz(); rerender(); window.scrollTo(0, 0); slideIn(at - i); });
   document.getElementById("finish")?.addEventListener("click", () => finishHole(G, tm, i));
+  app.querySelectorAll("[data-cheer]").forEach(b => b.onclick = () => {
+    if (Date.now() - (view.lastCheer || 0) < 4000) return toast("Rolig nå, vent litt før neste rop", "🙊");
+    view.lastCheer = Date.now();
+    const [e, t] = CHEERS[+b.dataset.cheer];
+    feedPost(G.gid, `${tm.name}: ${t}`, e, { team: tm.id });
+    b.classList.remove("sent"); void b.offsetWidth; b.classList.add("sent"); buzz(25); toast("Sendt til de andre lagene", e);
+  });
 }
 function finishHole(G, tm, i) {
   const h = G.holes[i], n = G.holes.length, last = i >= n - 1;
@@ -406,7 +440,7 @@ function finishHole(G, tm, i) {
   if (!put(G.gid, "teams/" + tm.id, { ...teamDoc(tm), hole: last ? i : i + 1, done: last })) return;
   const word = best ? golfTerm(best.d, best.p.scores[i])[0] : "";
   if (best && best.d < 0) feedPost(G.gid, `${best.p.name} fikk ${word.replace("!", "").toLowerCase()} på hull ${i + 1}!`, best.d <= -2 ? "🦅" : "🐦", { team: tm.id });
-  else feedPost(G.gid, `${tm.name} er ferdige med hull ${i + 1}`, tm.emoji, { team: tm.id });
+  else if (!last) feedPost(G.gid, `${tm.name} er ferdige med hull ${i + 1}`, tm.emoji, { team: tm.id });
   if (last) {
     feedPost(G.gid, `${tm.name} er i mål!`, "🏁", { team: tm.id });
     const allDone = G.teams.every(t => t.id === tm.id || t.done);
@@ -434,13 +468,13 @@ function tabRef(G) {
   const last = i >= holes.length - 1;
   setCta(`<button class="primary full" id="refnext">${last ? "Se resultatet 🏁" : doneN < players.length ? `Neste hull (${doneN}/${players.length} ført)` : `Ferdig, til hull ${i + 2}`}</button>`, true);
   return `${holeHead(G, i, { dotsDone: k => players.every(p => Number.isFinite(p.scores[k])), nowAt: G.meta.current })}
-    <section class="refwho"><span class="aemo" aria-hidden="true">🧑‍⚖️</span>
-      <label class="grow"><span class="label">Dommer i kveld</span>
-      <select id="in-ref" aria-label="Hvem er dommer">${G.meta.ref ? "" : `<option value="">Velg hvem som teller …</option>`}${players.map(p => `<option value="${esc(p.id)}" ${p.id === G.meta.ref ? "selected" : ""}>${esc(p.name)}${p.team ? " · " + esc(p.team) : ""}</option>`).join("")}</select></label></section>
     ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte de den? Trykk ★ ved navnet for −1.</p>`)}
     <div class="lbl-row"><strong>Slurker</strong><span>+ starter på par</span></div>
     ${G.teams.map(tm => scoreGroup(G, tm, i, h)).join("")}
-    <p class="small muted legend">★ klarte utfordringen (−1) · ⚑ straff (+1)</p>`;
+    <p class="small muted legend">★ klarte utfordringen (−1) · ⚑ straff (+1)</p>
+    <section class="refwho"><span class="aemo" aria-hidden="true">🧑‍⚖️</span>
+      <label class="grow"><span class="label">Dommer i kveld</span>
+      <select id="in-ref" aria-label="Hvem er dommer">${G.meta.ref ? "" : `<option value="">Velg hvem som teller …</option>`}${players.map(p => `<option value="${esc(p.id)}" ${p.id === G.meta.ref ? "selected" : ""}>${esc(p.name)}${p.team ? " · " + esc(p.team) : ""}</option>`).join("")}</select></label></section>`;
 }
 function bindRef(G) {
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; rerender(); });

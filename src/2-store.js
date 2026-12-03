@@ -163,7 +163,7 @@ function model(gid, raw) {
   teams.forEach((tm, k) => { tm.k = k; tm.emoji ||= teamEmoji(tm.name); tm.players = players.filter(p => p.tkey === tm.id); });
   const byId = Object.fromEntries(teams.map(tm => [tm.id, tm]));
   players.forEach(p => { p.teamObj = byId[p.tkey]; });
-  const feed = Object.entries(t.feed).map(([id, f]) => ({ ...f, id })).sort((a, b) => (b.at || 0) - (a.at || 0) || (a.id < b.id ? 1 : -1));
+  const feed = Object.entries(t.feed).map(([id, f]) => ({ ...f, id })).sort((a, b) => (a.id < b.id ? 1 : -1));
   const votes = Object.fromEntries(Object.entries(t.votes).map(([tid, v]) => [tid, asObj(v)]));
   return { gid, meta, mode, status: meta.status || "live", holes: meta.holes, players, teams, byId, feed, votes };
 }

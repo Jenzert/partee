@@ -62,17 +62,21 @@ async function join(p, team, emoIdx, names) {
   await b.click("#finish"); await wait(200); await shot(b, "13-golfterm");
   await wait(1200); await shot(host, "14-host-toast");
   // play out everyone
+  let turn = 0;
   for (const p of [host, b, c]) {
     for (let h = 0; h < 4; h++) {
       const n = await p.locator("[data-rs][data-d='1']").count();
       for (let k = 0; k < n; k++) { const v = await p.locator(".refrow .val").nth(k).textContent(); if (v.trim() === "–") await plus(p, k); }
-      if (Math.random() < .4) await minus(p, 0);
+      if ((turn++ % 3) === 0 && +(await p.locator(".refrow .val").first().textContent()) > 1) await minus(p, 0);
       const fin = p.locator("#finish"); if (!(await fin.count())) break;
       await fin.click(); await wait(500);
     }
   }
-  await wait(1500);
-  await shot(c, "15-done-card");
+  await wait(900); await shot(c, "15a-drumroll");
+  await wait(2300); await shot(c, "15-ceremony");
+  await c.click("#cerclose"); await wait(300);
+  await host.click("#cerclose", { timeout: 6000 }).catch(() => {}); await wait(400);
+  for (const p of [b]) await p.click("#cerclose", { timeout: 6000 }).catch(() => {});
   await host.click("[data-tab=board]"); await wait(800); await shot(host, "16-board-done", true);
   // voting
   await b.click("[data-tab=board]"); await wait(400);

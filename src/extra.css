@@ -166,3 +166,29 @@ button.primary.isready::after{background-color:var(--green)}
 .teamcard .pen.won,.namechips .pen.won{background:var(--green);color:#fff}
 main{overflow-x:clip}
 .countdown{overflow:hidden}
+/* cheers */
+.cheers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cheers button{flex-direction:column;gap:3px;min-height:74px;padding:6px 2px;border-radius:16px;font-size:.72rem;line-height:1.1;white-space:normal;text-align:center}
+.cheers button span{font-size:1.6rem;line-height:1}
+.cheers button.sent span{animation:fly .7s cubic-bezier(.34,1.4,.64,1)}
+@keyframes fly{40%{transform:translateY(-22px) scale(1.4) rotate(-12deg)}}
+/* ceremony */
+.ceremony{position:fixed;inset:0;z-index:40;background:var(--ink);color:#fff;display:grid;place-items:center;padding:24px;overflow:hidden;animation:fadein .25s}
+.ceremony.out{animation:fadeout .35s forwards}
+.drum{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.drum h2{font-size:2.2rem;color:#fff}
+.drumemo{font-size:5rem;animation:drum .14s linear infinite alternate}
+@keyframes drum{from{transform:rotate(-8deg) translateY(2px)}to{transform:rotate(8deg) translateY(-3px)}}
+.reveal{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;max-width:340px}
+.reveal .tag{background:var(--gold);color:var(--ink);font:800 .8rem/1 var(--f-body);letter-spacing:.1em;padding:7px 11px;border-radius:9px;transform:rotate(-3deg)}
+.reveal .wemo{font-size:6.5rem;line-height:1;animation:cnt .7s cubic-bezier(.34,1.8,.64,1),wob 1.6s .7s ease-in-out infinite}
+.reveal h1{color:#fff;font-size:3rem;animation:rise .5s .15s cubic-bezier(.34,1.56,.64,1) both}
+.reveal .wsub{font-weight:800;color:var(--gold);font-size:1.1rem}
+.reveal .small{color:rgba(255,255,255,.8);font-weight:700}
+.reveal .primary{margin-top:10px;padding:0 26px;box-shadow:0 5px 0 #000}
+/* tighter hole header on scoring screens */
+.refhead{padding:14px 14px 10px;gap:8px}
+.refhead h2{font-size:1.85rem}
+.refhead .drink{margin-top:8px}
+.refhead .dot{width:38px;height:38px;min-height:38px;font-size:.95rem}
+.refteam.bare{padding:10px;gap:8px}

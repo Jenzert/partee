@@ -49,12 +49,12 @@ function renderHome() {
     <div class="joinrow"><input id="in-code" placeholder="KODE" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Spillkode"><button type="submit" class="primary" aria-label="Bli med">Bli med</button></div>
   </form>
   ${modeBanner()}
-  ${games.length ? `<div class="lbl-row"><strong>Rundene deres</strong><span>${games.length} stk</span></div>
+  ${games.length ? `<div class="lbl-row"><strong>Rundene deres</strong><button class="ghost tiny" id="tidy">${view.tidy ? "Ferdig" : "Rydd i lista"}</button></div>
     <div class="stack">${games.map((g, k) => `
-      <button class="list-btn" data-open="${esc(g.id)}" style="--nc:${tint(k)}">
+      <div class="gamerow">${view.tidy ? `<button class="xround" data-forget="${esc(g.id)}" aria-label="Fjern ${esc(g.name)} fra lista">✕</button>` : ""}<button class="list-btn" data-open="${esc(g.id)}" style="--nc:${tint(k)}">
         <span><strong>${esc(g.name)}</strong><span class="muted small">${[g.area, (g.n || 0) + " hull", g.mode === "teams" ? "lagmodus" : "dommermodus", g.createdAt ? new Date(g.createdAt).toLocaleDateString("nb-NO", { day: "numeric", month: "short" }) : ""].filter(Boolean).map(esc).join(" · ")}</span></span>
         <span class="chip num codechip">${esc(g.id.toUpperCase())}</span>
-      </button>`).join("")}</div>` : ""}
+      </button></div>`).join("")}</div>` : ""}
   <details class="sheet"><summary>Slik spiller dere</summary>
     <ol class="rules emo">
       <li>Hver bar er et hull med en drikke og et par: hvor mange slurker drikken skal ta.</li>
@@ -73,6 +73,11 @@ function renderHome() {
     go({ name: "game", gid: c });
   };
   app.querySelectorAll("[data-open]").forEach(b => b.onclick = () => go({ name: "game", gid: b.dataset.open }));
+  document.getElementById("tidy")?.addEventListener("click", () => { view.tidy = !view.tidy; rerender(); });
+  app.querySelectorAll("[data-forget]").forEach(b => b.onclick = () => {
+    ls.set(MINE, ls.get(MINE, []).filter(x => x.id !== b.dataset.forget));
+    data.recent = (data.recent || []).filter(x => x.id !== b.dataset.forget); buzz(); rerender();
+  });
 }
 function modeBanner() {
   if (backend.kind === "wait") return "";

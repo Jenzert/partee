@@ -227,3 +227,9 @@ main{overflow-x:clip}
 .titlecard strong{font:800 1.02rem/1.1 var(--f-head);font-variation-settings:"wdth" 85}
 .titlecard .tw{font-weight:800;font-size:.9rem;overflow-wrap:anywhere}
 .titlecard .tv{font-size:.76rem;font-weight:700;color:var(--ink-2)}
+.gamerow{display:flex;gap:8px;align-items:center}
+.gamerow .list-btn{flex:1;min-width:0}
+.xround{flex:0 0 40px;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:var(--over);color:#fff;animation:popn .3s}
+.lbl-row .ghost.tiny{align-self:auto;margin:0}
+.photorow figure.votable{cursor:pointer}
+.photorow figure.myvote{outline:3px solid var(--green);outline-offset:2px}

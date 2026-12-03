@@ -643,6 +643,12 @@ main{overflow-x:clip}
 .titlecard strong{font:800 1.02rem/1.1 var(--f-head);font-variation-settings:"wdth" 85}
 .titlecard .tw{font-weight:800;font-size:.9rem;overflow-wrap:anywhere}
 .titlecard .tv{font-size:.76rem;font-weight:700;color:var(--ink-2)}
+.gamerow{display:flex;gap:8px;align-items:center}
+.gamerow .list-btn{flex:1;min-width:0}
+.xround{flex:0 0 40px;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:var(--over);color:#fff;animation:popn .3s}
+.lbl-row .ghost.tiny{align-self:auto;margin:0}
+.photorow figure.votable{cursor:pointer}
+.photorow figure.myvote{outline:3px solid var(--green);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -1152,12 +1158,12 @@ function renderHome() {
     <div class="joinrow"><input id="in-code" placeholder="KODE" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Spillkode"><button type="submit" class="primary" aria-label="Bli med">Bli med</button></div>
   </form>
   ${modeBanner()}
-  ${games.length ? `<div class="lbl-row"><strong>Rundene deres</strong><span>${games.length} stk</span></div>
+  ${games.length ? `<div class="lbl-row"><strong>Rundene deres</strong><button class="ghost tiny" id="tidy">${view.tidy ? "Ferdig" : "Rydd i lista"}</button></div>
     <div class="stack">${games.map((g, k) => `
-      <button class="list-btn" data-open="${esc(g.id)}" style="--nc:${tint(k)}">
+      <div class="gamerow">${view.tidy ? `<button class="xround" data-forget="${esc(g.id)}" aria-label="Fjern ${esc(g.name)} fra lista">✕</button>` : ""}<button class="list-btn" data-open="${esc(g.id)}" style="--nc:${tint(k)}">
         <span><strong>${esc(g.name)}</strong><span class="muted small">${[g.area, (g.n || 0) + " hull", g.mode === "teams" ? "lagmodus" : "dommermodus", g.createdAt ? new Date(g.createdAt).toLocaleDateString("nb-NO", { day: "numeric", month: "short" }) : ""].filter(Boolean).map(esc).join(" · ")}</span></span>
         <span class="chip num codechip">${esc(g.id.toUpperCase())}</span>
-      </button>`).join("")}</div>` : ""}
+      </button></div>`).join("")}</div>` : ""}
   <details class="sheet"><summary>Slik spiller dere</summary>
     <ol class="rules emo">
       <li>Hver bar er et hull med en drikke og et par: hvor mange slurker drikken skal ta.</li>
@@ -1176,6 +1182,11 @@ function renderHome() {
     go({ name: "game", gid: c });
   };
   app.querySelectorAll("[data-open]").forEach(b => b.onclick = () => go({ name: "game", gid: b.dataset.open }));
+  document.getElementById("tidy")?.addEventListener("click", () => { view.tidy = !view.tidy; rerender(); });
+  app.querySelectorAll("[data-forget]").forEach(b => b.onclick = () => {
+    ls.set(MINE, ls.get(MINE, []).filter(x => x.id !== b.dataset.forget));
+    data.recent = (data.recent || []).filter(x => x.id !== b.dataset.forget); buzz(); rerender();
+  });
 }
 function modeBanner() {
   if (backend.kind === "wait") return "";
@@ -2071,7 +2082,7 @@ function awardsBlock(G) {
       return `<div class="award">
       <span class="aemo" aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</span>
       <div class="ab"><div class="spread"><strong>${esc(a.title)}</strong><span class="chip">−${a.bonus}</span></div>
-        ${photos.length ? `<div class="photorow">${photos.map(t => `<figure class="${winner === t.id ? "won" : ""}"><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}" loading="lazy"><figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>`).join("")}</div>` : ""}
+        ${photos.length ? `<div class="photorow">${photos.map(t => `<figure class="${winner === t.id ? "won" : ""} ${voting && mine && t.id !== myT ? "votable" : ""} ${voting && myVote === t.id ? "myvote" : ""}" ${voting && mine && t.id !== myT ? `data-vote="${i}" data-t="${esc(t.id)}" role="button" tabindex="0" aria-label="Stem på lagbildet til ${esc(t.name)}"` : ""}><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}" loading="lazy"><figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>`).join("")}</div>` : ""}
         ${winner ? `<span class="small awin">🏆 ${esc(G.byId[winner].emoji)} ${esc(G.byId[winner].name)}</span>` : ""}
         <div class="row" style="gap:6px">${opts.length ? opts.map(t => voting
           ? `<button class="pen ${myVote === t.id ? "won" : ""}" data-vote="${i}" data-t="${esc(t.id)}" ${mine ? "" : "disabled"}>${esc(t.emoji)} ${esc(t.name)}${counts[t.id] ? ` <b class="vc">${counts[t.id]}</b>` : ""}</button>`

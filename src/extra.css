@@ -233,3 +233,6 @@ main{overflow-x:clip}
 .lbl-row .ghost.tiny{align-self:auto;margin:0}
 .photorow figure.votable{cursor:pointer}
 .photorow figure.myvote{outline:3px solid var(--green);outline-offset:2px}
+#floats{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:45}
+.floater{position:absolute;bottom:-40px;pointer-events:none;line-height:1;animation:floatup 2s cubic-bezier(.2,.7,.4,1) forwards;filter:drop-shadow(0 3px 0 rgba(34,24,59,.25))}
+@keyframes floatup{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),-75vh) scale(1.15) rotate(12deg);opacity:0}}

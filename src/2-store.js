@@ -62,6 +62,7 @@ function rtdbBackend(base) { // Firebase Realtime Database over REST + server-se
     },
     put: (gid, rel, obj) => req("PUT", url(gid, rel), obj),
     remove: (gid, rel) => req("DELETE", url(gid, rel)),
+    async exists(gid) { try { const r = await fetch(url(gid, "") + "?shallow=true"); return r.ok && (await r.json()) !== null; } catch { return false; } },
   };
 }
 
@@ -128,7 +129,7 @@ function queueWrite(key, fn) {
         } else onWriteError(e);
       }
     }
-    w.busy = false; setTimeout(() => { if (!writers[key]?.busy) delete pending[key]; }, 400);
+    w.busy = false; setTimeout(() => { if (!writers[key]?.busy) delete pending[key]; }, 1500);
   })();
 }
 const isNetErr = e => !e?.code || e.code === "http" || e.code === "unavailable" || e.name === "TypeError";

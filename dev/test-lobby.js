@@ -63,6 +63,7 @@ async function join(p, team, emoIdx, names) {
   await b.locator("[data-rteamch]").click(); await wait(200);
   await shot(b, "12-team-scored", true);
   await b.click("#finish"); await wait(200); await shot(b, "13-golfterm");
+  await host.click("[data-cheer='0']"); await wait(700); await shot(b, "13b-cheer-received");
   await wait(1200); await shot(host, "14-host-toast");
   // play out everyone
   let turn = 0;

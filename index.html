@@ -649,6 +649,9 @@ main{overflow-x:clip}
 .lbl-row .ghost.tiny{align-self:auto;margin:0}
 .photorow figure.votable{cursor:pointer}
 .photorow figure.myvote{outline:3px solid var(--green);outline-offset:2px}
+#floats{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:45}
+.floater{position:absolute;bottom:-40px;pointer-events:none;line-height:1;animation:floatup 2s cubic-bezier(.2,.7,.4,1) forwards;filter:drop-shadow(0 3px 0 rgba(34,24,59,.25))}
+@keyframes floatup{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),-75vh) scale(1.15) rotate(12deg);opacity:0}}
 </style>
 </head>
 <body>
@@ -782,7 +785,18 @@ function confetti(n = 90) {
     if (++f < 110) requestAnimationFrame(tick); else { ctx.clearRect(0, 0, W, H); c.hidden = true; }
   })();
 }
-const buzz = (ms = 8) => { try { navigator.vibrate?.(ms); } catch {} };
+// Emoji that float up from the bottom: a cheer from another team, a spill, a birdie.
+const floatLayer = () => document.getElementById("floats") || document.body.appendChild(Object.assign(document.createElement("div"), { id: "floats" }));
+function floatEmoji(e, n = 12) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let k = 0; k < n; k++) {
+    const s = document.createElement("span"); s.className = "floater"; s.textContent = e;
+    s.style.left = (6 + Math.random() * 84) + "vw"; s.style.fontSize = (1.6 + Math.random() * 1.6) + "rem";
+    s.style.animationDelay = (Math.random() * .5) + "s"; s.style.setProperty("--dx", ((Math.random() - .5) * 80) + "px");
+    floatLayer().appendChild(s); setTimeout(() => s.remove(), 2600);
+  }
+}
+const buzz = (ms = 8) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(ms); } catch {} };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ALPHA = "abcdefghjkmnpqrstuvwxyz23456789";
 const uid = (n = 6) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ALPHA[b % 31]).join("");
@@ -943,6 +957,7 @@ function rtdbBackend(base) { // Firebase Realtime Database over REST + server-se
     },
     put: (gid, rel, obj) => req("PUT", url(gid, rel), obj),
     remove: (gid, rel) => req("DELETE", url(gid, rel)),
+    async exists(gid) { try { const r = await fetch(url(gid, "") + "?shallow=true"); return r.ok && (await r.json()) !== null; } catch { return false; } },
   };
 }
 
@@ -1009,7 +1024,7 @@ function queueWrite(key, fn) {
         } else onWriteError(e);
       }
     }
-    w.busy = false; setTimeout(() => { if (!writers[key]?.busy) delete pending[key]; }, 400);
+    w.busy = false; setTimeout(() => { if (!writers[key]?.busy) delete pending[key]; }, 1500);
   })();
 }
 const isNetErr = e => !e?.code || e.code === "http" || e.code === "unavailable" || e.name === "TypeError";
@@ -1309,10 +1324,11 @@ function renderCreate() {
     };
     app.querySelectorAll("[data-rmp]").forEach(b => b.onclick = () => { d.players = d.players.filter((_, i) => i !== +b.dataset.rmp); rerender(); });
   }
-  $("start").onclick = () => {
+  $("start").onclick = async () => {
     if (readOnly) return toast("Du har bare lesetilgang.", "🔒");
     if (!d.holes.length) { d.step = 2; return rerender(); }
-    const gid = gameCode();
+    let gid = gameCode();
+    for (let k = 0; k < 3 && backend.exists && await backend.exists(gid); k++) gid = gameCode();
     const meta = { name: d.name.trim() || "Pubgolf " + new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long" }), area: d.area.trim(), price: d.price, holes: withChallenges(d.holes), current: 0, createdAt: Date.now(), awards: DEFAULT_AWARDS.map(a => ({ ...a, winner: "" })), mode: d.mode, status: d.mode === "teams" ? "lobby" : "live", host: DEV };
     put(gid, "", meta); remember(gid, meta);
     if (ref) d.players.forEach((p, k) => put(gid, "players/" + uid(8), { name: p.name, team: p.team, scores: {}, pen: {}, ch: {}, joinedAt: Date.now() + k }));
@@ -1458,7 +1474,7 @@ function onGameData() {
     const fresh = G.feed.filter(f => !data.seen.has(f.id));
     fresh.forEach(f => data.seen.add(f.id));
     const news = fresh.filter(f => f.dev !== DEV && (f.at || 0) > data.since - 5000);
-    if (news.length) { toast(news[0].text, news[0].emo); buzz(15); }
+    if (news.length) { toast(news[0].text, news[0].emo); buzz(15); const ch = news.find(f => f.kind === "cheer"); if (ch) floatEmoji(ch.emo, 14); }
     if (data.lastStatus === "lobby" && G.status === "live") countdown();
     // Two teams finishing at the same second can both miss the end; whoever sees it first closes the round.
     if (G.mode === "teams" && G.status === "live" && G.teams.length && G.teams.every(t => t.done) && !data.closing) {
@@ -1788,7 +1804,7 @@ function penaltySheet(G, i, p) {
       closeSheet();
       if (savePlayers(G, [p.id], np => { np.pen[i] = Math.min((np.pen[i] || 0) + 1, 6); })) {
         feedPost(G.gid, `${t}! ${p.name} får +1 på hull ${i + 1}`, e);
-        buzz(40); toast(`${t}: ${p.name} +1`, e);
+        buzz(40); toast(`${t}: ${p.name} +1`, e); floatEmoji(e, 6);
       }
     });
     el.querySelector("#penundo")?.addEventListener("click", () => { closeSheet(); savePlayers(G, [p.id], np => { np.pen[i] = (np.pen[i] || 0) - 1; if (np.pen[i] <= 0) delete np.pen[i]; }); });
@@ -1862,7 +1878,7 @@ function tabTeam(G) {
   const dist = prev && hasPos(prev) && hasPos(h) ? km(prev, h) : 0;
   const walk = walking ? `<section class="walkcard">
       <span class="wk" aria-hidden="true">🚶</span>
-      <div class="grow"><span class="label">På vei til hull ${i + 1}</span><strong>${esc(h.name)}</strong><span class="small">${dist ? `${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : esc(h.address || `Bar ${i + 1} av ${n}`)}</span></div>
+      <div class="grow"><span class="label">På vei til hull ${i + 1}</span><strong>${esc(h.name)}</strong><span class="small">${dist ? `${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : esc(h.address && h.address !== G.meta.area ? h.address : `Bar ${i + 1} av ${n}`)}</span></div>
       <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute([prev, h]))}">Vis vei</a>
       ${prev.challenge?.type === "vei" ? `<div class="wkch"><span>🎯 På veien: ${esc(prev.challenge.text)}</span><button class="pen ${prevAll ? "won" : ""}" id="walkch">${prevAll ? "✓ Klart! −1 hver" : "★ Vi klarte den"}</button></div>` : ""}
     </section>` : "";
@@ -1907,7 +1923,7 @@ function bindTeam(G) {
     if (Date.now() - (view.lastCheer || 0) < 4000) return toast("Rolig nå, vent litt før neste rop", "🙊");
     view.lastCheer = Date.now();
     const [e, t] = CHEERS[+b.dataset.cheer];
-    feedPost(G.gid, `${tm.name}: ${t}`, e, { team: tm.id });
+    feedPost(G.gid, `${tm.name}: ${t}`, e, { team: tm.id, kind: "cheer" }); floatEmoji(e, 8);
     b.classList.remove("sent"); void b.offsetWidth; b.classList.add("sent"); buzz(25); toast("Sendt til de andre lagene", e);
   });
 }
@@ -1925,7 +1941,7 @@ function finishHole(G, tm, i) {
   if (!put(G.gid, "teams/" + tm.id, { ...teamDoc(tm), hole: last ? i : i + 1, done: last })) return;
   const word = best ? golfTerm(best.d, best.p.scores[i])[0] : "";
   if (best && best.d < 0) feedPost(G.gid, `${best.p.name} fikk ${word.replace("!", "").toLowerCase()} på hull ${i + 1}!`, best.d <= -2 ? "🦅" : "🐦", { team: tm.id });
-  else if (!last) feedPost(G.gid, `${tm.name} er ferdige med hull ${i + 1}`, tm.emoji, { team: tm.id });
+  else if (!last) feedPost(G.gid, `${tm.name} er ferdig med hull ${i + 1}`, tm.emoji, { team: tm.id });
   if (last) {
     feedPost(G.gid, `${tm.name} er i mål!`, "🏁", { team: tm.id });
     const allDone = G.teams.every(t => t.id === tm.id || t.done);

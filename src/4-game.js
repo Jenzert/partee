@@ -18,7 +18,7 @@ function onGameData() {
     const fresh = G.feed.filter(f => !data.seen.has(f.id));
     fresh.forEach(f => data.seen.add(f.id));
     const news = fresh.filter(f => f.dev !== DEV && (f.at || 0) > data.since - 5000);
-    if (news.length) { toast(news[0].text, news[0].emo); buzz(15); }
+    if (news.length) { toast(news[0].text, news[0].emo); buzz(15); const ch = news.find(f => f.kind === "cheer"); if (ch) floatEmoji(ch.emo, 14); }
     if (data.lastStatus === "lobby" && G.status === "live") countdown();
     // Two teams finishing at the same second can both miss the end; whoever sees it first closes the round.
     if (G.mode === "teams" && G.status === "live" && G.teams.length && G.teams.every(t => t.done) && !data.closing) {
@@ -348,7 +348,7 @@ function penaltySheet(G, i, p) {
       closeSheet();
       if (savePlayers(G, [p.id], np => { np.pen[i] = Math.min((np.pen[i] || 0) + 1, 6); })) {
         feedPost(G.gid, `${t}! ${p.name} får +1 på hull ${i + 1}`, e);
-        buzz(40); toast(`${t}: ${p.name} +1`, e);
+        buzz(40); toast(`${t}: ${p.name} +1`, e); floatEmoji(e, 6);
       }
     });
     el.querySelector("#penundo")?.addEventListener("click", () => { closeSheet(); savePlayers(G, [p.id], np => { np.pen[i] = (np.pen[i] || 0) - 1; if (np.pen[i] <= 0) delete np.pen[i]; }); });
@@ -422,7 +422,7 @@ function tabTeam(G) {
   const dist = prev && hasPos(prev) && hasPos(h) ? km(prev, h) : 0;
   const walk = walking ? `<section class="walkcard">
       <span class="wk" aria-hidden="true">🚶</span>
-      <div class="grow"><span class="label">På vei til hull ${i + 1}</span><strong>${esc(h.name)}</strong><span class="small">${dist ? `${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : esc(h.address || `Bar ${i + 1} av ${n}`)}</span></div>
+      <div class="grow"><span class="label">På vei til hull ${i + 1}</span><strong>${esc(h.name)}</strong><span class="small">${dist ? `${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : esc(h.address && h.address !== G.meta.area ? h.address : `Bar ${i + 1} av ${n}`)}</span></div>
       <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute([prev, h]))}">Vis vei</a>
       ${prev.challenge?.type === "vei" ? `<div class="wkch"><span>🎯 På veien: ${esc(prev.challenge.text)}</span><button class="pen ${prevAll ? "won" : ""}" id="walkch">${prevAll ? "✓ Klart! −1 hver" : "★ Vi klarte den"}</button></div>` : ""}
     </section>` : "";
@@ -467,7 +467,7 @@ function bindTeam(G) {
     if (Date.now() - (view.lastCheer || 0) < 4000) return toast("Rolig nå, vent litt før neste rop", "🙊");
     view.lastCheer = Date.now();
     const [e, t] = CHEERS[+b.dataset.cheer];
-    feedPost(G.gid, `${tm.name}: ${t}`, e, { team: tm.id });
+    feedPost(G.gid, `${tm.name}: ${t}`, e, { team: tm.id, kind: "cheer" }); floatEmoji(e, 8);
     b.classList.remove("sent"); void b.offsetWidth; b.classList.add("sent"); buzz(25); toast("Sendt til de andre lagene", e);
   });
 }
@@ -485,7 +485,7 @@ function finishHole(G, tm, i) {
   if (!put(G.gid, "teams/" + tm.id, { ...teamDoc(tm), hole: last ? i : i + 1, done: last })) return;
   const word = best ? golfTerm(best.d, best.p.scores[i])[0] : "";
   if (best && best.d < 0) feedPost(G.gid, `${best.p.name} fikk ${word.replace("!", "").toLowerCase()} på hull ${i + 1}!`, best.d <= -2 ? "🦅" : "🐦", { team: tm.id });
-  else if (!last) feedPost(G.gid, `${tm.name} er ferdige med hull ${i + 1}`, tm.emoji, { team: tm.id });
+  else if (!last) feedPost(G.gid, `${tm.name} er ferdig med hull ${i + 1}`, tm.emoji, { team: tm.id });
   if (last) {
     feedPost(G.gid, `${tm.name} er i mål!`, "🏁", { team: tm.id });
     const allDone = G.teams.every(t => t.id === tm.id || t.done);

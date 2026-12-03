@@ -200,10 +200,11 @@ function renderCreate() {
     };
     app.querySelectorAll("[data-rmp]").forEach(b => b.onclick = () => { d.players = d.players.filter((_, i) => i !== +b.dataset.rmp); rerender(); });
   }
-  $("start").onclick = () => {
+  $("start").onclick = async () => {
     if (readOnly) return toast("Du har bare lesetilgang.", "🔒");
     if (!d.holes.length) { d.step = 2; return rerender(); }
-    const gid = gameCode();
+    let gid = gameCode();
+    for (let k = 0; k < 3 && backend.exists && await backend.exists(gid); k++) gid = gameCode();
     const meta = { name: d.name.trim() || "Pubgolf " + new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long" }), area: d.area.trim(), price: d.price, holes: withChallenges(d.holes), current: 0, createdAt: Date.now(), awards: DEFAULT_AWARDS.map(a => ({ ...a, winner: "" })), mode: d.mode, status: d.mode === "teams" ? "lobby" : "live", host: DEV };
     put(gid, "", meta); remember(gid, meta);
     if (ref) d.players.forEach((p, k) => put(gid, "players/" + uid(8), { name: p.name, team: p.team, scores: {}, pen: {}, ch: {}, joinedAt: Date.now() + k }));

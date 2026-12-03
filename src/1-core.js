@@ -121,7 +121,18 @@ function confetti(n = 90) {
     if (++f < 110) requestAnimationFrame(tick); else { ctx.clearRect(0, 0, W, H); c.hidden = true; }
   })();
 }
-const buzz = (ms = 8) => { try { navigator.vibrate?.(ms); } catch {} };
+// Emoji that float up from the bottom: a cheer from another team, a spill, a birdie.
+const floatLayer = () => document.getElementById("floats") || document.body.appendChild(Object.assign(document.createElement("div"), { id: "floats" }));
+function floatEmoji(e, n = 12) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let k = 0; k < n; k++) {
+    const s = document.createElement("span"); s.className = "floater"; s.textContent = e;
+    s.style.left = (6 + Math.random() * 84) + "vw"; s.style.fontSize = (1.6 + Math.random() * 1.6) + "rem";
+    s.style.animationDelay = (Math.random() * .5) + "s"; s.style.setProperty("--dx", ((Math.random() - .5) * 80) + "px");
+    floatLayer().appendChild(s); setTimeout(() => s.remove(), 2600);
+  }
+}
+const buzz = (ms = 8) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(ms); } catch {} };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ALPHA = "abcdefghjkmnpqrstuvwxyz23456789";
 const uid = (n = 6) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ALPHA[b % 31]).join("");

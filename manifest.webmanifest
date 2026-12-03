@@ -1,0 +1,9 @@
+{
+  "name": "Partee · pubgolf med gjengen",
+  "short_name": "Partee",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fff6e6",
+  "theme_color": "#fff6e6",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}

@@ -1,0 +1,220 @@
+/* ---------- board ---------- */
+function raceTrack(G) {
+  const n = G.holes.length;
+  if (!n || !G.teams.length) return "";
+  return `<div class="lbl-row"><strong>Løpet</strong><span>Hvor lagene er nå</span></div>
+  <section class="sheet race">${G.teams.filter(t => t.players.length).map(t => {
+    const p = t.done ? 1 : Math.min(t.hole, n - 1) / n;
+    return `<div class="lane" style="--nc:${tint(t.k)}">
+      <div class="lname"><strong>${esc(t.name)}</strong><span>${t.done ? "I mål 🏁" : "Hull " + (Math.min(t.hole, n - 1) + 1)}</span></div>
+      <div class="track">${G.holes.map((_, k) => `<i style="left:calc(${k / n} * (100% - 40px) + 20px)" class="${k < t.hole || t.done ? "past" : ""}"></i>`).join("")}
+        <span class="goal" aria-hidden="true">⛳</span>
+        <span class="runner ${t.done ? "fin" : ""}" style="left:calc(${p} * (100% - 40px))">${esc(t.emoji)}</span></div>
+    </div>`; }).join("")}</section>`;
+}
+function feedBlock(G, max = 8) {
+  if (!G.feed.length) return "";
+  return `<div class="lbl-row"><strong>Siste nytt</strong><span class="chip livechip">Live</span></div>
+  <section class="sheet feed">${G.feed.slice(0, max).map(f => `<div class="fitem"><span class="femo">${esc(f.emo || "•")}</span><span class="grow">${esc(f.text)}</span><span class="fago">${ago(f.at)}</span></div>`).join("")}</section>`;
+}
+function tabBoard(G) {
+  const { rows, teamRows, finished } = standings(G), holes = G.holes;
+  const scored = teamRows.filter(r => r.started || r.bonus);
+  const bestP = rows[0]?.thru && !(rows[1]?.thru && rows[1].toPar === rows[0].toPar) ? rows[0] : null;
+  if (finished && !view.cheered) { view.cheered = true; setTimeout(() => confetti(170), 300); }
+  const tie = scored[1] && Math.abs(scored[1].total - scored[0].total) < 1e-9;
+  const myT = G.mode === "teams" ? myTeamId(G.gid) : null;
+  const cur = G.mode === "ref" && !finished ? holes[G.meta.current || 0] : null;
+  return `
+  ${finished && !scored.length && rows[0]?.thru ? `<section class="winner">${MASCOT}<span class="tag">FERDIG SPILT</span><h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? "Uavgjort!" : esc(rows[0].p.name) + " vant!"}</h1>
+    <p><span>${rows[0].toPar === 0 ? "Akkurat på par" : fmtPar(rows[0].toPar) + " mot par"}</span><span>${rows[0].strokes} slurker på ${holes.length} hull</span></p></section>` : ""}
+  ${finished && scored.length ? `<section class="winner">${MASCOT}<span class="tag">FERDIG SPILT</span><h1>${tie ? "Uavgjort!" : `${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} vant!`}</h1>
+    <p><span>${fmtAvg(scored[0].total) === "E" ? "Akkurat på par" : fmtAvg(scored[0].total) + " mot par"}</span>${bestP ? `<span>⭐ Kveldens golfer: ${esc(bestP.p.name)} (${fmtPar(bestP.toPar)})</span>` : ""}</p></section>`
+    : finished && rows[0]?.thru ? "" : `<section class="hero"><h1>Hvem <span class="hl">leder?</span></h1></section>`}
+  ${!finished && !rows.some(r => r.thru) ? `<section class="emptycard busycard">${MASCOT}<div><h3>Ingen slurker ennå</h3><p class="small">${G.mode === "teams" ? "Lagene fører under «Vårt lag» på sine mobiler." : "Dommeren fører under «Dommer»."} Tavla oppdaterer seg selv.</p></div></section>` : ""}
+  ${cur ? `<section class="sheet nowcard"><span class="no">${(G.meta.current || 0) + 1}</span>
+    <div><span class="label">Nå · hull ${(G.meta.current || 0) + 1} av ${holes.length}</span><h3>${esc(cur.name)}</h3><p class="small muted">${PINT}${esc(cur.drink)} · par ${cur.par}</p></div>
+    <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsSearch(cur))}">Kart</a></section>` : ""}
+  ${G.mode === "teams" && !finished ? raceTrack(G) : ""}
+  ${scored.length > 1 && (finished || G.mode === "ref") ? `<div class="lbl-row"><strong>Pallen</strong><span>${finished ? "Sluttresultat" : "Akkurat nå"}</span></div>
+  <section class="sheet"><div class="podium">${[1, 0, 2].map(k => scored[k] ? `<div class="pl p${k + 1}">${k === 0 ? `<span class="crown">👑</span>` : ""}<span class="pemo">${esc(scored[k].tm.emoji)}</span><strong>${esc(scored[k].tm.name)}</strong>
+    <span class="topar ${parClass(scored[k].total)}">${fmtAvg(scored[k].total)}</span><div class="blk">${scored[k].rank}</div></div>` : "<div></div>").join("")}</div></section>` : ""}
+  ${teamRows.length ? `<div class="lbl-row"><strong>Lagtavla</strong><span>Snitt mot par, minus bonus</span></div>
+  <section class="sheet" style="gap:0">${teamRows.map(t => { const on = t.started || t.bonus; return `<div class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}"><span class="rk">${on ? t.rank : "–"}</span>
+      <div class="who"><strong>${esc(t.tm.emoji)} ${esc(t.tm.name)}${t.tm.id === myT ? ` <span class="chip flagc">dere</span>` : ""}</strong><span>${t.n} ${t.n === 1 ? "spiller" : "spillere"}${G.mode === "teams" ? ` · ${t.tm.done ? "i mål" : "hull " + (Math.min(t.tm.hole, holes.length - 1) + 1)}` : ""}${t.bonus ? ` · bonus −${t.bonus}` : ""}</span></div>
+      <div class="sc"><span class="topar ${parClass(t.total)}">${on ? fmtAvg(t.total) : "–"}</span><span>${t.started ? "snitt " + fmtAvg(t.avg) : "ikke startet"}</span></div></div>`; }).join("")}</section>` : ""}
+  ${feedBlock(G)}
+  <div class="lbl-row"><strong>Spillerne</strong><span>${rows.length} stk</span></div>
+  <section class="sheet" style="gap:0">
+    ${rows.length ? rows.map(r => { const rk = 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length; const b = holes.filter((h, i) => Number.isFinite(r.p.scores[i]) && holeTotal(r.p, i) < h.par).length; return `<div class="stand ${r.thru ? "m" + Math.min(rk, 4) : "ns"} ${rk === 1 && r.thru ? "lead" : ""}"><span class="rk">${r.thru ? rk : "–"}</span>
+      <div class="who"><strong>${esc(r.p.name)}${b ? ` <span class="birds" title="Hull under par">🐦×${b}</span>` : ""}</strong><span>${r.p.teamObj && r.p.tkey !== "" ? esc(r.p.teamObj.emoji) + " " + esc(r.p.teamObj.name) + " · " : ""}${r.thru}/${holes.length} hull</span></div>
+      <div class="sc"><span class="topar ${parClass(r.toPar)}">${r.thru ? fmtPar(r.toPar) : "–"}</span><span>${r.thru ? r.strokes + " slurker" : "ikke startet"}</span></div></div>`; }).join("")
+      : `<p class="muted">Ingen spillere ennå.</p>`}
+  </section>
+  ${awardsBlock(G)}
+  ${rows.length && holes.length ? `<div class="lbl-row"><strong>Scorekort</strong><span>Slurker per hull</span></div><section class="sheet"><div class="table-wrap"><table class="grid">
+    <thead><tr><th>Spiller</th>${holes.map((_, i) => `<th>${i + 1}</th>`).join("")}<th>Tot</th></tr>
+    <tr><td class="muted small">Par</td>${holes.map(h => `<td class="muted">${h.par}</td>`).join("")}<td class="muted">${holes.reduce((s, h) => s + h.par, 0)}</td></tr></thead>
+    <tbody>${rows.map(r => `<tr><td>${esc(r.p.name)}</td>${holes.map((h, i) => {
+      const s = r.p.scores[i]; if (!Number.isFinite(s)) return "<td class='muted'>·</td>";
+      const t = holeTotal(r.p, i); return `<td class="${parClass(t - h.par)}">${t}</td>`;
+    }).join("")}<td>${r.thru ? r.strokes : "–"}</td></tr>`).join("")}</tbody></table></div></section>` : ""}`;
+}
+function awardsBlock(G) {
+  const awards = G.meta.awards;
+  if (!awards.length) return "";
+  const voting = G.mode === "teams", myT = voting ? myTeamId(G.gid) : null, mine = myT && G.byId[myT];
+  const teams = G.teams.filter(t => t.players.length && t.id !== "");
+  const canAdd = !voting || G.meta.host === DEV;
+  return `<div class="lbl-row"><strong>Kåringer</strong><span>${voting ? (mine ? "Hvert lag har én stemme" : "Lagene stemmer") : "Vinnerlaget får bonus"}</span></div>
+  <section class="sheet">
+    <div class="stack" style="gap:0">${awards.map((a, i) => {
+      const { winner, counts } = awardResult(G, i);
+      const myVote = mine ? G.votes[myT]?.[i] : null;
+      const opts = teams.filter(t => !voting || t.id !== myT);
+      return `<div class="award">
+      <span class="aemo" aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</span>
+      <div class="ab"><div class="spread"><strong>${esc(a.title)}</strong><span class="chip">−${a.bonus}</span></div>
+        ${winner ? `<span class="small awin">🏆 ${esc(G.byId[winner].emoji)} ${esc(G.byId[winner].name)}</span>` : ""}
+        <div class="row" style="gap:6px">${opts.length ? opts.map(t => voting
+          ? `<button class="pen ${myVote === t.id ? "won" : ""}" data-vote="${i}" data-t="${esc(t.id)}" ${mine ? "" : "disabled"}>${esc(t.emoji)} ${esc(t.name)}${counts[t.id] ? ` <b class="vc">${counts[t.id]}</b>` : ""}</button>`
+          : `<button class="pen ${winner === t.id ? "won" : ""}" data-award="${i}" data-t="${esc(t.id)}">${winner === t.id ? "🏆 " : ""}${esc(t.name)}</button>`).join("")
+          : `<span class="small muted">${voting ? "Trenger minst ett lag til" : "Legg til lag først"}</span>`}</div></div></div>`; }).join("")}</div>
+    ${canAdd ? `<form class="row" id="addaward" style="flex-wrap:nowrap"><input id="in-awardname" placeholder="Ny kåring, f.eks. Beste dans" aria-label="Ny kåring" maxlength="40"><button type="submit" class="soft">Legg til</button></form>` : ""}
+  </section>`;
+}
+function bindBoard(G) {
+  app.querySelectorAll("[data-award]").forEach(el => el.onclick = () => {
+    const awards = G.meta.awards.map(a => ({ ...a })), a = awards[+el.dataset.award];
+    a.winner = a.winner === el.dataset.t ? "" : el.dataset.t; if (a.winner) { confetti(); buzz(); }
+    put(G.gid, "", { ...G.meta, awards }); refresh();
+  });
+  app.querySelectorAll("[data-vote]").forEach(el => el.onclick = () => {
+    const myT = myTeamId(G.gid); if (!myT) return;
+    const v = { ...(G.votes[myT] || {}) }, i = el.dataset.vote;
+    if (v[i] === el.dataset.t) delete v[i]; else { v[i] = el.dataset.t; buzz(20); }
+    put(G.gid, "votes/" + myT, v); refresh();
+  });
+  const f = document.getElementById("addaward");
+  if (f) f.onsubmit = e => {
+    e.preventDefault(); const inp = document.getElementById("in-awardname"), title = inp.value.trim().slice(0, 40); if (!title) return;
+    inp.value = ""; put(G.gid, "", { ...G.meta, awards: [...G.meta.awards, { title, bonus: 1, winner: "" }] }); refresh();
+  };
+}
+
+/* ---------- route ---------- */
+function levelPath(G) {
+  const holes = G.holes, teams = G.mode === "teams";
+  const done = k => teams ? G.teams.length && G.teams.every(t => t.done || t.hole > k) : G.players.length && G.players.every(p => Number.isFinite(p.scores[k]));
+  const cur = teams ? Math.min(G.byId[myTeamId(G.gid)]?.hole ?? -1, holes.length - 1) : G.meta.current;
+  const at = k => teams ? G.teams.filter(t => !t.done && Math.min(t.hole, holes.length - 1) === k) : [];
+  return `<div class="pathwrap"><div class="path">${holes.map((h, k) => `<div class="lvl ${done(k) ? "done" : k === cur ? "now" : ""}">
+    <button class="node" data-lvl="${k}" aria-label="Hull ${k + 1}: ${esc(h.name)}">${k === cur && !done(k) ? `<span class="bubble" style="left:50%;transform:translate(-50%,-110%)">${teams ? "DERE" : "NÅ"}</span>` : ""}${k + 1}${done(k) ? `<span class="ck">✓</span>` : ""}
+      ${at(k).length ? `<span class="here">${at(k).slice(0, 4).map(t => `<i>${esc(t.emoji)}</i>`).join("")}</span>` : ""}</button>
+    <div class="cap"><strong>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span></div></div>`).join("")}<div class="flagend" aria-hidden="true"><span>⛳</span></div></div></div>`;
+}
+function drawTrail() { // a dotted trail through the level nodes, like a game map
+  const path = app.querySelector(".path"); if (!path) return;
+  path.querySelector("svg.trail")?.remove();
+  const box = { width: path.offsetWidth, height: path.offsetHeight };
+  const pts = [...path.querySelectorAll(".node")].map(n => [n.parentElement.offsetLeft + n.offsetLeft + n.offsetWidth / 2, n.parentElement.offsetTop + n.offsetTop + n.offsetHeight / 2]);
+  const fl = path.querySelector(".flagend span");
+  if (fl) pts.push([fl.parentElement.offsetLeft + fl.offsetLeft + fl.offsetWidth / 2, fl.parentElement.offsetTop + fl.offsetTop + fl.offsetHeight * .7]);
+  if (pts.length < 2) return;
+  let d = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let k = 1; k < pts.length; k++) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], my = (y0 + y1) / 2; d += ` C${x0} ${my} ${x1} ${my} ${x1} ${y1}`; }
+  path.insertAdjacentHTML("afterbegin", `<svg class="trail" width="${box.width}" height="${box.height}" aria-hidden="true"><path d="${d}" fill="none" stroke="#22183b" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/></svg>`);
+}
+function tabRoute(G) {
+  const holes = G.holes;
+  return `<section class="hero"><h1>Banen <span class="hl sky">i kveld.</span></h1></section>
+  ${holes.length > 1 ? statRow(holes) : ""}
+  ${levelPath(G)}
+  <button class="soft" id="editroute">${view.editRoute ? "Ferdig med å endre" : "✏️ Endre ruta"}</button>
+  ${view.editRoute ? `${G.mode === "teams" ? `<p class="small muted">Endringer gjelder alle lagene. Ikke flytt hull dere andre allerede har spilt.</p>` : ""}${holeEditor(holes, "r", G.mode === "ref" ? G.meta.current : -1)}
+  ${G.mode === "ref" ? `<section class="sheet"><label class="field small">Hullet dere er på nå
+      <select id="in-cur">${holes.map((h, i) => `<option value="${i}" ${i === G.meta.current ? "selected" : ""}>${i + 1}. ${esc(h.name)}</option>`).join("")}</select></label>
+  </section>` : ""}` : ""}`;
+}
+function bindRoute(G) {
+  document.getElementById("editroute").onclick = () => { view.editRoute = !view.editRoute; buzz(); rerender(); };
+  app.querySelectorAll("[data-lvl]").forEach(b => b.onclick = () => {
+    const k = +b.dataset.lvl;
+    if (G.mode === "teams") { if (!myTeamId(G.gid)) return; view.thole = k; view.reviewing = true; view.tab = "team"; }
+    else { view.rhole = k; view.tab = "ref"; }
+    buzz(); rerender(); window.scrollTo(0, 0); animateIn();
+  });
+  requestAnimationFrame(drawTrail);
+  if (!view.editRoute) return;
+  bindHoleEditor(G.holes, "r", hs => { put(G.gid, "", { ...G.meta, holes: hs, current: Math.min(G.meta.current || 0, Math.max(0, hs.length - 1)) }); refresh(); });
+  document.getElementById("in-cur")?.addEventListener("change", e => { put(G.gid, "", { ...G.meta, current: +e.target.value }); refresh(); });
+}
+
+/* ---------- team list (team games) ---------- */
+function tabTeams(G) {
+  const me = G.byId[myTeamId(G.gid)], host = G.meta.host === DEV;
+  return `<section class="hero"><h1>Lagene <span class="hl coral">i kveld</span></h1><p class="muted">Kommer det flere? De blir med med koden, også midt i runden.</p></section>
+    ${ticket(G, { qrOpen: !!view.qr })}
+    ${me ? myTeamCard(G, me) : ""}
+    <div class="lbl-row"><strong>${G.teams.length} lag</strong><span>${G.players.length} spillere</span></div>
+    <div class="lteams">${G.teams.map(t => lobbyTeam(G, t, me, host).replace(/<span class="readytag">KLARE<\/span>|<span class="dots3"[^>]*>.*?<\/span>/, `<span class="chip">${t.done ? "🏁" : "Hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</span>`)).join("")}</div>
+    ${!me ? `<button class="soft" data-go="team">Bli med med et lag</button>` : ""}`;
+}
+function bindTeams(G) {
+  bindTicket(G); bindMyTeam(G, G.byId[myTeamId(G.gid)]); bindTeamRemove(G);
+  app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; rerender(); window.scrollTo(0, 0); animateIn(); });
+}
+
+/* ---------- players (referee games) ---------- */
+function tabPlayers(G) {
+  const teams = G.teams.filter(t => t.id !== "").map(t => t.name);
+  return `<section class="hero"><h1>Lag og <span class="hl coral">spillere</span></h1>
+    <p class="muted">Dommeren fører for alle. Samme lagnavn betyr samme lag.</p></section>
+  ${G.players.length ? `<div class="teams">${G.teams.map(t => `
+    <section class="teamcard" style="--nc:${tint(t.k)}">
+      <div class="teamhead"><span class="badge">${esc(t.emoji)}</span><strong>${esc(t.name)}</strong></div>
+      <div class="stack" style="gap:4px">${t.players.map(p => `<div class="spread"><strong>${esc(p.name)}</strong>
+        <button class="ghost" data-del="${esc(p.id)}" aria-label="Fjern ${esc(p.name)}">✕</button></div>`).join("")}</div>
+    </section>`).join("")}</div>` : `<section class="emptycard"><span class="big">🙋</span><div><h3>Ingen spillere ennå</h3><p class="small">Legg til alle som er med under.</p></div></section>`}
+  <div class="lbl-row"><strong>Legg til spiller</strong><span></span></div>
+  <section class="sheet">
+    <form class="stack" id="addp">
+      <div class="row" style="flex-wrap:nowrap"><input id="in-pname" placeholder="Navn" aria-label="Navn" required maxlength="30">
+        <input id="in-pteam" placeholder="Lagnavn" aria-label="Lagnavn" list="teamlist" style="max-width:46%" maxlength="24"></div>
+      <datalist id="teamlist">${teams.map(t => `<option value="${esc(t)}">`).join("")}</datalist>
+      <button class="soft" type="submit">Legg til spiller</button>
+    </form>
+  </section>
+  ${backend.live ? `<div class="lbl-row"><strong>Del tavla</strong><span>Alle kan følge med live</span></div>${ticket(G, { qrOpen: !!view.qr })}` : ""}`;
+}
+function bindPlayers(G) {
+  if (backend.live) bindTicket(G);
+  app.querySelectorAll("[data-del]").forEach(b => {
+    b.onclick = () => {
+      if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = "Fjern?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "✕"; } }, 3000); return; }
+      remove(G.gid, "players/" + b.dataset.del); refresh();
+    };
+  });
+  document.getElementById("addp").onsubmit = e => {
+    e.preventDefault();
+    const name = document.getElementById("in-pname").value.trim().slice(0, 30); if (!name) return;
+    if (put(G.gid, "players/" + uid(8), { name, team: document.getElementById("in-pteam").value.trim().slice(0, 24), scores: {}, pen: {}, ch: {}, joinedAt: Date.now() })) toast(name + " er med", "🙋");
+    document.getElementById("in-pname").value = ""; refresh(); document.getElementById("in-pname")?.focus();
+  };
+}
+
+/* ---------- boot ---------- */
+function startFromHash() {
+  const m = location.hash.match(/^#g-([a-z0-9]{4,12})$/i);
+  go(m ? { name: "game", gid: m[1].toLowerCase() } : { name: "home" });
+}
+addEventListener("hashchange", () => { const m = location.hash.match(/^#g-([a-z0-9]{4,12})$/i); if (m && m[1].toLowerCase() !== view.gid) startFromHash(); });
+document.body.insertAdjacentHTML("beforeend", `<div class="netpill" id="netpill" hidden>📶 Mistet nettet. Prøver igjen …</div>`);
+startFromHash();
+if (IN_CLAUDE) window.claude.use("db").then(async db => {
+  if (!db) return;
+  backend = dbBackend(db);
+  try { const user = await window.claude.use("user"); if (user && (await user.can("data.write")) === false) readOnly = true; } catch {}
+  if (draft && !draft.modeTouched) draft.mode = "teams";
+  go(view.name === "create" ? view : { ...view });
+}).catch(() => {});

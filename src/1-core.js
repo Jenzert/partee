@@ -1,0 +1,218 @@
+// Partee: pubgolf for gjengen. One file, three backends (claude.ai db, Firebase RTDB, this phone).
+// Set after first publish so share links and QR codes point at this page inside claude.ai.
+const ARTIFACT_URL = "https://claude.ai/artifact/AMnkSoa91Kq831acgToiST";
+const CFG = window.PARTEE_CONFIG || {};
+const IN_CLAUDE = !!window.claude?.use && !CFG.firebaseUrl;
+
+const PRICE_MODES = {
+  billig: { label: "Billig pils", hint: "Bare steder med rimelig pils" },
+  blandet: { label: "Blandet", hint: "Noen billige, noen finere" },
+  egal: { label: "Bryr oss ikke", hint: "Velg det som passer ruta" },
+};
+const DRINKS = [["Pils 0,5", 3], ["Cider", 3], ["Shot", 1], ["Vin, glass", 2], ["Drink", 2], ["Husets IPA", 3], ["Pils 0,4", 2], ["Bitter", 3]];
+const CHALLENGES = {
+  bar: [
+    "Bestill drikken på et annet språk enn norsk.",
+    "Hele laget skåler med en skål som rimer.",
+    "Gjett prisen før dere bestiller. Nærmest vinner.",
+    "Drikk med motsatt hånd hele hullet.",
+    "Bygg et tårn av minst fem ølbrikker.",
+    "Ingen får si «øl» før neste hull. Den som glipper, tar straff.",
+    "Få bartenderen til å anbefale en sang. Syng refrenget.",
+    "Hold en seierstale på 20 sekunder før første slurk.",
+    "Finn noen på baren med samme stjernetegn som deg.",
+    "Ta lagbilde der alle gjør samme grimase.",
+    "Snakk bare i spørsmål til du har drukket opp.",
+    "Lær bort et kortspilltriks eller en gåte til et annet lag.",
+    "Få et annet bord til å skåle med dere.",
+    "Alle bytter jakke med noen på laget til neste hull.",
+  ],
+  vei: [
+    "Gå til neste bar i gåsegang.",
+    "Ingen får snakke på veien til neste bar.",
+    "Ta et lagbilde med en statue, skulptur eller kunst på veien.",
+    "Finn noe med logoen til et fotballag før dere er fremme.",
+    "Syng en Kygo-låt hele veien.",
+    "Gjett antall skritt til neste bar. Nærmest vinner.",
+    "Hils høflig på en hund (spør eieren først).",
+    "Gå baklengs ti skritt ved hvert lyskryss.",
+    "Finn en ting som starter på hver bokstav i lagnavnet.",
+    "High-five en fremmed på veien.",
+  ],
+};
+const DEFAULT_AWARDS = [
+  { title: "Beste lagnavn", bonus: 2 },
+  { title: "Beste lagbilde", bonus: 2 },
+  { title: "Beste antrekk", bonus: 1 },
+  { title: "Beste skål", bonus: 1 },
+];
+const AWARD_EMO = { "Beste lagnavn": "🏷️", "Beste lagbilde": "📸", "Beste antrekk": "👕", "Beste skål": "🥂" };
+const PENALTIES = [
+  ["💦", "Søl"], ["🚽", "Do-tur"], ["🤐", "Regelbrudd"],
+  ["📱", "Mobilen fram"], ["🙊", "Sa «øl»"], ["🤷", "Annet"],
+];
+const TEAM_EMOJI = ["🦩", "🐸", "🦊", "🐙", "🦖", "🐝", "🦄", "🐧", "🦀", "🐯", "🦉", "🐳"];
+const TEAM_NAMES = ["Bogeybanden", "Tørste Tees", "Ølbirdiene", "Hole in Wine", "Par-ty People", "Slurk Norris", "Fairway til Baren", "Skumtoppene", "Pilsprinsene", "Glade Greener", "Kaptein Kork", "Putt & Pils", "Caddy Shots", "Bunkerbrødrene", "Tee-totalt", "Albatrøstene"];
+const teamEmoji = t => { if (!t) return "🙋"; let h = 0; for (const c of t) h = (h * 31 + c.codePointAt(0)) >>> 0; return TEAM_EMOJI[h % TEAM_EMOJI.length]; };
+const pick = (arr, avoid = []) => { const pool = arr.filter(x => !avoid.includes(x)); return (pool.length ? pool : arr)[Math.floor(Math.random() * (pool.length || arr.length))]; };
+// Every hole gets one challenge: alternating at the bar and on the way, the last hole always at the bar.
+function withChallenges(holes, reroll = -1) {
+  const used = [];
+  return holes.map((h, i) => {
+    const want = i === holes.length - 1 ? "bar" : (i % 2 ? "vei" : "bar");
+    let c = h.challenge;
+    if (i === reroll || !c || c.type !== want) c = { type: want, text: pick(CHALLENGES[want], [...used, c?.text]) };
+    used.push(c.text);
+    return { ...h, challenge: c };
+  });
+}
+
+/* ---------- helpers ---------- */
+const app = document.getElementById("app");
+const barEl = document.getElementById("bar");
+const tabsEl = document.getElementById("tabs");
+const ctaEl = document.getElementById("ctabar");
+const ICON = {
+  back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v5.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  flag: '<svg viewBox="0 0 30 34" aria-hidden="true"><ellipse cx="12" cy="30" rx="10" ry="3" fill="#22c06a"/><path d="M10 30V4" stroke="#22183b" stroke-width="2.6" stroke-linecap="round"/><path d="M10 4l15 5.5L10 15z" fill="#ff6a55"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+};
+function setBar({ title = "", sub = "", back = null, right = "", step = "" } = {}) {
+  const lead = back ? `<button class="iconbtn" id="barback" aria-label="Tilbake">${ICON.back}</button>` : `<span class="logo">${ICON.flag}</span>`;
+  const mid = title ? `<div class="bartitle"><strong>${esc(title)}</strong>${sub ? `<span>${esc(sub)}</span>` : ""}</div>` : `<div class="bartitle"><span class="brand">PARTEE</span></div>`;
+  barEl.innerHTML = lead + mid + `<div class="barright">${step ? `<div class="steps" aria-label="Steg ${step} av 3">${[1, 2, 3].map(k => `<i class="${k <= step ? "on" : ""}"></i>`).join("")}</div>` : right}</div>`;
+  if (back) document.getElementById("barback").onclick = back;
+}
+function setCta(html, above = false) { ctaEl.hidden = !html; ctaEl.innerHTML = html || ""; ctaEl.classList.toggle("above", !!html && above); }
+const MASCOT = `<svg class="mascot" viewBox="0 0 120 132" aria-hidden="true">
+  <ellipse cx="60" cy="125" rx="32" ry="5" fill="#22183b" opacity=".12"/>
+  <path d="M48 30V5" stroke="#22183b" stroke-width="3" stroke-linecap="round"/><path d="M48 5l21 7-21 7z" fill="#ff6a55"/>
+  <circle cx="58" cy="72" r="44" fill="#fff" stroke="#22183b" stroke-width="3"/>
+  <g fill="#f1ecf7"><circle cx="34" cy="52" r="4"/><circle cx="46" cy="40" r="3.5"/><circle cx="78" cy="44" r="4"/><circle cx="88" cy="60" r="3.5"/><circle cx="30" cy="70" r="3"/><circle cx="84" cy="96" r="3.5"/><circle cx="40" cy="98" r="3"/><circle cx="64" cy="106" r="3.5"/></g>
+  <ellipse cx="46" cy="70" rx="4.5" ry="6.5" fill="#22183b"/><ellipse cx="70" cy="70" rx="4.5" ry="6.5" fill="#22183b"/>
+  <circle cx="47.5" cy="67.5" r="1.6" fill="#fff"/><circle cx="71.5" cy="67.5" r="1.6" fill="#fff"/>
+  <circle cx="37" cy="84" r="5.5" fill="#ff6a55" opacity=".45"/><circle cx="80" cy="84" r="5.5" fill="#ff6a55" opacity=".45"/>
+  <path d="M49 85q9 10 18 0" fill="none" stroke="#22183b" stroke-width="3" stroke-linecap="round"/>
+  <g transform="rotate(14 100 92)"><path d="M92 78h17l-2 26h-13z" fill="#ffd54a" stroke="#22183b" stroke-width="2.6" stroke-linejoin="round"/><path d="M90 79c-2-6 4-9 7-6 2-5 9-5 11 0 4-2 7 2 4 6z" fill="#fff" stroke="#22183b" stroke-width="2.4" stroke-linejoin="round"/></g>
+  <path d="M94 96q-6 2-10-2" fill="none" stroke="#22183b" stroke-width="3" stroke-linecap="round"/>
+</svg>`;
+// Golf words for how a hole went, relative to par.
+function golfTerm(diff, strokes) {
+  if (strokes === 1) return ["Hole in one!", "Hele drikken i én slurk"];
+  return ({ "-3": ["Albatross!", "3 under par"], "-2": ["Eagle!", "2 under par"], "-1": ["Birdie!", "1 under par"], "0": ["Par!", "Helt etter boka"], "1": ["Bogey", "1 over par"], "2": ["Dobbel bogey", "2 over par"] })[String(diff)] || (diff < 0 ? ["Rått!", Math.abs(diff) + " under par"] : ["Au.", diff + " over par"]);
+}
+function showTerm(diff, strokes, who = "") {
+  document.querySelectorAll(".golfterm").forEach(e => e.remove());
+  const [t, sub] = golfTerm(diff, strokes), el = document.createElement("div");
+  el.className = "golfterm"; el.innerHTML = `${esc(t)}<small>${esc(who ? who + " · " + sub : sub)}</small>`;
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1400);
+  if (diff < 0) confetti();
+}
+function confetti(n = 90) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.getElementById("confetti"), ctx = c.getContext("2d"); c.hidden = false;
+  const W = c.width = innerWidth, H = c.height = innerHeight, cols = ["#ffc53d", "#ff6a55", "#4ec5ff", "#22c06a", "#ff86c8", "#8f6bff", "#c5f25c"];
+  const ps = Array.from({ length: n }, () => ({ x: W / 2 + (Math.random() - .5) * 80, y: H * .42, vx: (Math.random() - .5) * 11, vy: -Math.random() * 12 - 4, r: Math.random() * 6 + 4, a: Math.random() * 6, va: (Math.random() - .5) * .3, c: cols[Math.floor(Math.random() * cols.length)] }));
+  let f = 0;
+  (function tick() {
+    ctx.clearRect(0, 0, W, H);
+    ps.forEach(p => { p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); ctx.restore(); });
+    if (++f < 110) requestAnimationFrame(tick); else { ctx.clearRect(0, 0, W, H); c.hidden = true; }
+  })();
+}
+const buzz = (ms = 8) => { try { navigator.vibrate?.(ms); } catch {} };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ALPHA = "abcdefghjkmnpqrstuvwxyz23456789";
+const uid = (n = 6) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ALPHA[b % 31]).join("");
+const CODE_ALPHA = "abcdefghjkmnpqrstuvwxyz"; // letters only: easy to read out loud in a noisy bar
+const gameCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), b => CODE_ALPHA[b % CODE_ALPHA.length]).join("");
+const sortKey = () => Date.now().toString(36).padStart(9, "0") + uid(3);
+const ls = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { v === null || v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const DEV = ls.get("pubgolf.dev", null) || (() => { const d = uid(8); ls.set("pubgolf.dev", d); return d; })();
+let toastTimer;
+function toast(msg, emo = "") {
+  const t = document.getElementById("toast");
+  t.innerHTML = (emo ? `<span class="temo">${esc(emo)}</span>` : "") + `<span>${esc(msg)}</span>`; t.hidden = false;
+  t.classList.remove("in"); void t.offsetWidth; t.classList.add("in");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 2800);
+}
+function km(a, b) {
+  const R = 6371, r = x => x * Math.PI / 180;
+  const dLat = r(b.lat - a.lat), dLon = r(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const TILTS = [-1.1, .8, -.5, 1.2, -.9, .4, 1, -.7];
+const NOTE_COLORS = ["lime", "sky", "coral", "sun", "pink", "mint"];
+const tint = k => `var(--t-${NOTE_COLORS[((k % 6) + 6) % 6]})`;
+const pinStyle = i => `--tilt:${(TILTS[i % TILTS.length] * .6).toFixed(2)}deg;--nc:${tint(i)}`;
+const stamped = new Set(); // animate a check only the first time this view shows it
+function checkMark(key) {
+  const fresh = !stamped.has(key); stamped.add(key);
+  return `<span class="check ${fresh ? "fresh" : ""}" role="img" aria-label="Ferdig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13.5c2 1 4 3.4 5.6 5.6C12.5 13 16 8.2 20.5 4.5" stroke="currentColor" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+}
+const hasPos = h => Number.isFinite(h?.lat) && Number.isFinite(h?.lon);
+const walkMin = d => Math.max(1, Math.round(d * 1.3 / 5 * 60)); // 5 km/h, 30 % omvei
+const fmtKm = d => d < 1 ? Math.round(d * 1000 / 10) * 10 + " m" : d.toFixed(1).replace(".", ",") + " km";
+const fmtPar = n => n === 0 ? "E" : (n > 0 ? "+" + n : "−" + Math.abs(n));
+const fmtAvg = v => Math.abs(v) < .05 ? "E" : (v > 0 ? "+" : "−") + (Math.abs(v) % 1 < .05 ? Math.abs(v).toFixed(0) : Math.abs(v).toFixed(1).replace(".", ","));
+const parClass = n => n < -0.04 ? "under" : n > 0.04 ? "over" : "";
+const ago = t => { const s = (Date.now() - t) / 1000; return s < 45 ? "nå" : s < 3600 ? Math.round(s / 60) + " min" : Math.round(s / 3600) + " t"; };
+const mapsSearch = h => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(hasPos(h) ? `${h.lat},${h.lon}` : `${h.name} ${h.address || ""}`);
+const placeQ = h => hasPos(h) ? `${h.lat},${h.lon}` : `${h.name} ${h.address || ""}`;
+function mapsRoute(holes) {
+  if (holes.length < 2) return holes[0] ? mapsSearch(holes[0]) : "#";
+  const hs = holes.slice(0, 10); // Google tar maks 8–9 mellomstopp i lenker
+  const u = new URL("https://www.google.com/maps/dir/");
+  u.searchParams.set("api", "1"); u.searchParams.set("travelmode", "walking");
+  u.searchParams.set("origin", placeQ(hs[0])); u.searchParams.set("destination", placeQ(hs[hs.length - 1]));
+  if (hs.length > 2) u.searchParams.set("waypoints", hs.slice(1, -1).map(placeQ).join("|"));
+  return u.toString();
+}
+// Order stops into a short walking path: nearest neighbour from an endpoint, then 2-opt.
+function orderRoute(stops) {
+  const pts = stops.filter(hasPos), rest = stops.filter(s => !hasPos(s));
+  if (pts.length < 3) return [...pts, ...rest];
+  const c = { lat: pts.reduce((s, p) => s + p.lat, 0) / pts.length, lon: pts.reduce((s, p) => s + p.lon, 0) / pts.length };
+  let start = pts.reduce((a, p) => km(p, c) > km(a, c) ? p : a, pts[0]);
+  const left = pts.filter(p => p !== start), path = [start];
+  while (left.length) {
+    const last = path[path.length - 1];
+    let bi = 0; left.forEach((p, i) => { if (km(last, p) < km(last, left[bi])) bi = i; });
+    path.push(left.splice(bi, 1)[0]);
+  }
+  const len = p => p.slice(1).reduce((s, x, i) => s + km(p[i], x), 0);
+  let improved = true, guard = 0;
+  while (improved && guard++ < 50) {
+    improved = false;
+    for (let i = 1; i < path.length - 1; i++) for (let j = i + 1; j < path.length; j++) {
+      const np = [...path.slice(0, i), ...path.slice(i, j + 1).reverse(), ...path.slice(j + 1)];
+      if (len(np) + 1e-9 < len(path)) { path.splice(0, path.length, ...np); improved = true; }
+    }
+  }
+  return [...path, ...rest];
+}
+const routeKm = holes => holes.slice(1).reduce((s, h, i) => hasPos(h) && hasPos(holes[i]) ? s + km(holes[i], h) : s, 0);
+function withDrinks(holes, priceMode) {
+  return withChallenges(holes.map((h, i) => {
+    const [drink, par] = priceMode === "billig" ? ["Billigste pils", 3] : DRINKS[i % DRINKS.length];
+    return { ...h, drink: h.drink || drink, par: Number.isFinite(h.par) ? h.par : par };
+  }));
+}
+function shareLink(gid) {
+  if (IN_CLAUDE) return ARTIFACT_URL + "#g-" + gid;
+  return location.origin + location.pathname + "#g-" + gid;
+}
+function qrSvg(text, cell = 5) {
+  if (!window.qrcode) return "";
+  try { const q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag(cell, 0); } catch { return ""; }
+}
+async function shareGame(gid, name) {
+  const url = shareLink(gid);
+  if (navigator.share) { try { await navigator.share({ title: name || "Pubgolf", text: `Bli med på pubgolf! Kode: ${gid.toUpperCase()}`, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(url); toast("Lenken er kopiert", "🔗"); } catch { toast("Kode: " + gid.toUpperCase()); }
+}

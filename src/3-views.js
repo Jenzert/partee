@@ -1,0 +1,324 @@
+/* ---------- state & routing ---------- */
+let view = { name: "home" }, unsubs = [], data = {};
+function clearSubs() { unsubs.forEach(u => { try { u(); } catch {} }); unsubs = []; }
+const MINE = "pubgolf.mine";
+function remember(gid, meta) {
+  const list = ls.get(MINE, []).filter(x => x.id !== gid);
+  list.unshift({ id: gid, name: meta.name, area: meta.area || "", n: (meta.holes || []).length, createdAt: meta.createdAt || Date.now(), mode: meta.mode || "ref" });
+  ls.set(MINE, list.slice(0, 15));
+}
+function go(v) {
+  clearSubs(); closeSheet(); view = v; data = {}; setCta("");
+  if (v.name === "game") {
+    try { history.replaceState(null, "", "#g-" + v.gid); } catch {}
+    data.since = Date.now();
+    unsubs.push(backend.watch(v.gid, raw => { data.raw = raw; data.loaded = true; onGameData(); }));
+  } else {
+    try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+    if (v.name === "home" && backend.recent) unsubs.push(backend.recent(gs => { data.recent = gs; rerender(); }));
+  }
+  rerender(); window.scrollTo(0, 0); animateIn();
+}
+function slideIn(dir) { app.classList.remove("enter", "slr", "sll"); void app.offsetWidth; app.classList.add(dir > 0 ? "slr" : "sll"); }
+function animateIn() { app.classList.remove("enter", "slr", "sll"); void app.offsetWidth; app.classList.add("enter"); }
+function rerender() {
+  // Live snapshots re-render often; keep what someone is typing in free-text fields.
+  const active = document.activeElement?.id, kept = {};
+  const sel = active && document.activeElement.selectionStart;
+  app.querySelectorAll('input[id^="in-"]:not([data-f]):not([readonly])').forEach(el => kept[el.id] = el.type === "checkbox" ? el.checked : el.value);
+  ({ home: renderHome, create: renderCreate, game: renderGame })[view.name]();
+  Object.entries(kept).forEach(([id, v]) => { const el = document.getElementById(id); if (!el || el.type === "range") return; el.type === "checkbox" ? el.checked = v : el.value = v; });
+  if (active && document.getElementById(active) && active.startsWith("in-")) { const el = document.getElementById(active); el.focus(); try { if (sel != null) el.setSelectionRange(sel, sel); } catch {} }
+}
+const myTeamKey = gid => "pubgolf.team." + gid;
+const myTeamId = gid => ls.get(myTeamKey(gid), null);
+
+/* ---------- home ---------- */
+function renderHome() {
+  tabsEl.hidden = true; setBar({}); setCta(`<button class="primary full" id="new">Start en ny runde</button>`);
+  const mine = ls.get(MINE, []);
+  const ids = new Set(mine.map(g => g.id));
+  const games = [...mine, ...(data.recent || []).filter(g => !ids.has(g.id)).map(g => ({ id: g.id, name: g.name, area: g.area, n: (g.holes || []).length, createdAt: g.createdAt, mode: g.mode }))].slice(0, 8);
+  app.innerHTML = `
+  <section class="homehero">${MASCOT}
+    <h1>Pubgolf med gjengen.</h1>
+    <div class="how"><span>🍺 Én bar er ett hull</span><span>📱 Hvert lag fører på sin mobil</span><span>🏆 Færrest slurker vinner</span></div>
+  </section>
+  <form class="joinbox" id="join">
+    <div><span class="label">Har dere fått en kode?</span><strong>Bli med i en runde</strong></div>
+    <div class="joinrow"><input id="in-code" placeholder="KODE" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Spillkode"><button type="submit" class="primary" aria-label="Bli med">Bli med</button></div>
+  </form>
+  ${modeBanner()}
+  ${games.length ? `<div class="lbl-row"><strong>Rundene deres</strong><span>${games.length} stk</span></div>
+    <div class="stack">${games.map((g, k) => `
+      <button class="list-btn" data-open="${esc(g.id)}" style="--nc:${tint(k)}">
+        <span><strong>${esc(g.name)}</strong><span class="muted small">${[g.area, (g.n || 0) + " hull", g.mode === "teams" ? "lagmodus" : "dommermodus", g.createdAt ? new Date(g.createdAt).toLocaleDateString("nb-NO", { day: "numeric", month: "short" }) : ""].filter(Boolean).map(esc).join(" · ")}</span></span>
+        <span class="chip num codechip">${esc(g.id.toUpperCase())}</span>
+      </button>`).join("")}</div>` : ""}
+  <details class="sheet"><summary>Slik spiller dere</summary>
+    <ol class="rules emo">
+      <li>Hver bar er et hull med en drikke og et par: hvor mange slurker drikken skal ta.</li>
+      <li>Hvert lag fører sine egne slurker på sin mobil. Eller én dommer fører for alle.</li>
+      <li>+1 i straff for søl, do-tur eller å bryte en regel dere fant på.</li>
+      <li>Hvert hull har en utfordring. Klarer du den, får du −1.</li>
+      <li>Lagene stemmer på beste lagnavn, lagbilde og mer. Vinneren får bonus.</li>
+      <li>Laget med lavest snitt mot par etter siste hull vinner.</li>
+    </ol>
+  </details>`;
+  document.getElementById("new").onclick = () => go({ name: "create" });
+  document.getElementById("join").onsubmit = e => {
+    e.preventDefault();
+    const c = document.getElementById("in-code").value.trim().toLowerCase().replace(/^.*#g-/, "").replace(/[^a-z0-9]/g, "");
+    if (c.length < 4) { toast("Koden har fem bokstaver", "🤔"); return; }
+    go({ name: "game", gid: c });
+  };
+  app.querySelectorAll("[data-open]").forEach(b => b.onclick = () => go({ name: "game", gid: b.dataset.open }));
+}
+function modeBanner() {
+  if (backend.live) return readOnly ? `<p class="banner">🔒 Du kan se tavla, men ikke føre slurker. Be den som delte lenken om å invitere deg som redigerer.</p>` : "";
+  return `<p class="banner">📱 Denne siden er ikke koblet til nett-synk ennå, så én mobil fører for alle (dommermodus).</p>`;
+}
+
+/* ---------- create ---------- */
+let draft = null;
+const PRICE_CARDS = { billig: ["🍺", "Billig pils", "lommebokvennlig"], blandet: ["🍹", "Blandet", "litt av alt"], egal: ["🥂", "Egal", "uansett pris"] };
+const statRow = holes => {
+  const d = routeKm(holes), par = holes.reduce((s, h) => s + (+h.par || 0), 0);
+  const known = holes.filter(hasPos).length >= 2;
+  return `<div class="statrow"><div class="stat"><b>${holes.length}</b><span>barer</span></div>${known
+    ? `<div class="stat"><b>${fmtKm(d)}</b><span>gåtur</span></div><div class="stat"><b>${walkMin(d)}</b><span>min å gå</span></div>`
+    : `<div class="stat"><b>${par}</b><span>par totalt</span></div><div class="stat"><b>${holes.filter(h => h.challenge).length}</b><span>utfordringer</span></div>`}</div>
+  <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute(holes))}">🗺️ Åpne ruta i Google Maps</a>`;
+};
+function renderCreate() {
+  tabsEl.hidden = true;
+  draft ||= { step: 1, name: "", area: "", count: 9, price: "blandet", holes: [], busy: false, note: "", players: [], mode: backend.live ? "teams" : "ref" };
+  const d = draft, $ = id => document.getElementById(id);
+  if (!backend.live) d.mode = "ref";
+  setBar({ back: () => { if (d.step > 1 && !d.busy) { d.step--; rerender(); animateIn(); } else { draft = d.busy ? draft : null; go({ name: "home" }); } }, title: ["Ny runde", "Ruta", "Hvordan spiller dere?"][d.step - 1], step: d.step });
+
+  if (d.step === 1) {
+    setCta(`<button class="primary full" id="suggest" ${d.busy ? "disabled" : ""}>${d.busy ? `Finner barer … <span class="spinner"></span>` : "Finn ruta mi"}</button>`);
+    app.innerHTML = `
+    <section class="hero"><h1>Hvor skal dere <span class="hl">spille?</span></h1></section>
+    <label class="inputcard">${ICON.pin}<input id="in-area" value="${esc(d.area)}" placeholder="Grünerløkka, Oslo" aria-label="Område" enterkeyhint="search"></label>
+    <div class="lbl-row"><strong>Antall hull</strong><span>3 til 18</span></div>
+    <section class="sheet counter">
+      <button id="cminus" aria-label="Færre hull" ${d.count <= 3 ? "disabled" : ""}>−</button>
+      <div class="mid"><div class="big num ${d.bump ? "pop" : ""}" id="countv">${d.count}</div><div class="label">hull</div></div>
+      <button id="cplus" aria-label="Flere hull" ${d.count >= 18 ? "disabled" : ""}>+</button>
+      <div class="dash" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i class="${i < d.count ? "on" : ""}"></i>`).join("")}</div>
+    </section>
+    <div class="lbl-row"><strong>Hvor dyrt?</strong><span></span></div>
+    <div class="prices">${Object.entries(PRICE_CARDS).map(([k, [e, t, sub]]) => `<button class="price" data-price="${k}" aria-pressed="${d.price === k}"><span class="emo">${e}</span><strong>${t}</strong><small>${sub}</small></button>`).join("")}</div>
+    ${d.busy ? `<section class="emptycard busycard">${MASCOT}<div><h3>Leter etter barer …</h3><p class="small busyline" id="busytxt">Teller barkrakker …</p></div></section>` : ""}
+    ${d.note ? `<p class="small muted">${esc(d.note)}</p>` : ""}
+    <button class="ghost" id="manual" style="align-self:center">Jeg vil legge inn barene selv</button>`;
+    $("in-area").oninput = e => d.area = e.target.value;
+    $("in-area").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); suggest(); } };
+    d.bump = false;
+    $("cminus").onclick = () => { d.count = Math.max(3, d.count - 1); d.bump = true; buzz(); rerender(); };
+    $("cplus").onclick = () => { d.count = Math.min(18, d.count + 1); d.bump = true; buzz(); rerender(); };
+    app.querySelectorAll("[data-price]").forEach(b => b.onclick = () => { d.price = b.dataset.price; buzz(); rerender(); });
+    $("suggest").onclick = suggest;
+    $("manual").onclick = () => { d.step = 2; rerender(); animateIn(); };
+    return;
+  }
+
+  if (d.step === 2) {
+    setCta(`<button class="primary full" id="tonext" ${d.holes.length ? "" : "disabled"}>${d.holes.length ? "Ser bra ut" : "Legg til minst én bar"}</button>`);
+    app.innerHTML = `
+    <section class="hero"><h1>Ruta <span class="hl lime">deres.</span></h1><p class="muted">Bytt drikke, flytt eller fjern barer.</p></section>
+    ${d.holes.length > 1 ? statRow(d.holes) : ""}
+    ${d.note ? `<p class="small muted">${esc(d.note)}</p>` : ""}
+    ${d.holes.length ? holeEditor(d.holes, "d") : `<section class="emptycard"><span class="big" aria-hidden="true">🍻</span><div><h3>Ingen barer ennå</h3><p class="small">Skriv inn den første baren under.</p></div></section>`}
+    <form class="inputcard" id="addhole">${ICON.pin}<input id="in-newhole" placeholder="Legg til en bar" aria-label="Navn på bar" enterkeyhint="done"><button type="submit" class="ghost">LEGG TIL</button></form>
+    ${d.holes.length > 2 ? `<button class="ghost" id="reorder" style="align-self:center">Sorter for kortest gåtur</button>` : ""}`;
+    $("addhole").onsubmit = e => {
+      e.preventDefault(); const n = $("in-newhole").value.trim(); if (!n) return;
+      const [drink, par] = d.price === "billig" ? ["Billigste pils", 3] : DRINKS[d.holes.length % DRINKS.length];
+      d.holes = withChallenges([...d.holes, { name: n.slice(0, 80), address: d.area, drink, par }]);
+      $("in-newhole").value = ""; rerender(); $("in-newhole")?.focus();
+    };
+    $("reorder") && ($("reorder").onclick = () => { d.holes = withChallenges(orderRoute(d.holes)); rerender(); });
+    bindHoleEditor(d.holes, "d", hs => { d.holes = hs; rerender(); });
+    $("tonext").onclick = () => { d.step = 3; rerender(); window.scrollTo(0, 0); animateIn(); };
+    return;
+  }
+
+  const teams = [...new Set(d.players.map(p => p.team).filter(Boolean))];
+  const ref = d.mode === "ref";
+  setCta(`<button class="primary full" id="start">${ref ? "Start runden" : "Åpne lobbyen"}</button>`);
+  app.innerHTML = `
+  <section class="hero"><h1>Hvem <span class="hl coral">fører?</span></h1></section>
+  <div class="modes">
+    <button class="modecard" data-mode="teams" aria-pressed="${!ref}" ${backend.live ? "" : "disabled"}>
+      <span class="memo">📱</span><span class="mtxt"><strong>Hvert lag på sin mobil</strong><small>${backend.live ? "Lagene blir med via kode og fører selv. Alle ser tavla live." : "Trenger nett-synk. Se veiledningen for å skru den på."}</small></span>
+      ${backend.live ? `<span class="rec">Anbefalt</span>` : ""}
+    </button>
+    <button class="modecard" data-mode="ref" aria-pressed="${ref}">
+      <span class="memo">🧑‍⚖️</span><span class="mtxt"><strong>Én dommer fører alt</strong><small>Én mobil holder styr på alle. Ingen andre trenger appen.</small></span>
+    </button>
+  </div>
+  <div class="lbl-row"><strong>Navn på kvelden</strong><span>Valgfritt</span></div>
+  <label class="inputcard"><input id="in-name" value="${esc(d.name)}" placeholder="Fredagsgolf på Løkka" aria-label="Navn på kvelden"></label>
+  ${ref ? `
+  <div class="lbl-row"><strong>Spillere og lag</strong><span>${d.players.length ? d.players.length + " med" : "Kan legges til senere"}</span></div>
+  ${d.players.length ? `<div class="teams">${teams.concat(d.players.some(p => !p.team) ? [""] : []).map((t, k) => `
+    <section class="teamcard" style="--nc:${tint(k)}">
+      <div class="teamhead"><span class="badge">${teamEmoji(t)}</span><strong>${t ? esc(t) : "Uten lag"}</strong><span class="muted small">${d.players.filter(p => p.team === t).length}</span></div>
+      <div class="row" style="gap:6px">${d.players.map((p, i) => p.team === t ? `<button class="pen" data-rmp="${i}" aria-label="Fjern ${esc(p.name)}">${esc(p.name)} <span aria-hidden="true">✕</span></button>` : "").join("")}</div></section>`).join("")}</div>` : ""}
+  <form class="sheet" id="addp" style="gap:10px">
+    <input id="in-pname" placeholder="Navn" aria-label="Navn" enterkeyhint="done">
+    <div class="row" style="flex-wrap:nowrap;gap:8px"><input id="in-pteam" placeholder="Lagnavn" aria-label="Lagnavn" list="teamlist" value="${esc(d.teamDraft ?? teams[teams.length - 1] ?? "")}">
+      <button type="button" class="soft" id="dice" aria-label="Foreslå lagnavn" style="flex:0 0 52px;padding:0;font-size:1.4rem">🎲</button></div>
+    <datalist id="teamlist">${teams.map(t => `<option value="${esc(t)}">`).join("")}</datalist>
+    ${teams.length ? `<div class="row" style="gap:6px"><span class="small muted">Velg lag:</span>${teams.map(t => `<button type="button" class="pen" data-team="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : ""}
+    <button type="submit" class="soft">Legg til spiller</button>
+  </form>` : `
+  <section class="sheet howlobby">
+    <div class="hstep"><b>1</b><span>Du får en kode og en QR-kode å vise fram.</span></div>
+    <div class="hstep"><b>2</b><span>Hvert lag blir med på sin mobil, velger navn og maskot.</span></div>
+    <div class="hstep"><b>3</b><span>Du trykker start. Lagene fører selv, tavla er live.</span></div>
+  </section>`}`;
+  $("in-name").oninput = e => d.name = e.target.value;
+  app.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { if (b.disabled) return; d.mode = b.dataset.mode; d.modeTouched = true; buzz(); rerender(); });
+  if (ref) {
+    $("in-pteam").oninput = e => d.teamDraft = e.target.value;
+    $("dice").onclick = () => { const used = new Set(teams); d.teamDraft = pick(TEAM_NAMES.filter(t => !used.has(t))); $("in-pteam").value = d.teamDraft; buzz(); };
+    app.querySelectorAll("[data-team]").forEach(b => b.onclick = () => { d.teamDraft = b.dataset.team; $("in-pteam").value = d.teamDraft; });
+    $("addp").onsubmit = e => {
+      e.preventDefault(); const name = $("in-pname").value.trim().slice(0, 30); if (!name) return;
+      d.players = [...d.players, { name, team: $("in-pteam").value.trim().slice(0, 24) }];
+      $("in-pname").value = ""; rerender(); $("in-pname")?.focus();
+    };
+    app.querySelectorAll("[data-rmp]").forEach(b => b.onclick = () => { d.players = d.players.filter((_, i) => i !== +b.dataset.rmp); rerender(); });
+  }
+  $("start").onclick = () => {
+    if (readOnly) return toast("Du har bare lesetilgang.", "🔒");
+    if (!d.holes.length) { d.step = 2; return rerender(); }
+    const gid = gameCode();
+    const meta = { name: d.name.trim() || "Pubgolf " + new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long" }), area: d.area.trim(), price: d.price, holes: withChallenges(d.holes), current: 0, createdAt: Date.now(), awards: DEFAULT_AWARDS.map(a => ({ ...a, winner: "" })), mode: d.mode, status: d.mode === "teams" ? "lobby" : "live", host: DEV };
+    put(gid, "", meta); remember(gid, meta);
+    if (ref) d.players.forEach((p, k) => put(gid, "players/" + uid(8), { name: p.name, team: p.team, scores: {}, pen: {}, ch: {}, joinedAt: Date.now() + k }));
+    draft = null; go({ name: "game", gid, tab: ref ? (d.players.length ? "ref" : "players") : undefined });
+  };
+}
+
+async function suggest() {
+  const d = draft;
+  if (!d.area.trim()) { toast("Skriv inn et område eller en startpub først.", "📍"); document.getElementById("in-area").focus(); return; }
+  const sample = IN_CLAUDE ? await window.claude.use("sample").catch(() => null) : null;
+  d.busy = true; d.note = ""; rerender();
+  const lines = ["Teller barkrakker …", "Sjekker pilsprisen …", "Måler gåavstand …", "Finner beste skummet …", "Spør bartenderen …"];
+  let li = 0; const ticker = setInterval(() => { const el = document.getElementById("busytxt"); if (el) el.textContent = lines[++li % lines.length]; }, 1400);
+  try {
+    const res = sample ? await claudeSuggest(sample, d) : await osmSuggest(d);
+    if (!res.pubs.length) d.note = res.empty || "Fant ingen barer der. Prøv et mer kjent område eller legg til selv.";
+    else { d.holes = withDrinks(orderRoute(res.pubs), d.price); d.step = 2; window.scrollTo(0, 0); d.note = res.note; }
+  } catch (e) {
+    d.note = e?.code === "rate_limited" ? "For mange forespørsler nå. Vent litt og prøv igjen." : e?.code === "not_granted" ? "Forslag er slått av for denne siden. Legg til barer selv." : e?.code === "noplace" ? "Fant ikke det stedet. Prøv f.eks. «Grünerløkka, Oslo»." : "Fikk ikke hentet barer akkurat nå. Prøv igjen, eller legg dem inn selv.";
+  }
+  clearInterval(ticker); d.busy = false; rerender(); if (d.step === 2) animateIn();
+}
+async function claudeSuggest(sample, d) {
+  const priceRule = {
+    billig: "Every place MUST be known for cheap beer: a 0.5 l pilsner at the low end of local prices (in Norway roughly under 90 NOK). Prefer brune puber, student bars and budget pubs.",
+    blandet: "Mix price levels: about half should be cheap-pint pubs, the rest nicer bars, cocktail bars or craft beer places.",
+    egal: "Price does not matter; choose the places that make the best, most walkable route.",
+  }[d.price];
+  const prompt = `You plan pub golf routes. List exactly ${d.count} real pubs or bars in or right next to "${d.area}".
+Rules:
+- Only places you are confident exist and are open in the evening. Never invent a place. If you know fewer, return fewer.
+- Keep them walkable: all within roughly 1.5 km of each other, ideally on a natural walking loop or line.
+- ${priceRule}
+- lat/lon: your best coordinates for the venue (5 decimals).
+- pils: your rough estimate of the price of a 0.5 l pilsner in local currency as a number, or null if unknown.
+- drink: what the players should order at THIS venue, in Norwegian bokmål, max 4 words. Pick what makes sense there: its cheapest beer if it is known for cheap pints, its signature drink, house shot, cider or craft beer if that is what the place is known for. No alcohol-free drinks. ${d.price === "billig" ? "With the cheap-beer rule, this is the cheapest beer at the venue." : "Vary the drinks across the route."}
+- why: max 8 words in Norwegian bokmål on why that drink here (e.g. "Billigste pilsen på Løkka").
+- par: sips needed for that drink: 0.5 l beer or cider 3, 0.4 l beer 2, glass of wine or cocktail 2, shot 1.
+- note: max 8 words in Norwegian bokmål about the place.
+Return only JSON: {"pubs":[{"name":"","address":"","lat":0,"lon":0,"pils":null,"drink":"","why":"","par":3,"note":""}],"comment":"one short Norwegian sentence about the route"}`;
+  const res = await sample.json(prompt, { modelTier: "default" });
+  const num = v => v !== null && v !== "" && Number.isFinite(+v) ? +v : undefined;
+  const pubs = (res?.pubs || []).filter(p => p && p.name).map(p => ({
+    name: String(p.name).slice(0, 80), address: String(p.address || "").slice(0, 120),
+    lat: num(p.lat), lon: num(p.lon), pils: num(p.pils) && Math.round(+p.pils), note: String(p.note || "").slice(0, 80),
+    drink: String(p.drink || "").slice(0, 40), why: String(p.why || "").slice(0, 80),
+    par: num(p.par) && Math.min(6, Math.max(1, Math.round(+p.par))),
+  }));
+  return { pubs, note: (res?.comment ? res.comment + " " : "") + "Forslagene kommer fra Claude. Sjekk i kartet at stedene finnes og er åpne.", empty: "Fant ingen barer jeg er sikker på der. Prøv et mer kjent område eller legg til selv." };
+}
+// Outside claude.ai: real bars from OpenStreetMap, nearest first, drinks that fit the kind of place.
+async function osmSuggest(d) {
+  const g = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=nb&q=" + encodeURIComponent(d.area)).then(r => r.json());
+  if (!g?.[0]) { const e = new Error("noplace"); e.code = "noplace"; throw e; }
+  const c = { lat: +g[0].lat, lon: +g[0].lon };
+  const query = r => `[out:json][timeout:20];nwr["amenity"~"^(pub|bar|biergarten)$"]["name"](around:${r},${c.lat},${c.lon});out center tags 120;`;
+  let els = [];
+  for (const r of [900, 1800]) {
+    const res = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: "data=" + encodeURIComponent(query(r)), headers: { "Content-Type": "application/x-www-form-urlencoded" } }).then(x => x.json());
+    els = res?.elements || [];
+    if (els.length >= d.count) break;
+  }
+  const seen = new Set();
+  const all = els.map(e => ({ t: e.tags || {}, lat: e.lat ?? e.center?.lat, lon: e.lon ?? e.center?.lon }))
+    .filter(e => e.t.name && Number.isFinite(e.lat) && !seen.has(e.t.name.toLowerCase()) && seen.add(e.t.name.toLowerCase()))
+    .map(e => ({ ...e, dist: km(c, e) * (d.price === "billig" && e.t.amenity === "bar" ? 1.7 : d.price === "egal" && e.t.amenity === "bar" ? .9 : 1) }))
+    .sort((a, b) => a.dist - b.dist).slice(0, d.count);
+  let bi = 0;
+  const pubs = all.map(e => {
+    const kind = e.t.amenity === "bar" ? "bar" : "pub";
+    let drink, par, why;
+    if (d.price === "billig") [drink, par, why] = ["Billigste pils", 3, "Spør etter husets billigste"];
+    else if (kind === "pub") [drink, par, why] = e.t.microbrewery === "yes" || e.t.craft_beer === "yes" ? ["Husets IPA", 3, "Stedet brygger selv"] : ["Pils 0,5", 3, "Klassisk pubstopp"];
+    else [drink, par, why] = [["Husets drink", 2, "Barer er best på drinker"], ["Shot", 1, "En rask en på baren"], ["Vin, glass", 2, "Litt finere stopp"]][bi++ % 3];
+    return { name: String(e.t.name).slice(0, 80), address: [e.t["addr:street"], e.t["addr:housenumber"]].filter(Boolean).join(" ").slice(0, 120), lat: +e.lat.toFixed(5), lon: +e.lon.toFixed(5), drink, par, why, note: { pub: "Pub", bar: "Bar", biergarten: "Ølhage" }[e.t.amenity] || "" };
+  });
+  return { pubs, note: "Barene er hentet fra OpenStreetMap. Drikken er et forslag, bytt fritt." };
+}
+
+/* ---------- hole list (shared by create + route tab) ---------- */
+const PINT = `<svg class="pint" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 4.5h8l-1 9.5h-6z" fill="#ffcf3a" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 5c-.6-2 1.4-3 2.6-2.2C6.4 1.4 9 1.4 9.8 2.8c1.4-.7 3 .3 2.4 2.2z" fill="#fff" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
+const orderBlock = h => `<div class="order"><span class="label">${PINT}Drikk her</span><strong>${esc(h.drink)} · par ${h.par}</strong>${h.why ? `<span>${esc(h.why)}</span>` : ""}</div>`;
+const challengeBlock = (h, extra = "") => h.challenge ? `<div class="challenge"><span class="label">Utfordring ${h.challenge.type === "vei" ? "på veien videre" : "på baren"}</span><span>${esc(h.challenge.text)}</span>${extra}</div>` : "";
+function holeEditor(holes, ns, current = -1) {
+  return `<div class="notes">${holes.map((h, i) => `
+    ${i > 0 && hasPos(h) && hasPos(holes[i - 1]) ? `<div class="walk">${fmtKm(km(holes[i - 1], h))} · ${walkMin(km(holes[i - 1], h))} min å gå</div>` : ""}
+    <div class="note hole ${i === current ? "current" : ""} ${i < current ? "done" : ""}" style="${pinStyle(i)}">
+      ${i < current ? checkMark(ns + view.gid + i) : ""}
+      <span class="no">${i + 1}</span>
+      <div class="body">
+        <span class="name">${esc(h.name)}</span>
+        ${h.pils || h.note ? `<div class="row small muted" style="gap:6px">
+          ${h.pils ? `<span class="chip">Pils ca. ${h.pils} kr</span>` : ""}${h.note ? `<span>${esc(h.note)}</span>` : ""}
+        </div>` : ""}
+        ${orderBlock(h)}
+        ${challengeBlock(h)}
+        ${view.editing?.has(ns + i) ? `<div class="edit">
+          <label class="field small">Drikke<input id="in-${ns}-drink-${i}" data-f="drink" data-i="${i}" value="${esc(h.drink)}"></label>
+          <label class="field small">Par<select id="in-${ns}-par-${i}" data-f="par" data-i="${i}">${[1, 2, 3, 4, 5, 6].map(n => `<option ${n === +h.par ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+          <button class="ghost wide" data-rm="${i}" style="color:var(--over)">Fjern denne baren</button>
+        </div>` : ""}
+        <div class="tools">
+          <button class="ghost" data-mv="-1" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="Flytt opp">↑</button>
+          <button class="ghost" data-mv="1" data-i="${i}" ${i === holes.length - 1 ? "disabled" : ""} aria-label="Flytt ned">↓</button>
+          <button class="ghost" data-edit="${ns + i}">${view.editing?.has(ns + i) ? "Ferdig" : "Endre"}</button>
+          <button class="ghost" data-reroll="${i}">Ny utfordring</button>
+          <a class="btn ghost" target="_blank" rel="noopener" href="${esc(mapsSearch(h))}">Kart ↗</a>
+        </div>
+      </div>
+    </div>`).join("")}</div>`;
+}
+function bindHoleEditor(holes, ns, commit) {
+  app.querySelectorAll(`[id^="in-${ns}-"]`).forEach(el => el.onchange = () => {
+    const hs = holes.map(h => ({ ...h })); const i = +el.dataset.i;
+    hs[i][el.dataset.f] = el.dataset.f === "par" ? +el.value : el.value.slice(0, 40); commit(hs);
+  });
+  app.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => {
+    const i = +b.dataset.i, j = i + +b.dataset.mv, hs = [...holes];[hs[i], hs[j]] = [hs[j], hs[i]]; commit(withChallenges(hs));
+  });
+  app.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => commit(withChallenges(holes.filter((_, i) => i !== +b.dataset.rm))));
+  app.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => { view.editing ||= new Set(); const k = b.dataset.edit; view.editing.has(k) ? view.editing.delete(k) : view.editing.add(k); rerender(); });
+  app.querySelectorAll("[data-reroll]").forEach(b => b.onclick = () => commit(withChallenges(holes, +b.dataset.reroll)));
+}

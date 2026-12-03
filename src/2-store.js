@@ -1,0 +1,208 @@
+/* ---------- storage ----------
+ A game is a small tree: { meta, teams:{}, players:{}, feed:{}, votes:{} }.
+ Docs are addressed relative to the game: "" is meta, "teams/abc" is one team.
+ Each backend implements watch(gid, cb), put(gid, rel, obj), remove(gid, rel). */
+const COLLS = ["teams", "players", "feed", "votes"];
+
+function dbBackend(db) { // claude.ai artifact database
+  const docPath = (gid, rel) => rel ? `games/${gid}/${rel}` : `games/${gid}`;
+  return {
+    live: true, kind: "db",
+    watch(gid, cb) {
+      const tree = { meta: undefined, teams: {}, players: {}, feed: {}, votes: {} };
+      const emit = () => { if (tree.meta !== undefined) cb(tree.meta ? { ...tree } : null); };
+      const subs = [db.doc("games/" + gid).onSnapshot(s => { tree.meta = s.exists ? s.data() : null; emit(); }, () => { tree.meta = null; emit(); })];
+      COLLS.forEach(c => subs.push(db.collection(`games/${gid}/${c}`).onSnapshot(q => {
+        tree[c] = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); emit();
+      }, () => {})));
+      return () => subs.forEach(u => { try { u(); } catch {} });
+    },
+    put: (gid, rel, obj) => db.doc(docPath(gid, rel)).set(obj),
+    remove: (gid, rel) => db.doc(docPath(gid, rel)).delete(),
+    recent(cb) { return db.collection("games").orderBy("createdAt", "desc").limit(12).onSnapshot(q => cb(q.docs.map(d => ({ id: d.id, ...d.data() }))), () => cb([])); },
+  };
+}
+
+function rtdbBackend(base) { // Firebase Realtime Database over REST + server-sent events, no SDK
+  base = base.replace(/\/+$/, "");
+  const url = (gid, rel) => `${base}/games/${gid}/${rel || "meta"}.json`;
+  const req = async (method, u, body) => {
+    const r = await fetch(u, { method, body: body === undefined ? undefined : JSON.stringify(body) });
+    if (!r.ok) { const e = new Error("http " + r.status); e.code = r.status === 401 || r.status === 403 ? "denied" : "http"; throw e; }
+  };
+  const applyAt = (root, path, val, merge) => {
+    const segs = path.split("/").filter(Boolean);
+    if (merge) { let t = root; Object.entries(val || {}).forEach(([k, v]) => { t = applyAt(t, path + "/" + k, v, false); }); return t; }
+    if (!segs.length) return val;
+    const out = root && typeof root === "object" ? { ...root } : {};
+    let cur = out;
+    segs.slice(0, -1).forEach(s => { cur[s] = cur[s] && typeof cur[s] === "object" ? { ...cur[s] } : {}; cur = cur[s]; });
+    if (val === null) delete cur[segs[segs.length - 1]]; else cur[segs[segs.length - 1]] = val;
+    return out;
+  };
+  return {
+    live: true, kind: "rtdb",
+    watch(gid, cb) {
+      let tree, closed = false, es;
+      const open = () => {
+        es = new EventSource(`${base}/games/${gid}.json`);
+        const on = merge => e => { try { const { path, data } = JSON.parse(e.data); tree = applyAt(tree, path, data, merge); net(true); cb(tree && tree.meta ? tree : null); } catch {} };
+        es.addEventListener("put", on(false));
+        es.addEventListener("patch", on(true));
+        es.addEventListener("cancel", () => { net(false); toast("Databasen nektet tilgang. Sjekk reglene i Firebase.", "🔒"); });
+        es.onerror = () => { net(false); if (es.readyState === 2 && !closed) setTimeout(() => !closed && open(), 3000); };
+        es.onopen = () => net(true);
+      };
+      open();
+      return () => { closed = true; es?.close(); };
+    },
+    put: (gid, rel, obj) => req("PUT", url(gid, rel), obj),
+    remove: (gid, rel) => req("DELETE", url(gid, rel)),
+  };
+}
+
+function localBackend() { // this phone only; other tabs on the same phone stay in sync
+  const KEY = "pubgolf.local.v2", subs = new Set();
+  const load = () => {
+    let s = ls.get(KEY, null);
+    if (!s) { // carry over games from the earlier one-phone version
+      s = { games: {} };
+      const old = ls.get("pubgolf.local.v1", null);
+      Object.entries(old?.games || {}).forEach(([gid, g]) => { if (g.game) s.games[gid] = { meta: g.game, players: g.players || {} }; });
+    }
+    return s;
+  };
+  const save = s => { ls.set(KEY, s); subs.forEach(f => f()); };
+  addEventListener("storage", e => { if (e.key === KEY) subs.forEach(f => f()); });
+  const split = rel => rel ? rel.split("/") : [];
+  return {
+    live: false, kind: "local",
+    watch(gid, cb) {
+      const f = () => { const g = load().games[gid]; cb(g?.meta ? JSON.parse(JSON.stringify(g)) : null); };
+      subs.add(f); queueMicrotask(f); return () => subs.delete(f);
+    },
+    async put(gid, rel, obj) {
+      const s = load(), g = s.games[gid] ||= {}, [c, id] = split(rel);
+      if (!c) g.meta = obj; else (g[c] ||= {})[id] = obj;
+      save(s);
+    },
+    async remove(gid, rel) {
+      const s = load(), g = s.games[gid], [c, id] = split(rel);
+      if (!g) return;
+      if (!c) delete s.games[gid]; else delete g[c]?.[id];
+      save(s);
+    },
+  };
+}
+
+let backend = CFG.firebaseUrl ? rtdbBackend(CFG.firebaseUrl) : localBackend();
+let online = true;
+function net(ok) {
+  if (ok === online) return; online = ok;
+  const el = document.getElementById("netpill"); if (el) el.hidden = ok;
+}
+
+// Writes: one at a time per doc, latest wins, shown at once through a pending overlay.
+const writers = {}, pending = {};
+let readOnly = false;
+function queueWrite(key, fn) {
+  const w = writers[key] ||= { busy: false, next: null };
+  w.next = fn;
+  if (!w.busy) (async () => {
+    w.busy = true;
+    while (w.next) { const f = w.next; w.next = null; try { await f(); } catch (e) { onWriteError(e); } }
+    w.busy = false; setTimeout(() => { if (!writers[key]?.busy) delete pending[key]; }, 400);
+  })();
+}
+function onWriteError(e) {
+  if (e?.code === "invalid_argument" || e?.code === "denied" || e?.code === "permission_denied") {
+    readOnly = true; toast(IN_CLAUDE ? "Du har bare lesetilgang. Be eieren invitere deg som redigerer." : "Databasen nektet å lagre.", "🔒"); rerender();
+  } else if (e?.code === "quota_exceeded") toast("Lagringen er full. Slett gamle spill for å lage nye.");
+  else { net(false); toast("Kunne ikke lagre. Sjekk nettet, så prøver vi igjen.", "📶"); }
+}
+const clean = o => JSON.parse(JSON.stringify(o)); // drops undefined, which Firebase and db both refuse
+function put(gid, rel, obj) {
+  if (readOnly) { toast("Du har bare lesetilgang.", "🔒"); return false; }
+  const k = gid + "|" + rel, v = clean(obj);
+  pending[k] = { v }; queueWrite(k, () => backend.put(gid, rel, v)); return true;
+}
+function remove(gid, rel) {
+  if (readOnly) { toast("Du har bare lesetilgang.", "🔒"); return false; }
+  const k = gid + "|" + rel;
+  pending[k] = { v: null }; queueWrite(k, () => backend.remove(gid, rel)); return true;
+}
+
+// Firebase turns {0:3,1:4} into arrays and drops empty objects; make every shape predictable.
+const asObj = v => Array.isArray(v) ? Object.fromEntries(v.map((x, i) => [i, x]).filter(([, x]) => x !== null && x !== undefined)) : (v && typeof v === "object" ? v : {});
+const asArr = v => Array.isArray(v) ? v.filter(x => x != null) : (v && typeof v === "object" ? Object.keys(v).sort((a, b) => a - b).map(k => v[k]) : []);
+
+// Build the model every view renders from: raw tree + pending writes, normalised.
+function model(gid, raw) {
+  if (!raw) return null;
+  const t = { meta: raw.meta, ...Object.fromEntries(COLLS.map(c => [c, { ...(raw[c] || {}) }])) };
+  Object.entries(pending).forEach(([k, { v }]) => {
+    const [g, rel] = k.split("|"); if (g !== gid) return;
+    if (!rel) { t.meta = v; return; }
+    const [c, id] = rel.split("/");
+    if (v === null) delete t[c][id]; else t[c][id] = v;
+  });
+  if (!t.meta) return null;
+  const meta = { ...t.meta, holes: asArr(t.meta.holes).map(h => ({ ...h, par: +h.par || 3 })), awards: asArr(t.meta.awards) };
+  const mode = meta.mode === "teams" ? "teams" : "ref";
+  const players = Object.entries(t.players).map(([id, p]) => ({ ...p, id, scores: asObj(p.scores), pen: asObj(p.pen), ch: asObj(p.ch) }))
+    .sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0) || a.name.localeCompare(b.name));
+  let teams;
+  if (mode === "teams") {
+    teams = Object.entries(t.teams).map(([id, x]) => ({ ...x, id, hole: +x.hole || 0, done: !!x.done, ready: !!x.ready })).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+    players.forEach(p => { p.tkey = p.tid; });
+  } else { // one-referee games: teams are just names typed on players
+    players.forEach(p => { p.tkey = p.team || ""; });
+    const names = [...new Set(players.map(p => p.tkey))].sort((a, b) => (a === "") - (b === ""));
+    teams = names.map(n => ({ id: n, name: n || "Uten lag", emoji: teamEmoji(n), hole: meta.current || 0 }));
+  }
+  teams.forEach((tm, k) => { tm.k = k; tm.emoji ||= teamEmoji(tm.name); tm.players = players.filter(p => p.tkey === tm.id); });
+  const byId = Object.fromEntries(teams.map(tm => [tm.id, tm]));
+  players.forEach(p => { p.teamObj = byId[p.tkey]; });
+  const feed = Object.entries(t.feed).map(([id, f]) => ({ ...f, id })).sort((a, b) => (b.at || 0) - (a.at || 0) || (a.id < b.id ? 1 : -1));
+  const votes = Object.fromEntries(Object.entries(t.votes).map(([tid, v]) => [tid, asObj(v)]));
+  return { gid, meta, mode, status: meta.status || "live", holes: meta.holes, players, teams, byId, feed, votes };
+}
+function feedPost(gid, text, emo = "", extra = {}) {
+  put(gid, "feed/" + sortKey(), { at: Date.now(), text: String(text).slice(0, 140), emo, dev: DEV, ...extra });
+}
+
+/* ---------- scoring ---------- */
+const holeTotal = (p, i) => p.scores[i] + (p.pen?.[i] || 0) - (p.ch?.[i] ? 1 : 0);
+function stats(p, holes) {
+  let strokes = 0, par = 0, thru = 0;
+  holes.forEach((h, i) => { if (Number.isFinite(p.scores?.[i])) { strokes += holeTotal(p, i); par += +h.par || 0; thru++; } });
+  return { strokes, toPar: strokes - par, thru };
+}
+// Award winners: one-referee games pick by hand; team games vote (one vote per team, never yourself).
+function awardResult(G, i) {
+  const a = G.meta.awards[i] || {};
+  const counts = {};
+  if (G.mode === "teams") Object.entries(G.votes).forEach(([voter, v]) => { const to = v[i]; if (to && to !== voter && G.byId[to]) counts[to] = (counts[to] || 0) + 1; });
+  let winner = a.winner && G.byId[a.winner] ? a.winner : "";
+  if (!winner && G.mode === "teams") {
+    const top = Object.entries(counts).sort((x, y) => y[1] - x[1]);
+    if (top.length && (!top[1] || top[1][1] < top[0][1])) winner = top[0][0];
+  }
+  return { winner, counts };
+}
+function standings(G) {
+  const rows = G.players.map(p => ({ p, ...stats(p, G.holes) }))
+    .sort((a, b) => (b.thru > 0) - (a.thru > 0) || a.toPar - b.toPar || b.thru - a.thru);
+  const bonus = {}, won = {};
+  G.meta.awards.forEach((a, i) => { const { winner } = awardResult(G, i); if (winner) { bonus[winner] = (bonus[winner] || 0) + (+a.bonus || 0); (won[winner] ||= []).push(a.title); } });
+  const teamRows = G.teams.map(tm => {
+    const rs = rows.filter(r => r.p.tkey === tm.id && r.thru);
+    const avg = rs.length ? rs.reduce((s, r) => s + r.toPar, 0) / rs.length : 0;
+    const thru = Math.max(0, ...rs.map(r => r.thru));
+    return { tm, n: tm.players.length, started: rs.length > 0, avg, bonus: bonus[tm.id] || 0, total: avg - (bonus[tm.id] || 0), won: won[tm.id] || [], thru };
+  }).filter(r => r.n > 0 && (G.mode === "teams" || r.tm.id !== ""))
+    .sort((a, b) => (b.started || b.bonus > 0) - (a.started || a.bonus > 0) || a.total - b.total || b.thru - a.thru);
+  teamRows.forEach(r => { r.rank = 1 + teamRows.filter(x => (x.started || x.bonus) && x.total < r.total - 1e-9).length; });
+  const finished = G.holes.length > 0 && (G.mode === "teams" ? G.status === "done" || (G.teams.length > 0 && G.teams.every(t => t.done)) : rows.length > 0 && rows.every(r => r.thru === G.holes.length));
+  return { rows, teamRows, finished };
+}

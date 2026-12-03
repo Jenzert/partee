@@ -1,0 +1,18 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "games": {
+      "$gid": {
+        ".read": "$gid.matches(/^[a-z0-9]{4,12}$/)",
+        ".write": "$gid.matches(/^[a-z0-9]{4,12}$/)",
+        "meta": { ".validate": "newData.hasChildren(['name', 'createdAt'])" },
+        "teams": { "$tid": { ".validate": "newData.hasChildren(['name'])" } },
+        "players": { "$pid": { ".validate": "newData.hasChildren(['name'])" } },
+        "feed": { "$fid": { ".validate": "newData.hasChildren(['at', 'text']) && newData.child('text').isString() && newData.child('text').val().length <= 140" } },
+        "votes": { "$tid": {} },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

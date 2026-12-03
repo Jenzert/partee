@@ -15,7 +15,7 @@ async function phone(browser, name, { config = null, artifact = false } = {}) {
     { type: "node", lat: 59.9250, lon: 10.7560, tags: { amenity: "pub", name: "Hendrix Ibsen" } },
     { type: "node", lat: 59.9251, lon: 10.7561, tags: { amenity: "pub" } } ] }) }));
   const page = await ctx.newPage();
-  page.on("console", m => { if (m.type() === "error" && !m.text().includes("CHUNKED")) errors.push(name + ": " + m.text()); });
+  page.on("console", m => { if (m.type() === "error" && !/CHUNKED|INTERNET_DISCONNECTED/.test(m.text())) errors.push(name + ": " + m.text()); });
   page.on("pageerror", e => errors.push(name + " PAGEERROR: " + e.message));
   return page;
 }
@@ -79,6 +79,15 @@ const check = (cond, msg) => { if (!cond) { errors.push("CHECK FAILED: " + msg);
   await scoreAll(c); await c.click("#finish"); await wait(3800);
   await shot(d, "29-after-reconnect");
   check((await d.locator(".other").textContent()).includes("hull 3"), "sen deltaker ser at verten er på hull 3 etter brudd");
+  // offline at the bar: score while offline, comes through when the signal is back
+  await d.context().setOffline(true); await wait(300);
+  await d.locator("[data-rs][data-d='1']").first().click(); await wait(1500);
+  check(await d.locator("#netpill").isVisible(), "viser at nettet er borte");
+  await d.context().setOffline(false); await wait(6000);
+  const dump = JSON.parse(await (await fetch(DB + "/__dump")).text());
+  const mia = Object.values(dump.games[code].players).find(p => p.name === "Mia");
+  check(mia.scores && (mia.scores[0] || mia.scores["0"]), "slurken fra offline-mobilen kom fram etterpå: " + JSON.stringify(mia.scores));
+  await shot(d, "30-back-online");
   console.log("errors:", errors.length ? errors.join("\n") : "none");
   await browser.close();
 })().catch(e => { console.error(e); console.log("errors:", errors.join("\n")); process.exit(1); });

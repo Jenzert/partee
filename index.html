@@ -608,6 +608,21 @@ main{overflow-x:clip}
 .refhead .drink{margin-top:8px}
 .refhead .dot{width:38px;height:38px;min-height:38px;font-size:.95rem}
 .refteam.bare{padding:10px;gap:8px}
+/* team photos */
+.badge.photo{position:relative;padding:0;overflow:visible;background:var(--card)}
+.badge.photo img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.badge.photo i{position:absolute;right:-8px;bottom:-8px;font-style:normal;font-size:1rem;width:26px;height:26px;border-radius:50%;background:var(--card);border:2px solid var(--ink);display:grid;place-items:center;transform:rotate(5deg)}
+.photobtn{flex-direction:column;gap:2px;background:var(--card);min-height:52px}
+.photobtn small{font-size:.74rem;color:var(--ink-2);font-weight:700}
+.photobtn small:empty{display:none}
+.photorow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.photorow figure{margin:0;flex:0 0 132px;background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:5px 5px 6px;box-shadow:0 2px 0 var(--ink);transform:rotate(-1.5deg)}
+.photorow figure:nth-child(even){transform:rotate(1.5deg)}
+.photorow figure.won{background:var(--gold)}
+.photorow img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;display:block}
+.photorow figcaption{font-size:.72rem;font-weight:800;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wphoto{width:210px;height:210px;object-fit:cover;border-radius:24px;border:4px solid #fff;transform:rotate(-4deg);box-shadow:0 8px 0 rgba(0,0,0,.35);animation:cnt .7s cubic-bezier(.34,1.8,.64,1)}
+.reveal .wemo.small{font-size:3rem;margin-top:-34px;margin-left:150px;animation:wob 1.6s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -842,7 +857,7 @@ async function shareGame(gid, name) {
  A game is a small tree: { meta, teams:{}, players:{}, feed:{}, votes:{} }.
  Docs are addressed relative to the game: "" is meta, "teams/abc" is one team.
  Each backend implements watch(gid, cb), put(gid, rel, obj), remove(gid, rel). */
-const COLLS = ["teams", "players", "feed", "votes"];
+const COLLS = ["teams", "players", "feed", "votes", "photos"];
 
 function dbBackend(db) { // claude.ai artifact database
   const docPath = (gid, rel) => rel ? `games/${gid}/${rel}` : `games/${gid}`;
@@ -894,7 +909,11 @@ function rtdbBackend(base) { // Firebase Realtime Database over REST + server-se
         es.onopen = () => net(true);
       };
       open();
-      return () => { closed = true; es?.close(); };
+      // Phones kill streams in the background; start a fresh one when the app comes back.
+      const wake = () => { if (document.visibilityState === "visible" && !closed) { es?.close(); open(); } };
+      document.addEventListener("visibilitychange", wake);
+      addEventListener("online", wake);
+      return () => { closed = true; es?.close(); document.removeEventListener("visibilitychange", wake); removeEventListener("online", wake); };
     },
     put: (gid, rel, obj) => req("PUT", url(gid, rel), obj),
     remove: (gid, rel) => req("DELETE", url(gid, rel)),
@@ -950,10 +969,22 @@ function queueWrite(key, fn) {
   w.next = fn;
   if (!w.busy) (async () => {
     w.busy = true;
-    while (w.next) { const f = w.next; w.next = null; try { await f(); } catch (e) { onWriteError(e); } }
+    let tries = 0;
+    while (w.next) {
+      const f = w.next; w.next = null;
+      try { await f(); tries = 0; if (!online && backend.kind !== "db") net(true); }
+      catch (e) {
+        if (isNetErr(e) && tries < 30) { // bad signal in a basement bar: keep the score and try again
+          tries++; net(false); if (tries === 1) toast("Dårlig nett. Lagrer så snart det er dekning.", "📶");
+          if (!w.next) w.next = f;
+          await new Promise(r => setTimeout(r, Math.min(15000, 1000 * 2 ** Math.min(tries, 4))));
+        } else onWriteError(e);
+      }
+    }
     w.busy = false; setTimeout(() => { if (!writers[key]?.busy) delete pending[key]; }, 400);
   })();
 }
+const isNetErr = e => !e?.code || e.code === "http" || e.code === "unavailable" || e.name === "TypeError";
 function onWriteError(e) {
   if (e?.code === "invalid_argument" || e?.code === "denied" || e?.code === "permission_denied") {
     readOnly = true; toast(IN_CLAUDE ? "Du har bare lesetilgang. Be eieren invitere deg som redigerer." : "Databasen nektet å lagre.", "🔒"); rerender();
@@ -1005,6 +1036,7 @@ function model(gid, raw) {
   players.forEach(p => { p.teamObj = byId[p.tkey]; });
   const feed = Object.entries(t.feed).map(([id, f]) => ({ ...f, id })).sort((a, b) => (a.id < b.id ? 1 : -1));
   const votes = Object.fromEntries(Object.entries(t.votes).map(([tid, v]) => [tid, asObj(v)]));
+  teams.forEach(tm => { const ph = t.photos[tm.id]?.img; if (typeof ph === "string" && /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(ph)) tm.photo = ph; });
   return { gid, meta, mode, status: meta.status || "live", holes: meta.holes, players, teams, byId, feed, votes };
 }
 function feedPost(gid, text, emo = "", extra = {}) {
@@ -1495,6 +1527,28 @@ function bindJoin(G) {
   };
 }
 
+/* ---------- team photo ---------- */
+const teamBadge = (t, cls = "") => t.photo ? `<span class="badge photo ${cls}"><img src="${t.photo}" alt=""><i>${esc(t.emoji)}</i></span>` : `<span class="badge ${cls}">${esc(t.emoji)}</span>`;
+function takePhoto(G, tm) {
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = "image/*"; inp.setAttribute("capture", "environment");
+  inp.onchange = async () => {
+    const f = inp.files?.[0]; if (!f) return;
+    try {
+      const img = await createImageBitmap(f, { imageOrientation: "from-image" }).catch(() => createImageBitmap(f));
+      const k = Math.min(1, 640 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      let url = c.toDataURL("image/jpeg", .72);
+      if (url.length > 140000) url = c.toDataURL("image/jpeg", .5);
+      if (url.length > 190000) return toast("Bildet ble for stort. Prøv igjen.", "📸");
+      if (put(G.gid, "photos/" + tm.id, { img: url, at: Date.now() })) { feedPost(G.gid, `${tm.name} tok lagbilde!`, "📸", { team: tm.id }); confetti(50); toast("Lagbildet er lagt ut", "📸"); }
+      refresh();
+    } catch { toast("Fikk ikke lest bildet", "📸"); }
+  };
+  inp.click();
+}
+
 /* ---------- lobby ---------- */
 function renderLobby(G) {
   tabsEl.hidden = true; data.sawLobby = true;
@@ -1531,7 +1585,7 @@ const playerDoc = p => ({ name: p.name, team: p.team || "", tid: p.tid, scores: 
 function lobbyTeam(G, t, me, host) {
   const mine = me && me.id === t.id;
   return `<div class="lteam ${t.ready ? "ready" : ""} ${mine ? "mine" : ""}" style="--nc:${tint(t.k)}">
-    <span class="badge big">${esc(t.emoji)}</span>
+    ${teamBadge(t, "big")}
     <div class="grow"><strong>${esc(t.name)}${mine ? ` <span class="chip flagc">dere</span>` : ""}</strong><span class="small">${t.players.map(p => esc(p.name)).join(", ") || "Ingen spillere ennå"}</span></div>
     ${t.ready ? `<span class="readytag">KLARE</span>` : `<span class="dots3" aria-label="Gjør seg klare"><i></i><i></i><i></i></span>`}
     ${host && !mine ? `<button class="ghost xbtn" data-rmteam="${esc(t.id)}" aria-label="Fjern ${esc(t.name)}">✕</button>` : ""}
@@ -1548,7 +1602,8 @@ function bindTeamRemove(G) {
 }
 function myTeamCard(G, me) {
   return `<section class="teamcard mycard" style="--nc:${tint(me.k)}">
-    <div class="teamhead"><span class="badge big wob">${esc(me.emoji)}</span><div class="grow"><span class="label">Dere er</span><strong>${esc(me.name)}</strong></div></div>
+    <div class="teamhead">${teamBadge(me, "big wob")}<div class="grow"><span class="label">Dere er</span><strong>${esc(me.name)}</strong></div></div>
+    <button class="soft photobtn" id="teamphoto">📸 ${me.photo ? "Ta nytt lagbilde" : "Ta lagbilde"}<small>${me.photo ? "" : "Er med i kåringen av beste lagbilde"}</small></button>
     <div class="namechips">${me.players.map(p => `<button class="pen" data-rmp="${esc(p.id)}" aria-label="Fjern ${esc(p.name)}">${esc(p.name)} <span aria-hidden="true">✕</span></button>`).join("")}</div>
     <form class="row nowrap" id="addmate"><input id="in-mate" maxlength="30" placeholder="Legg til en til på laget" aria-label="Navn" enterkeyhint="done"><button class="soft" type="submit">Legg til</button></form>
     <button class="ghost tiny" id="leaveteam">Feil lag? Bytt lag på denne mobilen</button>
@@ -1566,6 +1621,7 @@ function bindMyTeam(G, me) {
     if (!b.dataset.armed) { b.dataset.armed = 1; b.classList.add("on"); b.firstChild.textContent = "Fjerne? "; return; }
     remove(G.gid, "players/" + b.dataset.rmp); refresh();
   });
+  document.getElementById("teamphoto")?.addEventListener("click", () => takePhoto(G, me));
   document.getElementById("leaveteam")?.addEventListener("click", e => {
     if (!e.target.dataset.armed) { e.target.dataset.armed = 1; e.target.textContent = "Sikker? Laget blir liggende igjen. Trykk igjen"; return; }
     ls.set(myTeamKey(G.gid), null); refresh();
@@ -1597,7 +1653,7 @@ function ceremony(G) {
   el.innerHTML = `<div class="drum"><span class="drumemo">🥁</span><h2>Og vinneren er …</h2></div>`;
   document.body.appendChild(el); buzz(20);
   const t = setTimeout(() => {
-    el.innerHTML = `<div class="reveal"><span class="tag">VINNER</span><span class="wemo">${esc(who)}</span><h1>${esc(name)}</h1>
+    el.innerHTML = `<div class="reveal"><span class="tag">VINNER</span>${win && !tie && win.tm.photo ? `<img class="wphoto" src="${win.tm.photo}" alt="Lagbildet til ${esc(win.tm.name)}">` : ""}<span class="wemo ${win && !tie && win.tm.photo ? "small" : ""}">${esc(who)}</span><h1>${esc(name)}</h1>
       ${win ? `<p class="wsub">${fmtAvg(win.total) === "E" ? "Akkurat på par" : fmtAvg(win.total) + " mot par"}${win.won.length ? " · " + esc(win.won.join(", ")) : ""}</p>` : ""}
       ${top[1] && !tie ? `<p class="small">🥈 ${esc(top[1].tm.emoji)} ${esc(top[1].tm.name)}${top[2] ? ` · 🥉 ${esc(top[2].tm.emoji)} ${esc(top[2].tm.name)}` : ""}</p>` : ""}
       <button class="primary" id="cerclose">Se hele tavla</button></div>`;
@@ -1913,7 +1969,7 @@ function tabBoard(G) {
     <span class="topar ${parClass(scored[k].total)}">${fmtAvg(scored[k].total)}</span><div class="blk">${scored[k].rank}</div></div>` : "<div></div>").join("")}</div></section>` : ""}
   ${teamRows.length ? `<div class="lbl-row"><strong>Lagtavla</strong><span>Snitt mot par, minus bonus</span></div>
   <section class="sheet" style="gap:0">${teamRows.map(t => { const on = t.started || t.bonus; return `<div class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}"><span class="rk">${on ? t.rank : "–"}</span>
-      <div class="who"><strong>${esc(t.tm.emoji)} ${esc(t.tm.name)}${t.tm.id === myT ? ` <span class="chip flagc">dere</span>` : ""}</strong><span>${t.n} ${t.n === 1 ? "spiller" : "spillere"}${G.mode === "teams" ? ` · ${t.tm.done ? "i mål" : "hull " + (Math.min(t.tm.hole, holes.length - 1) + 1)}` : ""}${t.bonus ? ` · bonus −${t.bonus}` : ""}</span></div>
+      <div class="who"><strong>${esc(t.tm.emoji)} ${esc(t.tm.name)}</strong><span>${t.n} ${t.n === 1 ? "spiller" : "spillere"}${G.mode === "teams" ? ` · ${t.tm.done ? "i mål" : "hull " + (Math.min(t.tm.hole, holes.length - 1) + 1)}` : ""}${t.bonus ? ` · bonus −${t.bonus}` : ""}</span></div>
       <div class="sc"><span class="topar ${parClass(t.total)}">${on ? fmtAvg(t.total) : "–"}</span><span>${t.started ? "snitt " + fmtAvg(t.avg) : "ikke startet"}</span></div></div>`; }).join("")}</section>` : ""}
   ${feedBlock(G)}
   <div class="lbl-row"><strong>Spillerne</strong><span>${rows.length} stk</span></div>
@@ -1924,6 +1980,7 @@ function tabBoard(G) {
       : `<p class="muted">Ingen spillere ennå.</p>`}
   </section>
   ${awardsBlock(G)}
+  ${G.mode === "teams" && G.status === "live" && G.meta.host === DEV ? `<button class="ghost tiny endbtn" id="endgame">Noen lag gitt opp? Avslutt runden for alle</button>` : ""}
   ${rows.length && holes.length ? `<div class="lbl-row"><strong>Scorekort</strong><span>Slurker per hull</span></div><section class="sheet"><div class="table-wrap"><table class="grid">
     <thead><tr><th>Spiller</th>${holes.map((_, i) => `<th>${i + 1}</th>`).join("")}<th>Tot</th></tr>
     <tr><td class="muted small">Par</td>${holes.map(h => `<td class="muted">${h.par}</td>`).join("")}<td class="muted">${holes.reduce((s, h) => s + h.par, 0)}</td></tr></thead>
@@ -1944,9 +2001,11 @@ function awardsBlock(G) {
       const { winner, counts } = awardResult(G, i);
       const myVote = mine ? G.votes[myT]?.[i] : null;
       const opts = teams.filter(t => !voting || t.id !== myT);
+      const photos = /bilde/i.test(a.title) ? teams.filter(t => t.photo) : [];
       return `<div class="award">
       <span class="aemo" aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</span>
       <div class="ab"><div class="spread"><strong>${esc(a.title)}</strong><span class="chip">−${a.bonus}</span></div>
+        ${photos.length ? `<div class="photorow">${photos.map(t => `<figure class="${winner === t.id ? "won" : ""}"><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}" loading="lazy"><figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>`).join("")}</div>` : ""}
         ${winner ? `<span class="small awin">🏆 ${esc(G.byId[winner].emoji)} ${esc(G.byId[winner].name)}</span>` : ""}
         <div class="row" style="gap:6px">${opts.length ? opts.map(t => voting
           ? `<button class="pen ${myVote === t.id ? "won" : ""}" data-vote="${i}" data-t="${esc(t.id)}" ${mine ? "" : "disabled"}>${esc(t.emoji)} ${esc(t.name)}${counts[t.id] ? ` <b class="vc">${counts[t.id]}</b>` : ""}</button>`
@@ -1956,6 +2015,11 @@ function awardsBlock(G) {
   </section>`;
 }
 function bindBoard(G) {
+  document.getElementById("endgame")?.addEventListener("click", e => {
+    if (!e.target.dataset.armed) { e.target.dataset.armed = 1; e.target.textContent = "Sikker? Trykk igjen, så kåres vinneren nå"; return; }
+    if (put(G.gid, "", { ...G.meta, status: "done", endedAt: Date.now() })) feedPost(G.gid, "Verten avsluttet runden", "🏁");
+    refresh();
+  });
   app.querySelectorAll("[data-award]").forEach(el => el.onclick = () => {
     const awards = G.meta.awards.map(a => ({ ...a })), a = awards[+el.dataset.award];
     a.winner = a.winner === el.dataset.t ? "" : el.dataset.t; if (a.winner) { confetti(); buzz(); }

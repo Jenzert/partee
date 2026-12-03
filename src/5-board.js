@@ -41,7 +41,7 @@ function tabBoard(G) {
     <span class="topar ${parClass(scored[k].total)}">${fmtAvg(scored[k].total)}</span><div class="blk">${scored[k].rank}</div></div>` : "<div></div>").join("")}</div></section>` : ""}
   ${teamRows.length ? `<div class="lbl-row"><strong>Lagtavla</strong><span>Snitt mot par, minus bonus</span></div>
   <section class="sheet" style="gap:0">${teamRows.map(t => { const on = t.started || t.bonus; return `<div class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}"><span class="rk">${on ? t.rank : "–"}</span>
-      <div class="who"><strong>${esc(t.tm.emoji)} ${esc(t.tm.name)}${t.tm.id === myT ? ` <span class="chip flagc">dere</span>` : ""}</strong><span>${t.n} ${t.n === 1 ? "spiller" : "spillere"}${G.mode === "teams" ? ` · ${t.tm.done ? "i mål" : "hull " + (Math.min(t.tm.hole, holes.length - 1) + 1)}` : ""}${t.bonus ? ` · bonus −${t.bonus}` : ""}</span></div>
+      <div class="who"><strong>${esc(t.tm.emoji)} ${esc(t.tm.name)}</strong><span>${t.n} ${t.n === 1 ? "spiller" : "spillere"}${G.mode === "teams" ? ` · ${t.tm.done ? "i mål" : "hull " + (Math.min(t.tm.hole, holes.length - 1) + 1)}` : ""}${t.bonus ? ` · bonus −${t.bonus}` : ""}</span></div>
       <div class="sc"><span class="topar ${parClass(t.total)}">${on ? fmtAvg(t.total) : "–"}</span><span>${t.started ? "snitt " + fmtAvg(t.avg) : "ikke startet"}</span></div></div>`; }).join("")}</section>` : ""}
   ${feedBlock(G)}
   <div class="lbl-row"><strong>Spillerne</strong><span>${rows.length} stk</span></div>
@@ -52,6 +52,7 @@ function tabBoard(G) {
       : `<p class="muted">Ingen spillere ennå.</p>`}
   </section>
   ${awardsBlock(G)}
+  ${G.mode === "teams" && G.status === "live" && G.meta.host === DEV ? `<button class="ghost tiny endbtn" id="endgame">Noen lag gitt opp? Avslutt runden for alle</button>` : ""}
   ${rows.length && holes.length ? `<div class="lbl-row"><strong>Scorekort</strong><span>Slurker per hull</span></div><section class="sheet"><div class="table-wrap"><table class="grid">
     <thead><tr><th>Spiller</th>${holes.map((_, i) => `<th>${i + 1}</th>`).join("")}<th>Tot</th></tr>
     <tr><td class="muted small">Par</td>${holes.map(h => `<td class="muted">${h.par}</td>`).join("")}<td class="muted">${holes.reduce((s, h) => s + h.par, 0)}</td></tr></thead>
@@ -72,9 +73,11 @@ function awardsBlock(G) {
       const { winner, counts } = awardResult(G, i);
       const myVote = mine ? G.votes[myT]?.[i] : null;
       const opts = teams.filter(t => !voting || t.id !== myT);
+      const photos = /bilde/i.test(a.title) ? teams.filter(t => t.photo) : [];
       return `<div class="award">
       <span class="aemo" aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</span>
       <div class="ab"><div class="spread"><strong>${esc(a.title)}</strong><span class="chip">−${a.bonus}</span></div>
+        ${photos.length ? `<div class="photorow">${photos.map(t => `<figure class="${winner === t.id ? "won" : ""}"><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}" loading="lazy"><figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>`).join("")}</div>` : ""}
         ${winner ? `<span class="small awin">🏆 ${esc(G.byId[winner].emoji)} ${esc(G.byId[winner].name)}</span>` : ""}
         <div class="row" style="gap:6px">${opts.length ? opts.map(t => voting
           ? `<button class="pen ${myVote === t.id ? "won" : ""}" data-vote="${i}" data-t="${esc(t.id)}" ${mine ? "" : "disabled"}>${esc(t.emoji)} ${esc(t.name)}${counts[t.id] ? ` <b class="vc">${counts[t.id]}</b>` : ""}</button>`
@@ -84,6 +87,11 @@ function awardsBlock(G) {
   </section>`;
 }
 function bindBoard(G) {
+  document.getElementById("endgame")?.addEventListener("click", e => {
+    if (!e.target.dataset.armed) { e.target.dataset.armed = 1; e.target.textContent = "Sikker? Trykk igjen, så kåres vinneren nå"; return; }
+    if (put(G.gid, "", { ...G.meta, status: "done", endedAt: Date.now() })) feedPost(G.gid, "Verten avsluttet runden", "🏁");
+    refresh();
+  });
   app.querySelectorAll("[data-award]").forEach(el => el.onclick = () => {
     const awards = G.meta.awards.map(a => ({ ...a })), a = awards[+el.dataset.award];
     a.winner = a.winner === el.dataset.t ? "" : el.dataset.t; if (a.winner) { confetti(); buzz(); }

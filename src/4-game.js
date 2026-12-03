@@ -121,6 +121,28 @@ function bindJoin(G) {
   };
 }
 
+/* ---------- team photo ---------- */
+const teamBadge = (t, cls = "") => t.photo ? `<span class="badge photo ${cls}"><img src="${t.photo}" alt=""><i>${esc(t.emoji)}</i></span>` : `<span class="badge ${cls}">${esc(t.emoji)}</span>`;
+function takePhoto(G, tm) {
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = "image/*"; inp.setAttribute("capture", "environment");
+  inp.onchange = async () => {
+    const f = inp.files?.[0]; if (!f) return;
+    try {
+      const img = await createImageBitmap(f, { imageOrientation: "from-image" }).catch(() => createImageBitmap(f));
+      const k = Math.min(1, 640 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      let url = c.toDataURL("image/jpeg", .72);
+      if (url.length > 140000) url = c.toDataURL("image/jpeg", .5);
+      if (url.length > 190000) return toast("Bildet ble for stort. Prøv igjen.", "📸");
+      if (put(G.gid, "photos/" + tm.id, { img: url, at: Date.now() })) { feedPost(G.gid, `${tm.name} tok lagbilde!`, "📸", { team: tm.id }); confetti(50); toast("Lagbildet er lagt ut", "📸"); }
+      refresh();
+    } catch { toast("Fikk ikke lest bildet", "📸"); }
+  };
+  inp.click();
+}
+
 /* ---------- lobby ---------- */
 function renderLobby(G) {
   tabsEl.hidden = true; data.sawLobby = true;
@@ -157,7 +179,7 @@ const playerDoc = p => ({ name: p.name, team: p.team || "", tid: p.tid, scores: 
 function lobbyTeam(G, t, me, host) {
   const mine = me && me.id === t.id;
   return `<div class="lteam ${t.ready ? "ready" : ""} ${mine ? "mine" : ""}" style="--nc:${tint(t.k)}">
-    <span class="badge big">${esc(t.emoji)}</span>
+    ${teamBadge(t, "big")}
     <div class="grow"><strong>${esc(t.name)}${mine ? ` <span class="chip flagc">dere</span>` : ""}</strong><span class="small">${t.players.map(p => esc(p.name)).join(", ") || "Ingen spillere ennå"}</span></div>
     ${t.ready ? `<span class="readytag">KLARE</span>` : `<span class="dots3" aria-label="Gjør seg klare"><i></i><i></i><i></i></span>`}
     ${host && !mine ? `<button class="ghost xbtn" data-rmteam="${esc(t.id)}" aria-label="Fjern ${esc(t.name)}">✕</button>` : ""}
@@ -174,7 +196,8 @@ function bindTeamRemove(G) {
 }
 function myTeamCard(G, me) {
   return `<section class="teamcard mycard" style="--nc:${tint(me.k)}">
-    <div class="teamhead"><span class="badge big wob">${esc(me.emoji)}</span><div class="grow"><span class="label">Dere er</span><strong>${esc(me.name)}</strong></div></div>
+    <div class="teamhead">${teamBadge(me, "big wob")}<div class="grow"><span class="label">Dere er</span><strong>${esc(me.name)}</strong></div></div>
+    <button class="soft photobtn" id="teamphoto">📸 ${me.photo ? "Ta nytt lagbilde" : "Ta lagbilde"}<small>${me.photo ? "" : "Er med i kåringen av beste lagbilde"}</small></button>
     <div class="namechips">${me.players.map(p => `<button class="pen" data-rmp="${esc(p.id)}" aria-label="Fjern ${esc(p.name)}">${esc(p.name)} <span aria-hidden="true">✕</span></button>`).join("")}</div>
     <form class="row nowrap" id="addmate"><input id="in-mate" maxlength="30" placeholder="Legg til en til på laget" aria-label="Navn" enterkeyhint="done"><button class="soft" type="submit">Legg til</button></form>
     <button class="ghost tiny" id="leaveteam">Feil lag? Bytt lag på denne mobilen</button>
@@ -192,6 +215,7 @@ function bindMyTeam(G, me) {
     if (!b.dataset.armed) { b.dataset.armed = 1; b.classList.add("on"); b.firstChild.textContent = "Fjerne? "; return; }
     remove(G.gid, "players/" + b.dataset.rmp); refresh();
   });
+  document.getElementById("teamphoto")?.addEventListener("click", () => takePhoto(G, me));
   document.getElementById("leaveteam")?.addEventListener("click", e => {
     if (!e.target.dataset.armed) { e.target.dataset.armed = 1; e.target.textContent = "Sikker? Laget blir liggende igjen. Trykk igjen"; return; }
     ls.set(myTeamKey(G.gid), null); refresh();
@@ -223,7 +247,7 @@ function ceremony(G) {
   el.innerHTML = `<div class="drum"><span class="drumemo">🥁</span><h2>Og vinneren er …</h2></div>`;
   document.body.appendChild(el); buzz(20);
   const t = setTimeout(() => {
-    el.innerHTML = `<div class="reveal"><span class="tag">VINNER</span><span class="wemo">${esc(who)}</span><h1>${esc(name)}</h1>
+    el.innerHTML = `<div class="reveal"><span class="tag">VINNER</span>${win && !tie && win.tm.photo ? `<img class="wphoto" src="${win.tm.photo}" alt="Lagbildet til ${esc(win.tm.name)}">` : ""}<span class="wemo ${win && !tie && win.tm.photo ? "small" : ""}">${esc(who)}</span><h1>${esc(name)}</h1>
       ${win ? `<p class="wsub">${fmtAvg(win.total) === "E" ? "Akkurat på par" : fmtAvg(win.total) + " mot par"}${win.won.length ? " · " + esc(win.won.join(", ")) : ""}</p>` : ""}
       ${top[1] && !tie ? `<p class="small">🥈 ${esc(top[1].tm.emoji)} ${esc(top[1].tm.name)}${top[2] ? ` · 🥉 ${esc(top[2].tm.emoji)} ${esc(top[2].tm.name)}` : ""}</p>` : ""}
       <button class="primary" id="cerclose">Se hele tavla</button></div>`;

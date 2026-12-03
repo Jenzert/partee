@@ -40,8 +40,11 @@ async function join(p, team, emoIdx, names) {
   await host.evaluate(() => window.scrollTo(0, 400)); await shot(host, "05b-lobby-join");
   await host.evaluate(() => window.scrollTo(0, 0));
   await join(host, "Bogeybanden", 1, ["Jens", "Ola"]);
+  const photo = async (p, f) => { const [fc] = await Promise.all([p.waitForEvent("filechooser"), p.click("#teamphoto")]); await fc.setFiles(__dirname + "/" + f); await wait(700); };
+  await photo(host, "team1.jpg");
   await b.goto(SITE + "#g-" + code); await wait(500); await shot(b, "06-guest-lobby");
   await join(b, "Skumtoppene", 2, ["Kari", "Per", "Lise"]);
+  await photo(b, "team2.jpg");
   await c.goto(SITE); await c.fill("#in-code", code.toUpperCase()); await c.click("#join button"); await wait(500);
   await join(c, "Hole in Wine", 5, ["Mia"]);
   await b.click("#ready"); await wait(400);

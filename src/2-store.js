@@ -2,7 +2,7 @@
  A game is a small tree: { meta, teams:{}, players:{}, feed:{}, votes:{} }.
  Docs are addressed relative to the game: "" is meta, "teams/abc" is one team.
  Each backend implements watch(gid, cb), put(gid, rel, obj), remove(gid, rel). */
-const COLLS = ["teams", "players", "feed", "votes"];
+const COLLS = ["teams", "players", "feed", "votes", "photos"];
 
 function dbBackend(db) { // claude.ai artifact database
   const docPath = (gid, rel) => rel ? `games/${gid}/${rel}` : `games/${gid}`;
@@ -54,7 +54,11 @@ function rtdbBackend(base) { // Firebase Realtime Database over REST + server-se
         es.onopen = () => net(true);
       };
       open();
-      return () => { closed = true; es?.close(); };
+      // Phones kill streams in the background; start a fresh one when the app comes back.
+      const wake = () => { if (document.visibilityState === "visible" && !closed) { es?.close(); open(); } };
+      document.addEventListener("visibilitychange", wake);
+      addEventListener("online", wake);
+      return () => { closed = true; es?.close(); document.removeEventListener("visibilitychange", wake); removeEventListener("online", wake); };
     },
     put: (gid, rel, obj) => req("PUT", url(gid, rel), obj),
     remove: (gid, rel) => req("DELETE", url(gid, rel)),
@@ -110,10 +114,22 @@ function queueWrite(key, fn) {
   w.next = fn;
   if (!w.busy) (async () => {
     w.busy = true;
-    while (w.next) { const f = w.next; w.next = null; try { await f(); } catch (e) { onWriteError(e); } }
+    let tries = 0;
+    while (w.next) {
+      const f = w.next; w.next = null;
+      try { await f(); tries = 0; if (!online && backend.kind !== "db") net(true); }
+      catch (e) {
+        if (isNetErr(e) && tries < 30) { // bad signal in a basement bar: keep the score and try again
+          tries++; net(false); if (tries === 1) toast("Dårlig nett. Lagrer så snart det er dekning.", "📶");
+          if (!w.next) w.next = f;
+          await new Promise(r => setTimeout(r, Math.min(15000, 1000 * 2 ** Math.min(tries, 4))));
+        } else onWriteError(e);
+      }
+    }
     w.busy = false; setTimeout(() => { if (!writers[key]?.busy) delete pending[key]; }, 400);
   })();
 }
+const isNetErr = e => !e?.code || e.code === "http" || e.code === "unavailable" || e.name === "TypeError";
 function onWriteError(e) {
   if (e?.code === "invalid_argument" || e?.code === "denied" || e?.code === "permission_denied") {
     readOnly = true; toast(IN_CLAUDE ? "Du har bare lesetilgang. Be eieren invitere deg som redigerer." : "Databasen nektet å lagre.", "🔒"); rerender();
@@ -165,6 +181,7 @@ function model(gid, raw) {
   players.forEach(p => { p.teamObj = byId[p.tkey]; });
   const feed = Object.entries(t.feed).map(([id, f]) => ({ ...f, id })).sort((a, b) => (a.id < b.id ? 1 : -1));
   const votes = Object.fromEntries(Object.entries(t.votes).map(([tid, v]) => [tid, asObj(v)]));
+  teams.forEach(tm => { const ph = t.photos[tm.id]?.img; if (typeof ph === "string" && /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(ph)) tm.photo = ph; });
   return { gid, meta, mode, status: meta.status || "live", holes: meta.holes, players, teams, byId, feed, votes };
 }
 function feedPost(gid, text, emo = "", extra = {}) {

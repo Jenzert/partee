@@ -416,7 +416,18 @@ function tabTeam(G) {
   if (!isNow) cta = `<button class="primary full back2now" id="tonow">Tilbake til hull ${at + 1}</button>`;
   else cta = `<button class="primary full" id="finish">${last ? "Vi er i mål! 🏁" : doneN < tm.players.length ? `Ferdig med hull ${i + 1} (${doneN}/${tm.players.length})` : `Ferdig, videre til hull ${i + 2}`}</button>`;
   setCta(cta, true);
+  const prev = holes[i - 1];
+  const walking = isNow && prev && doneN === 0;
+  const prevAll = prev && tm.players.length && tm.players.every(p => p.ch[i - 1]);
+  const dist = prev && hasPos(prev) && hasPos(h) ? km(prev, h) : 0;
+  const walk = walking ? `<section class="walkcard">
+      <span class="wk" aria-hidden="true">🚶</span>
+      <div class="grow"><span class="label">På vei til hull ${i + 1}</span><strong>${esc(h.name)}</strong><span class="small">${dist ? `${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : esc(h.address || `Bar ${i + 1} av ${n}`)}</span></div>
+      <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute([prev, h]))}">Vis vei</a>
+      ${prev.challenge?.type === "vei" ? `<div class="wkch"><span>🎯 På veien: ${esc(prev.challenge.text)}</span><button class="pen ${prevAll ? "won" : ""}" id="walkch">${prevAll ? "✓ Klart! −1 hver" : "★ Vi klarte den"}</button></div>` : ""}
+    </section>` : "";
   return `${rivalLine(G, tm)}
+    ${walk}
     ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : "" })}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
     ${scoreGroup(G, tm, i, h, true)}
@@ -448,6 +459,10 @@ function bindTeam(G) {
   bindScoring(G, i);
   document.getElementById("tonow")?.addEventListener("click", () => { view.thole = at; view.reviewing = false; buzz(); rerender(); window.scrollTo(0, 0); slideIn(at - i); });
   document.getElementById("finish")?.addEventListener("click", () => finishHole(G, tm, i));
+  document.getElementById("walkch")?.addEventListener("click", () => {
+    const k = i - 1, all = tm.players.every(p => p.ch[k]);
+    if (savePlayers(G, tm.players.map(p => p.id), np => { if (all) delete np.ch[k]; else np.ch[k] = 1; }) && !all) { confetti(70); feedPost(G.gid, `${tm.name} klarte utfordringen på veien`, "🎯", { team: tm.id }); }
+  });
   app.querySelectorAll("[data-cheer]").forEach(b => b.onclick = () => {
     if (Date.now() - (view.lastCheer || 0) < 4000) return toast("Rolig nå, vent litt før neste rop", "🙊");
     view.lastCheer = Date.now();

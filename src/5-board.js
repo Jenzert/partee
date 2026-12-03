@@ -51,6 +51,7 @@ function tabBoard(G) {
       <div class="sc"><span class="topar ${parClass(r.toPar)}">${r.thru ? fmtPar(r.toPar) : "–"}</span><span>${r.thru ? r.strokes + " slurker" : "ikke startet"}</span></div></div>`; }).join("")
       : `<p class="muted">Ingen spillere ennå.</p>`}
   </section>
+  ${titlesBlock(G, rows)}
   ${awardsBlock(G)}
   ${G.mode === "teams" && G.status === "live" && G.meta.host === DEV ? `<button class="ghost tiny endbtn" id="endgame">Noen lag gitt opp? Avslutt runden for alle</button>` : ""}
   ${rows.length && holes.length ? `<div class="lbl-row"><strong>Scorekort</strong><span>Slurker per hull</span></div><section class="sheet"><div class="table-wrap"><table class="grid">
@@ -60,6 +61,27 @@ function tabBoard(G) {
       const s = r.p.scores[i]; if (!Number.isFinite(s)) return "<td class='muted'>·</td>";
       const t = holeTotal(r.p, i); return `<td class="${parClass(t - h.par)}">${t}</td>`;
     }).join("")}<td>${r.thru ? r.strokes : "–"}</td></tr>`).join("")}</tbody></table></div></section>` : ""}`;
+}
+// Fun titles from the numbers: no voting needed, the scorecard decides.
+function titlesBlock(G, rows) {
+  const holes = G.holes, played = rows.filter(r => r.thru);
+  if (played.length < 2) return "";
+  const count = (p, f) => holes.reduce((s, h, i) => s + (Number.isFinite(p.scores[i]) ? f(p, i, h) : 0), 0);
+  const T = [
+    ["🐦", "Birdiemaskin", "flest hull under par", p => count(p, (p, i, h) => holeTotal(p, i) < h.par ? 1 : 0), x => x + " hull"],
+    ["🎯", "Utfordringsmester", "flest utfordringer klart", p => Object.keys(p.ch).length, x => x + " stk"],
+    ["💦", "Sølekongen", "flest straffer", p => Object.values(p.pen).reduce((s, v) => s + (+v || 0), 0), x => "+" + x],
+    ["⚡", "Lynslurken", "færrest slurker totalt", p => { const st = stats(p, holes); return st.thru === holes.length ? 1000 - st.strokes : 0; }, x => (1000 - x) + " slurker"],
+  ].map(([e, t, why, f, fmt]) => {
+    const vals = played.map(r => ({ p: r.p, v: f(r.p) })), best = Math.max(...vals.map(x => x.v));
+    if (!(best > 0)) return null;
+    const who = vals.filter(x => x.v === best).map(x => x.p);
+    if (who.length > 2) return null;
+    return { e, t, why, who, val: fmt(best) };
+  }).filter(Boolean);
+  if (!T.length) return "";
+  return `<div class="lbl-row"><strong>Kveldens titler</strong><span>Tallene har talt</span></div>
+  <div class="titles">${T.map((x, k) => `<div class="titlecard" style="--nc:${tint(k + 1)}"><span class="te">${x.e}</span><strong>${esc(x.t)}</strong><span class="tw">${x.who.map(p => esc(p.name)).join(" og ")}</span><span class="tv">${esc(x.val)}</span></div>`).join("")}</div>`;
 }
 function awardsBlock(G) {
   const awards = G.meta.awards;

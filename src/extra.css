@@ -208,3 +208,22 @@ main{overflow-x:clip}
 .wphoto{width:210px;height:210px;object-fit:cover;border-radius:24px;border:4px solid #fff;transform:rotate(-4deg);box-shadow:0 8px 0 rgba(0,0,0,.35);animation:cnt .7s cubic-bezier(.34,1.8,.64,1)}
 .reveal .wemo.small{font-size:3rem;margin-top:-34px;margin-left:150px;animation:wob 1.6s ease-in-out infinite}
 .invsub{font-weight:700;color:var(--ink-2);margin-top:4px}
+/* walking to the next bar */
+.walkcard{display:grid;grid-template-columns:auto 1fr auto;gap:10px 12px;align-items:center;background:var(--t-sky);border:var(--bw) dashed var(--ink);border-radius:20px;padding:12px 12px 12px 14px;animation:rise .45s cubic-bezier(.34,1.56,.64,1)}
+.walkcard .wk{font-size:2rem;display:inline-block;transform:scaleX(-1);animation:walk .6s ease-in-out infinite alternate}
+@keyframes walk{to{transform:scaleX(-1) translateX(-5px) rotate(-6deg)}}
+.walkcard .grow{display:flex;flex-direction:column;min-width:0}
+.walkcard strong{font:800 1.15rem/1.1 var(--f-head);font-variation-settings:"wdth" 85}
+.walkcard .small{font-weight:700;color:var(--ink-2)}
+.walkcard .btn{min-height:42px;padding:8px 12px;font-size:.88rem}
+.wkch{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;font-weight:700;font-size:.92rem;background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:10px 12px}
+.wkch .pen{align-self:flex-start}
+.wkch .pen.won{background:var(--green);color:#fff}
+/* titles */
+.titles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.titlecard{background:var(--nc);border:var(--bw) solid var(--ink);border-radius:18px;box-shadow:var(--sh-s);padding:12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.titlecard:nth-child(odd){transform:rotate(-1deg)}.titlecard:nth-child(even){transform:rotate(1deg)}
+.titlecard .te{font-size:1.7rem;line-height:1.1}
+.titlecard strong{font:800 1.02rem/1.1 var(--f-head);font-variation-settings:"wdth" 85}
+.titlecard .tw{font-weight:800;font-size:.9rem;overflow-wrap:anywhere}
+.titlecard .tv{font-size:.76rem;font-weight:700;color:var(--ink-2)}

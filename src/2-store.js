@@ -99,7 +99,9 @@ function localBackend() { // this phone only; other tabs on the same phone stay 
   };
 }
 
-let backend = CFG.firebaseUrl ? rtdbBackend(CFG.firebaseUrl) : localBackend();
+// Inside claude.ai the database arrives a moment after load; wait for it instead of flashing "not found".
+const waitingBackend = () => ({ live: false, kind: "wait", watch: () => () => {}, put: async () => {}, remove: async () => {} });
+let backend = CFG.firebaseUrl ? rtdbBackend(CFG.firebaseUrl) : IN_CLAUDE ? waitingBackend() : localBackend();
 let online = true;
 function net(ok) {
   if (ok === online) return; online = ok;

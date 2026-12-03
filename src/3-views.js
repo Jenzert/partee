@@ -75,6 +75,7 @@ function renderHome() {
   app.querySelectorAll("[data-open]").forEach(b => b.onclick = () => go({ name: "game", gid: b.dataset.open }));
 }
 function modeBanner() {
+  if (backend.kind === "wait") return "";
   if (backend.live) return readOnly ? `<p class="banner">🔒 Du kan se tavla, men ikke føre slurker. Be den som delte lenken om å invitere deg som redigerer.</p>` : "";
   return `<p class="banner">📱 Denne siden er ikke koblet til nett-synk ennå, så én mobil fører for alle (dommermodus).</p>`;
 }

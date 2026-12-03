@@ -18,7 +18,7 @@ const W = process.argv.slice(2).map(Number);
   await put("games/livexx/feed/a2", { at: Date.now() - 20000, text: "Søl! Ola får +1 på hull 2", emo: "💦" });
   const b = await chromium.launch();
   for (const w of W) {
-    const ctx = await b.newContext({ viewport: { width: w, height: 800 }, isMobile: true, hasTouch: true });
+    const ctx = await b.newContext({ viewport: { width: w, height: 844 }, deviceScaleFactor: +(process.env.DPR || 1), isMobile: true, hasTouch: true });
     await ctx.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.PARTEE_CONFIG={firebaseUrl:"${DB}"}` }));
     await ctx.addInitScript(() => { if (location.protocol === "about:") return; localStorage.setItem("pubgolf.dev", '"hostdev1"'); localStorage.setItem("pubgolf.team.livexx", '"t2"'); localStorage.setItem("pubgolf.team.lobbyx", '"t2"'); localStorage.setItem("pubgolf.cer.livexx", "true"); });
     const p = await ctx.newPage();

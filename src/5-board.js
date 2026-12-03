@@ -219,10 +219,12 @@ function startFromHash() {
 addEventListener("hashchange", () => { const m = location.hash.match(/^#g-([a-z0-9]{4,12})$/i); if (m && m[1].toLowerCase() !== view.gid) startFromHash(); });
 document.body.insertAdjacentHTML("beforeend", `<div class="netpill" id="netpill" hidden>📶 Mistet nettet. Prøver igjen …</div>`);
 startFromHash();
+const fallBack = () => { if (backend.kind === "wait") { backend = localBackend(); go(view.name === "create" ? view : { ...view }); } };
+if (IN_CLAUDE) setTimeout(fallBack, 11000);
 if (IN_CLAUDE) window.claude.use("db").then(async db => {
-  if (!db) return;
+  if (!db) return fallBack();
   backend = dbBackend(db);
   try { const user = await window.claude.use("user"); if (user && (await user.can("data.write")) === false) readOnly = true; } catch {}
   if (draft && !draft.modeTouched) draft.mode = "teams";
   go(view.name === "create" ? view : { ...view });
-}).catch(() => {});
+}).catch(fallBack);

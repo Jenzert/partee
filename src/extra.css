@@ -236,3 +236,9 @@ main{overflow-x:clip}
 #floats{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:45}
 .floater{position:absolute;bottom:-40px;pointer-events:none;line-height:1;animation:floatup 2s cubic-bezier(.2,.7,.4,1) forwards;filter:drop-shadow(0 3px 0 rgba(34,24,59,.25))}
 @keyframes floatup{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),-75vh) scale(1.15) rotate(12deg);opacity:0}}
+.tipcard{background:var(--ink);color:#fff;border-radius:20px;padding:12px 12px 14px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 0 rgba(34,24,59,.3)}
+.tipcard strong{font:800 1.15rem var(--f-head);font-variation-settings:"wdth" 85}
+.tipcard .soft{min-height:38px;padding:6px 12px;font-size:.88rem;background:var(--gold)}
+.tips{display:flex;flex-direction:column;gap:7px}
+.tips span{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.92rem}
+.tips b{flex:0 0 32px;width:32px;height:32px;border-radius:10px;background:var(--card);color:var(--ink);display:grid;place-items:center;font-size:1rem}

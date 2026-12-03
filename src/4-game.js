@@ -426,7 +426,12 @@ function tabTeam(G) {
       <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute([prev, h]))}">Vis vei</a>
       ${prev.challenge?.type === "vei" ? `<div class="wkch"><span>🎯 På veien: ${esc(prev.challenge.text)}</span><button class="pen ${prevAll ? "won" : ""}" id="walkch">${prevAll ? "✓ Klart! −1 hver" : "★ Vi klarte den"}</button></div>` : ""}
     </section>` : "";
+  const tip = !ls.get("pubgolf.tip", false) ? `<section class="tipcard">
+      <div class="spread"><strong>Slik fører dere</strong><button class="soft" id="gotit">Skjønner!</button></div>
+      <div class="tips"><span><b>+</b>Én slurk mer. Første trykk gir par.</span><span><b>★</b>Klarte utfordringen: −1</span><span><b>⚑</b>Straff: søl, do-tur og annet</span></div>
+    </section>` : "";
   return `${rivalLine(G, tm)}
+    ${tip}
     ${walk}
     ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : "" })}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
@@ -459,6 +464,7 @@ function bindTeam(G) {
   bindScoring(G, i);
   document.getElementById("tonow")?.addEventListener("click", () => { view.thole = at; view.reviewing = false; buzz(); rerender(); window.scrollTo(0, 0); slideIn(at - i); });
   document.getElementById("finish")?.addEventListener("click", () => finishHole(G, tm, i));
+  document.getElementById("gotit")?.addEventListener("click", () => { ls.set("pubgolf.tip", true); buzz(); rerender(); });
   document.getElementById("walkch")?.addEventListener("click", () => {
     const k = i - 1, all = tm.players.every(p => p.ch[k]);
     if (savePlayers(G, tm.players.map(p => p.id), np => { if (all) delete np.ch[k]; else np.ch[k] = 1; }) && !all) { confetti(70); feedPost(G.gid, `${tm.name} klarte utfordringen på veien`, "🎯", { team: tm.id }); }

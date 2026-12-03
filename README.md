@@ -21,9 +21,9 @@ Testmodusen i Firebase stenger 2. januar 2027. Lim inn reglene fra `database.rul
 
 ```sh
 node build.js                      # bygger index.html og dist/partee.html (artifact-versjonen)
-node dev/mockdb.js 9000 &          # falsk Realtime Database for test
-node dev/serve.js 8080 &           # serverer appen
-node dev/serve.js 8081 dist &      # serverer artifact-versjonen med falsk claude-runtime
+dev/up.sh                          # starter falsk database og testservere
 node dev/test-lobby.js             # tre mobiler: lobby, lagføring, avstemning
 node dev/test-ref.js               # dommermodus, OSM-forslag, sen deltaker, brudd i nettet
+node dev/test-race.js              # to lag i mål samtidig
+node dev/widths.js 360 390 430     # skjermbilder i flere bredder
 ```

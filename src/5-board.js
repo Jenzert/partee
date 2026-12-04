@@ -55,6 +55,7 @@ function tabBoard(G) {
       <div class="sc"><span class="topar ${parClass(r.toPar)}">${r.thru ? fmtPar(r.toPar) : "–"}</span><span>${r.thru ? r.strokes + " slurker" : "ikke startet"}</span></div></div>`; }).join("")
       : `<p class="muted">Ingen spillere ennå.</p>`}
   </section>
+  ${momentsBlock(G, rows, finished)}
   ${paceBlock(G)}
   ${titlesBlock(G, rows)}
   ${albumBlock(G)}
@@ -97,6 +98,24 @@ function computeTitles(G, rows) {
     }
   }
   return T;
+}
+// Once the round is over: three short lines that tell the story of the night.
+function momentsBlock(G, rows, finished) {
+  if (!finished) return "";
+  const holes = G.holes, played = rows.filter(r => r.thru), M = [];
+  // The shot of the night: the best single hole anyone played.
+  let shot = null;
+  played.forEach(r => holes.forEach((h, i) => { const s = r.p.scores[i]; if (!Number.isFinite(s)) return; const d = holeTotal(r.p, i) - h.par; if (!shot || d < shot.d || (d === shot.d && s < shot.s)) shot = { p: r.p, i, d, s }; }));
+  if (shot && shot.d < 0) M.push(["⛳", "Kveldens slag", `${shot.p.name}: ${golfTerm(shot.d, shot.s)[0].replace("!", "").toLowerCase()} på ${holes[shot.i].name}`]);
+  // The toughest bar: highest average against par.
+  const hard = holes.map((h, i) => { const v = played.map(r => r.p).filter(p => Number.isFinite(p.scores[i])).map(p => holeTotal(p, i) - h.par); return { h, n: v.length, avg: v.length ? v.reduce((a, b) => a + b, 0) / v.length : -99 }; }).filter(x => x.n >= 2).sort((a, b) => b.avg - a.avg)[0];
+  if (hard && hard.avg > 0) M.push(["🧱", "Tøffeste hull", `${hard.h.name}, snitt ${fmtAvg(hard.avg)} mot par`]);
+  // The night in numbers.
+  const sips = played.reduce((a, r) => a + r.strokes, 0);
+  let dist = 0; for (let i = 1; i < holes.length; i++) if (hasPos(holes[i - 1]) && hasPos(holes[i])) dist += km(holes[i - 1], holes[i]);
+  if (sips) M.push(["🍻", "Kvelden i tall", `${sips} slurker, ${holes.length} barer${dist ? ", " + fmtKm(dist) + " til fots" : ""}`]);
+  if (!M.length) return "";
+  return `<section class="moments" aria-label="Kveldens øyeblikk"><span class="label">Kveldens øyeblikk</span>${M.map(([e, t, x]) => `<div class="mom"><span class="me" aria-hidden="true">${e}</span><div><strong>${esc(t)}</strong><span>${esc(x)}</span></div></div>`).join("")}</section>`;
 }
 function titlesBlock(G, rows) {
   const T = computeTitles(G, rows);
@@ -269,6 +288,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   x.font = body(24, 700); x.fillStyle = "#55604f"; spaced((IN_CLAUDE ? "LAGET MED PARTEE" : (location.host + location.pathname).replace(/\/$/, "").toUpperCase()), W / 2, H - 118, 3);
   return c;
 }
+const slugName = n => ("partee-" + String(n || "resultat").toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "o").replace(/å/g, "a").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).slice(0, 60);
 async function shareResult(G) {
   toast("Lager bildet …", "📸");
   try {
@@ -277,7 +297,15 @@ async function shareResult(G) {
     const file = new File([blob], "partee-resultat.png", { type: "image/png" });
     if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: G.meta.name, text: "Resultatet fra pubgolfen 🏆" }); return; } catch (e) { if (e?.name === "AbortError") return; } }
     const url = URL.createObjectURL(blob);
-    openSheet(`<div class="shead"><span class="aemo">📸</span><div><h3>Resultatet</h3><p class="small muted">Trykk lenge på bildet for å lagre det</p></div></div><img class="resultimg" src="${url}" alt="Resultatet som bilde">${IN_CLAUDE ? "" : `<a class="btn soft" href="${url}" download="partee-resultat.png">Last ned bildet</a>`}`, () => {});
+    // Inside Claude a plain download link does nothing; the page has to ask the viewer through the downloads capability.
+    const dl = IN_CLAUDE ? await window.claude.use("downloads").catch(() => null) : null;
+    openSheet(`<div class="shead"><span class="aemo">📸</span><div><h3>Resultatet</h3><p class="small muted">${IN_CLAUDE && !dl ? "Trykk lenge på bildet for å lagre det" : "Lagre bildet og del det i gruppechatten"}</p></div></div><img class="resultimg" src="${url}" alt="Resultatet som bilde">${dl ? `<button class="primary" id="savepng">Lagre bildet</button>` : IN_CLAUDE ? "" : `<a class="btn soft" href="${url}" download="partee-resultat.png">Last ned bildet</a>`}`, el => {
+      el.querySelector("#savepng")?.addEventListener("click", async e => {
+        const btn = e.currentTarget; btn.disabled = true;
+        try { await dl.save({ filename: slugName(G.meta.name) + ".png", data: blob }); btn.textContent = "Lagret ✓"; }
+        catch (err) { btn.disabled = false; if (err?.code === "declined") return; if (err?.code === "rate_limited") return toast("Vent litt og prøv igjen", "⏳"); btn.remove(); toast("Lagring går ikke her. Trykk lenge på bildet i stedet.", "📸"); }
+      });
+    });
   } catch { toast("Fikk ikke laget bildet", "😬"); }
 }
 

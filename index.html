@@ -852,6 +852,38 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .stand .rk{font-family:var(--f-head);font-style:italic;border-width:1.5px}
 .titlecard{border-width:1.5px;box-shadow:var(--sh)}
 .titlecard strong{font-family:var(--f-head);font-style:italic}
+
+/* ---------- lobby teams: membership cards with a red ink stamp ---------- */
+.lteam{background:linear-gradient(90deg,var(--nc) 0 9px,var(--ink) 9px 10.5px,var(--card) 10.5px);border-width:1.5px;border-radius:14px;box-shadow:var(--sh);position:relative;overflow:visible;padding:12px 12px 12px 18px}
+.lteam::before{content:none}
+.lteam .mno{font:700 .58rem/1 var(--f-body);text-transform:uppercase;letter-spacing:.18em;color:var(--ink-2);margin-bottom:3px}
+.lteam strong{font-family:var(--f-head);font-variation-settings:"opsz" 30,"SOFT" 50;font-weight:700}
+.lteam.mine{outline:0;box-shadow:var(--sh),0 0 0 3px var(--gold)}
+.readytag{width:58px;height:58px;flex:0 0 58px;border-radius:50%;background:transparent;color:var(--coral);border:2.5px solid var(--coral);box-shadow:inset 0 0 0 2.5px var(--card),inset 0 0 0 3.5px var(--coral);display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 .62rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;transform:rotate(-14deg);opacity:.9;padding:0;mix-blend-mode:multiply}
+.readytag i{font-style:normal;font:800 1.1rem/1 var(--f-head);margin-top:2px}
+.lteam .xbtn{border-width:0;box-shadow:none;background:none}
+
+/* ---------- first-time tip: a compact legend strip ---------- */
+.tipcard{background:var(--green-d);border:1.5px solid var(--ink);border-radius:14px;box-shadow:inset 0 0 0 4px var(--green-d),inset 0 0 0 5px rgba(224,174,53,.6);padding:12px;gap:10px;color:#fbf3dc}
+.tipcard strong{font-family:var(--f-head);font-style:italic;font-weight:700}
+.tipcard .soft{background:var(--gold);border-color:var(--gold-d)}
+.tips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tips span{flex-direction:column;align-items:flex-start;gap:6px;font-size:.74rem;line-height:1.2;font-weight:600;background:rgba(251,243,220,.08);border:1px solid rgba(224,174,53,.4);border-radius:10px;padding:8px}
+.tips b{width:24px;height:24px;border-radius:50%;background:#fbf3dc;color:var(--ink);display:grid;place-items:center;font-size:.85rem}
+
+/* ---------- livelier score rows: + is the big green tee, the rest are quiet ---------- */
+.stepper button{border-width:1.5px;border-radius:50%}
+.stepper button:last-child{background:var(--green);color:#fbf3dc;border-color:var(--green-d);box-shadow:0 3px 0 var(--green-d)}
+.stepper button:first-child{background:var(--card)}
+.stepper.sm button{border-radius:50%;font-family:var(--f-head);font-weight:700}
+.stepper.sm button:last-child{box-shadow:0 2px 0 var(--green-d)}
+.rt{border-width:1.5px;border-radius:50%;background:transparent;box-shadow:none;color:var(--ink-2)}
+.rt:active:not(:disabled){transform:scale(.92)}
+.rt.won{background:var(--gold);color:var(--ink);border-color:var(--gold-d)}
+.rt.on{background:var(--over);color:#fff;border-color:var(--over)}
+.refrow{transition:box-shadow .2s,background .2s}
+.refrow.done{background:linear-gradient(90deg,rgba(31,107,69,.06),transparent 60%),var(--card)}
+.refrow .rname span.under{color:var(--under)}.refrow .rname span.over{color:var(--over)}
 </style>
 </head>
 <body>
@@ -1875,8 +1907,8 @@ function lobbyTeam(G, t, me, host) {
   const mine = me && me.id === t.id;
   return `<div class="lteam ${t.ready ? "ready" : ""} ${mine ? "mine" : ""}" style="--nc:${tint(t.k)}">
     ${teamBadge(t, "big")}
-    <div class="grow"><strong>${esc(t.name)}${mine ? ` <span class="chip flagc">dere</span>` : ""}</strong><span class="small">${t.players.map(p => esc(p.name)).join(", ") || "Ingen spillere ennå"}</span></div>
-    ${t.ready ? `<span class="readytag">KLARE</span>` : `<span class="dots3" aria-label="Gjør seg klare"><i></i><i></i><i></i></span>`}
+    <div class="grow"><span class="mno">Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}</span><strong>${esc(t.name)}</strong><span class="small">${t.players.map(p => esc(p.name)).join(", ") || "Ingen spillere ennå"}</span></div>
+    ${t.ready ? `<span class="readytag" aria-label="Klare">Klare<i>✓</i></span>` : `<span class="dots3" aria-label="Gjør seg klare"><i></i><i></i><i></i></span>`}
     ${host && !mine ? `<button class="ghost xbtn" data-rmteam="${esc(t.id)}" aria-label="Fjern ${esc(t.name)}">✕</button>` : ""}
   </div>`;
 }
@@ -2121,7 +2153,7 @@ function tabTeam(G) {
     </section>` : "";
   const tip = !ls.get("pubgolf.tip", false) ? `<section class="tipcard">
       <div class="spread"><strong>Slik fører dere</strong><button class="soft" id="gotit">Skjønner!</button></div>
-      <div class="tips"><span><b>+</b>Én slurk mer. Første trykk gir par.</span><span><b>★</b>Klarte utfordringen: −1</span><span><b>⚑</b>Straff: søl, do-tur og annet</span></div>
+      <div class="tips"><span><b>+</b>Én slurk mer. Første trykk gir par</span><span><b>★</b>Klarte utfordringen: −1</span><span><b>⚑</b>Straff: søl, do-tur og mer</span></div>
     </section>` : "";
   return `${rivalLine(G, tm)}
     ${tip}
@@ -2537,7 +2569,7 @@ function tabTeams(G) {
     ${ticket(G, { qrOpen: !!view.qr })}
     ${me ? myTeamCard(G, me) : ""}
     <div class="lbl-row"><strong>${G.teams.length} lag</strong><span>${G.players.length} spillere</span></div>
-    <div class="lteams">${G.teams.map(t => lobbyTeam(G, t, me, host).replace(/<span class="readytag">KLARE<\/span>|<span class="dots3"[^>]*>.*?<\/span>/, `<span class="chip">${t.done ? "🏁" : "Hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</span>`)).join("")}</div>
+    <div class="lteams">${G.teams.map(t => lobbyTeam(G, t, me, host).replace(/<span class="readytag"[^>]*>.*?<\/span>|<span class="dots3"[^>]*>.*?<\/span>/, `<span class="chip">${t.done ? "🏁" : "Hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</span>`)).join("")}</div>
     ${!me ? `<button class="soft" data-go="team">Bli med med et lag</button>` : ""}
     <button class="soft" data-rules>📜 Reglene</button>`;
 }

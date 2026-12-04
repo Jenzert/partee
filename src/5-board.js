@@ -292,7 +292,7 @@ function tabTeams(G) {
     ${ticket(G, { qrOpen: !!view.qr })}
     ${me ? myTeamCard(G, me) : ""}
     <div class="lbl-row"><strong>${G.teams.length} lag</strong><span>${G.players.length} spillere</span></div>
-    <div class="lteams">${G.teams.map(t => lobbyTeam(G, t, me, host).replace(/<span class="readytag">KLARE<\/span>|<span class="dots3"[^>]*>.*?<\/span>/, `<span class="chip">${t.done ? "🏁" : "Hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</span>`)).join("")}</div>
+    <div class="lteams">${G.teams.map(t => lobbyTeam(G, t, me, host).replace(/<span class="readytag"[^>]*>.*?<\/span>|<span class="dots3"[^>]*>.*?<\/span>/, `<span class="chip">${t.done ? "🏁" : "Hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</span>`)).join("")}</div>
     ${!me ? `<button class="soft" data-go="team">Bli med med et lag</button>` : ""}
     <button class="soft" data-rules>📜 Reglene</button>`;
 }

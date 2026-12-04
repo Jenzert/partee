@@ -34,10 +34,19 @@ function rerender() {
   // Live snapshots re-render often; keep what someone is typing in free-text fields.
   const active = document.activeElement?.id, kept = {};
   const sel = active && document.activeElement.selectionStart;
+  // Score buttons are redrawn on every tap: remember which one had focus so keyboard and switch users keep their place.
+  const ae = document.activeElement, fkey = ae && app.contains(ae) && !active ? ["data-rs", "data-rch", "data-rpen", "data-rpar", "data-rteamch"].filter(a => ae.hasAttribute(a)).map(a => `[${a}="${CSS.escape(ae.getAttribute(a))}"]`).join("") + (ae.dataset.d ? `[data-d="${CSS.escape(ae.dataset.d)}"]` : "") : "";
   app.querySelectorAll('input[id^="in-"]:not([data-f]):not([readonly])').forEach(el => kept[el.id] = el.type === "checkbox" ? el.checked : el.value);
   ({ home: renderHome, create: renderCreate, game: renderGame })[view.name]();
   Object.entries(kept).forEach(([id, v]) => { const el = document.getElementById(id); if (!el || el.type === "range") return; el.type === "checkbox" ? el.checked = v : el.value = v; });
+  if (fkey) app.querySelector(fkey)?.focus({ preventScroll: true });
   if (active && document.getElementById(active) && active.startsWith("in-")) { const el = document.getElementById(active); el.focus(); try { if (sel != null) el.setSelectionRange(sel, sel); } catch {} }
+}
+// One quiet live region for screen readers: what just changed, in a few words.
+function announce(text) {
+  let el = document.getElementById("srlive");
+  if (!el) { el = document.createElement("div"); el.id = "srlive"; el.className = "sr-only"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); document.body.appendChild(el); }
+  el.textContent = ""; setTimeout(() => { el.textContent = text; }, 30);
 }
 const myTeamKey = gid => "pubgolf.team." + gid;
 const myTeamId = gid => ls.get(myTeamKey(gid), null);

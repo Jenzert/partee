@@ -381,9 +381,9 @@ function scoreRow(G, p, i, h) {
     <div class="rname"><strong>${esc(p.name)}${p.id === G.meta.ref ? ` <span title="Dommer">🧑‍⚖️</span>` : ""}</strong><span class="small ${done ? parClass(t - h.par) : "muted"}">${done ? `${t} · ${esc(golfTerm(t - h.par, s)[0])}` : "ikke ført"}</span></div>
     <div class="rbtns">
       ${h.challenge ? `<button class="rt ${ch ? "won" : ""}" data-rch="${esc(p.id)}" aria-label="Utfordring klart for ${esc(p.name)}" aria-pressed="${ch}">${ch ? "✓" : "★"}</button>` : ""}
-      <button class="rt ${pen ? "on" : ""}" data-rpen="${esc(p.id)}" aria-label="Straff for ${esc(p.name)}">${pen ? "+" + pen : "⚑"}</button>
+      <button class="rt ${pen ? "on" : ""}" data-rpen="${esc(p.id)}" aria-label="Straff for ${esc(p.name)}${pen ? `, ${pen} nå` : ""}">${pen ? "+" + pen : "⚑"}</button>
       <div class="stepper sm"><button data-rs="${esc(p.id)}" data-d="-1" aria-label="Ett slag mindre for ${esc(p.name)}">−</button>
-        <span class="val ${done ? parClass(t - h.par) : "muted"} ${p.id === view.rpop ? "pop" : ""}"${done ? ` data-m="${Math.max(-2, Math.min(2, t - h.par))}"` : ""}>${done ? s : "–"}</span>
+        <span class="val ${done ? parClass(t - h.par) : "muted"} ${p.id === view.rpop ? "pop" : ""}" aria-label="${esc(p.name)}: ${done ? s + (s === 1 ? " slurk" : " slurker") : "ikke ført"}"${done ? ` data-m="${Math.max(-2, Math.min(2, t - h.par))}"` : ""}>${done ? s : "–"}</span>
         <button data-rs="${esc(p.id)}" data-d="1" aria-label="Ett slag mer for ${esc(p.name)}">+</button></div>
     </div></div>`;
 }
@@ -399,11 +399,15 @@ function bindScoring(G, i) {
   const h = G.holes[i]; if (!h) return;
   view.rpop = null;
   const byId = id => G.players.find(p => p.id === id);
-  app.querySelectorAll("[data-rs]").forEach(b => b.onclick = () => { view.rpop = b.dataset.rs; savePlayers(G, [b.dataset.rs], np => {
-    const cur = np.scores[i], d = +b.dataset.d;
-    const v = Number.isFinite(cur) ? cur + d : (d > 0 ? h.par : h.par - 1);
-    if (v < 1) delete np.scores[i]; else np.scores[i] = Math.min(v, 15);
-  }); });
+  app.querySelectorAll("[data-rs]").forEach(b => b.onclick = () => { view.rpop = b.dataset.rs; let said = "";
+    const ok = savePlayers(G, [b.dataset.rs], np => {
+      const cur = np.scores[i], d = +b.dataset.d;
+      const v = Number.isFinite(cur) ? cur + d : (d > 0 ? h.par : h.par - 1);
+      if (v < 1) { delete np.scores[i]; said = `${np.name}: ikke ført`; }
+      else { np.scores[i] = Math.min(v, 15); const t = holeTotal(np, i); said = `${np.name}: ${np.scores[i]} ${np.scores[i] === 1 ? "slurk" : "slurker"}, ${golfTerm(t - h.par, np.scores[i])[0].replace("!", "").toLowerCase()}`; }
+    });
+    if (ok && said) announce(said);
+  });
   app.querySelectorAll("[data-rch]").forEach(b => b.onclick = () => savePlayers(G, [b.dataset.rch], np => { if (np.ch[i]) delete np.ch[i]; else np.ch[i] = 1; }));
   app.querySelectorAll("[data-rpen]").forEach(b => b.onclick = () => penaltySheet(G, i, byId(b.dataset.rpen)));
   const teamIds = tid => (G.byId[tid]?.players || []).map(p => p.id);

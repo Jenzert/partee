@@ -13,7 +13,7 @@ const REF_TABS = [["ref", "Dommer", "ref"], ["board", "Tavle", "board"], ["route
 function onGameData() {
   const G = data.G = model(view.gid, data.raw);
   if (G) {
-    if (!data.remembered) { remember(view.gid, G.meta); data.remembered = true; }
+    if (data.remembered !== G.status) { remember(view.gid, G.meta, gameBadge(G)); data.remembered = G.status; }
     if (!data.seen) data.seen = new Set(G.feed.map(f => f.id));
     const fresh = G.feed.filter(f => !data.seen.has(f.id));
     fresh.forEach(f => data.seen.add(f.id));
@@ -681,7 +681,7 @@ function tabRef(G) {
   const last = i >= holes.length - 1;
   setCta(`<button class="primary full" id="refnext">${last ? "Se resultatet 🏁" : doneN < players.length ? `Neste hull (${doneN}/${players.length} ført)` : `Ferdig, til hull ${i + 2}`}</button>`, true);
   const since = (i === (G.meta.current || 0)) ? (G.meta.holeAt || G.meta.startedAt || 0) : 0;
-  return `${holeHead(G, i, { dotsDone: k => players.every(p => Number.isFinite(p.scores[k])), nowAt: G.meta.current, chips: since ? clockChip(since) : "" })}
+  return `${holeHead(G, i, { dotsDone: k => players.every(p => Number.isFinite(p.scores[k])), nowAt: G.meta.current, chips: since ? clockChip(since) + (!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : "") : "" })}
     ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte de den? Trykk ★ ved navnet for −1.</p>`)}
     <div class="lbl-row"><strong>Slurker</strong><span>+ starter på par</span></div>
     ${G.teams.map(tm => scoreGroup(G, tm, i, h)).join("")}
@@ -696,6 +696,7 @@ function bindRef(G) {
   if (!h || !players.length) return;
   bindHoleHead(i, k => { view.rhole = k; rerender(); });
   bindScoring(G, i);
+  document.getElementById("swapbar")?.addEventListener("click", () => swapBar(G, i));
   document.getElementById("in-ref")?.addEventListener("change", e => { put(G.gid, "", { ...G.meta, ref: e.target.value }); toast(players.find(p => p.id === e.target.value)?.name + " er dommer", "🧑‍⚖️"); refresh(); });
   document.getElementById("refnext")?.addEventListener("click", () => {
     const missing = players.filter(p => !Number.isFinite(p.scores[i]));

@@ -1077,6 +1077,17 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .swapbox .label{color:var(--coral)}
 .swapbox h3{margin:0;font-style:italic}
 .teecard + .row,.bsheet #teeswap{align-self:center}
+/* round 17: the home list knows which rounds are on and who won */
+.gstat{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
+.gstat .livechip{font-size:.62rem;padding:3px 8px}
+.donechip{background:var(--green)!important;color:#fbf3dc!important;border-color:var(--ink)}
+.gwin{display:block;margin-top:4px;font:italic 600 .92rem/1.2 var(--f-head);color:var(--green-d)}
+.newsline{display:flex;align-items:center;gap:8px;margin:0 0 4px;padding:8px 12px;border-radius:10px;background:var(--ink);color:#fbf3dc;font-size:.86rem;font-weight:600;box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 4px rgba(224,174,53,.6);animation:rise .35s both}
+.newsline .nl{font:800 .6rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);flex:none}
+.newsline .grow{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.newsline .fago{color:rgba(251,243,220,.6)!important;flex:none}
+.list-btn .gstat .chip.livechip{background:#b3381f;color:#fff8e8;border-color:var(--ink);font-family:var(--f-body);letter-spacing:.08em}
+.list-btn .gstat .chip.donechip{font-family:var(--f-body);letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -1566,10 +1577,19 @@ function standings(G) {
 let view = { name: "home" }, unsubs = [], data = {};
 function clearSubs() { unsubs.forEach(u => { try { u(); } catch {} }); unsubs = []; }
 const MINE = "pubgolf.mine";
-function remember(gid, meta) {
+function remember(gid, meta, badge = {}) {
   const list = ls.get(MINE, []).filter(x => x.id !== gid);
-  list.unshift({ id: gid, name: meta.name, area: meta.area || "", n: (meta.holes || []).length, createdAt: meta.createdAt || Date.now(), mode: meta.mode || "ref" });
+  list.unshift({ id: gid, name: meta.name, area: meta.area || "", n: (meta.holes || []).length, createdAt: meta.createdAt || Date.now(), mode: meta.mode || "ref", ...badge });
   ls.set(MINE, list.slice(0, 15));
+}
+// What the home list shows about a round: is it on, and who won.
+function gameBadge(G) {
+  const st = G.status === "done" || standings(G).finished ? "done" : G.status === "lobby" ? "lobby" : "live";
+  if (st !== "done") return { st };
+  const { rows, teamRows } = standings(G), t = teamRows.filter(r => r.started || r.bonus);
+  const w = G.mode === "teams" ? (t[0] && !(t[1] && Math.abs(t[1].total - t[0].total) < 1e-9) ? `${t[0].tm.emoji} ${t[0].tm.name}` : "Delt seier")
+    : (rows[0]?.thru ? (rows[1]?.thru && rows[1].toPar === rows[0].toPar ? "Uavgjort" : rows[0].p.name) : "");
+  return { st, win: String(w).slice(0, 60) };
 }
 function go(v) {
   clearSubs(); closeSheet(); view = v; data = {}; setCta("");
@@ -1617,8 +1637,8 @@ function renderHome() {
   ${games.length ? `<div class="lbl-row"><strong>Rundene deres</strong><button class="ghost tiny" id="tidy">${view.tidy ? "Ferdig" : "Rydd i lista"}</button></div>
     <div class="stack">${games.map((g, k) => `
       <div class="gamerow">${view.tidy ? `<button class="xround" data-forget="${esc(g.id)}" aria-label="Fjern ${esc(g.name)} fra lista">✕</button>` : ""}<button class="list-btn" data-open="${esc(g.id)}" style="--nc:${tint(k)}">
-        <span><strong>${esc(g.name)}</strong><span class="muted small">${[g.area, (g.n || 0) + " hull", g.mode === "teams" ? "lagmodus" : "dommermodus", g.createdAt ? new Date(g.createdAt).toLocaleDateString("nb-NO", { day: "numeric", month: "short" }) : ""].filter(Boolean).map(esc).join(" · ")}</span></span>
-        <span class="chip num codechip">${esc(g.id.toUpperCase())}</span>
+        <span><strong>${esc(g.name)}</strong><span class="muted small">${[g.area, (g.n || 0) + " hull", g.mode === "teams" ? "lagmodus" : "dommermodus", g.createdAt ? new Date(g.createdAt).toLocaleDateString("nb-NO", { day: "numeric", month: "short" }) : ""].filter(Boolean).map(esc).join(" · ")}</span>${g.win ? `<span class="gwin">🏆 ${esc(g.win)}</span>` : ""}</span>
+        <span class="gstat">${g.st === "live" ? `<span class="chip livechip">Pågår</span>` : g.st === "lobby" ? `<span class="chip">Lobby</span>` : g.st === "done" ? `<span class="chip donechip">Ferdig</span>` : ""}<span class="chip num codechip">${esc(g.id.toUpperCase())}</span></span>
       </button></div>`).join("")}</div>` : ""}
   <details class="sheet"><summary>Slik spiller dere</summary>${RULES}</details>`;
   document.getElementById("new").onclick = () => go({ name: "create" });
@@ -1912,7 +1932,7 @@ const REF_TABS = [["ref", "Dommer", "ref"], ["board", "Tavle", "board"], ["route
 function onGameData() {
   const G = data.G = model(view.gid, data.raw);
   if (G) {
-    if (!data.remembered) { remember(view.gid, G.meta); data.remembered = true; }
+    if (data.remembered !== G.status) { remember(view.gid, G.meta, gameBadge(G)); data.remembered = G.status; }
     if (!data.seen) data.seen = new Set(G.feed.map(f => f.id));
     const fresh = G.feed.filter(f => !data.seen.has(f.id));
     fresh.forEach(f => data.seen.add(f.id));
@@ -2580,7 +2600,7 @@ function tabRef(G) {
   const last = i >= holes.length - 1;
   setCta(`<button class="primary full" id="refnext">${last ? "Se resultatet 🏁" : doneN < players.length ? `Neste hull (${doneN}/${players.length} ført)` : `Ferdig, til hull ${i + 2}`}</button>`, true);
   const since = (i === (G.meta.current || 0)) ? (G.meta.holeAt || G.meta.startedAt || 0) : 0;
-  return `${holeHead(G, i, { dotsDone: k => players.every(p => Number.isFinite(p.scores[k])), nowAt: G.meta.current, chips: since ? clockChip(since) : "" })}
+  return `${holeHead(G, i, { dotsDone: k => players.every(p => Number.isFinite(p.scores[k])), nowAt: G.meta.current, chips: since ? clockChip(since) + (!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : "") : "" })}
     ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte de den? Trykk ★ ved navnet for −1.</p>`)}
     <div class="lbl-row"><strong>Slurker</strong><span>+ starter på par</span></div>
     ${G.teams.map(tm => scoreGroup(G, tm, i, h)).join("")}
@@ -2595,6 +2615,7 @@ function bindRef(G) {
   if (!h || !players.length) return;
   bindHoleHead(i, k => { view.rhole = k; rerender(); });
   bindScoring(G, i);
+  document.getElementById("swapbar")?.addEventListener("click", () => swapBar(G, i));
   document.getElementById("in-ref")?.addEventListener("change", e => { put(G.gid, "", { ...G.meta, ref: e.target.value }); toast(players.find(p => p.id === e.target.value)?.name + " er dommer", "🧑‍⚖️"); refresh(); });
   document.getElementById("refnext")?.addEventListener("click", () => {
     const missing = players.filter(p => !Number.isFinite(p.scores[i]));
@@ -2641,7 +2662,8 @@ function tabBoard(G) {
   const tie = scored[1] && Math.abs(scored[1].total - scored[0].total) < 1e-9;
   const myT = G.mode === "teams" ? myTeamId(G.gid) : null;
   const cur = G.mode === "ref" && !finished ? holes[G.meta.current || 0] : null;
-  return `
+  const news = G.status === "live" && G.feed[0] && Date.now() - G.feed[0].at < 20 * 60000 ? G.feed[0] : null;
+  return `${news ? `<p class="newsline" aria-live="polite"><span class="nl">Siste nytt</span><span class="femo">${esc(news.emo || "•")}</span><span class="grow">${esc(news.text)}</span><span class="fago">${ago(news.at)}</span></p>` : ""}
   ${finished && !scored.length && rows[0]?.thru ? `<section class="winner">${MASCOT}<span class="tag">FERDIG SPILT</span><h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? "Uavgjort!" : esc(rows[0].p.name) + " vant!"}</h1>
     <p><span>${rows[0].toPar === 0 ? "Akkurat på par" : fmtPar(rows[0].toPar) + " mot par"}</span><span>${rows[0].strokes} slurker på ${holes.length} hull</span></p></section>` : ""}
   ${finished && scored.length ? `<section class="winner">${MASCOT}<span class="tag">FERDIG SPILT</span><h1>${tie ? "Uavgjort!" : `${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} vant!`}</h1>

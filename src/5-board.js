@@ -29,7 +29,8 @@ function tabBoard(G) {
   const tie = scored[1] && Math.abs(scored[1].total - scored[0].total) < 1e-9;
   const myT = G.mode === "teams" ? myTeamId(G.gid) : null;
   const cur = G.mode === "ref" && !finished ? holes[G.meta.current || 0] : null;
-  return `
+  const news = G.status === "live" && G.feed[0] && Date.now() - G.feed[0].at < 20 * 60000 ? G.feed[0] : null;
+  return `${news ? `<p class="newsline" aria-live="polite"><span class="nl">Siste nytt</span><span class="femo">${esc(news.emo || "•")}</span><span class="grow">${esc(news.text)}</span><span class="fago">${ago(news.at)}</span></p>` : ""}
   ${finished && !scored.length && rows[0]?.thru ? `<section class="winner">${MASCOT}<span class="tag">FERDIG SPILT</span><h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? "Uavgjort!" : esc(rows[0].p.name) + " vant!"}</h1>
     <p><span>${rows[0].toPar === 0 ? "Akkurat på par" : fmtPar(rows[0].toPar) + " mot par"}</span><span>${rows[0].strokes} slurker på ${holes.length} hull</span></p></section>` : ""}
   ${finished && scored.length ? `<section class="winner">${MASCOT}<span class="tag">FERDIG SPILT</span><h1>${tie ? "Uavgjort!" : `${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} vant!`}</h1>

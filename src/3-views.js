@@ -2,10 +2,19 @@
 let view = { name: "home" }, unsubs = [], data = {};
 function clearSubs() { unsubs.forEach(u => { try { u(); } catch {} }); unsubs = []; }
 const MINE = "pubgolf.mine";
-function remember(gid, meta) {
+function remember(gid, meta, badge = {}) {
   const list = ls.get(MINE, []).filter(x => x.id !== gid);
-  list.unshift({ id: gid, name: meta.name, area: meta.area || "", n: (meta.holes || []).length, createdAt: meta.createdAt || Date.now(), mode: meta.mode || "ref" });
+  list.unshift({ id: gid, name: meta.name, area: meta.area || "", n: (meta.holes || []).length, createdAt: meta.createdAt || Date.now(), mode: meta.mode || "ref", ...badge });
   ls.set(MINE, list.slice(0, 15));
+}
+// What the home list shows about a round: is it on, and who won.
+function gameBadge(G) {
+  const st = G.status === "done" || standings(G).finished ? "done" : G.status === "lobby" ? "lobby" : "live";
+  if (st !== "done") return { st };
+  const { rows, teamRows } = standings(G), t = teamRows.filter(r => r.started || r.bonus);
+  const w = G.mode === "teams" ? (t[0] && !(t[1] && Math.abs(t[1].total - t[0].total) < 1e-9) ? `${t[0].tm.emoji} ${t[0].tm.name}` : "Delt seier")
+    : (rows[0]?.thru ? (rows[1]?.thru && rows[1].toPar === rows[0].toPar ? "Uavgjort" : rows[0].p.name) : "");
+  return { st, win: String(w).slice(0, 60) };
 }
 function go(v) {
   clearSubs(); closeSheet(); view = v; data = {}; setCta("");
@@ -53,8 +62,8 @@ function renderHome() {
   ${games.length ? `<div class="lbl-row"><strong>Rundene deres</strong><button class="ghost tiny" id="tidy">${view.tidy ? "Ferdig" : "Rydd i lista"}</button></div>
     <div class="stack">${games.map((g, k) => `
       <div class="gamerow">${view.tidy ? `<button class="xround" data-forget="${esc(g.id)}" aria-label="Fjern ${esc(g.name)} fra lista">✕</button>` : ""}<button class="list-btn" data-open="${esc(g.id)}" style="--nc:${tint(k)}">
-        <span><strong>${esc(g.name)}</strong><span class="muted small">${[g.area, (g.n || 0) + " hull", g.mode === "teams" ? "lagmodus" : "dommermodus", g.createdAt ? new Date(g.createdAt).toLocaleDateString("nb-NO", { day: "numeric", month: "short" }) : ""].filter(Boolean).map(esc).join(" · ")}</span></span>
-        <span class="chip num codechip">${esc(g.id.toUpperCase())}</span>
+        <span><strong>${esc(g.name)}</strong><span class="muted small">${[g.area, (g.n || 0) + " hull", g.mode === "teams" ? "lagmodus" : "dommermodus", g.createdAt ? new Date(g.createdAt).toLocaleDateString("nb-NO", { day: "numeric", month: "short" }) : ""].filter(Boolean).map(esc).join(" · ")}</span>${g.win ? `<span class="gwin">🏆 ${esc(g.win)}</span>` : ""}</span>
+        <span class="gstat">${g.st === "live" ? `<span class="chip livechip">Pågår</span>` : g.st === "lobby" ? `<span class="chip">Lobby</span>` : g.st === "done" ? `<span class="chip donechip">Ferdig</span>` : ""}<span class="chip num codechip">${esc(g.id.toUpperCase())}</span></span>
       </button></div>`).join("")}</div>` : ""}
   <details class="sheet"><summary>Slik spiller dere</summary>${RULES}</details>`;
   document.getElementById("new").onclick = () => go({ name: "create" });

@@ -165,7 +165,7 @@ function playerSheet(G, pid) {
 }
 function albumBlock(G) {
   if (!G.album?.length) return G.status === "live" && G.mode === "teams" ? `<div class="lbl-row"><strong>Kveldens album</strong><span>tomt ennå</span></div>
-  <div class="album"><div class="polaroid empty" style="--r:-2deg"><span class="ph" aria-hidden="true">📸</span><span>Trykk «Bilde herfra» på hullet, så havner bildet her</span></div></div>` : "";
+  <div class="album"><div class="polaroid empty" style="--r:-2deg"><span class="ph" aria-hidden="true">📸</span><span>Trykk «Ta bilde» på hullet, så havner bildet her</span></div></div>` : "";
   return `<div class="lbl-row"><strong>Kveldens album</strong><span>${G.album.length} ${G.album.length === 1 ? "bilde" : "bilder"}</span></div>
   <div class="album">${G.album.map((a, k) => `<button class="polaroid" data-pic="${k}" style="--r:${[-3, 2, -1.5, 3, -2.5, 1][k % 6]}deg" aria-label="Bilde fra ${esc(G.holes[a.hole].name)}"><img src="${a.img}" alt="" loading="lazy"><span>${esc(a.tm.emoji)} ${esc(G.holes[a.hole].name)}</span></button>`).join("")}</div>`;
 }

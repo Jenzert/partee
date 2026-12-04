@@ -376,3 +376,11 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .rc .mk{font:700 1.15rem/1 var(--f-head);padding:4px 0 0}
 .rc small{font-size:.72rem;font-weight:700;color:var(--ink-2);max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rverdict{margin:0;padding-top:7px;border-top:1px dashed rgba(22,41,31,.3);font-weight:700;font-size:.88rem}
+/* round 15: who goes to the bar */
+.orderbox{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:4px 0 6px}
+.orderbox .label{color:var(--green)}
+.slot{width:100%;max-width:300px;padding:22px 12px;border-radius:14px;background:var(--argyle),var(--green-d);border:1.5px solid var(--ink);box-shadow:inset 0 0 0 4px var(--green-d),inset 0 0 0 5.5px rgba(224,174,53,.8),0 4px 0 var(--ink);overflow:hidden}
+.slot span{display:block;font:italic 700 2.3rem/1.1 var(--f-head);color:#fbf3dc;font-variation-settings:"opsz" 144,"SOFT" 100,"WONK" 1;overflow-wrap:anywhere}
+.slot.won span{color:var(--gold);animation:cnt .5s cubic-bezier(.34,1.8,.64,1)}
+.orderbox #slotsub{max-width:300px;font-weight:600}
+.hchips .camchip,.hchips .clock{font-size:.74rem;padding-left:9px;padding-right:9px}

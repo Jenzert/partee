@@ -483,7 +483,7 @@ function tabTeam(G) {
   return `${rivalLine(G, tm)}
     ${tip}
     ${walk}
-    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : `<div class="hchips">${clockChip(holeStart(G, tm))}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Bilde herfra"}</button></div>` })}
+    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : `<div class="hchips">${clockChip(holeStart(G, tm))}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}</div>` })}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
     ${scoreGroup(G, tm, i, h, true)}
     ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte dere den? Trykk ★ ved navnet, eller «Hele laget» over.</p>`)}
@@ -521,6 +521,7 @@ function bindTeam(G) {
     const k = i - 1, all = tm.players.every(p => p.ch[k]);
     if (savePlayers(G, tm.players.map(p => p.id), np => { if (all) delete np.ch[k]; else np.ch[k] = 1; }) && !all) { confetti(70); feedPost(G.gid, `${tm.name} klarte utfordringen på veien`, "🎯", { team: tm.id }); }
   });
+  document.getElementById("whoorders")?.addEventListener("click", () => whoOrders(G, tm, i));
   document.getElementById("hostcall")?.addEventListener("click", e => {
     if (Date.now() - (view.lastCall || 0) < 60000) return toast("Du sa nettopp fra. Gi dem et minutt.", "⏰");
     view.lastCall = Date.now();
@@ -578,6 +579,30 @@ function holeRecap(G, tm, i) {
   return `<div class="recap"><div class="rchead"><span class="label">Hull ${i + 1} ferdig</span><span class="ravg ${parClass(mine)}">${fmtAvg(mine)}</span></div>
     <div class="rcards">${tm.players.filter(p => Number.isFinite(p.scores[i])).map(p => { const t = holeTotal(p, i); return `<span class="rc"><span class="mk ${parClass(t - h.par)}" data-m="${Math.max(-2, Math.min(2, t - h.par))}">${t}</span><small>${esc(p.name)}</small></span>`; }).join("")}</div>
     <p class="rverdict">${place === 1 && n > 1 ? "🏅 " : ""}${verdict}</p></div>`;
+}
+// Someone has to go to the bar. Let the phone pick, slot-machine style, and tell the paper.
+function whoOrders(G, tm, i) {
+  const ps = tm.players.map(p => p.name); if (ps.length < 2) return;
+  const h = G.holes[i], win = Math.floor(Math.random() * ps.length);
+  openSheet(`<div class="orderbox"><span class="label">Hvem bestiller på ${esc(h.name)}?</span>
+      <div class="slot" aria-live="polite"><span id="slotname">${esc(ps[0])}</span></div>
+      <p class="small muted" id="slotsub">${esc(h.drink)} til ${ps.length} stk</p></div>`, el => {
+    const nameEl = el.querySelector("#slotname"), sub = el.querySelector("#slotsub");
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let k = 0, delay = 60; const steps = calm ? 0 : ps.length * 3 + win + 1;
+    const land = () => {
+      nameEl.textContent = ps[win]; nameEl.parentElement.classList.add("won"); buzz(60); confetti(40);
+      sub.innerHTML = `${esc(ps[win])} går i baren og bestiller ${esc(h.drink.toLowerCase())} til ${ps.length} stk.`;
+      feedPost(G.gid, `${ps[win]} bestiller for ${tm.name} på ${h.name}`, "🎲", { team: tm.id });
+    };
+    const tick = () => {
+      if (!document.body.contains(nameEl)) return;
+      if (k >= steps) return land();
+      nameEl.textContent = ps[k % ps.length]; k++; buzz(5);
+      delay = Math.min(260, delay * 1.12); setTimeout(tick, delay);
+    };
+    tick();
+  });
 }
 // tid is null on the referee phone: then the sheet speaks to the whole gang.
 function nextTee(gid, tid, k) {

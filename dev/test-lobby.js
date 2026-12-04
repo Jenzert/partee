@@ -65,6 +65,7 @@ const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = 
   await b.locator("[data-pk]").first().click(); await wait(300);
   await b.locator("[data-rteamch]").click(); await wait(200);
   await shot(b, "12-team-scored", true);
+  await b.evaluate(() => scrollTo(0, 0)); await b.click("#whoorders"); await wait(3200); await shot(b, "12b-who-orders"); console.log(/bestiller/.test(await b.locator("#slotsub").textContent()) ? "✓ hvem bestiller lander på en spiller" : "✗ hvem bestiller landet ikke"); await b.click("#sheetclose"); await wait(300);
   await b.click("#finish"); await wait(200); await shot(b, "13-golfterm"); await wait(1700); await shot(b, "13c-next-tee"); await b.click("#teego"); await wait(300);
   await host.click("[data-cheer='0']"); await wait(700); await shot(b, "13b-cheer-received");
   await wait(2500); await host.click("#hostcall"); await wait(900);

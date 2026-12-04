@@ -244,3 +244,5 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .list-btn{background:linear-gradient(90deg,var(--nc,var(--t-sun)) 0 9px,var(--ink) 9px 10.5px,var(--card) 10.5px)!important;border-width:1.5px;border-radius:14px;box-shadow:var(--sh);padding-left:22px}
 .list-btn strong{font-family:var(--f-head);font-variation-settings:"opsz" 30,"SOFT" 50;font-weight:700}
 .list-btn .chip{font-family:var(--f-head);letter-spacing:.08em;background:var(--t-sun)}
+@media (max-width:370px){.rt{width:38px;height:38px;min-height:38px}.stepper.sm button{width:41px;height:41px}.stepper.sm .val{width:28px}.refrow{padding-left:10px}}
+@media (max-width:345px){.refrow{flex-wrap:wrap;row-gap:6px}.refrow .rname{flex:1 0 100%;flex-direction:row;gap:8px;align-items:baseline}.refrow .rbtns{width:100%;justify-content:flex-end;gap:8px}}

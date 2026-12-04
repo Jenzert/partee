@@ -2059,7 +2059,7 @@ function tabBoard(G) {
     <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsSearch(cur))}">Kart</a></section>` : ""}
   ${G.mode === "teams" && !finished ? raceTrack(G) : ""}
   ${scored.length > 1 && (finished || G.mode === "ref") ? `<div class="lbl-row"><strong>Pallen</strong><span>${finished ? "Sluttresultat" : "Akkurat nå"}</span></div>
-  <section class="sheet"><div class="podium">${[1, 0, 2].map(k => scored[k] ? `<div class="pl p${k + 1}">${k === 0 ? `<span class="crown">👑</span>` : ""}<span class="pemo">${esc(scored[k].tm.emoji)}</span><strong>${esc(scored[k].tm.name)}</strong>
+  <section class="sheet"><div class="podium">${[1, 0, 2].map(k => scored[k] ? `<div class="pl p${Math.min(scored[k].rank, 3)}">${scored[k].rank === 1 ? `<span class="crown">👑</span>` : ""}<span class="pemo">${esc(scored[k].tm.emoji)}</span><strong>${esc(scored[k].tm.name)}</strong>
     <span class="topar ${parClass(scored[k].total)}">${fmtAvg(scored[k].total)}</span><div class="blk">${scored[k].rank}</div></div>` : "<div></div>").join("")}</div></section>` : ""}
   ${teamRows.length ? `<div class="lbl-row"><strong>Lagtavla</strong><span>Snitt mot par, minus bonus</span></div>
   <section class="sheet" style="gap:0">${teamRows.map(t => { const on = t.started || t.bonus; return `<div class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}"><span class="rk">${on ? t.rank : "–"}</span>
@@ -2211,7 +2211,7 @@ async function shareResult(G) {
     const file = new File([blob], "partee-resultat.png", { type: "image/png" });
     if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: G.meta.name, text: "Resultatet fra pubgolfen 🏆" }); return; } catch (e) { if (e?.name === "AbortError") return; } }
     const url = URL.createObjectURL(blob);
-    openSheet(`<div class="shead"><span class="aemo">📸</span><div><h3>Resultatet</h3><p class="small muted">Trykk lenge på bildet for å lagre det</p></div></div><img class="resultimg" src="${url}" alt="Resultatet som bilde"><a class="btn soft" href="${url}" download="partee-resultat.png">Last ned bildet</a>`, () => {});
+    openSheet(`<div class="shead"><span class="aemo">📸</span><div><h3>Resultatet</h3><p class="small muted">Trykk lenge på bildet for å lagre det</p></div></div><img class="resultimg" src="${url}" alt="Resultatet som bilde">${IN_CLAUDE ? "" : `<a class="btn soft" href="${url}" download="partee-resultat.png">Last ned bildet</a>`}`, () => {});
   } catch { toast("Fikk ikke laget bildet", "😬"); }
 }
 

@@ -129,8 +129,18 @@ function queueWrite(key, fn) {
         } else onWriteError(e);
       }
     }
-    w.busy = false; setTimeout(() => { if (!writers[key]?.busy) delete pending[key]; }, 1500);
+    w.busy = false; setTimeout(() => { if (!writers[key]?.busy) dropPending(key); }, 1500);
   })();
+}
+// When our own write settles, show what the server holds: someone else may have written the same doc after us.
+function dropPending(key) {
+  const p = pending[key]; if (!p) return;
+  delete pending[key];
+  if (typeof view === "undefined" || view.name !== "game" || !data.raw) return;
+  const [g, rel] = key.split("|"); if (g !== view.gid) return;
+  const [c, id] = rel ? rel.split("/") : [];
+  const srv = rel ? data.raw[c]?.[id] : data.raw.meta;
+  if (JSON.stringify(srv ?? null) !== JSON.stringify(p.v)) { data.G = model(view.gid, data.raw); rerender(); }
 }
 const isNetErr = e => !e?.code || e.code === "http" || e.code === "unavailable" || e.name === "TypeError";
 function onWriteError(e) {

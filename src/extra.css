@@ -247,3 +247,4 @@ main{overflow-x:clip}
 .cershare{color:#fff;margin-top:-2px}
 .rulesbtn{align-self:center}
 .bsheet .rules{margin:2px 0}
+.counter .dash{flex-wrap:nowrap;gap:3px}.counter .dash i{width:auto;height:auto;flex:0 1 14px;aspect-ratio:1;min-width:0}

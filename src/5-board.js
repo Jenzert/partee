@@ -13,7 +13,8 @@ function raceTrack(G) {
     </div>`; }).join("")}</section>`;
 }
 function feedBlock(G, max = 8) {
-  if (!G.feed.length) return "";
+  if (!G.feed.length) return G.status === "live" ? `<div class="lbl-row"><strong>Klubbavisa</strong><span class="chip livechip">Live</span></div>
+  <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>Første utgave</i></div><p class="fempty">Ingen nyheter ennå. Første birdie havner på forsiden.</p></section>` : "";
   const [lead, ...rest] = G.feed.slice(0, max);
   return `<div class="lbl-row"><strong>Klubbavisa</strong><span class="chip livechip">Live</span></div>
   <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>${new Date().toLocaleDateString("nb-NO", { weekday: "long", day: "numeric", month: "long" })}</i></div>
@@ -163,7 +164,8 @@ function playerSheet(G, pid) {
         <span class="pv">${done ? `<span class="mk ${parClass(t - h.par)}" data-m="${Math.max(-2, Math.min(2, t - h.par))}">${t}</span><small>${esc(golfTerm(t - h.par, s)[0])}</small>` : "<small>–</small>"}</span></div>`; }).join("")}</div>`, () => {});
 }
 function albumBlock(G) {
-  if (!G.album?.length) return "";
+  if (!G.album?.length) return G.status === "live" && G.mode === "teams" ? `<div class="lbl-row"><strong>Kveldens album</strong><span>tomt ennå</span></div>
+  <div class="album"><div class="polaroid empty" style="--r:-2deg"><span class="ph" aria-hidden="true">📸</span><span>Trykk «Bilde herfra» på hullet, så havner bildet her</span></div></div>` : "";
   return `<div class="lbl-row"><strong>Kveldens album</strong><span>${G.album.length} ${G.album.length === 1 ? "bilde" : "bilder"}</span></div>
   <div class="album">${G.album.map((a, k) => `<button class="polaroid" data-pic="${k}" style="--r:${[-3, 2, -1.5, 3, -2.5, 1][k % 6]}deg" aria-label="Bilde fra ${esc(G.holes[a.hole].name)}"><img src="${a.img}" alt="" loading="lazy"><span>${esc(a.tm.emoji)} ${esc(G.holes[a.hole].name)}</span></button>`).join("")}</div>`;
 }

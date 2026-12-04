@@ -11,9 +11,20 @@ Pubgolf med gjengen. Hvert lag blir med i en lobby med en kode på sin egen mobi
 - Ingen Firebase-SDK: appen snakker med databasen over REST og strømmer endringer med `EventSource`.
 - Barforslag kommer fra OpenStreetMap (Nominatim + Overpass) på nettsiden, og fra Claude når appen åpnes som artifact i claude.ai.
 
+## Designet: Klubbhuset
+
+Appen ser ut som en gammel golfklubb: krempapir, mørk fairway-grønn, messing og en rød vimpel.
+
+- Fargene og formene ligger som variabler øverst i `src/club.css` (`--bg`, `--card`, `--ink`, `--green`, `--gold`, `--coral`).
+- CSS-en lastes i rekkefølgen `base.css`, `extra.css`, `club.css`. Klubbhus-laget ligger sist og overstyrer de to første.
+- Overskrifter er satt i Fraunces, og brødtekst i Figtree.
+- Scorekortet bruker golfmerkene: sirkel for under par og firkant for over par.
+- Tavla viser løpet hull for hull, kveldens titler som premiesløyfer og et album med bilder fra barene.
+- Appen holder seg i lyst tema (`color-scheme: only light`) og er sjekket ned til 320px bredde.
+
 ## Databasen
 
-Lagringen ligger under `games/{kode}` med `meta`, `teams`, `players`, `feed` og `votes`.
+Lagringen ligger under `games/{kode}` med `meta`, `teams`, `players`, `feed`, `votes` og `photos`.
 Testmodusen i Firebase stenger 2. januar 2027. Lim inn reglene fra `database.rules.json` under
 **Realtime Database → Rules** i Firebase-konsollen før det, eller kjør `firebase deploy --only database`.
 
@@ -26,5 +37,7 @@ node dev/test-lobby.js             # tre mobiler: lobby, lagføring, avstemning
 node dev/test-ref.js               # dommermodus, OSM-forslag, sen deltaker, brudd i nettet
 node dev/test-race.js              # to lag i mål samtidig
 node dev/test-sync.js              # to mobiler på samme lag, omlasting, samtidige trykk
-node dev/widths.js 360 390 430     # skjermbilder i flere bredder
+node dev/widths.js 320 360 390 430 # skjermbilder i flere bredder, varsler om noe stikker utenfor
 ```
+
+Testene legger skjermbilder i `dev/shots/`. Kjør `dev/up.sh` på nytt hvis testene ikke får kontakt med serverne.

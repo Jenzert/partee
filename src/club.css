@@ -355,3 +355,8 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
   .statrow .stat span{letter-spacing:.06em;font-size:.58rem}
   .tips p,.tipcard p{font-size:.72rem}
 }
+/* round 12: empty paper and an empty frame instead of nothing */
+.fempty{margin:10px 2px 4px;text-align:center;font:italic 500 1rem/1.35 var(--f-head);color:var(--ink-2)}
+.polaroid.empty{cursor:default;border-style:dashed;box-shadow:none;background:transparent}
+.polaroid.empty .ph{aspect-ratio:1;display:grid;place-items:center;font-size:2rem;border:1.5px dashed rgba(22,41,31,.35);border-radius:4px;margin-bottom:6px;background:rgba(255,250,240,.6)}
+.polaroid.empty span:last-child{font-size:.75rem;font-weight:600;color:var(--ink-2);white-space:normal;line-height:1.3}

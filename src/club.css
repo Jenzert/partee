@@ -246,3 +246,35 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .list-btn .chip{font-family:var(--f-head);letter-spacing:.08em;background:var(--t-sun)}
 @media (max-width:370px){.rt{width:38px;height:38px;min-height:38px}.stepper.sm button{width:41px;height:41px}.stepper.sm .val{width:28px}.refrow{padding-left:10px}}
 @media (max-width:345px){.refrow{flex-wrap:wrap;row-gap:6px}.refrow .rname{flex:1 0 100%;flex-direction:row;gap:8px;align-items:baseline}.refrow .rbtns{width:100%;justify-content:flex-end;gap:8px}}
+
+/* ---------- pace chart ---------- */
+.pace svg{width:100%;height:auto;display:block;overflow:visible}
+.pace .g{stroke:rgba(22,41,31,.12);stroke-width:1}
+.pace .g0{stroke:rgba(22,41,31,.55);stroke-width:1.2;stroke-dasharray:3 3}
+.pace .ty,.pace .tx{font:700 9px var(--f-body);fill:var(--ink-2);text-anchor:end}
+.pace .tx{text-anchor:middle}
+.pace .ln path{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.pace .ln circle{stroke:var(--card);stroke-width:2}
+.pace .em{font-size:13px}
+.pace .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font:700 .78rem/1.2 var(--f-body);color:var(--ink)}
+.pace .legend span{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.pace .legend i{width:14px;height:3px;border-radius:2px;flex:0 0 14px}
+
+/* ---------- player scorecard sheet ---------- */
+.stand.tappable{cursor:pointer}
+.stand.tappable:active{background:rgba(22,41,31,.05)}
+.pstats{display:grid;grid-template-columns:repeat(5,1fr);border:1.5px solid var(--ink);border-radius:12px;background:var(--card);overflow:hidden}
+.pstats span{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;font:700 .6rem/1.1 var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);text-align:center;border-right:1px solid rgba(22,41,31,.18)}
+.pstats span:last-child{border-right:0}
+.pstats b{font:800 1.3rem/1 var(--f-head);color:var(--ink);letter-spacing:0;text-transform:none}
+.pcard{display:flex;flex-direction:column;border:1.5px solid var(--ink);border-radius:12px;background:var(--card);max-height:46vh;overflow:auto}
+.prow{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid rgba(22,41,31,.14)}
+.prow:last-child{border-bottom:0}
+.prow.todo{opacity:.5}
+.prow .pn{font:800 1rem var(--f-head);font-style:italic;color:var(--green)}
+.prow .pb{display:flex;flex-direction:column;min-width:0}
+.prow .pb strong{font-family:var(--f-head);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .pb small,.prow .pv small{font-size:.74rem;color:var(--ink-2);font-weight:600}
+.prow .pv{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:56px}
+.prow .pv .mk{font:800 1.15rem var(--f-head)}
+.prow .pv .under{color:var(--under)}.prow .pv .over{color:var(--over)}

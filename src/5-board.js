@@ -50,11 +50,12 @@ function tabBoard(G) {
   ${feedBlock(G)}
   <div class="lbl-row"><strong>Spillerne</strong><span>${rows.length} stk</span></div>
   <section class="sheet" style="gap:0">
-    ${rows.length ? rows.map(r => { const rk = 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length; const b = holes.filter((h, i) => Number.isFinite(r.p.scores[i]) && holeTotal(r.p, i) < h.par).length; return `<div class="stand ${r.thru ? "m" + Math.min(rk, 4) : "ns"} ${rk === 1 && r.thru ? "lead" : ""}"><span class="rk">${r.thru ? rk : "–"}</span>
+    ${rows.length ? rows.map(r => { const rk = 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length; const b = holes.filter((h, i) => Number.isFinite(r.p.scores[i]) && holeTotal(r.p, i) < h.par).length; return `<div class="stand tappable ${r.thru ? "m" + Math.min(rk, 4) : "ns"} ${rk === 1 && r.thru ? "lead" : ""}" data-pl="${esc(r.p.id)}" role="button" tabindex="0" aria-label="Scorekortet til ${esc(r.p.name)}"><span class="rk">${r.thru ? rk : "–"}</span>
       <div class="who"><strong>${esc(r.p.name)}${b ? ` <span class="birds" title="Hull under par">🐦×${b}</span>` : ""}</strong><span>${r.p.teamObj && r.p.tkey !== "" ? esc(r.p.teamObj.emoji) + " " + esc(r.p.teamObj.name) + " · " : ""}${r.thru}/${holes.length} hull</span></div>
       <div class="sc"><span class="topar ${parClass(r.toPar)}">${r.thru ? fmtPar(r.toPar) : "–"}</span><span>${r.thru ? r.strokes + " slurker" : "ikke startet"}</span></div></div>`; }).join("")
       : `<p class="muted">Ingen spillere ennå.</p>`}
   </section>
+  ${paceBlock(G)}
   ${titlesBlock(G, rows)}
   ${albumBlock(G)}
   ${awardsBlock(G)}
@@ -103,6 +104,45 @@ function titlesBlock(G, rows) {
   return `<div class="lbl-row"><strong>Kveldens titler</strong><span>Tallene har talt</span></div>
   <div class="titles">${T.map((x, k) => `<div class="titlecard" style="--nc:${tint(k + 1)}"><span class="te">${x.e}</span><strong>${esc(x.t)}</strong><span class="tw">${x.who.map(p => esc(p.name)).join(" og ")}</span><span class="tv">${esc(x.val)}</span></div>`).join("")}</div>`;
 }
+// The round as a race: each team's average against par after every hole. Up is better, like a leaderboard.
+const TEAM_INK = ["#15834c", "#c08a06", "#3f4bb0", "#d2452c", "#1e8fc2", "#9a4a8c"];
+function paceBlock(G) {
+  if (G.mode !== "teams") return "";
+  const n = G.holes.length;
+  const lines = G.teams.filter(t => t.players.length).map(t => {
+    const upto = t.done ? n : Math.min(t.hole, n);
+    const pts = [0];
+    for (let k = 0; k < upto; k++) pts.push(t.players.reduce((s, p) => s + [...Array(k + 1).keys()].reduce((a, j) => a + (Number.isFinite(p.scores[j]) ? holeTotal(p, j) - G.holes[j].par : 0), 0), 0) / t.players.length);
+    return { t, pts, ink: TEAM_INK[t.k % TEAM_INK.length] };
+  }).filter(l => l.pts.length > 1);
+  if (lines.length < 2 || Math.max(...lines.map(l => l.pts.length)) < 3) return "";
+  const W = 320, H = 170, L = 30, R = 34, T = 12, B = 24;
+  const all = lines.flatMap(l => l.pts), lo = Math.floor(Math.min(0, ...all)), hi = Math.ceil(Math.max(0, ...all));
+  const span = Math.max(1, hi - lo);
+  const x = k => L + (W - L - R) * k / n, y = v => T + (H - T - B) * (v - lo) / span; // under par (negative) sits at the top
+  const ticks = []; const step = span > 6 ? 2 : 1; for (let v = lo; v <= hi; v += step) ticks.push(v);
+  const fmt = v => v === 0 ? "Par" : (v > 0 ? "+" : "−") + Math.abs(v);
+  const grid = ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="${v === 0 ? "g0" : "g"}"/><text x="${L - 6}" y="${y(v) + 3.5}" class="ty">${fmt(v)}</text>`).join("");
+  const xs = `<text x="${x(0)}" y="${H - 6}" class="tx">Start</text>` + Array.from({ length: n }, (_, k) => `<text x="${x(k + 1)}" y="${H - 6}" class="tx">${k + 1}</text>`).join("");
+  const paths = lines.map(l => `<g class="ln"><path d="${l.pts.map((v, k) => (k ? "L" : "M") + x(k).toFixed(1) + " " + y(v).toFixed(1)).join("")}" stroke="${l.ink}"/>
+    ${l.pts.slice(1).map((v, k) => `<circle cx="${x(k + 1)}" cy="${y(v)}" r="3.2" fill="${l.ink}"><title>${esc(l.t.name)} etter hull ${k + 1}: ${fmtAvg(v)}</title></circle>`).join("")}
+    <text x="${x(l.pts.length - 1) + 7}" y="${y(l.pts.at(-1)) + 5}" class="em">${esc(l.t.emoji)}</text></g>`).join("");
+  return `<div class="lbl-row"><strong>Løpet hull for hull</strong><span>Snitt mot par · opp er bedre</span></div>
+  <section class="sheet pace"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Lagenes snitt mot par etter hvert hull">${grid}${xs}${paths}</svg>
+    <div class="legend">${lines.map(l => `<span><i style="background:${l.ink}"></i>${esc(l.t.emoji)} ${esc(l.t.name)}</span>`).join("")}</div></section>`;
+}
+// One player's own scorecard, hole by hole.
+function playerSheet(G, pid) {
+  const p = G.players.find(x => x.id === pid); if (!p) return;
+  const st = stats(p, G.holes), holes = G.holes;
+  const birds = holes.filter((h, i) => Number.isFinite(p.scores[i]) && holeTotal(p, i) < h.par).length;
+  const pens = Object.values(p.pen).reduce((a, v) => a + (+v || 0), 0), chs = Object.keys(p.ch).length;
+  openSheet(`<div class="shead"><span class="aemo">${esc(p.teamObj?.emoji || "⛳")}</span><div><h3>${esc(p.name)}</h3><p class="small muted">${p.teamObj && p.tkey !== "" ? esc(p.teamObj.name) + " · " : ""}${st.thru}/${holes.length} hull</p></div></div>
+    <div class="pstats"><span><b class="${parClass(st.toPar)}">${st.thru ? fmtPar(st.toPar) : "–"}</b>mot par</span><span><b>${st.strokes || 0}</b>slurker</span><span><b>${birds}</b>🐦 birdies</span><span><b>${chs}</b>★ klart</span><span><b>${pens}</b>⚑ straff</span></div>
+    <div class="pcard">${holes.map((h, i) => { const s = p.scores[i], done = Number.isFinite(s), t = done ? holeTotal(p, i) : 0;
+      return `<div class="prow ${done ? "" : "todo"}"><span class="pn">${i + 1}</span><span class="pb"><strong>${esc(h.name)}</strong><small>${esc(h.drink)} · par ${h.par}${p.ch[i] ? " · ★ −1" : ""}${p.pen[i] ? ` · ⚑ +${p.pen[i]}` : ""}</small></span>
+        <span class="pv">${done ? `<span class="mk ${parClass(t - h.par)}" data-m="${Math.max(-2, Math.min(2, t - h.par))}">${t}</span><small>${esc(golfTerm(t - h.par, s)[0])}</small>` : "<small>–</small>"}</span></div>`; }).join("")}</div>`, () => {});
+}
 function albumBlock(G) {
   if (!G.album?.length) return "";
   return `<div class="lbl-row"><strong>Kveldens album</strong><span>${G.album.length} ${G.album.length === 1 ? "bilde" : "bilder"}</span></div>
@@ -143,6 +183,7 @@ function awardsBlock(G) {
   </section>`;
 }
 function bindBoard(G) {
+  app.querySelectorAll("[data-pl]").forEach(el => el.onclick = () => playerSheet(G, el.dataset.pl));
   app.querySelectorAll("[data-pic]").forEach(b => b.onclick = () => openPic(G, +b.dataset.pic));
   document.getElementById("shareresult")?.addEventListener("click", () => shareResult(G));
   document.getElementById("endgame")?.addEventListener("click", e => {

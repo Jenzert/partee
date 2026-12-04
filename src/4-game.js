@@ -567,6 +567,18 @@ function finishHole(G, tm, i) {
   setTimeout(() => { if (view.name === "game" && view.gid === G.gid && view.thole === i + 1 && !document.querySelector(".bsheet")) nextTee(G.gid, tm.id, i + 1); }, best ? 1500 : 250);
 }
 // The walk to the next bar is its own little moment: where, what to drink, and the challenge on the way.
+// How the hole you just left went: each player's card, and where the team landed among those who have played it.
+function holeRecap(G, tm, i) {
+  const h = G.holes[i]; if (!h || !tm) return "";
+  const avgOn = t => { const v = t.players.filter(p => Number.isFinite(p.scores[i])).map(p => holeTotal(p, i) - h.par); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const mine = avgOn(tm); if (mine === null) return "";
+  const others = G.teams.filter(t => t.id !== tm.id && (t.done || t.hole > i)).map(avgOn).filter(v => v !== null);
+  const place = 1 + others.filter(v => v < mine - 1e-9).length, n = others.length + 1;
+  const verdict = n < 2 ? "Dere er først gjennom denne baren" : place === 1 ? `Beste lag på ${esc(h.name)} så langt` : `${place}. av ${n} lag på ${esc(h.name)} så langt`;
+  return `<div class="recap"><div class="rchead"><span class="label">Hull ${i + 1} ferdig</span><span class="ravg ${parClass(mine)}">${fmtAvg(mine)}</span></div>
+    <div class="rcards">${tm.players.filter(p => Number.isFinite(p.scores[i])).map(p => { const t = holeTotal(p, i); return `<span class="rc"><span class="mk ${parClass(t - h.par)}" data-m="${Math.max(-2, Math.min(2, t - h.par))}">${t}</span><small>${esc(p.name)}</small></span>`; }).join("")}</div>
+    <p class="rverdict">${place === 1 && n > 1 ? "🏅 " : ""}${verdict}</p></div>`;
+}
 // tid is null on the referee phone: then the sheet speaks to the whole gang.
 function nextTee(gid, tid, k) {
   const G = data.G, tm = tid ? G?.byId[tid] : null, h = G?.holes[k], prev = G?.holes[k - 1]; if (!h || (tid && !tm)) return;
@@ -575,6 +587,7 @@ function nextTee(gid, tid, k) {
   const lead = !tm && standings(G).rows.find(r => r.thru);
   const road = prev.challenge?.type === "vei" ? prev.challenge.text : "";
   openSheet(`<div class="teecard">
+      ${tm ? holeRecap(G, tm, k - 1) : ""}
       <span class="label">Neste tee</span>
       <div class="teehead"><div class="holeno"><small>Hull</small><b>${k + 1}</b><small>av ${G.holes.length}</small></div>
         <div><h2>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span></div></div>

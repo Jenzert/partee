@@ -58,6 +58,8 @@ async function join(p, team, emoIdx, names) {
   const minus = async (p, k) => p.locator("[data-rs][data-d='-1']").nth(k).click();
   for (let k = 0; k < 3; k++) await plus(b, k);
   await minus(b, 0);
+  { const [fc] = await Promise.all([b.waitForEvent("filechooser"), b.click("#holecam")]); await fc.setFiles(__dirname + "/team2.jpg"); await wait(700); }
+  { const [fc] = await Promise.all([host.waitForEvent("filechooser"), host.click("#holecam")]); await fc.setFiles(__dirname + "/team1.jpg"); await wait(700); }
   await b.locator("[data-rpen]").nth(1).click(); await wait(300); await shot(b, "11-penalty-sheet");
   await b.locator("[data-pk]").first().click(); await wait(300);
   await b.locator("[data-rteamch]").click(); await wait(200);
@@ -82,6 +84,9 @@ async function join(p, team, emoIdx, names) {
   await host.click("#cerclose", { timeout: 6000 }).catch(() => {}); await wait(400);
   for (const p of [b]) await p.click("#cerclose", { timeout: 6000 }).catch(() => {});
   await host.click("[data-tab=board]"); await wait(800); await shot(host, "16-board-done", true);
+  console.log((await host.locator(".polaroid").count()) === 2 ? "✓ albumet har to bilder" : "✗ albumet: " + await host.locator(".polaroid").count());
+  await host.locator(".polaroid").first().click(); await wait(400); await shot(host, "16d-album-pic");
+  await host.click("#sheetclose"); await wait(300);
   await host.evaluate(() => window.scrollTo(0, 0)); await host.click("#shareresult"); await wait(1500); await shot(host, "16b-share-sheet");
   const png = await host.evaluate(async () => (await resultCanvas(data.G)).toDataURL("image/png"));
   require("fs").writeFileSync(SHOTS + "16c-result.png", Buffer.from(png.split(",")[1], "base64"));

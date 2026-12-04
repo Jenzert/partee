@@ -53,6 +53,7 @@ function tabBoard(G) {
       : `<p class="muted">Ingen spillere ennå.</p>`}
   </section>
   ${titlesBlock(G, rows)}
+  ${albumBlock(G)}
   ${awardsBlock(G)}
   ${G.mode === "teams" && G.status === "live" && G.meta.host === DEV ? `<button class="ghost tiny endbtn" id="endgame">Noen lag gitt opp? Avslutt runden for alle</button>` : ""}
   ${rows.length && holes.length ? `<div class="lbl-row"><strong>Scorekort</strong><span>Slurker per hull</span></div><section class="sheet"><div class="table-wrap"><table class="grid">
@@ -99,6 +100,20 @@ function titlesBlock(G, rows) {
   return `<div class="lbl-row"><strong>Kveldens titler</strong><span>Tallene har talt</span></div>
   <div class="titles">${T.map((x, k) => `<div class="titlecard" style="--nc:${tint(k + 1)}"><span class="te">${x.e}</span><strong>${esc(x.t)}</strong><span class="tw">${x.who.map(p => esc(p.name)).join(" og ")}</span><span class="tv">${esc(x.val)}</span></div>`).join("")}</div>`;
 }
+function albumBlock(G) {
+  if (!G.album?.length) return "";
+  return `<div class="lbl-row"><strong>Kveldens album</strong><span>${G.album.length} ${G.album.length === 1 ? "bilde" : "bilder"}</span></div>
+  <div class="album">${G.album.map((a, k) => `<button class="polaroid" data-pic="${k}" style="--r:${[-3, 2, -1.5, 3, -2.5, 1][k % 6]}deg" aria-label="Bilde fra ${esc(G.holes[a.hole].name)}"><img src="${a.img}" alt="" loading="lazy"><span>${esc(a.tm.emoji)} ${esc(G.holes[a.hole].name)}</span></button>`).join("")}</div>`;
+}
+function openPic(G, k) {
+  const a = G.album[k]; if (!a) return;
+  openSheet(`<div class="shead"><span class="aemo">${esc(a.tm.emoji)}</span><div><h3>${esc(G.holes[a.hole].name)}</h3><p class="small muted">${esc(a.tm.name)} · hull ${a.hole + 1}${a.at ? " · " + new Date(a.at).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" }) : ""}</p></div></div>
+    <img class="resultimg" src="${a.img}" alt="Bilde fra ${esc(G.holes[a.hole].name)}">
+    <div class="row">${k > 0 ? `<button class="soft grow" id="picprev">← Forrige</button>` : ""}${k < G.album.length - 1 ? `<button class="soft grow" id="picnext">Neste →</button>` : ""}</div>`, el => {
+    el.querySelector("#picprev")?.addEventListener("click", () => openPic(G, k - 1));
+    el.querySelector("#picnext")?.addEventListener("click", () => openPic(G, k + 1));
+  });
+}
 function awardsBlock(G) {
   const awards = G.meta.awards;
   if (!awards.length) return "";
@@ -125,6 +140,7 @@ function awardsBlock(G) {
   </section>`;
 }
 function bindBoard(G) {
+  app.querySelectorAll("[data-pic]").forEach(b => b.onclick = () => openPic(G, +b.dataset.pic));
   document.getElementById("shareresult")?.addEventListener("click", () => shareResult(G));
   document.getElementById("endgame")?.addEventListener("click", e => {
     if (!e.target.dataset.armed) { e.target.dataset.armed = 1; e.target.textContent = "Sikker? Trykk igjen, så kåres vinneren nå"; return; }

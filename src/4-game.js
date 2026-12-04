@@ -129,20 +129,24 @@ function bindJoin(G) {
 
 /* ---------- team photo ---------- */
 const teamBadge = (t, cls = "") => t.photo ? `<span class="badge photo ${cls}"><img src="${t.photo}" alt=""><i>${esc(t.emoji)}</i></span>` : `<span class="badge ${cls}">${esc(t.emoji)}</span>`;
-function takePhoto(G, tm) {
+function takePhoto(G, tm, hole) { // no hole: the team photo; a hole number: a snapshot for the evening's album
+  const album = Number.isInteger(hole), side = album ? 560 : 640;
   const inp = document.createElement("input");
   inp.type = "file"; inp.accept = "image/*"; inp.setAttribute("capture", "environment");
   inp.onchange = async () => {
     const f = inp.files?.[0]; if (!f) return;
     try {
       const img = await createImageBitmap(f, { imageOrientation: "from-image" }).catch(() => createImageBitmap(f));
-      const k = Math.min(1, 640 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      const k = Math.min(1, side / Math.max(img.width, img.height)), c = document.createElement("canvas");
       c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
       let url = c.toDataURL("image/jpeg", .72);
       if (url.length > 140000) url = c.toDataURL("image/jpeg", .5);
       if (url.length > 190000) return toast("Bildet ble for stort. Prøv igjen.", "📸");
-      if (put(G.gid, "photos/" + tm.id, { img: url, at: Date.now() })) { feedPost(G.gid, `${tm.name} tok lagbilde!`, "📸", { team: tm.id }); confetti(50); toast("Lagbildet er lagt ut", "📸"); }
+      if (album) {
+        const bar = G.holes[hole]?.name || "baren";
+        if (put(G.gid, "photos/" + tm.id + "~" + hole, { img: url, at: Date.now(), tid: tm.id, hole })) { feedPost(G.gid, `${tm.name} la ut et bilde fra ${bar}`, "📸", { team: tm.id }); confetti(30); toast("Bildet er med i kveldens album", "📸"); }
+      } else if (put(G.gid, "photos/" + tm.id, { img: url, at: Date.now() })) { feedPost(G.gid, `${tm.name} tok lagbilde!`, "📸", { team: tm.id }); confetti(50); toast("Lagbildet er lagt ut", "📸"); }
       refresh();
     } catch { toast("Fikk ikke lest bildet", "📸"); }
   };
@@ -449,7 +453,7 @@ function tabTeam(G) {
   return `${rivalLine(G, tm)}
     ${tip}
     ${walk}
-    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : holeStart(G, tm) ? `<span class="clock ${Date.now() - holeStart(G, tm) >= SLOW_MIN * 60000 ? "slow" : ""}" data-since="${holeStart(G, tm)}">${clockText(holeStart(G, tm))}</span>` : "" })}
+    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : `<div class="hchips">${holeStart(G, tm) ? `<span class="clock ${Date.now() - holeStart(G, tm) >= SLOW_MIN * 60000 ? "slow" : ""}" data-since="${holeStart(G, tm)}">${clockText(holeStart(G, tm))}</span>` : ""}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Bilde herfra"}</button></div>` })}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
     ${scoreGroup(G, tm, i, h, true)}
     ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte dere den? Trykk ★ ved navnet, eller «Hele laget» over.</p>`)}
@@ -480,6 +484,7 @@ function bindTeam(G) {
   bindScoring(G, i);
   document.getElementById("tonow")?.addEventListener("click", () => { view.thole = at; view.reviewing = false; buzz(); rerender(); window.scrollTo(0, 0); slideIn(at - i); });
   document.getElementById("finish")?.addEventListener("click", () => finishHole(G, tm, i));
+  document.getElementById("holecam")?.addEventListener("click", () => takePhoto(G, tm, i));
   document.getElementById("gotit")?.addEventListener("click", () => { ls.set("pubgolf.tip", true); buzz(); rerender(); });
   document.getElementById("walkch")?.addEventListener("click", () => {
     const k = i - 1, all = tm.players.every(p => p.ch[k]);

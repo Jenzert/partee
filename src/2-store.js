@@ -194,8 +194,12 @@ function model(gid, raw) {
   players.forEach(p => { p.teamObj = byId[p.tkey]; });
   const feed = Object.entries(t.feed).map(([id, f]) => ({ ...f, id })).sort((a, b) => (a.id < b.id ? 1 : -1));
   const votes = Object.fromEntries(Object.entries(t.votes).map(([tid, v]) => [tid, asObj(v)]));
-  teams.forEach(tm => { const ph = t.photos[tm.id]?.img; if (typeof ph === "string" && /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(ph)) tm.photo = ph; });
-  return { gid, meta, mode, status: meta.status || "live", holes: meta.holes, players, teams, byId, feed, votes };
+  const okImg = ph => typeof ph === "string" && /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(ph);
+  teams.forEach(tm => { const ph = t.photos[tm.id]?.img; if (okImg(ph)) tm.photo = ph; });
+  // Snapshots from the bars live next to the team photos, keyed "<team>~<hole>".
+  const album = Object.entries(t.photos).filter(([k, v]) => k.includes("~") && okImg(v?.img) && byId[v.tid] && meta.holes[+v.hole])
+    .map(([k, v]) => ({ id: k, img: v.img, at: +v.at || 0, tid: v.tid, hole: +v.hole, tm: byId[v.tid] })).sort((a, b) => a.hole - b.hole || a.at - b.at);
+  return { gid, meta, mode, status: meta.status || "live", holes: meta.holes, players, teams, byId, feed, votes, album };
 }
 function feedPost(gid, text, emo = "", extra = {}) {
   put(gid, "feed/" + sortKey(), { at: Date.now(), text: String(text).slice(0, 140), emo, dev: DEV, ...extra });

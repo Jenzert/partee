@@ -252,3 +252,14 @@ main{overflow-x:clip}
 .clock.slow{background:var(--pink,#ff8fb8);animation:wig 2.4s ease-in-out infinite}
 @keyframes wig{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-4deg)}96%{transform:rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){.clock.slow{animation:none}}
+.hchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.hchips .clock{margin:0}
+.camchip{min-height:0;background:var(--card);border:2px solid var(--ink);color:var(--ink);font:800 .72rem/1 var(--f-body);padding:6px 9px;border-radius:999px;box-shadow:0 2px 0 var(--ink)}
+.camchip.has{background:var(--lime)}
+.camchip:active{transform:translateY(2px);box-shadow:none}
+.album{display:flex;gap:12px;overflow-x:auto;padding:6px 4px 14px;scrollbar-width:none;margin:0 -4px}
+.album::-webkit-scrollbar{display:none}
+.polaroid{flex:0 0 132px;min-height:0;display:flex;flex-direction:column;gap:6px;padding:7px 7px 9px;background:#fff;border:2px solid var(--ink);border-radius:6px;box-shadow:var(--sh-s);transform:rotate(var(--r));color:var(--ink)}
+.polaroid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px;display:block;background:#eee}
+.polaroid span{font:800 .72rem/1.15 var(--f-body);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.polaroid:active{transform:rotate(0) scale(.97)}

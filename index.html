@@ -668,6 +668,17 @@ main{overflow-x:clip}
 .clock.slow{background:var(--pink,#ff8fb8);animation:wig 2.4s ease-in-out infinite}
 @keyframes wig{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-4deg)}96%{transform:rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){.clock.slow{animation:none}}
+.hchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.hchips .clock{margin:0}
+.camchip{min-height:0;background:var(--card);border:2px solid var(--ink);color:var(--ink);font:800 .72rem/1 var(--f-body);padding:6px 9px;border-radius:999px;box-shadow:0 2px 0 var(--ink)}
+.camchip.has{background:var(--lime)}
+.camchip:active{transform:translateY(2px);box-shadow:none}
+.album{display:flex;gap:12px;overflow-x:auto;padding:6px 4px 14px;scrollbar-width:none;margin:0 -4px}
+.album::-webkit-scrollbar{display:none}
+.polaroid{flex:0 0 132px;min-height:0;display:flex;flex-direction:column;gap:6px;padding:7px 7px 9px;background:#fff;border:2px solid var(--ink);border-radius:6px;box-shadow:var(--sh-s);transform:rotate(var(--r));color:var(--ink)}
+.polaroid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px;display:block;background:#eee}
+.polaroid span{font:800 .72rem/1.15 var(--f-body);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.polaroid:active{transform:rotate(0) scale(.97)}
 </style>
 </head>
 <body>
@@ -1105,8 +1116,12 @@ function model(gid, raw) {
   players.forEach(p => { p.teamObj = byId[p.tkey]; });
   const feed = Object.entries(t.feed).map(([id, f]) => ({ ...f, id })).sort((a, b) => (a.id < b.id ? 1 : -1));
   const votes = Object.fromEntries(Object.entries(t.votes).map(([tid, v]) => [tid, asObj(v)]));
-  teams.forEach(tm => { const ph = t.photos[tm.id]?.img; if (typeof ph === "string" && /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(ph)) tm.photo = ph; });
-  return { gid, meta, mode, status: meta.status || "live", holes: meta.holes, players, teams, byId, feed, votes };
+  const okImg = ph => typeof ph === "string" && /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(ph);
+  teams.forEach(tm => { const ph = t.photos[tm.id]?.img; if (okImg(ph)) tm.photo = ph; });
+  // Snapshots from the bars live next to the team photos, keyed "<team>~<hole>".
+  const album = Object.entries(t.photos).filter(([k, v]) => k.includes("~") && okImg(v?.img) && byId[v.tid] && meta.holes[+v.hole])
+    .map(([k, v]) => ({ id: k, img: v.img, at: +v.at || 0, tid: v.tid, hole: +v.hole, tm: byId[v.tid] })).sort((a, b) => a.hole - b.hole || a.at - b.at);
+  return { gid, meta, mode, status: meta.status || "live", holes: meta.holes, players, teams, byId, feed, votes, album };
 }
 function feedPost(gid, text, emo = "", extra = {}) {
   put(gid, "feed/" + sortKey(), { at: Date.now(), text: String(text).slice(0, 140), emo, dev: DEV, ...extra });
@@ -1611,20 +1626,24 @@ function bindJoin(G) {
 
 /* ---------- team photo ---------- */
 const teamBadge = (t, cls = "") => t.photo ? `<span class="badge photo ${cls}"><img src="${t.photo}" alt=""><i>${esc(t.emoji)}</i></span>` : `<span class="badge ${cls}">${esc(t.emoji)}</span>`;
-function takePhoto(G, tm) {
+function takePhoto(G, tm, hole) { // no hole: the team photo; a hole number: a snapshot for the evening's album
+  const album = Number.isInteger(hole), side = album ? 560 : 640;
   const inp = document.createElement("input");
   inp.type = "file"; inp.accept = "image/*"; inp.setAttribute("capture", "environment");
   inp.onchange = async () => {
     const f = inp.files?.[0]; if (!f) return;
     try {
       const img = await createImageBitmap(f, { imageOrientation: "from-image" }).catch(() => createImageBitmap(f));
-      const k = Math.min(1, 640 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      const k = Math.min(1, side / Math.max(img.width, img.height)), c = document.createElement("canvas");
       c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
       let url = c.toDataURL("image/jpeg", .72);
       if (url.length > 140000) url = c.toDataURL("image/jpeg", .5);
       if (url.length > 190000) return toast("Bildet ble for stort. Prøv igjen.", "📸");
-      if (put(G.gid, "photos/" + tm.id, { img: url, at: Date.now() })) { feedPost(G.gid, `${tm.name} tok lagbilde!`, "📸", { team: tm.id }); confetti(50); toast("Lagbildet er lagt ut", "📸"); }
+      if (album) {
+        const bar = G.holes[hole]?.name || "baren";
+        if (put(G.gid, "photos/" + tm.id + "~" + hole, { img: url, at: Date.now(), tid: tm.id, hole })) { feedPost(G.gid, `${tm.name} la ut et bilde fra ${bar}`, "📸", { team: tm.id }); confetti(30); toast("Bildet er med i kveldens album", "📸"); }
+      } else if (put(G.gid, "photos/" + tm.id, { img: url, at: Date.now() })) { feedPost(G.gid, `${tm.name} tok lagbilde!`, "📸", { team: tm.id }); confetti(50); toast("Lagbildet er lagt ut", "📸"); }
       refresh();
     } catch { toast("Fikk ikke lest bildet", "📸"); }
   };
@@ -1931,7 +1950,7 @@ function tabTeam(G) {
   return `${rivalLine(G, tm)}
     ${tip}
     ${walk}
-    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : holeStart(G, tm) ? `<span class="clock ${Date.now() - holeStart(G, tm) >= SLOW_MIN * 60000 ? "slow" : ""}" data-since="${holeStart(G, tm)}">${clockText(holeStart(G, tm))}</span>` : "" })}
+    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : `<div class="hchips">${holeStart(G, tm) ? `<span class="clock ${Date.now() - holeStart(G, tm) >= SLOW_MIN * 60000 ? "slow" : ""}" data-since="${holeStart(G, tm)}">${clockText(holeStart(G, tm))}</span>` : ""}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Bilde herfra"}</button></div>` })}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
     ${scoreGroup(G, tm, i, h, true)}
     ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte dere den? Trykk ★ ved navnet, eller «Hele laget» over.</p>`)}
@@ -1962,6 +1981,7 @@ function bindTeam(G) {
   bindScoring(G, i);
   document.getElementById("tonow")?.addEventListener("click", () => { view.thole = at; view.reviewing = false; buzz(); rerender(); window.scrollTo(0, 0); slideIn(at - i); });
   document.getElementById("finish")?.addEventListener("click", () => finishHole(G, tm, i));
+  document.getElementById("holecam")?.addEventListener("click", () => takePhoto(G, tm, i));
   document.getElementById("gotit")?.addEventListener("click", () => { ls.set("pubgolf.tip", true); buzz(); rerender(); });
   document.getElementById("walkch")?.addEventListener("click", () => {
     const k = i - 1, all = tm.players.every(p => p.ch[k]);
@@ -2102,6 +2122,7 @@ function tabBoard(G) {
       : `<p class="muted">Ingen spillere ennå.</p>`}
   </section>
   ${titlesBlock(G, rows)}
+  ${albumBlock(G)}
   ${awardsBlock(G)}
   ${G.mode === "teams" && G.status === "live" && G.meta.host === DEV ? `<button class="ghost tiny endbtn" id="endgame">Noen lag gitt opp? Avslutt runden for alle</button>` : ""}
   ${rows.length && holes.length ? `<div class="lbl-row"><strong>Scorekort</strong><span>Slurker per hull</span></div><section class="sheet"><div class="table-wrap"><table class="grid">
@@ -2148,6 +2169,20 @@ function titlesBlock(G, rows) {
   return `<div class="lbl-row"><strong>Kveldens titler</strong><span>Tallene har talt</span></div>
   <div class="titles">${T.map((x, k) => `<div class="titlecard" style="--nc:${tint(k + 1)}"><span class="te">${x.e}</span><strong>${esc(x.t)}</strong><span class="tw">${x.who.map(p => esc(p.name)).join(" og ")}</span><span class="tv">${esc(x.val)}</span></div>`).join("")}</div>`;
 }
+function albumBlock(G) {
+  if (!G.album?.length) return "";
+  return `<div class="lbl-row"><strong>Kveldens album</strong><span>${G.album.length} ${G.album.length === 1 ? "bilde" : "bilder"}</span></div>
+  <div class="album">${G.album.map((a, k) => `<button class="polaroid" data-pic="${k}" style="--r:${[-3, 2, -1.5, 3, -2.5, 1][k % 6]}deg" aria-label="Bilde fra ${esc(G.holes[a.hole].name)}"><img src="${a.img}" alt="" loading="lazy"><span>${esc(a.tm.emoji)} ${esc(G.holes[a.hole].name)}</span></button>`).join("")}</div>`;
+}
+function openPic(G, k) {
+  const a = G.album[k]; if (!a) return;
+  openSheet(`<div class="shead"><span class="aemo">${esc(a.tm.emoji)}</span><div><h3>${esc(G.holes[a.hole].name)}</h3><p class="small muted">${esc(a.tm.name)} · hull ${a.hole + 1}${a.at ? " · " + new Date(a.at).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" }) : ""}</p></div></div>
+    <img class="resultimg" src="${a.img}" alt="Bilde fra ${esc(G.holes[a.hole].name)}">
+    <div class="row">${k > 0 ? `<button class="soft grow" id="picprev">← Forrige</button>` : ""}${k < G.album.length - 1 ? `<button class="soft grow" id="picnext">Neste →</button>` : ""}</div>`, el => {
+    el.querySelector("#picprev")?.addEventListener("click", () => openPic(G, k - 1));
+    el.querySelector("#picnext")?.addEventListener("click", () => openPic(G, k + 1));
+  });
+}
 function awardsBlock(G) {
   const awards = G.meta.awards;
   if (!awards.length) return "";
@@ -2174,6 +2209,7 @@ function awardsBlock(G) {
   </section>`;
 }
 function bindBoard(G) {
+  app.querySelectorAll("[data-pic]").forEach(b => b.onclick = () => openPic(G, +b.dataset.pic));
   document.getElementById("shareresult")?.addEventListener("click", () => shareResult(G));
   document.getElementById("endgame")?.addEventListener("click", e => {
     if (!e.target.dataset.armed) { e.target.dataset.armed = 1; e.target.textContent = "Sikker? Trykk igjen, så kåres vinneren nå"; return; }

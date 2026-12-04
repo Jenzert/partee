@@ -51,7 +51,7 @@ function renderHome() {
   // Back on the home screen mid-round: the round that is on tonight sits on top, one tap away.
   const on = mine.find(g => (g.st === "live" || g.st === "lobby") && Date.now() - (g.createdAt || 0) < 14 * 3600e3);
   app.innerHTML = `
-  ${on ? `<button class="resume" data-open="${esc(on.id)}"><span class="rsdot" aria-hidden="true"></span><span class="rstxt"><small>${on.st === "live" ? "Runden pågår" : "Lobbyen venter"}</small><strong>${esc(on.name)}</strong></span><span class="rsgo">Fortsett <span aria-hidden="true">→</span></span></button>` : ""}
+  ${on ? `<button class="resume" data-open="${esc(on.id)}"><span class="rsdot" aria-hidden="true"></span><span class="rstxt"><small>${on.st === "live" ? (on.hole === "mål" ? "Dere er i mål" : on.hole ? `Runden pågår · hull ${esc(on.hole)} av ${on.n}` : "Runden pågår") : "Lobbyen venter"}</small><strong>${esc(on.name)}</strong></span><span class="rsgo">Fortsett <span aria-hidden="true">→</span></span></button>` : ""}
   <section class="homehero">${MASCOT}
     <span class="est">Medlemmer siden i kveld</span>
     <h1>Pubgolf med <em>gjengen.</em></h1>

@@ -13,7 +13,10 @@ const REF_TABS = [["ref", "Dommer", "ref"], ["board", "Tavle", "board"], ["route
 function onGameData() {
   const G = data.G = model(view.gid, data.raw);
   if (G) {
-    if (data.remembered !== G.status) { remember(view.gid, G.meta, gameBadge(G)); data.remembered = G.status; }
+    const b = gameBadge(G), me = G.byId[myTeamId(G.gid)];
+    if (b.st === "live") b.hole = G.mode === "teams" ? (me ? (me.done ? "mål" : me.hole + 1) : "") : (G.meta.current || 0) + 1;
+    const rk = b.st + ":" + (b.hole || "");
+    if (data.remembered !== rk) { remember(view.gid, G.meta, b); data.remembered = rk; }
     if (!data.seen) data.seen = new Set(G.feed.map(f => f.id));
     const fresh = G.feed.filter(f => !data.seen.has(f.id));
     fresh.forEach(f => data.seen.add(f.id));

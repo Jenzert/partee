@@ -1135,6 +1135,7 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .resume:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @keyframes rspulse{50%{box-shadow:0 0 0 7px rgba(232,96,74,0)}}
 @media (prefers-reduced-motion:reduce){.resume .rsdot{animation:none}}
+.resume small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -1673,7 +1674,7 @@ function renderHome() {
   // Back on the home screen mid-round: the round that is on tonight sits on top, one tap away.
   const on = mine.find(g => (g.st === "live" || g.st === "lobby") && Date.now() - (g.createdAt || 0) < 14 * 3600e3);
   app.innerHTML = `
-  ${on ? `<button class="resume" data-open="${esc(on.id)}"><span class="rsdot" aria-hidden="true"></span><span class="rstxt"><small>${on.st === "live" ? "Runden pågår" : "Lobbyen venter"}</small><strong>${esc(on.name)}</strong></span><span class="rsgo">Fortsett <span aria-hidden="true">→</span></span></button>` : ""}
+  ${on ? `<button class="resume" data-open="${esc(on.id)}"><span class="rsdot" aria-hidden="true"></span><span class="rstxt"><small>${on.st === "live" ? (on.hole === "mål" ? "Dere er i mål" : on.hole ? `Runden pågår · hull ${esc(on.hole)} av ${on.n}` : "Runden pågår") : "Lobbyen venter"}</small><strong>${esc(on.name)}</strong></span><span class="rsgo">Fortsett <span aria-hidden="true">→</span></span></button>` : ""}
   <section class="homehero">${MASCOT}
     <span class="est">Medlemmer siden i kveld</span>
     <h1>Pubgolf med <em>gjengen.</em></h1>
@@ -1982,7 +1983,10 @@ const REF_TABS = [["ref", "Dommer", "ref"], ["board", "Tavle", "board"], ["route
 function onGameData() {
   const G = data.G = model(view.gid, data.raw);
   if (G) {
-    if (data.remembered !== G.status) { remember(view.gid, G.meta, gameBadge(G)); data.remembered = G.status; }
+    const b = gameBadge(G), me = G.byId[myTeamId(G.gid)];
+    if (b.st === "live") b.hole = G.mode === "teams" ? (me ? (me.done ? "mål" : me.hole + 1) : "") : (G.meta.current || 0) + 1;
+    const rk = b.st + ":" + (b.hole || "");
+    if (data.remembered !== rk) { remember(view.gid, G.meta, b); data.remembered = rk; }
     if (!data.seen) data.seen = new Set(G.feed.map(f => f.id));
     const fresh = G.feed.filter(f => !data.seen.has(f.id));
     fresh.forEach(f => data.seen.add(f.id));

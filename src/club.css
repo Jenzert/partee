@@ -452,3 +452,4 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .resume:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @keyframes rspulse{50%{box-shadow:0 0 0 7px rgba(232,96,74,0)}}
 @media (prefers-reduced-motion:reduce){.resume .rsdot{animation:none}}
+.resume small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

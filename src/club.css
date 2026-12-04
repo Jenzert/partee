@@ -419,3 +419,9 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .resulttext{width:100%;font:600 .9rem/1.45 var(--f-body);padding:12px;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);resize:vertical}
 #ctabar .primary.teenow{background:var(--gold);color:var(--ink);border-color:var(--gold-d);box-shadow:inset 0 0 0 3px var(--gold),inset 0 0 0 4px rgba(22,41,31,.5),0 4px 0 var(--gold-d);animation:teepulse 1.6s ease-in-out infinite}
 @keyframes teepulse{50%{transform:translateY(-2px) scale(1.015)}}
+/* round 20: who climbed and who slipped since their last hole */
+.trend{font-style:normal;font-size:.62rem;margin-left:6px;vertical-align:2px;padding:2px 5px;border-radius:4px;font-family:var(--f-body)}
+.trend.up{color:#fff8e8;background:var(--green)}
+.trend.down{color:#fff8e8;background:#b3381f}
+.stand .rk{position:relative}
+.stand .rk .trend{position:absolute;right:-7px;bottom:-5px;margin:0;font-size:.55rem;line-height:1;padding:3px 4px;border:1.5px solid var(--card);font-style:normal}

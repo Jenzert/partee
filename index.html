@@ -1102,6 +1102,12 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .resulttext{width:100%;font:600 .9rem/1.45 var(--f-body);padding:12px;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);resize:vertical}
 #ctabar .primary.teenow{background:var(--gold);color:var(--ink);border-color:var(--gold-d);box-shadow:inset 0 0 0 3px var(--gold),inset 0 0 0 4px rgba(22,41,31,.5),0 4px 0 var(--gold-d);animation:teepulse 1.6s ease-in-out infinite}
 @keyframes teepulse{50%{transform:translateY(-2px) scale(1.015)}}
+/* round 20: who climbed and who slipped since their last hole */
+.trend{font-style:normal;font-size:.62rem;margin-left:6px;vertical-align:2px;padding:2px 5px;border-radius:4px;font-family:var(--f-body)}
+.trend.up{color:#fff8e8;background:var(--green)}
+.trend.down{color:#fff8e8;background:#b3381f}
+.stand .rk{position:relative}
+.stand .rk .trend{position:absolute;right:-7px;bottom:-5px;margin:0;font-size:.55rem;line-height:1;padding:3px 4px;border:1.5px solid var(--card);font-style:normal}
 </style>
 </head>
 <body>
@@ -2686,8 +2692,21 @@ function feedBlock(G, max = 8) {
     <div class="fitem flead"><span class="femo">${esc(lead.emo || "•")}</span><span class="grow">${esc(lead.text)}</span><span class="fago">${ago(lead.at)}</span></div>
     ${rest.map(f => `<div class="fitem"><span class="femo">${esc(f.emo || "•")}</span><span class="grow">${esc(f.text)}</span><span class="fago">${ago(f.at)}</span></div>`).join("")}</section>`;
 }
+// Where each team stood before its latest hole, so the board can show who climbed and who slipped.
+function teamTrend(G, teamRows) {
+  if (G.mode !== "teams" || G.status !== "live") return {};
+  const prev = teamRows.filter(r => r.started).map(r => {
+    const last = Math.max(-1, ...r.tm.players.flatMap(p => Object.keys(p.scores).map(Number).filter(i => Number.isFinite(p.scores[i]))));
+    const v = r.tm.players.map(p => G.holes.reduce((s, h, i) => i !== last && Number.isFinite(p.scores[i]) ? s + holeTotal(p, i) - h.par : s, 0));
+    const played = r.tm.players.some(p => G.holes.some((h, i) => i !== last && Number.isFinite(p.scores[i])));
+    return played ? { id: r.tm.id, t: v.reduce((a, b) => a + b, 0) / v.length - r.bonus, now: r.rank } : null;
+  }).filter(Boolean);
+  const out = {};
+  prev.forEach(x => { const was = 1 + prev.filter(y => y.t < x.t - 1e-9).length; if (was !== x.now) out[x.id] = was > x.now ? "up" : "down"; });
+  return out;
+}
 function tabBoard(G) {
-  const { rows, teamRows, finished } = standings(G), holes = G.holes;
+  const { rows, teamRows, finished } = standings(G), holes = G.holes; let trend = {};
   const scored = teamRows.filter(r => r.started || r.bonus);
   const bestP = rows[0]?.thru && !(rows[1]?.thru && rows[1].toPar === rows[0].toPar) ? rows[0] : null;
   if (finished && !view.cheered) { view.cheered = true; setTimeout(() => confetti(170), 300); }
@@ -2710,8 +2729,8 @@ function tabBoard(G) {
   ${scored.length > 1 && (finished || G.mode === "ref") ? `<div class="lbl-row"><strong>Pallen</strong><span>${finished ? "Sluttresultat" : "Akkurat nå"}</span></div>
   <section class="sheet"><div class="podium">${[1, 0, 2].map(k => scored[k] ? `<div class="pl p${Math.min(scored[k].rank, 3)}">${scored[k].rank === 1 ? `<span class="crown">👑</span>` : ""}<span class="pemo">${esc(scored[k].tm.emoji)}</span><strong>${esc(scored[k].tm.name)}</strong>
     <span class="topar ${parClass(scored[k].total)}">${fmtAvg(scored[k].total)}</span><div class="blk">${scored[k].rank}</div></div>` : "<div></div>").join("")}</div></section>` : ""}
-  ${teamRows.length ? `<div class="lbl-row"><strong>Lagtavla</strong><span>Snitt mot par, minus bonus</span></div>
-  <section class="sheet" style="gap:0">${teamRows.map(t => { const on = t.started || t.bonus; return `<div class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}"><span class="rk">${on ? t.rank : "–"}</span>
+  ${(trend = teamTrend(G, teamRows), "")}${teamRows.length ? `<div class="lbl-row"><strong>Lagtavla</strong><span>Snitt mot par, minus bonus</span></div>
+  <section class="sheet" style="gap:0">${teamRows.map(t => { const on = t.started || t.bonus; return `<div class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}"><span class="rk">${on ? t.rank : "–"}${trend[t.tm.id] ? `<i class="trend ${trend[t.tm.id]}" aria-label="${trend[t.tm.id] === "up" ? "Klatret" : "Falt"} siden forrige hull">${trend[t.tm.id] === "up" ? "▲" : "▼"}</i>` : ""}</span>
       <div class="who"><strong>${esc(t.tm.emoji)} ${esc(t.tm.name)}</strong><span>${t.n} ${t.n === 1 ? "spiller" : "spillere"}${G.mode === "teams" ? ` · ${t.tm.done ? "i mål" : "hull " + (Math.min(t.tm.hole, holes.length - 1) + 1)}` : ""}${t.bonus ? ` · bonus −${t.bonus}` : ""}</span></div>
       <div class="sc"><span class="topar ${parClass(t.total)}">${on ? fmtAvg(t.total) : "–"}</span><span>${t.started ? "snitt " + fmtAvg(t.avg) : "ikke startet"}</span></div></div>`; }).join("")}</section>` : ""}
   ${feedBlock(G)}

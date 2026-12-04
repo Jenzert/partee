@@ -257,7 +257,7 @@ function ceremony(G) {
   const t = setTimeout(() => {
     el.innerHTML = `<div class="reveal"><span class="tag">VINNER</span>${win && !tie && win.tm.photo ? `<img class="wphoto" src="${win.tm.photo}" alt="Lagbildet til ${esc(win.tm.name)}">` : ""}<span class="wemo ${win && !tie && win.tm.photo ? "small" : ""}">${esc(who)}</span><h1>${esc(name)}</h1>
       ${win ? `<p class="wsub">${fmtAvg(win.total) === "E" ? "Akkurat på par" : fmtAvg(win.total) + " mot par"}${win.won.length ? " · " + esc(win.won.join(", ")) : ""}</p>` : ""}
-      ${top[1] && !tie ? `<p class="small">🥈 ${esc(top[1].tm.emoji)} ${esc(top[1].tm.name)}${top[2] ? ` · 🥉 ${esc(top[2].tm.emoji)} ${esc(top[2].tm.name)}` : ""}</p>` : ""}
+      ${top[1] && !tie ? `<p class="small">${top[1].rank <= 2 ? "🥈" : "🥉"} ${esc(top[1].tm.emoji)} ${esc(top[1].tm.name)}${top[2] ? ` · ${top[2].rank <= 2 ? "🥈" : "🥉"} ${esc(top[2].tm.emoji)} ${esc(top[2].tm.name)}` : ""}</p>` : ""}
       <button class="primary" id="cerclose">Se hele tavla</button><button class="ghost cershare" id="cershare">📸 Del resultatet som bilde</button></div>`;
     confetti(200); buzz(120); setTimeout(() => confetti(140), 900);
     el.querySelector("#cerclose").onclick = close;

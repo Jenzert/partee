@@ -660,7 +660,7 @@ main{overflow-x:clip}
 .tips b{flex:0 0 32px;width:32px;height:32px;border-radius:10px;background:var(--card);color:var(--ink);display:grid;place-items:center;font-size:1rem}
 .sharebtn{width:100%;background:var(--sky);color:var(--ink);text-shadow:none}
 .resultimg{width:100%;max-height:58vh;object-fit:contain;border:var(--bw) solid var(--ink);border-radius:16px;background:#fff}
-.cershare{color:#fff;margin-top:-2px}
+.ceremony button.cershare{color:#fff;margin-top:-2px;text-decoration:underline;text-underline-offset:4px;align-self:center}
 .rulesbtn{align-self:center}
 .bsheet .rules{margin:2px 0}
 .counter .dash{flex-wrap:nowrap;gap:3px}.counter .dash i{width:auto;height:auto;flex:0 1 14px;aspect-ratio:1;min-width:0}
@@ -1735,7 +1735,7 @@ function ceremony(G) {
   const t = setTimeout(() => {
     el.innerHTML = `<div class="reveal"><span class="tag">VINNER</span>${win && !tie && win.tm.photo ? `<img class="wphoto" src="${win.tm.photo}" alt="Lagbildet til ${esc(win.tm.name)}">` : ""}<span class="wemo ${win && !tie && win.tm.photo ? "small" : ""}">${esc(who)}</span><h1>${esc(name)}</h1>
       ${win ? `<p class="wsub">${fmtAvg(win.total) === "E" ? "Akkurat på par" : fmtAvg(win.total) + " mot par"}${win.won.length ? " · " + esc(win.won.join(", ")) : ""}</p>` : ""}
-      ${top[1] && !tie ? `<p class="small">🥈 ${esc(top[1].tm.emoji)} ${esc(top[1].tm.name)}${top[2] ? ` · 🥉 ${esc(top[2].tm.emoji)} ${esc(top[2].tm.name)}` : ""}</p>` : ""}
+      ${top[1] && !tie ? `<p class="small">${top[1].rank <= 2 ? "🥈" : "🥉"} ${esc(top[1].tm.emoji)} ${esc(top[1].tm.name)}${top[2] ? ` · ${top[2].rank <= 2 ? "🥈" : "🥉"} ${esc(top[2].tm.emoji)} ${esc(top[2].tm.name)}` : ""}</p>` : ""}
       <button class="primary" id="cerclose">Se hele tavla</button><button class="ghost cershare" id="cershare">📸 Del resultatet som bilde</button></div>`;
     confetti(200); buzz(120); setTimeout(() => confetti(140), 900);
     el.querySelector("#cerclose").onclick = close;

@@ -244,7 +244,7 @@ main{overflow-x:clip}
 .tips b{flex:0 0 32px;width:32px;height:32px;border-radius:10px;background:var(--card);color:var(--ink);display:grid;place-items:center;font-size:1rem}
 .sharebtn{width:100%;background:var(--sky);color:var(--ink);text-shadow:none}
 .resultimg{width:100%;max-height:58vh;object-fit:contain;border:var(--bw) solid var(--ink);border-radius:16px;background:#fff}
-.cershare{color:#fff;margin-top:-2px}
+.ceremony button.cershare{color:#fff;margin-top:-2px;text-decoration:underline;text-underline-offset:4px;align-self:center}
 .rulesbtn{align-self:center}
 .bsheet .rules{margin:2px 0}
 .counter .dash{flex-wrap:nowrap;gap:3px}.counter .dash i{width:auto;height:auto;flex:0 1 14px;aspect-ratio:1;min-width:0}

@@ -78,7 +78,9 @@ const RULES = `<ol class="rules emo">
       <li>Hvert hull har en utfordring. Klarer du den, får du −1.</li>
       <li>Lagene stemmer på beste lagnavn, lagbilde og mer. Vinneren får bonus.</li>
       <li>Laget med lavest snitt mot par etter siste hull vinner.</li>
-    </ol>`;
+    </ol>
+    <div class="gloss" aria-label="Golfordene"><span class="label">Golfordene</span>
+      <span><b>Birdie</b>1 under par</span><span><b>Eagle</b>2 under</span><span><b>Bogey</b>1 over</span><span><b>Hole in one</b>alt i én slurk</span></div>`;
 function rulesSheet() { openSheet(`<div class="shead"><span class="aemo">📜</span><div><h3>Reglene</h3><p class="small muted">Kort fortalt, så dere kommer i gang</p></div></div>${RULES}`, () => {}); }
 function modeBanner() {
   if (backend.kind === "wait") return "";

@@ -2,7 +2,7 @@
 :root{
   --bg:#f2e8d0;--card:#fffaf0;--ink:#16291f;--ink-2:#55604f;--ink-3:#6c7363;--line:#16291f;
   --green:#1f6b45;--green-d:#123f29;--gold:#e0ae35;--gold-d:#a97d14;--coral:#cf4630;--sky:#7fb3c8;--pink:#e6a49c;--purple:#4c5488;--lime:#b7cb67;
-  --t-lime:#e3e8c3;--t-sky:#d9e7e6;--t-coral:#f2d8cc;--t-sun:#f5e4b1;--t-pink:#f1dbd2;--t-mint:#d3e6d2;
+  --t-lime:#e5e6c8;--t-sky:#dfe5d8;--t-coral:#efdcc8;--t-sun:#f3e2b0;--t-pink:#ecdccb;--t-mint:#d8e5d3;
   --under:#1f6b45;--over:#c03a25;
   --bw:1.5px;--sh:0 1px 0 rgba(22,41,31,.06),0 10px 22px -14px rgba(22,41,31,.55);--sh-s:0 2px 0 var(--ink);
   --r:16px;--r-s:12px;
@@ -331,3 +331,15 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .statrow .stat b{color:var(--green-d);font:italic 700 1.6rem/1 var(--f-head);font-variation-settings:"opsz" 96,"SOFT" 60,"WONK" 1;margin-bottom:3px}
 .statrow .stat span{font-size:.62rem;letter-spacing:.14em}
 .pathwrap{border-radius:18px;background-color:#dfe3bf;background-image:radial-gradient(rgba(22,41,31,.07) 1.2px,transparent 1.4px),repeating-linear-gradient(90deg,rgba(31,107,69,.07) 0 44px,transparent 44px 88px);background-size:16px 16px,auto;box-shadow:var(--sh),inset 0 0 0 4px #dfe3bf,inset 0 0 0 5.5px rgba(224,174,53,.7)}
+/* round 10: the night's titles as prize ribbons from the club cabinet */
+.titlecard,.titlecard:nth-child(n){transform:none;background:var(--card);border-radius:12px;padding:44px 10px 12px;align-items:center;text-align:center;position:relative;overflow:visible;margin-top:22px;box-shadow:var(--sh),inset 0 0 0 4px var(--card),inset 0 0 0 5px rgba(224,174,53,.75)}
+.titlecard .te{position:absolute;top:-22px;left:50%;transform:translateX(-50%);width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;background:var(--green);border:1.5px solid var(--ink);box-shadow:inset 0 0 0 3px var(--green),inset 0 0 0 4.5px rgba(224,174,53,.85),0 3px 0 var(--ink)}
+.titlecard .te::after{content:"";position:absolute;bottom:-16px;left:50%;width:30px;height:18px;transform:translateX(-50%);background:linear-gradient(135deg,var(--coral) 0 50%,transparent 50%) left/50% 100% no-repeat,linear-gradient(-135deg,var(--coral) 0 50%,transparent 50%) right/50% 100% no-repeat;z-index:-1;clip-path:polygon(0 0,100% 0,100% 100%,75% 70%,50% 100%,25% 70%,0 100%)}
+.titlecard strong{font:italic 700 1.08rem/1.15 var(--f-head);font-variation-settings:"opsz" 96,"SOFT" 60,"WONK" 1;color:var(--green-d)}
+.titlecard .tw{margin-top:4px}
+.titlecard .tv{font:700 .62rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin-top:5px;padding-top:6px;border-top:1px dashed rgba(22,41,31,.3);align-self:stretch}
+.gloss{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;padding-top:10px;border-top:1.5px solid var(--ink)}
+.gloss .label{grid-column:1/-1;color:var(--green)}
+.gloss span:not(.label){display:flex;flex-direction:column;background:var(--card);border:1px solid rgba(22,41,31,.3);border-radius:8px;padding:7px 9px;font-size:.8rem;color:var(--ink-2);font-weight:600}
+.gloss b{font:italic 700 1rem/1.1 var(--f-head);color:var(--ink)}
+.teamcard:not(.refteam){background:linear-gradient(90deg,var(--nc,var(--t-sun)) 0 9px,var(--ink) 9px 10.5px,var(--card) 10.5px);padding-left:24px}

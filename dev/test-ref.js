@@ -41,6 +41,10 @@ const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = 
   for (let h = 0; h < 5; h++) { await scoreAll(a); await a.click("#refnext"); await wait(400); if (h === 0) { await wait(1500); await shot(a, "23b-ref-tee"); } await tee(a); if (h === 0) await shot(a, "23c-ref-hole2"); }
   await wait(800); await shot(a, "24-ref-board", true);
   check((await a.locator(".winner").count()) === 1, "dommerrunde ender med vinner");
+  await a.setViewportSize({ width: 360, height: 780 });
+  await a.click("[data-tab=players]").catch(() => {}); await wait(500); await shot(a, "24b-ref-players");
+  const rb = a.locator("[data-rules]"); if (await rb.count()) { await rb.first().click(); await wait(500); await shot(a, "24c-rules"); await a.click("#sheetclose"); }
+  await a.setViewportSize({ width: 390, height: 844 });
   // A2: team game in the artifact, one phone
   await a.click("#barback"); await wait(300); await a.click("#new"); await a.click("#manual");
   for (const bar of ["Nordover", "Tilt", "Parkteatret"]) { await a.fill("#in-newhole", bar); await a.click("#addhole button"); }

@@ -2559,7 +2559,7 @@ function whoOrders(G, tm, i) {
     const land = () => {
       nameEl.textContent = ps[win]; nameEl.parentElement.classList.add("won"); buzz(60); confetti(40);
       sub.innerHTML = `${esc(ps[win])} går i baren og bestiller ${esc(h.drink.toLowerCase())} til ${ps.length} stk.`;
-      feedPost(G.gid, `${ps[win]} bestiller for ${tm.name} på ${h.name}`, "🎲", { team: tm.id });
+      feedPost(G.gid, `${ps[win]} bestiller for ${tm.name} på ${h.name}`, "🎲", tm.id ? { team: tm.id } : {});
     };
     const tick = () => {
       if (!document.body.contains(nameEl)) return;
@@ -2653,7 +2653,7 @@ function tabRef(G) {
   const last = i >= holes.length - 1;
   setCta(`<button class="primary full" id="refnext">${last ? "Se resultatet 🏁" : doneN < players.length ? `Neste hull (${doneN}/${players.length} ført)` : `Ferdig, til hull ${i + 2}`}</button>`, true);
   const since = (i === (G.meta.current || 0)) ? (G.meta.holeAt || G.meta.startedAt || 0) : 0;
-  return `${holeHead(G, i, { dotsDone: k => players.every(p => Number.isFinite(p.scores[k])), nowAt: G.meta.current, chips: since ? clockChip(since) + (!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : "") : "" })}
+  return `${holeHead(G, i, { dotsDone: k => players.every(p => Number.isFinite(p.scores[k])), nowAt: G.meta.current, chips: since ? clockChip(since) + (players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : "") + (!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : "") : "" })}
     ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte de den? Trykk ★ ved navnet for −1.</p>`)}
     <div class="lbl-row"><strong>Slurker</strong><span>+ starter på par</span></div>
     ${G.teams.map(tm => scoreGroup(G, tm, i, h)).join("")}
@@ -2669,6 +2669,7 @@ function bindRef(G) {
   bindHoleHead(i, k => { view.rhole = k; rerender(); });
   bindScoring(G, i);
   document.getElementById("swapbar")?.addEventListener("click", () => swapBar(G, i));
+  document.getElementById("whoorders")?.addEventListener("click", () => whoOrders(G, { id: "", name: "gjengen", players: G.players }, i));
   document.getElementById("in-ref")?.addEventListener("change", e => { put(G.gid, "", { ...G.meta, ref: e.target.value }); toast(players.find(p => p.id === e.target.value)?.name + " er dommer", "🧑‍⚖️"); refresh(); });
   document.getElementById("refnext")?.addEventListener("click", () => {
     const missing = players.filter(p => !Number.isFinite(p.scores[i]));

@@ -20,6 +20,15 @@ Appen ser ut som en gammel golfklubb: krempapir, mørk fairway-grønn, messing o
 - Overskrifter er satt i Fraunces, og brødtekst i Figtree.
 - Scorekortet bruker golfmerkene: sirkel for under par og firkant for over par.
 - Tavla viser løpet hull for hull, kveldens titler som premiesløyfer og et album med bilder fra barene.
+### Funksjoner underveis
+
+- **Lobbyen:** viser hvem som er vert og hvor mange lag som er klare. Verten kan sette starttid, og alle lagene ser en nedtelling.
+- **Hullet:** har en klokke for hvor lenge laget har vært der, og knappene «Ta bilde» og «Hvem bestiller?». Med «Stengt? Bytt bar» kan laget bytte ut en full eller stengt bar, med forslag fra OpenStreetMap i nærheten.
+- **Neste tee:** viser hvordan hullet gikk, hvor laget havnet på baren, veien videre og utfordringen på veien.
+- **Lagsiden:** viser lagets kveld i fire tall: slurker, birdies, utfordringer og straffer.
+- **Tavla:** har siste nytt øverst og trendpiler på lagtavla. Når runden er ferdig, kommer kveldens øyeblikk, løpet hull for hull, titlene, albumet og kåringene.
+- **Premieutdelingen:** viser 3. plass, så 2. plass, så vinneren. Resultatet kan deles som bilde eller kopieres som tekst til gruppechatten.
+
 - Appen holder seg i lyst tema (`color-scheme: only light`) og er sjekket ned til 320px bredde.
 
 ## Databasen

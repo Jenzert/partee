@@ -910,6 +910,22 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .bsheet .row.nowrap{gap:10px}
 .bsheet .row .primary{min-height:52px}
 .hostcall{width:100%;margin-top:2px;background:var(--card);border-style:dashed}
+
+/* ---------- the feed as the club newspaper ---------- */
+.feed.paper{gap:0;padding-top:12px}
+.masthead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:3px double var(--ink);padding:0 2px 6px;margin-bottom:6px}
+.masthead span{font:800 1.25rem/1 var(--f-head);font-variation-settings:"opsz" 144,"SOFT" 0;letter-spacing:-.02em}
+.masthead i{font:600 .7rem/1 var(--f-body);font-style:normal;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-2);white-space:nowrap}
+.feed .fitem{border-bottom:1px solid rgba(22,41,31,.15)}
+.feed .fitem:last-child{border-bottom:0}
+.feed .flead .grow{font:700 1.15rem/1.15 var(--f-head);font-variation-settings:"opsz" 48,"SOFT" 30}
+.feed .flead .femo{font-size:1.6rem}
+.feed .fago{font:700 .62rem/1 var(--f-body);text-transform:uppercase;letter-spacing:.1em;color:var(--ink-3)}
+
+/* ---------- list buttons (recent rounds, "det er oss") as club cards ---------- */
+.list-btn{background:linear-gradient(90deg,var(--nc,var(--t-sun)) 0 9px,var(--ink) 9px 10.5px,var(--card) 10.5px)!important;border-width:1.5px;border-radius:14px;box-shadow:var(--sh);padding-left:22px}
+.list-btn strong{font-family:var(--f-head);font-variation-settings:"opsz" 30,"SOFT" 50;font-weight:700}
+.list-btn .chip{font-family:var(--f-head);letter-spacing:.08em;background:var(--t-sun)}
 </style>
 </head>
 <body>
@@ -2347,8 +2363,11 @@ function raceTrack(G) {
 }
 function feedBlock(G, max = 8) {
   if (!G.feed.length) return "";
-  return `<div class="lbl-row"><strong>Siste nytt</strong><span class="chip livechip">Live</span></div>
-  <section class="sheet feed">${G.feed.slice(0, max).map(f => `<div class="fitem"><span class="femo">${esc(f.emo || "•")}</span><span class="grow">${esc(f.text)}</span><span class="fago">${ago(f.at)}</span></div>`).join("")}</section>`;
+  const [lead, ...rest] = G.feed.slice(0, max);
+  return `<div class="lbl-row"><strong>Klubbavisa</strong><span class="chip livechip">Live</span></div>
+  <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>${new Date().toLocaleDateString("nb-NO", { weekday: "long", day: "numeric", month: "long" })}</i></div>
+    <div class="fitem flead"><span class="femo">${esc(lead.emo || "•")}</span><span class="grow">${esc(lead.text)}</span><span class="fago">${ago(lead.at)}</span></div>
+    ${rest.map(f => `<div class="fitem"><span class="femo">${esc(f.emo || "•")}</span><span class="grow">${esc(f.text)}</span><span class="fago">${ago(f.at)}</span></div>`).join("")}</section>`;
 }
 function tabBoard(G) {
   const { rows, teamRows, finished } = standings(G), holes = G.holes;

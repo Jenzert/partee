@@ -14,8 +14,11 @@ function raceTrack(G) {
 }
 function feedBlock(G, max = 8) {
   if (!G.feed.length) return "";
-  return `<div class="lbl-row"><strong>Siste nytt</strong><span class="chip livechip">Live</span></div>
-  <section class="sheet feed">${G.feed.slice(0, max).map(f => `<div class="fitem"><span class="femo">${esc(f.emo || "•")}</span><span class="grow">${esc(f.text)}</span><span class="fago">${ago(f.at)}</span></div>`).join("")}</section>`;
+  const [lead, ...rest] = G.feed.slice(0, max);
+  return `<div class="lbl-row"><strong>Klubbavisa</strong><span class="chip livechip">Live</span></div>
+  <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>${new Date().toLocaleDateString("nb-NO", { weekday: "long", day: "numeric", month: "long" })}</i></div>
+    <div class="fitem flead"><span class="femo">${esc(lead.emo || "•")}</span><span class="grow">${esc(lead.text)}</span><span class="fago">${ago(lead.at)}</span></div>
+    ${rest.map(f => `<div class="fitem"><span class="femo">${esc(f.emo || "•")}</span><span class="grow">${esc(f.text)}</span><span class="fago">${ago(f.at)}</span></div>`).join("")}</section>`;
 }
 function tabBoard(G) {
   const { rows, teamRows, finished } = standings(G), holes = G.holes;

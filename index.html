@@ -1124,6 +1124,17 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .stand .who strong.tn{display:flex;gap:.3em;align-items:flex-start;white-space:normal;overflow:visible}
 .stand .who strong.tn i{font-style:normal;flex:none}
 .stand .who strong.tn em{font-style:normal;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:break-word;hyphens:auto}
+/* Resume the round that is on tonight */
+.resume{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 14px;padding:12px 14px;border-radius:18px;border:0;background:var(--green-d);color:#fbf3dc;box-shadow:inset 0 0 0 3px var(--green-d),inset 0 0 0 4.5px rgba(224,174,53,.8),0 4px 0 #0b2a1b;cursor:pointer;font:inherit;min-height:56px}
+.resume .rsdot{flex:none;width:10px;height:10px;border-radius:50%;background:#e8604a;box-shadow:0 0 0 4px rgba(232,96,74,.25);animation:rspulse 1.6s ease-in-out infinite}
+.resume .rstxt{flex:1;min-width:0;display:flex;flex-direction:column}
+.resume small{font-size:.68rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.resume strong{font:800 1.08rem/1.15 var(--f-head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.resume .rsgo{flex:none;background:var(--gold);color:var(--ink);font-weight:800;font-size:.86rem;padding:8px 12px;border-radius:999px}
+.resume:active{transform:translateY(2px);box-shadow:inset 0 0 0 3px var(--green-d),inset 0 0 0 4.5px rgba(224,174,53,.8),0 2px 0 #0b2a1b}
+.resume:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@keyframes rspulse{50%{box-shadow:0 0 0 7px rgba(232,96,74,0)}}
+@media (prefers-reduced-motion:reduce){.resume .rsdot{animation:none}}
 </style>
 </head>
 <body>
@@ -1659,7 +1670,10 @@ function renderHome() {
   const mine = ls.get(MINE, []);
   const ids = new Set(mine.map(g => g.id));
   const games = [...mine, ...(data.recent || []).filter(g => !ids.has(g.id)).map(g => ({ id: g.id, name: g.name, area: g.area, n: (g.holes || []).length, createdAt: g.createdAt, mode: g.mode }))].slice(0, 8);
+  // Back on the home screen mid-round: the round that is on tonight sits on top, one tap away.
+  const on = mine.find(g => (g.st === "live" || g.st === "lobby") && Date.now() - (g.createdAt || 0) < 14 * 3600e3);
   app.innerHTML = `
+  ${on ? `<button class="resume" data-open="${esc(on.id)}"><span class="rsdot" aria-hidden="true"></span><span class="rstxt"><small>${on.st === "live" ? "Runden pågår" : "Lobbyen venter"}</small><strong>${esc(on.name)}</strong></span><span class="rsgo">Fortsett <span aria-hidden="true">→</span></span></button>` : ""}
   <section class="homehero">${MASCOT}
     <span class="est">Medlemmer siden i kveld</span>
     <h1>Pubgolf med <em>gjengen.</em></h1>

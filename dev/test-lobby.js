@@ -82,7 +82,7 @@ const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = 
     }
   }
   await wait(900); await shot(c, "15a-drumroll");
-  await wait(2300); await shot(c, "15-ceremony");
+  await wait(2000); await shot(c, "15b-third"); await c.click(".ceremony"); await wait(500); await shot(c, "15-ceremony");
   await c.click("#cerclose"); await wait(300);
   await host.click("#cerclose", { timeout: 6000 }).catch(() => {}); await wait(400);
   for (const p of [b]) await p.click("#cerclose", { timeout: 6000 }).catch(() => {});

@@ -166,12 +166,13 @@ function renderLobby(G) {
   app.innerHTML = `
     ${guestFirst ? "" : ticket(G, { qrOpen: isQrOpen(G) })}
     ${me ? myTeamCard(G, me) : joinCard(G)}
-    <div class="lbl-row"><strong>Lagene</strong><span>${G.teams.length ? `${G.teams.length} lag · ${ready} klare` : ""}</span></div>
+    <div class="lbl-row"><strong>Lagene</strong><span>${G.teams.length ? `${ready} av ${G.teams.length} klare` : ""}</span></div>
+    ${G.teams.length ? `<div class="readymeter" role="progressbar" aria-label="Lag som er klare" aria-valuemin="0" aria-valuemax="${G.teams.length}" aria-valuenow="${ready}">${G.teams.map(t => `<i class="${t.ready ? "on" : ""}" title="${esc(t.name)}">${t.ready ? esc(t.emoji) : ""}</i>`).join("")}</div>` : ""}
+    ${hostLine(G, host)}
     ${G.teams.length ? `<div class="lteams">${G.teams.map(t => lobbyTeam(G, t, me, host)).join("")}</div>`
       : `<section class="emptycard waiting"><span class="big">👀</span><div><h3>Ingen lag ennå</h3><p class="small">Vis koden til de andre, eller del lenken i gruppechatten.</p></div></section>`}
     ${!host && me ? `<section class="emptycard busycard">${MASCOT}<div><h3>${me.ready ? "Klare! Venter på verten" : "Trykk «Vi er klare!» når laget er samlet"}</h3><p class="small">Runden starter på alle mobilene samtidig.</p>
       <button class="ghost tiny" id="forcestart">Verten borte? Start herfra</button></div></section>` : ""}
-    ${host ? `<p class="small muted" style="text-align:center">Du er verten. Runden starter for alle når du trykker start.</p>` : ""}
     ${guestFirst ? `<div class="lbl-row"><strong>Flere som skal være med?</strong><span></span></div>${ticket(G, { qrOpen: isQrOpen(G) })}` : ""}`;
   bindTicket(G); bindJoin(G); bindMyTeam(G, me); bindTeamRemove(G);
   const start = () => {
@@ -185,6 +186,12 @@ function renderLobby(G) {
     e.target.dataset.armed = 1; e.target.textContent = "Sikker? Trykk igjen for å starte for alle";
   });
   document.getElementById("ready")?.addEventListener("click", () => { put(G.gid, "teams/" + me.id, { ...teamDoc(me), ready: !me.ready }); if (!me.ready) { feedPost(G.gid, `${me.name} er klare!`, me.emoji); confetti(40); } buzz(20); refresh(); });
+}
+// Who runs the round: the host's own team if they play, otherwise just "the host".
+function hostLine(G, host) {
+  const ht = G.teams.find(t => t.dev && t.dev === G.meta.host);
+  const who = host ? "Det er deg" : ht ? `${esc(ht.emoji)} ${esc(ht.name)}` : "Den som laget runden";
+  return `<p class="hostline"><span class="hat" aria-hidden="true">🎩</span><span><b>Vert</b>${who}</span><span class="hl2">${host ? "Du starter runden" : "Starter runden for alle"}</span></p>`;
 }
 const teamDoc = t => ({ name: t.name, emoji: t.emoji, joinedAt: t.joinedAt || Date.now(), ready: !!t.ready, hole: t.hole || 0, done: !!t.done, dev: t.dev || "", ...(t.holeAt ? { holeAt: t.holeAt } : {}), ...(t.times && Object.keys(t.times).length ? { times: t.times } : {}) });
 // When did this team start its current hole? Falls back to the start of the round.
@@ -266,20 +273,41 @@ function ceremony(G) {
   const win = top[0], tie = top[1] && Math.abs(top[1].total - top[0].total) < 1e-9;
   const who = win ? (tie ? top.filter(r => r.rank === 1).map(r => r.tm.emoji).join(" ") : win.tm.emoji) : "🏆";
   const name = win ? (tie ? "Delt seier!" : win.tm.name) : (rows[0]?.p.name || "Alle");
-  const el = document.createElement("div"); el.className = "ceremony"; el.setAttribute("role", "dialog");
-  el.innerHTML = `<div class="drum"><span class="drumemo">🥁</span><h2>Og vinneren er …</h2></div>`;
+  const vsPar = r => fmtAvg(r.total) === "E" ? "Akkurat på par" : fmtAvg(r.total) + " mot par";
+  const medal = r => r.rank === 1 ? "🥇" : r.rank === 2 ? "🥈" : "🥉";
+  // Third, then second, get their own moment before the winner. Skipped when the top is shared.
+  const below = win && !tie ? top.slice(1, 3) : [];
+  const pre = [...new Set(below.map(r => r.rank))].sort((a, b) => b - a).map(k => below.filter(r => r.rank === k));
+  const titles = computeTitles(G, rows).slice(0, 3);
+  const el = document.createElement("div"); el.className = "ceremony"; el.setAttribute("role", "dialog"); el.setAttribute("aria-live", "polite");
+  el.innerHTML = `<div class="drum"><span class="drumemo">🥁</span><h2>${pre.length ? "Premieutdeling!" : "Og vinneren er …"}</h2><p class="small">Trykk for å hoppe rett til vinneren</p></div>`;
   document.body.appendChild(el); buzz(20);
-  const t = setTimeout(() => {
+  let timers = [], final = false;
+  const later = (ms, f) => timers.push(setTimeout(f, ms));
+  const showPlace = rs => {
+    const r = rs[0], one = rs.length === 1;
+    el.innerHTML = `<div class="reveal place" data-rank="${r.rank}"><span class="pmed">${medal(r)}</span><span class="tag">${one ? "" : "DELT "}${r.rank}. PLASS</span>
+      ${one && r.tm.photo ? `<img class="pphoto" src="${r.tm.photo}" alt="">` : `<span class="pemo">${rs.map(x => esc(x.tm.emoji)).join(" ")}</span>`}<h2>${rs.map(x => esc(x.tm.name)).join(" og ")}</h2><p class="wsub">${vsPar(r)}</p></div>`;
+    buzz(40); confetti(30);
+  };
+  const showWinner = () => {
+    if (final) return; final = true; timers.forEach(clearTimeout);
+    const rest = win && !tie ? top.slice(1, 3) : [];
     el.innerHTML = `<div class="reveal"><span class="tag">VINNER</span>${win && !tie && win.tm.photo ? `<img class="wphoto" src="${win.tm.photo}" alt="Lagbildet til ${esc(win.tm.name)}">` : ""}<span class="wemo ${win && !tie && win.tm.photo ? "small" : ""}">${esc(who)}</span><h1>${esc(name)}</h1>
-      ${win ? `<p class="wsub">${fmtAvg(win.total) === "E" ? "Akkurat på par" : fmtAvg(win.total) + " mot par"}${win.won.length ? " · " + esc(win.won.join(", ")) : ""}</p>` : ""}
-      ${top[1] && !tie ? `<p class="small">${top[1].rank <= 2 ? "🥈" : "🥉"} ${esc(top[1].tm.emoji)} ${esc(top[1].tm.name)}${top[2] ? ` · ${top[2].rank <= 2 ? "🥈" : "🥉"} ${esc(top[2].tm.emoji)} ${esc(top[2].tm.name)}` : ""}</p>` : ""}
+      ${win ? `<p class="wsub">${vsPar(win)}${win.won.length ? " · " + esc(win.won.join(", ")) : ""}</p>` : ""}
+      ${rest.length ? `<div class="cerpod">${rest.map(r => `<span><b>${medal(r)}</b>${esc(r.tm.emoji)} ${esc(r.tm.name)}<i>${esc(fmtAvg(r.total))}</i></span>`).join("")}</div>` : ""}
+      ${titles.length ? `<div class="certitles"><span class="ctl">Kveldens titler</span>${titles.map(x => `<span class="ct"><b>${x.e}</b><strong>${esc(x.t)}</strong>${x.who.map(p => esc(p.name)).join(" og ")}</span>`).join("")}</div>` : ""}
       <button class="primary" id="cerclose">Se hele tavla</button><button class="ghost cershare" id="cershare">📸 Del resultatet som bilde</button></div>`;
     confetti(200); buzz(120); setTimeout(() => confetti(140), 900);
     el.querySelector("#cerclose").onclick = close;
     el.querySelector("#cershare").onclick = () => { close(); setTimeout(() => shareResult(data.G || G), 400); };
-  }, 2200);
-  const close = () => { clearTimeout(t); el.classList.add("out"); setTimeout(() => el.remove(), 350); view.tab = "board"; rerender(); window.scrollTo(0, 0); };
-  el.addEventListener("click", e => { if (e.target === el) close(); });
+  };
+  let at = 1900;
+  pre.forEach(r => { later(at, () => showPlace(r)); at += 1900; });
+  if (pre.length) later(at, () => { el.innerHTML = `<div class="drum"><span class="drumemo">🥁</span><h2>Og vinneren er …</h2></div>`; buzz(20); }), at += 1500;
+  later(at, showWinner);
+  const close = () => { timers.forEach(clearTimeout); el.classList.add("out"); setTimeout(() => el.remove(), 350); view.tab = "board"; rerender(); window.scrollTo(0, 0); };
+  el.addEventListener("click", e => { if (!final) return showWinner(); if (e.target === el) close(); });
 }
 
 /* ---------- bottom sheet ---------- */

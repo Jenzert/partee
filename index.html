@@ -1108,6 +1108,12 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .trend.down{color:#fff8e8;background:#b3381f}
 .stand .rk{position:relative}
 .stand .rk .trend{position:absolute;right:-7px;bottom:-5px;margin:0;font-size:.55rem;line-height:1;padding:3px 4px;border:1.5px solid var(--card);font-style:normal}
+/* round 21: the team's night in four numbers */
+.tnight{display:grid;grid-template-columns:repeat(4,1fr);margin:12px 0 0;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);overflow:hidden}
+.tnight span{display:flex;flex-direction:column;align-items:center;padding:8px 2px 7px;font:700 .58rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.tnight span+span{border-left:1px dashed rgba(22,41,31,.3)}
+.tnight b{font:italic 700 1.4rem/1 var(--f-head);letter-spacing:0;text-transform:none;color:var(--green-d);margin-bottom:4px}
+.tnight span:last-child b{color:#b3381f}
 </style>
 </head>
 <body>
@@ -1660,7 +1666,7 @@ function renderHome() {
         <span><strong>${esc(g.name)}</strong><span class="muted small">${[g.area, (g.n || 0) + " hull", g.mode === "teams" ? "lagmodus" : "dommermodus", g.createdAt ? new Date(g.createdAt).toLocaleDateString("nb-NO", { day: "numeric", month: "short" }) : ""].filter(Boolean).map(esc).join(" · ")}</span>${g.win ? `<span class="gwin">🏆 ${esc(g.win)}</span>` : ""}</span>
         <span class="gstat">${g.st === "live" ? `<span class="chip livechip">Pågår</span>` : g.st === "lobby" ? `<span class="chip">Lobby</span>` : g.st === "done" ? `<span class="chip donechip">Ferdig</span>` : ""}<span class="chip num codechip">${esc(g.id.toUpperCase())}</span></span>
       </button></div>`).join("")}</div>` : ""}
-  <details class="sheet"><summary>Slik spiller dere</summary>${RULES}</details>`;
+  <details class="sheet"><summary>Første gang? Slik spiller dere</summary>${RULES}</details>`;
   document.getElementById("new").onclick = () => go({ name: "create" });
   document.getElementById("join").onsubmit = e => {
     e.preventDefault();
@@ -2442,6 +2448,7 @@ function tabTeam(G) {
     ${tip}
     ${walk}
     ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${clockChip(holeStart(G, tm))}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
+    ${teamNight(G, tm)}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
     ${scoreGroup(G, tm, i, h, true)}
     ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte dere den? Trykk ★ ved navnet, eller «Hele laget» over.</p>`)}
@@ -2596,6 +2603,14 @@ function swapBar(G, i) {
       box.querySelectorAll("[data-nb]").forEach(b => b.onclick = () => apply(list[+b.dataset.nb]));
     }).catch(() => { const box = el.querySelector("#swaplist"); if (box) box.innerHTML = `<p class="small muted">Fikk ikke hentet barer i nærheten. Skriv inn en selv.</p>`; });
   });
+}
+// The team's night so far, in four numbers.
+function teamNight(G, tm) {
+  let sips = 0, birdies = 0, pens = 0, chs = 0, any = false;
+  tm.players.forEach(p => G.holes.forEach((h, i) => { if (!Number.isFinite(p.scores[i])) return; any = true; sips += p.scores[i]; if (holeTotal(p, i) < h.par) birdies++; }));
+  tm.players.forEach(p => { pens += Object.values(p.pen).reduce((a, v) => a + (+v || 0), 0); chs += Object.keys(p.ch).length; });
+  if (!any) return "";
+  return `<div class="tnight" aria-label="Lagets kveld så langt"><span><b>${sips}</b>slurker</span><span><b>${birdies}</b>${birdies === 1 ? "birdie" : "birdies"}</span><span><b>${chs}</b>utfordr.</span><span><b>${pens}</b>${pens === 1 ? "straff" : "straffer"}</span></div>`;
 }
 // tid is null on the referee phone: then the sheet speaks to the whole gang.
 function nextTee(gid, tid, k) {

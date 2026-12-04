@@ -503,6 +503,7 @@ function tabTeam(G) {
     ${tip}
     ${walk}
     ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${clockChip(holeStart(G, tm))}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
+    ${teamNight(G, tm)}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
     ${scoreGroup(G, tm, i, h, true)}
     ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte dere den? Trykk ★ ved navnet, eller «Hele laget» over.</p>`)}
@@ -657,6 +658,14 @@ function swapBar(G, i) {
       box.querySelectorAll("[data-nb]").forEach(b => b.onclick = () => apply(list[+b.dataset.nb]));
     }).catch(() => { const box = el.querySelector("#swaplist"); if (box) box.innerHTML = `<p class="small muted">Fikk ikke hentet barer i nærheten. Skriv inn en selv.</p>`; });
   });
+}
+// The team's night so far, in four numbers.
+function teamNight(G, tm) {
+  let sips = 0, birdies = 0, pens = 0, chs = 0, any = false;
+  tm.players.forEach(p => G.holes.forEach((h, i) => { if (!Number.isFinite(p.scores[i])) return; any = true; sips += p.scores[i]; if (holeTotal(p, i) < h.par) birdies++; }));
+  tm.players.forEach(p => { pens += Object.values(p.pen).reduce((a, v) => a + (+v || 0), 0); chs += Object.keys(p.ch).length; });
+  if (!any) return "";
+  return `<div class="tnight" aria-label="Lagets kveld så langt"><span><b>${sips}</b>slurker</span><span><b>${birdies}</b>${birdies === 1 ? "birdie" : "birdies"}</span><span><b>${chs}</b>utfordr.</span><span><b>${pens}</b>${pens === 1 ? "straff" : "straffer"}</span></div>`;
 }
 // tid is null on the referee phone: then the sheet speaks to the whole gang.
 function nextTee(gid, tid, k) {

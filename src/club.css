@@ -425,3 +425,9 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .trend.down{color:#fff8e8;background:#b3381f}
 .stand .rk{position:relative}
 .stand .rk .trend{position:absolute;right:-7px;bottom:-5px;margin:0;font-size:.55rem;line-height:1;padding:3px 4px;border:1.5px solid var(--card);font-style:normal}
+/* round 21: the team's night in four numbers */
+.tnight{display:grid;grid-template-columns:repeat(4,1fr);margin:12px 0 0;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);overflow:hidden}
+.tnight span{display:flex;flex-direction:column;align-items:center;padding:8px 2px 7px;font:700 .58rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.tnight span+span{border-left:1px dashed rgba(22,41,31,.3)}
+.tnight b{font:italic 700 1.4rem/1 var(--f-head);letter-spacing:0;text-transform:none;color:var(--green-d);margin-bottom:4px}
+.tnight span:last-child b{color:#b3381f}

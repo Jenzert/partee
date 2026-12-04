@@ -1067,6 +1067,16 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .slot.won span{color:var(--gold);animation:cnt .5s cubic-bezier(.34,1.8,.64,1)}
 .orderbox #slotsub{max-width:300px;font-weight:600}
 .hchips .camchip,.hchips .clock{font-size:.74rem;padding-left:9px;padding-right:9px}
+/* round 16: the hole's little actions in one row across the card */
+.refhead .hchips.wide{grid-column:1/-1;margin:2px 0 0;flex-wrap:wrap;gap:6px;padding:2px 0}
+.refhead .hchips.wide::-webkit-scrollbar{display:none}
+.refhead .hchips.wide>*{flex:none}
+.refhead .hchips.wide .camchip,.refhead .hchips.wide .clock{font-size:.76rem;padding:6px 10px;min-height:0}
+/* round 16: swap a closed bar */
+.swapbox{display:flex;flex-direction:column;gap:10px}
+.swapbox .label{color:var(--coral)}
+.swapbox h3{margin:0;font-style:italic}
+.teecard + .row,.bsheet #teeswap{align-self:center}
 </style>
 </head>
 <body>
@@ -2290,13 +2300,14 @@ function penaltySheet(G, i, p) {
     el.querySelector("#penundo")?.addEventListener("click", () => { closeSheet(); savePlayers(G, [p.id], np => { np.pen[i] = (np.pen[i] || 0) - 1; if (np.pen[i] <= 0) delete np.pen[i]; }); });
   });
 }
-function holeHead(G, i, { dotsDone, nowAt, extra = "" }) {
+function holeHead(G, i, { dotsDone, nowAt, extra = "", chips = "" }) {
   const h = G.holes[i];
   return `<div class="refmini" id="refmini" aria-hidden="true"><span class="no">${i + 1}</span><strong>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span></div>
     <section class="refhead" id="refhead" style="--nc:${tint(i)}">
       <div class="holeno" aria-label="Hull ${i + 1} av ${G.holes.length}"><small>Hull</small><b>${i + 1}</b><small>av ${G.holes.length}</small></div>
       <div class="hinfo"><h2>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span>${extra}</div>
       <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsSearch(h))}">Kart ↗</a>
+      ${chips ? `<div class="hchips wide">${chips}</div>` : ""}
       <div class="dots" id="rdots">${G.holes.map((_, k) => `<button class="dot ${dotsDone(k) ? "done" : ""} ${k === nowAt ? "now" : ""} ${k === i ? "on" : ""}" data-rgoto="${k}" aria-label="Hull ${k + 1}">${k + 1}</button>`).join("")}</div>
     </section>`;
 }
@@ -2372,7 +2383,7 @@ function tabTeam(G) {
   return `${rivalLine(G, tm)}
     ${tip}
     ${walk}
-    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : `<div class="hchips">${clockChip(holeStart(G, tm))}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}</div>` })}
+    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${clockChip(holeStart(G, tm))}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
     ${scoreGroup(G, tm, i, h, true)}
     ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte dere den? Trykk ★ ved navnet, eller «Hele laget» over.</p>`)}
@@ -2411,6 +2422,7 @@ function bindTeam(G) {
     if (savePlayers(G, tm.players.map(p => p.id), np => { if (all) delete np.ch[k]; else np.ch[k] = 1; }) && !all) { confetti(70); feedPost(G.gid, `${tm.name} klarte utfordringen på veien`, "🎯", { team: tm.id }); }
   });
   document.getElementById("whoorders")?.addEventListener("click", () => whoOrders(G, tm, i));
+  document.getElementById("swapbar")?.addEventListener("click", () => swapBar(G, i));
   document.getElementById("hostcall")?.addEventListener("click", e => {
     if (Date.now() - (view.lastCall || 0) < 60000) return toast("Du sa nettopp fra. Gi dem et minutt.", "⏰");
     view.lastCall = Date.now();
@@ -2493,6 +2505,40 @@ function whoOrders(G, tm, i) {
     tick();
   });
 }
+// The bar is full or closed: swap it for another one nearby. Only while nobody has a score there yet.
+const holeTouched = (G, i) => G.players.some(p => Number.isFinite(p.scores[i]));
+async function nearbyBars(h, skip) {
+  if (IN_CLAUDE || !hasPos(h)) return [];
+  const q = `[out:json][timeout:15];nwr["amenity"~"^(pub|bar|biergarten)$"]["name"](around:700,${h.lat},${h.lon});out center tags 40;`;
+  const res = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" } }).then(x => x.json());
+  const seen = new Set(skip.map(n => n.toLowerCase()));
+  return (res?.elements || []).map(e => ({ t: e.tags || {}, lat: e.lat ?? e.center?.lat, lon: e.lon ?? e.center?.lon }))
+    .filter(e => e.t.name && Number.isFinite(e.lat) && !seen.has(e.t.name.toLowerCase()) && seen.add(e.t.name.toLowerCase()))
+    .map(e => ({ name: String(e.t.name).slice(0, 80), address: [e.t["addr:street"], e.t["addr:housenumber"]].filter(Boolean).join(" ").slice(0, 120), lat: +e.lat.toFixed(5), lon: +e.lon.toFixed(5), d: km(h, e) }))
+    .sort((a, b) => a.d - b.d).slice(0, 5);
+}
+function swapBar(G, i) {
+  const h = G.holes[i]; if (!h) return;
+  if (holeTouched(G, i)) return toast("Noen har allerede ført slurker her, så baren kan ikke byttes", "🔒");
+  openSheet(`<div class="swapbox"><span class="label">Stengt eller fullt?</span><h3>Bytt ut ${esc(h.name)}</h3>
+      <p class="small muted">Drikken, paren og utfordringen blir med til den nye baren. Alle lagene får beskjed.</p>
+      <div class="stack" id="swaplist">${IN_CLAUDE || !hasPos(h) ? "" : `<p class="small muted">Leter etter barer i nærheten …</p>`}</div>
+      <form class="inputcard" id="swapform">${ICON.pin}<input id="in-swap" placeholder="Eller skriv navnet på baren" aria-label="Navn på ny bar" enterkeyhint="done" maxlength="80"><button type="submit" class="ghost">Bytt</button></form></div>`, el => {
+    const apply = nb => {
+      const g = data.G || G; if (holeTouched(g, i)) { closeSheet(); return toast("Noen rakk å føre slurker her. Baren beholdes.", "🔒"); }
+      const hs = g.holes.map((x, k) => k === i ? { ...x, name: nb.name, address: nb.address || "", ...(Number.isFinite(nb.lat) ? { lat: nb.lat, lon: nb.lon } : { lat: null, lon: null }) } : x);
+      if (put(g.gid, "", { ...g.meta, holes: hs })) feedPost(g.gid, `${h.name} var stengt eller full. Hull ${i + 1} er nå ${nb.name}`, "🔁");
+      closeSheet(); buzz(40); toast(`Hull ${i + 1} er nå ${nb.name}`, "🔁"); refresh();
+    };
+    el.querySelector("#swapform").onsubmit = e => { e.preventDefault(); const v = el.querySelector("#in-swap").value.trim(); if (v) apply({ name: v }); };
+    if (IN_CLAUDE || !hasPos(h)) return;
+    nearbyBars(h, (data.G || G).holes.map(x => x.name)).then(list => {
+      const box = el.querySelector("#swaplist"); if (!box) return;
+      box.innerHTML = list.length ? list.map((b, k) => `<button class="list-btn" data-nb="${k}"><span><strong>${esc(b.name)}</strong><span class="muted small">${fmtKm(b.d)} unna${b.address ? " · " + esc(b.address) : ""}</span></span><span class="chip">Velg</span></button>`).join("") : `<p class="small muted">Fant ingen andre barer like i nærheten. Skriv inn en selv.</p>`;
+      box.querySelectorAll("[data-nb]").forEach(b => b.onclick = () => apply(list[+b.dataset.nb]));
+    }).catch(() => { const box = el.querySelector("#swaplist"); if (box) box.innerHTML = `<p class="small muted">Fikk ikke hentet barer i nærheten. Skriv inn en selv.</p>`; });
+  });
+}
 // tid is null on the referee phone: then the sheet speaks to the whole gang.
 function nextTee(gid, tid, k) {
   const G = data.G, tm = tid ? G?.byId[tid] : null, h = G?.holes[k], prev = G?.holes[k - 1]; if (!h || (tid && !tm)) return;
@@ -2508,8 +2554,10 @@ function nextTee(gid, tid, k) {
       <p class="teemeta">${dist ? `🚶 ${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : "🚶 Bar " + (k + 1) + " av " + G.holes.length}${mine && (mine.started || mine.bonus) ? ` · dere ligger <b>${mine.rank}.</b> (${fmtAvg(mine.total)})` : ""}${lead ? ` · <b>${esc(lead.p.name)}</b> leder (${fmtPar(lead.toPar)})` : ""}</p>
       ${road ? `<div class="challenge"><span class="label">Utfordring på veien</span><p>${esc(road)}</p><button class="pen" id="teeroad">★ Vi klarte den</button></div>` : ""}
     </div>
+    ${!holeTouched(G, k) ? `<button class="ghost tiny" id="teeswap">Stengt eller fullt der? Bytt bar</button>` : ""}
     <div class="row nowrap"><a class="btn soft grow" target="_blank" rel="noopener" href="${esc(mapsRoute([prev, h]))}">Vis vei ↗</a><button class="primary grow" id="teego">Vi går! 🚶</button></div>`, el => {
     el.querySelector("#teego").onclick = () => { closeSheet(); buzz(15); };
+    el.querySelector("#teeswap")?.addEventListener("click", () => { closeSheet(); swapBar(data.G || G, k); });
     el.querySelector("#teeroad")?.addEventListener("click", e => {
       const g = data.G, t = tid ? g?.byId[tid] : null; if (!g || (tid && !t)) return;
       const ps = t ? t.players : g.players;
@@ -2532,7 +2580,7 @@ function tabRef(G) {
   const last = i >= holes.length - 1;
   setCta(`<button class="primary full" id="refnext">${last ? "Se resultatet 🏁" : doneN < players.length ? `Neste hull (${doneN}/${players.length} ført)` : `Ferdig, til hull ${i + 2}`}</button>`, true);
   const since = (i === (G.meta.current || 0)) ? (G.meta.holeAt || G.meta.startedAt || 0) : 0;
-  return `${holeHead(G, i, { dotsDone: k => players.every(p => Number.isFinite(p.scores[k])), nowAt: G.meta.current, extra: since ? `<div class="hchips">${clockChip(since)}</div>` : "" })}
+  return `${holeHead(G, i, { dotsDone: k => players.every(p => Number.isFinite(p.scores[k])), nowAt: G.meta.current, chips: since ? clockChip(since) : "" })}
     ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte de den? Trykk ★ ved navnet for −1.</p>`)}
     <div class="lbl-row"><strong>Slurker</strong><span>+ starter på par</span></div>
     ${G.teams.map(tm => scoreGroup(G, tm, i, h)).join("")}

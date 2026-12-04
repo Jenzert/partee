@@ -384,3 +384,13 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .slot.won span{color:var(--gold);animation:cnt .5s cubic-bezier(.34,1.8,.64,1)}
 .orderbox #slotsub{max-width:300px;font-weight:600}
 .hchips .camchip,.hchips .clock{font-size:.74rem;padding-left:9px;padding-right:9px}
+/* round 16: the hole's little actions in one row across the card */
+.refhead .hchips.wide{grid-column:1/-1;margin:2px 0 0;flex-wrap:wrap;gap:6px;padding:2px 0}
+.refhead .hchips.wide::-webkit-scrollbar{display:none}
+.refhead .hchips.wide>*{flex:none}
+.refhead .hchips.wide .camchip,.refhead .hchips.wide .clock{font-size:.76rem;padding:6px 10px;min-height:0}
+/* round 16: swap a closed bar */
+.swapbox{display:flex;flex-direction:column;gap:10px}
+.swapbox .label{color:var(--coral)}
+.swapbox h3{margin:0;font-style:italic}
+.teecard + .row,.bsheet #teeswap{align-self:center}

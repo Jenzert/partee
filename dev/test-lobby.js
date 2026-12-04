@@ -21,6 +21,7 @@ async function join(p, team, emoIdx, names) {
   await p.click("#joinform button[type=submit]");
   await wait(300);
 }
+const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = p.locator("#teego"); if (await g.count()) await g.click(); await new Promise(r => setTimeout(r, 350)); };
 (async () => {
   await fetch(DB + "/__reset");
   const browser = await chromium.launch();
@@ -64,8 +65,10 @@ async function join(p, team, emoIdx, names) {
   await b.locator("[data-pk]").first().click(); await wait(300);
   await b.locator("[data-rteamch]").click(); await wait(200);
   await shot(b, "12-team-scored", true);
-  await b.click("#finish"); await wait(200); await shot(b, "13-golfterm");
+  await b.click("#finish"); await wait(200); await shot(b, "13-golfterm"); await wait(1700); await shot(b, "13c-next-tee"); await b.click("#teego"); await wait(300);
   await host.click("[data-cheer='0']"); await wait(700); await shot(b, "13b-cheer-received");
+  await wait(2500); await host.click("#hostcall"); await wait(900);
+  console.log(/10 minutter/.test(await b.locator("#toast").textContent()) ? "✓ verten sa fra om 10 min" : "✗ 10-minutters beskjed kom ikke fram");
   await wait(1200); await shot(host, "14-host-toast");
   // play out everyone
   let turn = 0;
@@ -75,7 +78,7 @@ async function join(p, team, emoIdx, names) {
       for (let k = 0; k < n; k++) { const v = await p.locator(".refrow .val").nth(k).textContent(); if (v.trim() === "–") await plus(p, k); }
       if ((turn++ % 3) === 0 && +(await p.locator(".refrow .val").first().textContent()) > 1) await minus(p, 0);
       const fin = p.locator("#finish"); if (!(await fin.count())) break;
-      await fin.click(); await wait(500);
+      await fin.click(); await wait(500); await tee(p);
     }
   }
   await wait(900); await shot(c, "15a-drumroll");

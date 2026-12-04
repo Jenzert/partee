@@ -3,6 +3,7 @@ const { chromium } = require("/opt/node-tools/node_modules/playwright");
 const DB = "http://localhost:9000", SITE = "http://localhost:8080/", wait = ms => new Promise(r => setTimeout(r, ms));
 const put = (p, v) => fetch(`${DB}/${p}.json`, { method: "PUT", body: JSON.stringify(v) });
 let fails = 0; const check = (c, m) => { console.log(c ? "✓" : "✗", m); if (!c) fails++; };
+const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = p.locator("#teego"); if (await g.count()) await g.click(); await new Promise(r => setTimeout(r, 350)); };
 (async () => {
   const holes = [{ name: "A", drink: "Pils", par: 3 }, { name: "B", drink: "Shot", par: 1 }, { name: "C", drink: "Vin", par: 2 }];
   await put("games/syncx", { meta: { name: "Sync", holes, createdAt: Date.now(), mode: "teams", status: "live", host: "other", awards: [] },
@@ -26,7 +27,7 @@ let fails = 0; const check = (c, m) => { console.log(c ? "✓" : "✗", m); if (
   for (let k = 0; k < 3; k++) await Promise.all([A.locator("[data-rs=p1][data-d='1']").click(), B.locator("[data-rs=p1][data-d='1']").click()]);
   await wait(2500);
   check(await vals(A) === await vals(B), "samtidige trykk på samme spiller ender likt på begge: " + await vals(A) + " / " + await vals(B));
-  await A.click("#finish"); await wait(1500);
+  await A.click("#finish"); await wait(1500); await tee(A);
   check((await B.locator(".refhead .holeno b").textContent()).trim() === "2", "når A går videre, følger B med til hull 2");
   await b.close(); process.exit(fails ? 1 : 0);
 })();

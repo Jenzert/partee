@@ -460,7 +460,8 @@ function tabTeam(G) {
     ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte dere den? Trykk ★ ved navnet, eller «Hele laget» over.</p>`)}
     <p class="small muted legend">★ klarte utfordringen (−1) · ⚑ straff (+1)</p>
     ${G.teams.length > 1 ? `<div class="lbl-row"><strong>Rop til de andre</strong><span>Dukker opp på mobilene deres</span></div>
-    <div class="cheers">${CHEERS.map(([e, t], k) => `<button data-cheer="${k}"><span>${e}</span>${esc(t)}</button>`).join("")}</div>` : ""}
+    <div class="cheers">${CHEERS.map(([e, t], k) => `<button data-cheer="${k}"><span>${e}</span>${esc(t)}</button>`).join("")}</div>
+    ${G.meta.host === DEV ? `<button class="soft hostcall" id="hostcall">⏰ Si fra til alle: 10 min til neste bar</button>` : ""}` : ""}
     ${others(G, tm)}`;
 }
 function others(G, tm) {
@@ -490,6 +491,12 @@ function bindTeam(G) {
   document.getElementById("walkch")?.addEventListener("click", () => {
     const k = i - 1, all = tm.players.every(p => p.ch[k]);
     if (savePlayers(G, tm.players.map(p => p.id), np => { if (all) delete np.ch[k]; else np.ch[k] = 1; }) && !all) { confetti(70); feedPost(G.gid, `${tm.name} klarte utfordringen på veien`, "🎯", { team: tm.id }); }
+  });
+  document.getElementById("hostcall")?.addEventListener("click", e => {
+    if (Date.now() - (view.lastCall || 0) < 60000) return toast("Du sa nettopp fra. Gi dem et minutt.", "⏰");
+    view.lastCall = Date.now();
+    feedPost(G.gid, "Verten: 10 minutter til neste bar!", "⏰", { team: tm.id, kind: "cheer" }); buzz(25); toast("Alle lagene har fått beskjed", "⏰");
+    e.target.textContent = "✓ Sendt til alle lagene";
   });
   app.querySelectorAll("[data-cheer]").forEach(b => b.onclick = () => {
     if (Date.now() - (view.lastCheer || 0) < 4000) return toast("Rolig nå, vent litt før neste rop", "🙊");
@@ -528,6 +535,29 @@ function finishHole(G, tm, i) {
   if (best) showTerm(best.d, best.p.scores[i], res.length > 1 ? "Beste: " + best.p.name : best.p.name);
   view.thole = i + 1; view.reviewing = false;
   refresh(); window.scrollTo(0, 0); slideIn(1);
+  setTimeout(() => { if (view.name === "game" && view.gid === G.gid && view.thole === i + 1 && !document.querySelector(".bsheet")) nextTee(G.gid, tm.id, i + 1); }, best ? 1500 : 250);
+}
+// The walk to the next bar is its own little moment: where, what to drink, and the challenge on the way.
+function nextTee(gid, tid, k) {
+  const G = data.G, tm = G?.byId[tid], h = G?.holes[k], prev = G?.holes[k - 1]; if (!h || !tm) return;
+  const dist = hasPos(prev) && hasPos(h) ? km(prev, h) : 0;
+  const mine = standings(G).teamRows.find(r => r.tm.id === tid);
+  const road = prev.challenge?.type === "vei" ? prev.challenge.text : "";
+  openSheet(`<div class="teecard">
+      <span class="label">Neste tee</span>
+      <div class="teehead"><div class="holeno"><small>Hull</small><b>${k + 1}</b><small>av ${G.holes.length}</small></div>
+        <div><h2>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span></div></div>
+      <p class="teemeta">${dist ? `🚶 ${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : "🚶 Bar " + (k + 1) + " av " + G.holes.length}${mine && (mine.started || mine.bonus) ? ` · dere ligger <b>${mine.rank}.</b> (${fmtAvg(mine.total)})` : ""}</p>
+      ${road ? `<div class="challenge"><span class="label">Utfordring på veien</span><p>${esc(road)}</p><button class="pen" id="teeroad">★ Vi klarte den</button></div>` : ""}
+    </div>
+    <div class="row nowrap"><a class="btn soft grow" target="_blank" rel="noopener" href="${esc(mapsRoute([prev, h]))}">Vis vei ↗</a><button class="primary grow" id="teego">Vi går! 🚶</button></div>`, el => {
+    el.querySelector("#teego").onclick = () => { closeSheet(); buzz(15); };
+    el.querySelector("#teeroad")?.addEventListener("click", e => {
+      const g = data.G, t = g?.byId[tid]; if (!t) return;
+      if (t.players.every(p => p.ch[k - 1])) { e.target.textContent = "✓ Klart! −1 hver"; return; }
+      if (savePlayers(g, t.players.map(p => p.id), np => { np.ch[k - 1] = 1; })) { confetti(70); feedPost(g.gid, `${t.name} klarte utfordringen på veien`, "🎯", { team: t.id }); e.target.textContent = "✓ Klart! −1 hver"; e.target.classList.add("won"); }
+    });
+  });
 }
 
 /* ---------- referee: one phone logs everyone ---------- */

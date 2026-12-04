@@ -211,3 +211,20 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .walkcard{border-width:1.5px;border-radius:14px}
 .walkcard strong{font-family:var(--f-head)}
 .mycard{background:var(--card)!important}
+
+/* ---------- next tee sheet ---------- */
+.teecard{display:flex;flex-direction:column;gap:12px;padding-top:4px}
+.teecard>.label{color:var(--green);letter-spacing:.24em}
+.teehead{display:flex;gap:14px;align-items:center}
+.teehead .holeno{flex:0 0 66px;width:66px;min-height:84px;border-radius:12px;background:var(--argyle),var(--green);color:#fbf3dc;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 0 0 3px var(--green),inset 0 0 0 4px rgba(224,174,53,.8);border:1.5px solid var(--ink);animation:cnt .6s cubic-bezier(.34,1.8,.64,1)}
+.teehead .holeno b{font:800 2.6rem/.9 var(--f-head);color:var(--gold)}
+.teehead .holeno small{font:700 .56rem/1 var(--f-body);text-transform:uppercase;letter-spacing:.18em}
+.teehead h2{font-size:1.9rem;line-height:1}
+.teehead .drink{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-weight:700;flex-wrap:wrap}
+.teehead .drink i{font-style:normal;font:700 .68rem/1 var(--f-body);text-transform:uppercase;letter-spacing:.12em;border:1.5px solid var(--ink);border-radius:999px;padding:4px 7px 3px;background:var(--t-sun)}
+.teemeta{font-weight:600;color:var(--ink-2)}
+.teemeta b{color:var(--ink);font-family:var(--f-head)}
+.teecard .challenge .pen{margin-top:4px}
+.bsheet .row.nowrap{gap:10px}
+.bsheet .row .primary{min-height:52px}
+.hostcall{width:100%;margin-top:2px;background:var(--card);border-style:dashed}

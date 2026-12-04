@@ -22,6 +22,7 @@ async function phone(browser, name, { config = null, artifact = false } = {}) {
 const shot = async (p, n, full) => { await wait(450); await p.screenshot({ path: SHOTS + n + ".png", fullPage: !!full }); };
 const scoreAll = async p => { const n = await p.locator("[data-rs][data-d='1']").count(); for (let k = 0; k < n; k++) await p.locator("[data-rs][data-d='1']").nth(k).click(); };
 const check = (cond, msg) => { if (!cond) { errors.push("CHECK FAILED: " + msg); console.log("✗", msg); } else console.log("✓", msg); };
+const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = p.locator("#teego"); if (await g.count()) await g.click(); await new Promise(r => setTimeout(r, 350)); };
 (async () => {
   await fetch(DB + "/__reset");
   const browser = await chromium.launch();
@@ -47,7 +48,7 @@ const check = (cond, msg) => { if (!cond) { errors.push("CHECK FAILED: " + msg);
   await a.fill("#in-tname", "Ølbirdiene"); await a.fill("#in-pn", "Jens"); await a.click("#joinform button[type=submit]"); await wait(400);
   await a.click("#startgame"); await wait(4500);
   check(await a.locator(".refrow").count() === 1, "lagmodus i Claude: laget fører hull 1");
-  await scoreAll(a); await a.click("#finish"); await wait(800);
+  await scoreAll(a); await a.click("#finish"); await wait(800); await tee(a);
   check((await a.locator(".refhead .holeno b").textContent()).trim() === "2", "lagmodus i Claude: videre til hull 2");
 
   // B: hosted without Firebase config: one phone, teams mode disabled
@@ -69,7 +70,7 @@ const check = (cond, msg) => { if (!cond) { errors.push("CHECK FAILED: " + msg);
   await c.click("#tonext"); await c.click("#start"); await wait(500);
   await c.fill("#in-tname", "Verten"); await c.fill("#in-pn", "Jens"); await c.click("#joinform button[type=submit]"); await wait(300);
   await c.click("#startgame"); await wait(4300);
-  await scoreAll(c); await c.click("#finish"); await wait(500);
+  await scoreAll(c); await c.click("#finish"); await wait(500); await tee(c);
   const code = await c.evaluate(() => location.hash.slice(3));
   await d.goto("http://localhost:8080/#g-" + code); await wait(800); await shot(d, "28-late-join");
   check(await d.locator("#joinform").count() === 1, "sen deltaker ser bli-med-skjema");

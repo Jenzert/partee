@@ -41,8 +41,9 @@ function renderHome() {
   const games = [...mine, ...(data.recent || []).filter(g => !ids.has(g.id)).map(g => ({ id: g.id, name: g.name, area: g.area, n: (g.holes || []).length, createdAt: g.createdAt, mode: g.mode }))].slice(0, 8);
   app.innerHTML = `
   <section class="homehero">${MASCOT}
-    <h1>Pubgolf med gjengen.</h1>
-    <div class="how"><span>🍺 Én bar er ett hull</span><span>📱 Hvert lag fører på sin mobil</span><span>🏆 Færrest slurker vinner</span></div>
+    <span class="est">Medlemmer siden i kveld</span>
+    <h1>Pubgolf med <em>gjengen.</em></h1>
+    <div class="how"><span><b>1</b>Én bar er ett hull</span><span><b>2</b>Hvert lag fører på sin mobil</span><span><b>3</b>Færrest slurker vinner</span></div>
   </section>
   <form class="joinbox" id="join">
     <div><span class="label">Har dere fått en kode?</span><strong>Bli med i en runde</strong></div>

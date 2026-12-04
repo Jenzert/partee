@@ -75,27 +75,28 @@ const ctaEl = document.getElementById("ctabar");
 const ICON = {
   back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v5.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  flag: '<svg viewBox="0 0 30 34" aria-hidden="true"><ellipse cx="12" cy="30" rx="10" ry="3" fill="#22c06a"/><path d="M10 30V4" stroke="#22183b" stroke-width="2.6" stroke-linecap="round"/><path d="M10 4l15 5.5L10 15z" fill="#ff6a55"/></svg>',
+  flag: '<svg viewBox="0 0 30 34" aria-hidden="true"><ellipse cx="13" cy="30" rx="9" ry="2.6" fill="#e0ae35"/><path d="M11 30V4" stroke="#fbf3dc" stroke-width="2.6" stroke-linecap="round"/><path d="M11 4l14 5.5L11 15z" fill="#cf4630"/></svg>',
   pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
 };
 function setBar({ title = "", sub = "", back = null, right = "", step = "" } = {}) {
   const lead = back ? `<button class="iconbtn" id="barback" aria-label="Tilbake">${ICON.back}</button>` : `<span class="logo">${ICON.flag}</span>`;
-  const mid = title ? `<div class="bartitle"><strong>${esc(title)}</strong>${sub ? `<span>${esc(sub)}</span>` : ""}</div>` : `<div class="bartitle"><span class="brand">PARTEE</span></div>`;
+  const mid = title ? `<div class="bartitle"><strong>${esc(title)}</strong>${sub ? `<span>${esc(sub)}</span>` : ""}</div>` : `<div class="bartitle"><span class="brand">Partee</span><span class="club">Golf- &amp; pilsklubb</span></div>`;
   barEl.innerHTML = lead + mid + `<div class="barright">${step ? `<div class="steps" aria-label="Steg ${step} av 3">${[1, 2, 3].map(k => `<i class="${k <= step ? "on" : ""}"></i>`).join("")}</div>` : right}</div>`;
   if (back) document.getElementById("barback").onclick = back;
 }
 function setCta(html, above = false) { ctaEl.hidden = !html; ctaEl.innerHTML = html || ""; ctaEl.classList.toggle("above", !!html && above); }
 const MASCOT = `<svg class="mascot" viewBox="0 0 120 132" aria-hidden="true">
-  <ellipse cx="60" cy="125" rx="32" ry="5" fill="#22183b" opacity=".12"/>
-  <path d="M48 30V5" stroke="#22183b" stroke-width="3" stroke-linecap="round"/><path d="M48 5l21 7-21 7z" fill="#ff6a55"/>
-  <circle cx="58" cy="72" r="44" fill="#fff" stroke="#22183b" stroke-width="3"/>
-  <g fill="#f1ecf7"><circle cx="34" cy="52" r="4"/><circle cx="46" cy="40" r="3.5"/><circle cx="78" cy="44" r="4"/><circle cx="88" cy="60" r="3.5"/><circle cx="30" cy="70" r="3"/><circle cx="84" cy="96" r="3.5"/><circle cx="40" cy="98" r="3"/><circle cx="64" cy="106" r="3.5"/></g>
-  <ellipse cx="46" cy="70" rx="4.5" ry="6.5" fill="#22183b"/><ellipse cx="70" cy="70" rx="4.5" ry="6.5" fill="#22183b"/>
+  <ellipse cx="60" cy="125" rx="32" ry="5" fill="#16291f" opacity=".12"/>
+  
+  <circle cx="58" cy="72" r="44" fill="#fff" stroke="#16291f" stroke-width="3"/>
+  <g fill="#ece4cf"><circle cx="34" cy="52" r="4"/><circle cx="46" cy="40" r="3.5"/><circle cx="78" cy="44" r="4"/><circle cx="88" cy="60" r="3.5"/><circle cx="30" cy="70" r="3"/><circle cx="84" cy="96" r="3.5"/><circle cx="40" cy="98" r="3"/><circle cx="64" cy="106" r="3.5"/></g>
+  <path d="M20 52c4-22 30-30 50-24 12 3 20 10 22 20-20-6-52-6-72 4z" fill="#1f6b45" stroke="#16291f" stroke-width="3" stroke-linejoin="round"/><path d="M84 46c10 1 17 4 20 9-8 2-16 1-22-2z" fill="#123f29" stroke="#16291f" stroke-width="3" stroke-linejoin="round"/><path d="M30 40l42 4M24 48l58 1" stroke="#e0ae35" stroke-width="1.6" opacity=".7"/><circle cx="54" cy="28" r="3.5" fill="#e0ae35" stroke="#16291f" stroke-width="2"/>
+  <ellipse cx="46" cy="70" rx="4.5" ry="6.5" fill="#16291f"/><ellipse cx="70" cy="70" rx="4.5" ry="6.5" fill="#16291f"/>
   <circle cx="47.5" cy="67.5" r="1.6" fill="#fff"/><circle cx="71.5" cy="67.5" r="1.6" fill="#fff"/>
-  <circle cx="37" cy="84" r="5.5" fill="#ff6a55" opacity=".45"/><circle cx="80" cy="84" r="5.5" fill="#ff6a55" opacity=".45"/>
-  <path d="M49 85q9 10 18 0" fill="none" stroke="#22183b" stroke-width="3" stroke-linecap="round"/>
-  <g transform="rotate(14 100 92)"><path d="M92 78h17l-2 26h-13z" fill="#ffd54a" stroke="#22183b" stroke-width="2.6" stroke-linejoin="round"/><path d="M90 79c-2-6 4-9 7-6 2-5 9-5 11 0 4-2 7 2 4 6z" fill="#fff" stroke="#22183b" stroke-width="2.4" stroke-linejoin="round"/></g>
-  <path d="M94 96q-6 2-10-2" fill="none" stroke="#22183b" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="37" cy="84" r="5.5" fill="#cf4630" opacity=".45"/><circle cx="80" cy="84" r="5.5" fill="#cf4630" opacity=".45"/>
+  <path d="M49 85q9 10 18 0" fill="none" stroke="#16291f" stroke-width="3" stroke-linecap="round"/>
+  <g transform="rotate(14 100 92)"><path d="M92 78h17l-2 26h-13z" fill="#e9bb45" stroke="#16291f" stroke-width="2.6" stroke-linejoin="round"/><path d="M90 79c-2-6 4-9 7-6 2-5 9-5 11 0 4-2 7 2 4 6z" fill="#fff" stroke="#16291f" stroke-width="2.4" stroke-linejoin="round"/></g>
+  <path d="M94 96q-6 2-10-2" fill="none" stroke="#16291f" stroke-width="3" stroke-linecap="round"/>
 </svg>`;
 // Golf words for how a hole went, relative to par.
 function golfTerm(diff, strokes) {

@@ -1,9 +1,9 @@
 const fs = require("fs"), p = f => __dirname + "/" + f;
 fs.mkdirSync(p("dist"), { recursive: true });
-const css = fs.readFileSync(p("src/base.css"), "utf8") + "\n" + fs.readFileSync(p("src/extra.css"), "utf8");
+const css = fs.readFileSync(p("src/base.css"), "utf8") + "\n" + fs.readFileSync(p("src/extra.css"), "utf8") + "\n" + fs.readFileSync(p("src/club.css"), "utf8");
 const js = ["1-core", "2-store", "3-views", "4-game", "5-board"].map(f => fs.readFileSync(p(`src/${f}.js`), "utf8")).join("\n");
 const fonts = `<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Figtree:wght@500;600;700;800&display=swap">`;
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..900,0..100,0..1;1,9..144,400..900,0..100,0..1&family=Figtree:wght@500;600;700;800&display=swap">`;
 const body = `<header class="appbar" id="bar"></header>
 <main id="app"></main>
 <nav class="tabs" id="tabs" hidden></nav>

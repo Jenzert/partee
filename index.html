@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Figtree:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..900,0..100,0..1;1,9..144,400..900,0..100,0..1&family=Figtree:wght@500;600;700;800&display=swap">
 <script src="qrcode.js"></script>
 <script src="config.js"></script>
 <style>
@@ -679,6 +679,84 @@ main{overflow-x:clip}
 .polaroid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px;display:block;background:#eee}
 .polaroid span{font:800 .72rem/1.15 var(--f-body);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .polaroid:active{transform:rotate(0) scale(.97)}
+
+/* ================= Klubbhuset: retro golf club theme ================= */
+:root{
+  --bg:#f2e8d0;--card:#fffaf0;--ink:#16291f;--ink-2:#55604f;--ink-3:#959a88;--line:#16291f;
+  --green:#1f6b45;--green-d:#123f29;--gold:#e0ae35;--gold-d:#a97d14;--coral:#cf4630;--sky:#7fb3c8;--pink:#e6a49c;--purple:#4c5488;--lime:#b7cb67;
+  --t-lime:#e3e8c3;--t-sky:#d9e7e6;--t-coral:#f2d8cc;--t-sun:#f5e4b1;--t-pink:#f1dbd2;--t-mint:#d3e6d2;
+  --under:#1f6b45;--over:#c03a25;
+  --bw:1.5px;--sh:0 1px 0 rgba(22,41,31,.06),0 10px 22px -14px rgba(22,41,31,.55);--sh-s:0 2px 0 var(--ink);
+  --r:16px;--r-s:12px;
+  --f-head:"Fraunces",Georgia,"Times New Roman",serif;--f-body:"Figtree",system-ui,sans-serif;
+  --paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --argyle:repeating-linear-gradient(45deg,transparent 0 21px,rgba(255,250,240,.28) 21px 22px,transparent 22px 44px),repeating-linear-gradient(-45deg,transparent 0 21px,rgba(255,250,240,.28) 21px 22px,transparent 22px 44px),conic-gradient(from 45deg at 50% 50%,rgba(0,0,0,.09) 0 25%,transparent 0 50%,rgba(0,0,0,.09) 0 75%,transparent 0) 0 0/62px 62px;
+}
+html,body{background:var(--bg) var(--paper)}
+body{color:var(--ink)}
+h1,h2,h3,.lbl-row strong,.appbar .bartitle strong,.appbar .bartitle .brand{font-family:var(--f-head);font-variation-settings:"opsz" 96,"SOFT" 30,"WONK" 0;letter-spacing:-.025em;font-weight:700}
+h1{font-weight:800;line-height:.95}
+.lbl-row{border-bottom:1.5px solid var(--ink);padding-bottom:6px;margin:14px 2px 0}
+.lbl-row strong{font-size:1.3rem;font-style:italic;font-weight:600}
+.lbl-row span{font:700 .68rem/1 var(--f-body);text-transform:uppercase;letter-spacing:.14em;color:var(--ink-2)}
+.label{letter-spacing:.16em;font-size:.66rem}
+
+/* italic serif highlight with a gold brush stroke instead of a sticker */
+.hl{background:none;border:0;box-shadow:none;transform:none;padding:0 .05em;margin:0;font-style:italic;color:var(--green);font-weight:700;font-variation-settings:"opsz" 120,"SOFT" 100,"WONK" 1;z-index:0}
+.hl::after{content:"";position:absolute;left:-.04em;right:-.06em;bottom:.02em;height:.3em;background:var(--gold);opacity:.55;border-radius:.4em .1em .5em .1em;z-index:-1;transform:rotate(-1.5deg)}
+.hl.coral{color:var(--coral)}
+.hl.coral::after{background:var(--pink)}
+
+/* buttons: brass and green clubhouse signs */
+button,.btn{border-width:var(--bw);border-radius:12px;box-shadow:0 2px 0 var(--ink);font-weight:700}
+button:active:not(:disabled),.btn:active{transform:translateY(2px)}
+button.primary{background:var(--green);color:#fbf3dc;border:1.5px solid var(--green-d);border-radius:14px;box-shadow:inset 0 0 0 3px var(--green),inset 0 0 0 4px rgba(224,174,53,.75),0 4px 0 var(--green-d),0 12px 20px -12px rgba(18,63,41,.8);text-shadow:none;font:700 1.12rem/1 var(--f-head);font-variation-settings:"opsz" 30,"SOFT" 50;letter-spacing:.005em}
+button.primary:active:not(:disabled){transform:translateY(4px);box-shadow:inset 0 0 0 3px var(--green),inset 0 0 0 4px rgba(224,174,53,.75),0 0 0 var(--green-d)}
+button.primary.full::after{background-color:var(--gold);border:1.5px solid var(--green-d);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6' fill='none' stroke='%2316291f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+button.soft{background:var(--t-sun)}
+.btn.soft,button.soft{border-color:var(--ink)}
+.pen,.chip{border-width:1.5px}
+.chip{font-weight:700;letter-spacing:.02em}
+.chip.flagc{background:var(--gold)}
+.iconbtn{border-radius:50%;background:var(--card)}
+
+/* inputs */
+input,select{border-width:var(--bw);border-radius:12px;background:var(--card);box-shadow:inset 0 2px 0 rgba(22,41,31,.06)}
+.inputcard{border-width:var(--bw);box-shadow:var(--sh);border-radius:14px;background:var(--card)}
+.inputcard:focus-within{box-shadow:var(--sh),0 0 0 4px rgba(224,174,53,.35)}
+.inputcard>svg{color:var(--coral)}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* cards become scorecards: paper, hairline frame, an inner rule */
+.sheet{border-width:var(--bw);border-radius:var(--r);box-shadow:var(--sh);background:var(--card);position:relative}
+.sheet::before{content:"";position:absolute;inset:5px;border:1px solid rgba(22,41,31,.16);border-radius:calc(var(--r) - 5px);pointer-events:none}
+
+/* app bar and tabs */
+.appbar{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.appbar .bartitle span{letter-spacing:.02em}
+nav.tabs{background:var(--green-d);border:1.5px solid var(--ink);border-radius:20px;box-shadow:inset 0 0 0 3px var(--green-d),inset 0 0 0 4px rgba(224,174,53,.5),0 12px 24px -10px rgba(18,63,41,.7)}
+nav.tabs button{color:rgba(251,243,220,.65)}
+nav.tabs button[aria-current="page"]{color:#fbf3dc}
+nav.tabs button[aria-current="page"] svg{background:var(--gold);color:var(--ink);border-color:var(--gold-d);box-shadow:none}
+.ctabar{background:linear-gradient(rgba(242,232,208,0),var(--bg) 32%)}
+.ctabar.above{background:linear-gradient(rgba(242,232,208,0),var(--bg) 42%)}
+.toast{background:var(--green-d);color:#fbf3dc;border:1.5px solid var(--gold);box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+.steps i{border-width:1.5px}.steps i.on{background:var(--gold)}
+.logo{background:var(--green);border:1.5px solid var(--ink);box-shadow:inset 0 0 0 2px var(--green),inset 0 0 0 3px var(--gold),0 2px 0 var(--ink);transform:none;border-radius:50%}
+
+/* ---------- home ---------- */
+.appbar .bartitle .brand{font:800 1.55rem/1 var(--f-head);font-style:italic;font-variation-settings:"opsz" 144,"SOFT" 100,"WONK" 1;letter-spacing:-.03em;color:var(--green)}
+.appbar .bartitle .club{font:700 .6rem/1 var(--f-body);text-transform:uppercase;letter-spacing:.2em;color:var(--ink-2);margin-top:3px}
+.homehero{background:var(--argyle),var(--green);color:#fbf3dc;border:1.5px solid var(--ink);border-radius:22px;transform:none;box-shadow:inset 0 0 0 6px var(--green),inset 0 0 0 7.5px rgba(224,174,53,.8),0 18px 30px -18px rgba(18,63,41,.9);padding:26px 22px 22px;gap:12px}
+.homehero .est{font:700 .62rem/1 var(--f-body);text-transform:uppercase;letter-spacing:.22em;color:var(--gold);position:relative;z-index:1}
+.homehero h1{font-size:3rem;max-width:6.6ch;color:#fbf3dc;font-weight:800;font-variation-settings:"opsz" 144,"SOFT" 40,"WONK" 0}
+.homehero h1 em{font-style:italic;color:var(--gold);font-variation-settings:"opsz" 144,"SOFT" 100,"WONK" 1}
+.homehero .mascot{right:-6px;top:8px;width:142px;transform:rotate(6deg)}
+.how{flex-direction:row;gap:0;margin-top:6px;background:rgba(251,243,220,.96);color:var(--ink);border:1.5px solid var(--ink);border-radius:12px;overflow:hidden}
+.how span,.how span:nth-child(2),.how span:nth-child(3){flex:1;align-self:stretch;transform:none;margin:0;background:none;border:0;border-right:1px solid rgba(22,41,31,.25);border-radius:0;box-shadow:none;padding:10px 8px;font:700 .74rem/1.2 var(--f-body);display:flex;flex-direction:column;gap:4px}
+.how span:last-child{border-right:0}
+.how b{font:800 1.25rem/1 var(--f-head);font-style:italic;color:var(--green)}
+.joinbox{background:var(--card);border:1.5px solid var(--ink);box-shadow:var(--sh);border-radius:16px}
 </style>
 </head>
 <body>
@@ -766,27 +844,28 @@ const ctaEl = document.getElementById("ctabar");
 const ICON = {
   back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v5.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  flag: '<svg viewBox="0 0 30 34" aria-hidden="true"><ellipse cx="12" cy="30" rx="10" ry="3" fill="#22c06a"/><path d="M10 30V4" stroke="#22183b" stroke-width="2.6" stroke-linecap="round"/><path d="M10 4l15 5.5L10 15z" fill="#ff6a55"/></svg>',
+  flag: '<svg viewBox="0 0 30 34" aria-hidden="true"><ellipse cx="13" cy="30" rx="9" ry="2.6" fill="#e0ae35"/><path d="M11 30V4" stroke="#fbf3dc" stroke-width="2.6" stroke-linecap="round"/><path d="M11 4l14 5.5L11 15z" fill="#cf4630"/></svg>',
   pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
 };
 function setBar({ title = "", sub = "", back = null, right = "", step = "" } = {}) {
   const lead = back ? `<button class="iconbtn" id="barback" aria-label="Tilbake">${ICON.back}</button>` : `<span class="logo">${ICON.flag}</span>`;
-  const mid = title ? `<div class="bartitle"><strong>${esc(title)}</strong>${sub ? `<span>${esc(sub)}</span>` : ""}</div>` : `<div class="bartitle"><span class="brand">PARTEE</span></div>`;
+  const mid = title ? `<div class="bartitle"><strong>${esc(title)}</strong>${sub ? `<span>${esc(sub)}</span>` : ""}</div>` : `<div class="bartitle"><span class="brand">Partee</span><span class="club">Golf- &amp; pilsklubb</span></div>`;
   barEl.innerHTML = lead + mid + `<div class="barright">${step ? `<div class="steps" aria-label="Steg ${step} av 3">${[1, 2, 3].map(k => `<i class="${k <= step ? "on" : ""}"></i>`).join("")}</div>` : right}</div>`;
   if (back) document.getElementById("barback").onclick = back;
 }
 function setCta(html, above = false) { ctaEl.hidden = !html; ctaEl.innerHTML = html || ""; ctaEl.classList.toggle("above", !!html && above); }
 const MASCOT = `<svg class="mascot" viewBox="0 0 120 132" aria-hidden="true">
-  <ellipse cx="60" cy="125" rx="32" ry="5" fill="#22183b" opacity=".12"/>
-  <path d="M48 30V5" stroke="#22183b" stroke-width="3" stroke-linecap="round"/><path d="M48 5l21 7-21 7z" fill="#ff6a55"/>
-  <circle cx="58" cy="72" r="44" fill="#fff" stroke="#22183b" stroke-width="3"/>
-  <g fill="#f1ecf7"><circle cx="34" cy="52" r="4"/><circle cx="46" cy="40" r="3.5"/><circle cx="78" cy="44" r="4"/><circle cx="88" cy="60" r="3.5"/><circle cx="30" cy="70" r="3"/><circle cx="84" cy="96" r="3.5"/><circle cx="40" cy="98" r="3"/><circle cx="64" cy="106" r="3.5"/></g>
-  <ellipse cx="46" cy="70" rx="4.5" ry="6.5" fill="#22183b"/><ellipse cx="70" cy="70" rx="4.5" ry="6.5" fill="#22183b"/>
+  <ellipse cx="60" cy="125" rx="32" ry="5" fill="#16291f" opacity=".12"/>
+  
+  <circle cx="58" cy="72" r="44" fill="#fff" stroke="#16291f" stroke-width="3"/>
+  <g fill="#ece4cf"><circle cx="34" cy="52" r="4"/><circle cx="46" cy="40" r="3.5"/><circle cx="78" cy="44" r="4"/><circle cx="88" cy="60" r="3.5"/><circle cx="30" cy="70" r="3"/><circle cx="84" cy="96" r="3.5"/><circle cx="40" cy="98" r="3"/><circle cx="64" cy="106" r="3.5"/></g>
+  <path d="M20 52c4-22 30-30 50-24 12 3 20 10 22 20-20-6-52-6-72 4z" fill="#1f6b45" stroke="#16291f" stroke-width="3" stroke-linejoin="round"/><path d="M84 46c10 1 17 4 20 9-8 2-16 1-22-2z" fill="#123f29" stroke="#16291f" stroke-width="3" stroke-linejoin="round"/><path d="M30 40l42 4M24 48l58 1" stroke="#e0ae35" stroke-width="1.6" opacity=".7"/><circle cx="54" cy="28" r="3.5" fill="#e0ae35" stroke="#16291f" stroke-width="2"/>
+  <ellipse cx="46" cy="70" rx="4.5" ry="6.5" fill="#16291f"/><ellipse cx="70" cy="70" rx="4.5" ry="6.5" fill="#16291f"/>
   <circle cx="47.5" cy="67.5" r="1.6" fill="#fff"/><circle cx="71.5" cy="67.5" r="1.6" fill="#fff"/>
-  <circle cx="37" cy="84" r="5.5" fill="#ff6a55" opacity=".45"/><circle cx="80" cy="84" r="5.5" fill="#ff6a55" opacity=".45"/>
-  <path d="M49 85q9 10 18 0" fill="none" stroke="#22183b" stroke-width="3" stroke-linecap="round"/>
-  <g transform="rotate(14 100 92)"><path d="M92 78h17l-2 26h-13z" fill="#ffd54a" stroke="#22183b" stroke-width="2.6" stroke-linejoin="round"/><path d="M90 79c-2-6 4-9 7-6 2-5 9-5 11 0 4-2 7 2 4 6z" fill="#fff" stroke="#22183b" stroke-width="2.4" stroke-linejoin="round"/></g>
-  <path d="M94 96q-6 2-10-2" fill="none" stroke="#22183b" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="37" cy="84" r="5.5" fill="#cf4630" opacity=".45"/><circle cx="80" cy="84" r="5.5" fill="#cf4630" opacity=".45"/>
+  <path d="M49 85q9 10 18 0" fill="none" stroke="#16291f" stroke-width="3" stroke-linecap="round"/>
+  <g transform="rotate(14 100 92)"><path d="M92 78h17l-2 26h-13z" fill="#e9bb45" stroke="#16291f" stroke-width="2.6" stroke-linejoin="round"/><path d="M90 79c-2-6 4-9 7-6 2-5 9-5 11 0 4-2 7 2 4 6z" fill="#fff" stroke="#16291f" stroke-width="2.4" stroke-linejoin="round"/></g>
+  <path d="M94 96q-6 2-10-2" fill="none" stroke="#16291f" stroke-width="3" stroke-linecap="round"/>
 </svg>`;
 // Golf words for how a hole went, relative to par.
 function golfTerm(diff, strokes) {
@@ -1206,8 +1285,9 @@ function renderHome() {
   const games = [...mine, ...(data.recent || []).filter(g => !ids.has(g.id)).map(g => ({ id: g.id, name: g.name, area: g.area, n: (g.holes || []).length, createdAt: g.createdAt, mode: g.mode }))].slice(0, 8);
   app.innerHTML = `
   <section class="homehero">${MASCOT}
-    <h1>Pubgolf med gjengen.</h1>
-    <div class="how"><span>🍺 Én bar er ett hull</span><span>📱 Hvert lag fører på sin mobil</span><span>🏆 Færrest slurker vinner</span></div>
+    <span class="est">Medlemmer siden i kveld</span>
+    <h1>Pubgolf med <em>gjengen.</em></h1>
+    <div class="how"><span><b>1</b>Én bar er ett hull</span><span><b>2</b>Hvert lag fører på sin mobil</span><span><b>3</b>Færrest slurker vinner</span></div>
   </section>
   <form class="joinbox" id="join">
     <div><span class="label">Har dere fått en kode?</span><strong>Bli med i en runde</strong></div>

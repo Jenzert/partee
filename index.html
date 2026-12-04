@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f2e8d0">
+<meta name="color-scheme" content="only light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Partee">
 <title>Partee · pubgolf med gjengen</title>
@@ -1025,6 +1026,18 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .gloss span:not(.label){display:flex;flex-direction:column;background:var(--card);border:1px solid rgba(22,41,31,.3);border-radius:8px;padding:7px 9px;font-size:.8rem;color:var(--ink-2);font-weight:600}
 .gloss b{font:italic 700 1rem/1.1 var(--f-head);color:var(--ink)}
 .teamcard:not(.refteam){background:linear-gradient(90deg,var(--nc,var(--t-sun)) 0 9px,var(--ink) 9px 10.5px,var(--card) 10.5px);padding-left:24px}
+/* round 11: the smallest phones (320–345px) */
+.clock{white-space:nowrap}
+@media (max-width:345px){
+  .homehero h1{font-size:2.55rem}
+  .homehero .mascot{width:112px;right:-10px;top:14px}
+  .codetiles{gap:4px}
+  .codetiles span{font-size:1.75rem;padding-left:0;padding-right:0}
+  .ticketrow .soft svg,.ticketrow button svg{display:none}
+  .refhead > a.btn{display:none}
+  .statrow .stat span{letter-spacing:.06em;font-size:.58rem}
+  .tips p,.tipcard p{font-size:.72rem}
+}
 </style>
 </head>
 <body>

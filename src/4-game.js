@@ -323,7 +323,7 @@ function scoreRow(G, p, i, h) {
       ${h.challenge ? `<button class="rt ${ch ? "won" : ""}" data-rch="${esc(p.id)}" aria-label="Utfordring klart for ${esc(p.name)}" aria-pressed="${ch}">${ch ? "✓" : "★"}</button>` : ""}
       <button class="rt ${pen ? "on" : ""}" data-rpen="${esc(p.id)}" aria-label="Straff for ${esc(p.name)}">${pen ? "+" + pen : "⚑"}</button>
       <div class="stepper sm"><button data-rs="${esc(p.id)}" data-d="-1" aria-label="Ett slag mindre for ${esc(p.name)}">−</button>
-        <span class="val ${done ? parClass(t - h.par) : "muted"} ${p.id === view.rpop ? "pop" : ""}">${done ? s : "–"}</span>
+        <span class="val ${done ? parClass(t - h.par) : "muted"} ${p.id === view.rpop ? "pop" : ""}"${done ? ` data-m="${Math.max(-2, Math.min(2, t - h.par))}"` : ""}>${done ? s : "–"}</span>
         <button data-rs="${esc(p.id)}" data-d="1" aria-label="Ett slag mer for ${esc(p.name)}">+</button></div>
     </div></div>`;
 }
@@ -376,7 +376,8 @@ function holeHead(G, i, { dotsDone, nowAt, extra = "" }) {
   const h = G.holes[i];
   return `<div class="refmini" id="refmini" aria-hidden="true"><span class="no">${i + 1}</span><strong>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span></div>
     <section class="refhead" id="refhead" style="--nc:${tint(i)}">
-      <div><span class="tag">HULL ${i + 1} / ${G.holes.length}</span><h2>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)} · par ${h.par}</span>${extra}</div>
+      <div class="holeno" aria-label="Hull ${i + 1} av ${G.holes.length}"><small>Hull</small><b>${i + 1}</b><small>av ${G.holes.length}</small></div>
+      <div class="hinfo"><h2>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span>${extra}</div>
       <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsSearch(h))}">Kart ↗</a>
       <div class="dots" id="rdots">${G.holes.map((_, k) => `<button class="dot ${dotsDone(k) ? "done" : ""} ${k === nowAt ? "now" : ""} ${k === i ? "on" : ""}" data-rgoto="${k}" aria-label="Hull ${k + 1}">${k + 1}</button>`).join("")}</div>
     </section>`;

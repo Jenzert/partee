@@ -757,6 +757,71 @@ nav.tabs button[aria-current="page"] svg{background:var(--gold);color:var(--ink)
 .how span:last-child{border-right:0}
 .how b{font:800 1.25rem/1 var(--f-head);font-style:italic;color:var(--green)}
 .joinbox{background:var(--card);border:1.5px solid var(--ink);box-shadow:var(--sh);border-radius:16px}
+
+/* ---------- choices: a pressed card is a green club card with a brass rim ---------- */
+.modecard,.price{border-width:1.5px;box-shadow:var(--sh);background:var(--card)}
+.modecard[aria-pressed="true"],.price[aria-pressed="true"]{background:var(--green);color:#fbf3dc;border-color:var(--green-d);box-shadow:inset 0 0 0 4px var(--green),inset 0 0 0 5px rgba(224,174,53,.8),0 12px 22px -12px rgba(18,63,41,.9);transform:translateY(-2px)}
+.price[aria-pressed="true"]{transform:translateY(-3px) rotate(-1.5deg)}
+.modecard[aria-pressed="true"] small,.price[aria-pressed="true"] small{color:rgba(251,243,220,.85)}
+.modecard[aria-pressed="true"]::after,.price[aria-pressed="true"]::after{background:var(--gold);color:var(--ink);border:1.5px solid var(--green-d)}
+.modecard .memo{border-width:1.5px;background:var(--t-sun);border-radius:50%}
+.modecard[aria-pressed="true"] .memo{background:#fbf3dc}
+.modecard strong,.price strong{font-family:var(--f-head);font-variation-settings:"opsz" 30,"SOFT" 50;font-weight:700}
+.modecard .rec{background:var(--coral);border-radius:3px;letter-spacing:.14em;font-size:.6rem;padding:5px 8px 4px}
+
+/* ---------- the code ticket: a green club pass with brass tiles ---------- */
+.ticket{background:var(--argyle),var(--green);color:#fbf3dc;border:1.5px solid var(--ink);border-radius:20px;box-shadow:inset 0 0 0 6px var(--green),inset 0 0 0 7.5px rgba(224,174,53,.8),0 18px 28px -18px rgba(18,63,41,.9)}
+.ticket::before,.ticket::after{border-width:1.5px}
+.ticket .label{color:var(--gold);letter-spacing:.24em}
+.codetiles span{background:#fbf3dc;border:1.5px solid var(--ink);box-shadow:0 3px 0 var(--gold-d);border-radius:8px;font:800 2.2rem/1 var(--f-head);font-variation-settings:"opsz" 144,"SOFT" 0;color:var(--green)}
+.ticket button,.ticket .btn{background:#fbf3dc;border-color:var(--ink)}
+.ticket p,.ticket .small{color:#fbf3dc}
+.ticket .qr{background:#fff;border:1.5px solid var(--ink)}
+
+/* ---------- scorecard marks, like a real golf card: circle under par, square over ---------- */
+.val[data-m],.mk[data-m]{position:relative;z-index:0}
+.val[data-m]::before,.mk[data-m]::before{content:"";position:absolute;left:50%;top:50%;width:1.2em;height:1.2em;transform:translate(-50%,-48%);border:1.5px solid currentColor;z-index:-1;opacity:0;transition:opacity .2s}
+.mk[data-m]::before{width:1.9em;height:1.9em}
+.val[data-m="-1"]::before,.val[data-m="-2"]::before,.mk[data-m="-1"]::before,.mk[data-m="-2"]::before{border-radius:50%;opacity:1}
+.val[data-m="-2"]::before,.mk[data-m="-2"]::before{box-shadow:0 0 0 2.5px var(--card),0 0 0 4px currentColor}
+.val[data-m="1"]::before,.val[data-m="2"]::before,.mk[data-m="1"]::before,.mk[data-m="2"]::before{border-radius:3px;opacity:1}
+.val[data-m="2"]::before,.mk[data-m="2"]::before{box-shadow:0 0 0 2.5px var(--card),0 0 0 4px currentColor}
+.stepper.sm .val{font-family:var(--f-head);font-variation-settings:"opsz" 72,"SOFT" 0;font-weight:700}
+table.grid td.under,table.grid td.over{background:none}
+table.grid td.under{color:var(--under)}table.grid td.over{color:var(--over)}
+table.grid th,table.grid td{border-bottom:1px solid rgba(22,41,31,.18)}
+table.grid thead th{font-family:var(--f-head);font-style:italic}
+table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
+
+/* ---------- player rows on the team phone ---------- */
+.refrow{border-width:1.5px;border-radius:12px;background:var(--card)}
+.refrow.done{box-shadow:inset 4px 0 0 var(--green)}
+.refrow .rname strong{font-family:var(--f-head);font-variation-settings:"opsz" 30,"SOFT" 50;font-weight:700}
+.teamcard{border-width:1.5px!important}
+
+/* ---------- hole header: a scorecard header with a big brass hole number ---------- */
+.refhead{grid-template-columns:auto 1fr auto;gap:6px 14px;border-width:1.5px;border-radius:18px;box-shadow:var(--sh);background:var(--card);padding:14px 14px 10px;position:relative}
+.refhead::before{content:"";position:absolute;inset:5px;border:1px solid rgba(22,41,31,.16);border-radius:13px;pointer-events:none}
+.refhead .holeno{grid-row:1;width:66px;min-height:84px;border-radius:12px;background:var(--argyle),var(--green);color:#fbf3dc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:inset 0 0 0 3px var(--green),inset 0 0 0 4px rgba(224,174,53,.8);border:1.5px solid var(--ink)}
+.refhead .holeno b{font:800 2.6rem/.9 var(--f-head);font-variation-settings:"opsz" 144,"SOFT" 0;color:var(--gold)}
+.refhead .holeno small{font:700 .56rem/1 var(--f-body);text-transform:uppercase;letter-spacing:.18em}
+.refhead .hinfo{min-width:0;align-self:center}
+.refhead h2{font-size:1.65rem;line-height:1}
+.refhead .drink{margin-top:7px;background:none;border:0;padding:0;font-weight:700;font-size:.92rem;gap:6px;flex-wrap:wrap}
+.refhead .drink i{font-style:normal;font:700 .68rem/1 var(--f-body);text-transform:uppercase;letter-spacing:.12em;border:1.5px solid var(--ink);border-radius:999px;padding:4px 7px 3px;background:var(--t-sun)}
+.refhead .btn{align-self:start;border-radius:999px;min-height:36px;padding:6px 11px;font-size:.82rem}
+.refhead .dots{grid-column:1/-1;gap:6px;padding-top:6px}
+.refhead .hchips{margin-top:8px}
+.dot{border-width:1.5px;box-shadow:0 2px 0 var(--ink);font-family:var(--f-head)}
+.refhead .dot{width:34px;height:34px;min-height:34px;font-size:.9rem}
+.dot.done{background:var(--green);color:#fbf3dc}
+.dot.now:not(.done){background:var(--gold)}
+.dot.on{outline:2px solid var(--ink);box-shadow:0 3px 0 var(--ink)}
+.refhead .peek{margin:8px 0 0}
+.clock{border-width:1.5px;background:var(--card)}
+.clock.slow{background:var(--t-coral);color:var(--over)}
+.camchip{border-width:1.5px}
+.camchip.has{background:var(--t-mint)}
 </style>
 </head>
 <body>
@@ -1900,7 +1965,7 @@ function scoreRow(G, p, i, h) {
       ${h.challenge ? `<button class="rt ${ch ? "won" : ""}" data-rch="${esc(p.id)}" aria-label="Utfordring klart for ${esc(p.name)}" aria-pressed="${ch}">${ch ? "✓" : "★"}</button>` : ""}
       <button class="rt ${pen ? "on" : ""}" data-rpen="${esc(p.id)}" aria-label="Straff for ${esc(p.name)}">${pen ? "+" + pen : "⚑"}</button>
       <div class="stepper sm"><button data-rs="${esc(p.id)}" data-d="-1" aria-label="Ett slag mindre for ${esc(p.name)}">−</button>
-        <span class="val ${done ? parClass(t - h.par) : "muted"} ${p.id === view.rpop ? "pop" : ""}">${done ? s : "–"}</span>
+        <span class="val ${done ? parClass(t - h.par) : "muted"} ${p.id === view.rpop ? "pop" : ""}"${done ? ` data-m="${Math.max(-2, Math.min(2, t - h.par))}"` : ""}>${done ? s : "–"}</span>
         <button data-rs="${esc(p.id)}" data-d="1" aria-label="Ett slag mer for ${esc(p.name)}">+</button></div>
     </div></div>`;
 }
@@ -1953,7 +2018,8 @@ function holeHead(G, i, { dotsDone, nowAt, extra = "" }) {
   const h = G.holes[i];
   return `<div class="refmini" id="refmini" aria-hidden="true"><span class="no">${i + 1}</span><strong>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span></div>
     <section class="refhead" id="refhead" style="--nc:${tint(i)}">
-      <div><span class="tag">HULL ${i + 1} / ${G.holes.length}</span><h2>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)} · par ${h.par}</span>${extra}</div>
+      <div class="holeno" aria-label="Hull ${i + 1} av ${G.holes.length}"><small>Hull</small><b>${i + 1}</b><small>av ${G.holes.length}</small></div>
+      <div class="hinfo"><h2>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span>${extra}</div>
       <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsSearch(h))}">Kart ↗</a>
       <div class="dots" id="rdots">${G.holes.map((_, k) => `<button class="dot ${dotsDone(k) ? "done" : ""} ${k === nowAt ? "now" : ""} ${k === i ? "on" : ""}" data-rgoto="${k}" aria-label="Hull ${k + 1}">${k + 1}</button>`).join("")}</div>
     </section>`;
@@ -2205,12 +2271,12 @@ function tabBoard(G) {
   ${albumBlock(G)}
   ${awardsBlock(G)}
   ${G.mode === "teams" && G.status === "live" && G.meta.host === DEV ? `<button class="ghost tiny endbtn" id="endgame">Noen lag gitt opp? Avslutt runden for alle</button>` : ""}
-  ${rows.length && holes.length ? `<div class="lbl-row"><strong>Scorekort</strong><span>Slurker per hull</span></div><section class="sheet"><div class="table-wrap"><table class="grid">
+  ${rows.length && holes.length ? `<div class="lbl-row"><strong>Scorekort</strong><span>○ under par · □ over par</span></div><section class="sheet"><div class="table-wrap"><table class="grid">
     <thead><tr><th>Spiller</th>${holes.map((_, i) => `<th>${i + 1}</th>`).join("")}<th>Tot</th></tr>
     <tr><td class="muted small">Par</td>${holes.map(h => `<td class="muted">${h.par}</td>`).join("")}<td class="muted">${holes.reduce((s, h) => s + h.par, 0)}</td></tr></thead>
     <tbody>${rows.map(r => `<tr><td>${esc(r.p.name)}</td>${holes.map((h, i) => {
       const s = r.p.scores[i]; if (!Number.isFinite(s)) return "<td class='muted'>·</td>";
-      const t = holeTotal(r.p, i); return `<td class="${parClass(t - h.par)}">${t}</td>`;
+      const t = holeTotal(r.p, i); return `<td class="${parClass(t - h.par)}"><span class="mk" data-m="${Math.max(-2, Math.min(2, t - h.par))}">${t}</span></td>`;
     }).join("")}<td>${r.thru ? r.strokes : "–"}</td></tr>`).join("")}</tbody></table></div></section>` : ""}`;
 }
 // Fun titles from the numbers: no voting needed, the scorecard decides.

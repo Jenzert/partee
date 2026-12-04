@@ -242,3 +242,8 @@ main{overflow-x:clip}
 .tips{display:flex;flex-direction:column;gap:7px}
 .tips span{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.92rem}
 .tips b{flex:0 0 32px;width:32px;height:32px;border-radius:10px;background:var(--card);color:var(--ink);display:grid;place-items:center;font-size:1rem}
+.sharebtn{width:100%;background:var(--sky);color:var(--ink);text-shadow:none}
+.resultimg{width:100%;max-height:58vh;object-fit:contain;border:var(--bw) solid var(--ink);border-radius:16px;background:#fff}
+.cershare{color:#fff;margin-top:-2px}
+.rulesbtn{align-self:center}
+.bsheet .rules{margin:2px 0}

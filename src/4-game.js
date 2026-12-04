@@ -95,10 +95,12 @@ function joinCard(G) {
       <button type="button" class="soft" id="addpn">Legg til</button></div></div>
     <button type="submit" class="primary joinbtn"><span class="jemo">${j.emo}</span> Bli med${G.status === "live" ? " nå" : ""}</button>
     ${G.status === "live" ? `<p class="small muted" style="text-align:center">Runden er i gang. Dere starter på hull 1 og tar igjen de andre.</p>` : ""}
+    <button type="button" class="ghost tiny rulesbtn" data-rules>Første gang? Se reglene</button>
   </form>`;
 }
 function bindJoin(G) {
   const f = document.getElementById("joinform"); if (!f) return;
+  f.querySelector("[data-rules]")?.addEventListener("click", rulesSheet);
   const j = view.jd, $ = id => document.getElementById(id);
   $("in-tname").oninput = e => j.name = e.target.value;
   $("dice").onclick = () => { const used = new Set(G.teams.map(t => t.name.toLowerCase())); j.name = pick(TEAM_NAMES.filter(t => !used.has(t.toLowerCase()))); $("in-tname").value = j.name; buzz(); $("dice").classList.remove("roll"); void $("dice").offsetWidth; $("dice").classList.add("roll"); };
@@ -256,9 +258,10 @@ function ceremony(G) {
     el.innerHTML = `<div class="reveal"><span class="tag">VINNER</span>${win && !tie && win.tm.photo ? `<img class="wphoto" src="${win.tm.photo}" alt="Lagbildet til ${esc(win.tm.name)}">` : ""}<span class="wemo ${win && !tie && win.tm.photo ? "small" : ""}">${esc(who)}</span><h1>${esc(name)}</h1>
       ${win ? `<p class="wsub">${fmtAvg(win.total) === "E" ? "Akkurat på par" : fmtAvg(win.total) + " mot par"}${win.won.length ? " · " + esc(win.won.join(", ")) : ""}</p>` : ""}
       ${top[1] && !tie ? `<p class="small">🥈 ${esc(top[1].tm.emoji)} ${esc(top[1].tm.name)}${top[2] ? ` · 🥉 ${esc(top[2].tm.emoji)} ${esc(top[2].tm.name)}` : ""}</p>` : ""}
-      <button class="primary" id="cerclose">Se hele tavla</button></div>`;
+      <button class="primary" id="cerclose">Se hele tavla</button><button class="ghost cershare" id="cershare">📸 Del resultatet som bilde</button></div>`;
     confetti(200); buzz(120); setTimeout(() => confetti(140), 900);
     el.querySelector("#cerclose").onclick = close;
+    el.querySelector("#cershare").onclick = () => { close(); setTimeout(() => shareResult(data.G || G), 400); };
   }, 2200);
   const close = () => { clearTimeout(t); el.classList.add("out"); setTimeout(() => el.remove(), 350); view.tab = "board"; rerender(); window.scrollTo(0, 0); };
   el.addEventListener("click", e => { if (e.target === el) close(); });
@@ -397,6 +400,8 @@ function tabTeam(G) {
   }
   const holes = G.holes, n = holes.length;
   const at = Math.min(tm.hole, n - 1);
+  // Another phone on the team moved on: follow along, unless this phone is busy fixing an older hole.
+  if (view.lastAt !== at) { if (view.lastAt === undefined || !view.reviewing || view.thole === view.lastAt) { view.thole = at; view.reviewing = false; } view.lastAt = at; }
   if (!Number.isInteger(view.thole) || view.thole >= n) view.thole = at;
   const i = view.thole, h = holes[i];
   if (!h) return `<section class="sheet"><p class="muted">Ruta har ingen hull ennå.</p></section>`;

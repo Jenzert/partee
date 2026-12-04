@@ -25,5 +25,6 @@ dev/up.sh                          # starter falsk database og testservere
 node dev/test-lobby.js             # tre mobiler: lobby, lagføring, avstemning
 node dev/test-ref.js               # dommermodus, OSM-forslag, sen deltaker, brudd i nettet
 node dev/test-race.js              # to lag i mål samtidig
+node dev/test-sync.js              # to mobiler på samme lag, omlasting, samtidige trykk
 node dev/widths.js 360 390 430     # skjermbilder i flere bredder
 ```

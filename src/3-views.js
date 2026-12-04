@@ -55,16 +55,7 @@ function renderHome() {
         <span><strong>${esc(g.name)}</strong><span class="muted small">${[g.area, (g.n || 0) + " hull", g.mode === "teams" ? "lagmodus" : "dommermodus", g.createdAt ? new Date(g.createdAt).toLocaleDateString("nb-NO", { day: "numeric", month: "short" }) : ""].filter(Boolean).map(esc).join(" · ")}</span></span>
         <span class="chip num codechip">${esc(g.id.toUpperCase())}</span>
       </button></div>`).join("")}</div>` : ""}
-  <details class="sheet"><summary>Slik spiller dere</summary>
-    <ol class="rules emo">
-      <li>Hver bar er et hull med en drikke og et par: hvor mange slurker drikken skal ta.</li>
-      <li>Hvert lag fører sine egne slurker på sin mobil. Eller én dommer fører for alle.</li>
-      <li>+1 i straff for søl, do-tur eller å bryte en regel dere fant på.</li>
-      <li>Hvert hull har en utfordring. Klarer du den, får du −1.</li>
-      <li>Lagene stemmer på beste lagnavn, lagbilde og mer. Vinneren får bonus.</li>
-      <li>Laget med lavest snitt mot par etter siste hull vinner.</li>
-    </ol>
-  </details>`;
+  <details class="sheet"><summary>Slik spiller dere</summary>${RULES}</details>`;
   document.getElementById("new").onclick = () => go({ name: "create" });
   document.getElementById("join").onsubmit = e => {
     e.preventDefault();
@@ -79,6 +70,15 @@ function renderHome() {
     data.recent = (data.recent || []).filter(x => x.id !== b.dataset.forget); buzz(); rerender();
   });
 }
+const RULES = `<ol class="rules emo">
+      <li>Hver bar er et hull med en drikke og et par: hvor mange slurker drikken skal ta.</li>
+      <li>Hvert lag fører sine egne slurker på sin mobil. Eller én dommer fører for alle.</li>
+      <li>+1 i straff for søl, do-tur eller å bryte en regel dere fant på.</li>
+      <li>Hvert hull har en utfordring. Klarer du den, får du −1.</li>
+      <li>Lagene stemmer på beste lagnavn, lagbilde og mer. Vinneren får bonus.</li>
+      <li>Laget med lavest snitt mot par etter siste hull vinner.</li>
+    </ol>`;
+function rulesSheet() { openSheet(`<div class="shead"><span class="aemo">📜</span><div><h3>Reglene</h3><p class="small muted">Kort fortalt, så dere kommer i gang</p></div></div>${RULES}`, () => {}); }
 function modeBanner() {
   if (backend.kind === "wait") return "";
   if (backend.live) return readOnly ? `<p class="banner">🔒 Du kan se tavla, men ikke føre slurker. Be den som delte lenken om å invitere deg som redigerer.</p>` : "";

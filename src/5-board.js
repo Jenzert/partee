@@ -31,6 +31,7 @@ function tabBoard(G) {
   ${finished && scored.length ? `<section class="winner">${MASCOT}<span class="tag">FERDIG SPILT</span><h1>${tie ? "Uavgjort!" : `${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} vant!`}</h1>
     <p><span>${fmtAvg(scored[0].total) === "E" ? "Akkurat på par" : fmtAvg(scored[0].total) + " mot par"}</span>${bestP ? `<span>⭐ Kveldens golfer: ${esc(bestP.p.name)} (${fmtPar(bestP.toPar)})</span>` : ""}</p></section>`
     : finished && rows[0]?.thru ? "" : scored.length && !tie ? `<section class="hero"><h1>${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} <span class="hl">leder!</span></h1></section>` : `<section class="hero"><h1>Hvem <span class="hl">leder?</span></h1></section>`}
+  ${finished && rows.some(r => r.thru) ? `<button class="primary sharebtn" id="shareresult">📸 Del resultatet</button>` : ""}
   ${!finished && !rows.some(r => r.thru) ? `<section class="emptycard busycard">${MASCOT}<div><h3>Ingen slurker ennå</h3><p class="small">${G.mode === "teams" ? "Lagene fører under «Vårt lag» på sine mobiler." : "Dommeren fører under «Dommer»."} Tavla oppdaterer seg selv.</p></div></section>` : ""}
   ${cur ? `<section class="sheet nowcard"><span class="no">${(G.meta.current || 0) + 1}</span>
     <div><span class="label">Nå · hull ${(G.meta.current || 0) + 1} av ${holes.length}</span><h3>${esc(cur.name)}</h3><p class="small muted">${PINT}${esc(cur.drink)} · par ${cur.par}</p></div>
@@ -63,9 +64,9 @@ function tabBoard(G) {
     }).join("")}<td>${r.thru ? r.strokes : "–"}</td></tr>`).join("")}</tbody></table></div></section>` : ""}`;
 }
 // Fun titles from the numbers: no voting needed, the scorecard decides.
-function titlesBlock(G, rows) {
+function computeTitles(G, rows) {
   const holes = G.holes, played = rows.filter(r => r.thru);
-  if (played.length < 2) return "";
+  if (played.length < 2) return [];
   const count = (p, f) => holes.reduce((s, h, i) => s + (Number.isFinite(p.scores[i]) ? f(p, i, h) : 0), 0);
   const T = [
     ["🐦", "Birdiemaskin", "flest hull under par", p => count(p, (p, i, h) => holeTotal(p, i) < h.par ? 1 : 0), x => x + " hull"],
@@ -79,6 +80,10 @@ function titlesBlock(G, rows) {
     if (who.length > 2) return null;
     return { e, t, why, who, val: fmt(best) };
   }).filter(Boolean);
+  return T;
+}
+function titlesBlock(G, rows) {
+  const T = computeTitles(G, rows);
   if (!T.length) return "";
   return `<div class="lbl-row"><strong>Kveldens titler</strong><span>Tallene har talt</span></div>
   <div class="titles">${T.map((x, k) => `<div class="titlecard" style="--nc:${tint(k + 1)}"><span class="te">${x.e}</span><strong>${esc(x.t)}</strong><span class="tw">${x.who.map(p => esc(p.name)).join(" og ")}</span><span class="tv">${esc(x.val)}</span></div>`).join("")}</div>`;
@@ -109,6 +114,7 @@ function awardsBlock(G) {
   </section>`;
 }
 function bindBoard(G) {
+  document.getElementById("shareresult")?.addEventListener("click", () => shareResult(G));
   document.getElementById("endgame")?.addEventListener("click", e => {
     if (!e.target.dataset.armed) { e.target.dataset.armed = 1; e.target.textContent = "Sikker? Trykk igjen, så kåres vinneren nå"; return; }
     if (put(G.gid, "", { ...G.meta, status: "done", endedAt: Date.now() })) feedPost(G.gid, "Verten avsluttet runden", "🏁");
@@ -130,6 +136,62 @@ function bindBoard(G) {
     e.preventDefault(); const inp = document.getElementById("in-awardname"), title = inp.value.trim().slice(0, 40); if (!title) return;
     inp.value = ""; put(G.gid, "", { ...G.meta, awards: [...G.meta.awards, { title, bonus: 1, winner: "" }] }); refresh();
   };
+}
+
+/* ---------- shareable result picture ---------- */
+async function resultCanvas(G) {
+  const { rows, teamRows } = standings(G), top = teamRows.filter(r => r.started || r.bonus);
+  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d"), ink = "#22183b";
+  try { await document.fonts.ready; } catch {}
+  const head = (px, w = 800) => `${w} ${px}px "Bricolage Grotesque", system-ui, sans-serif`, body = px => `800 ${px}px Figtree, system-ui, sans-serif`;
+  const rr = (X, Y, w, h, r, fill, stroke = ink, lw = 7) => { x.beginPath(); x.roundRect(X, Y, w, h, r); if (fill) { x.fillStyle = fill; x.fill(); } if (lw) { x.lineWidth = lw; x.strokeStyle = stroke; x.stroke(); } };
+  const fit = (t, px, maxW, font = head) => { let s = px; x.font = font(s); while (x.measureText(t).width > maxW && s > 20) x.font = font(--s); return s; };
+  x.fillStyle = "#fff6e6"; x.fillRect(0, 0, W, H);
+  // confetti dots
+  const cols = ["#ffc53d", "#ff6a55", "#4ec5ff", "#22c06a", "#ff86c8", "#8f6bff"];
+  for (let k = 0; k < 70; k++) { x.fillStyle = cols[k % cols.length]; x.save(); x.translate((k * 397) % W, (k * 211) % 300 + (k % 2 ? 1050 : 0)); x.rotate(k); x.fillRect(-9, -4, 18, 8); x.restore(); }
+  x.textAlign = "center"; x.textBaseline = "alphabetic";
+  x.fillStyle = ink; x.font = body(34); x.fillText("PARTEE · PUBGOLF", W / 2, 92);
+  fit(G.meta.name, 60, 900); x.fillText(G.meta.name, W / 2, 166);
+  x.font = body(30); x.fillStyle = "#655c7c"; x.fillText([G.meta.area, G.holes.length + " hull", new Date(G.meta.startedAt || G.meta.createdAt || Date.now()).toLocaleDateString("nb-NO", { day: "numeric", month: "long", year: "numeric" })].filter(Boolean).join(" · "), W / 2, 214);
+  // winner card
+  x.save(); x.translate(W / 2, 520); x.rotate(-0.025);
+  rr(-440, -260, 880, 520, 56, "#ffc53d"); x.restore();
+  const win = top[0], tie = top[1] && Math.abs(top[1].total - top[0].total) < 1e-9;
+  x.fillStyle = ink; rr(W / 2 - 110, 285, 220, 60, 16, ink, ink, 0); x.fillStyle = "#fff"; x.font = body(30); x.fillText("VINNER", W / 2, 327);
+  let wy = 470;
+  if (win && !tie && win.tm.photo) {
+    const im = new Image(); im.src = win.tm.photo; try { await im.decode(); x.save(); x.beginPath(); x.roundRect(W / 2 - 120, 370, 240, 240, 36); x.clip(); const s = Math.max(240 / im.width, 240 / im.height); x.drawImage(im, W / 2 - im.width * s / 2, 490 - im.height * s / 2, im.width * s, im.height * s); x.restore(); rr(W / 2 - 120, 370, 240, 240, 36, null); wy = 690; } catch {}
+  } else { x.font = "150px system-ui, 'Apple Color Emoji', 'Noto Color Emoji'"; x.fillText(win ? (tie ? top.filter(r => r.rank === 1).map(r => r.tm.emoji).join(" ") : win.tm.emoji) : "🏆", W / 2, 540); wy = 680; }
+  x.fillStyle = ink; const wname = win ? (tie ? "Delt seier!" : win.tm.name) : (rows[0]?.p.name || "");
+  fit(wname, 96, 800); x.fillText(wname, W / 2, wy);
+  x.font = body(36); x.fillText(win ? (fmtAvg(win.total) === "E" ? "Akkurat på par" : fmtAvg(win.total).replace("−", "-") + " mot par") : "", W / 2, wy + 56);
+  // ranking
+  let y = 880;
+  top.slice(0, 4).forEach((r, k) => {
+    rr(110, y - 58, 860, 84, 24, ["#fff", "#d2efff", "#ffdcef", "#e4f9b4"][k % 4], ink, 5);
+    x.textAlign = "left"; x.fillStyle = ink; x.font = body(36); x.fillText(r.rank + ".", 140, y);
+    x.font = "40px system-ui, 'Apple Color Emoji', 'Noto Color Emoji'"; x.fillText(r.tm.emoji, 200, y + 2);
+    fit(r.tm.name, 40, 540); x.fillText(r.tm.name, 262, y);
+    x.textAlign = "right"; x.font = head(44); x.fillText(fmtAvg(r.total).replace("−", "-"), 940, y + 2); x.textAlign = "center";
+    y += 100;
+  });
+  const T = computeTitles(G, rows).slice(0, 2);
+  if (T.length && top.length <= 3) { x.font = body(30); x.fillStyle = ink; T.forEach((t, k) => x.fillText(`${t.e} ${t.t}: ${t.who.map(p => p.name).join(" og ")}`, W / 2, y + 10 + k * 46)); }
+  x.font = body(28); x.fillStyle = "#655c7c"; x.fillText(IN_CLAUDE ? "Laget med Partee" : (location.host + location.pathname).replace(/\/$/, ""), W / 2, H - 46);
+  return c;
+}
+async function shareResult(G) {
+  toast("Lager bildet …", "📸");
+  try {
+    const c = await resultCanvas(G);
+    const blob = await new Promise(r => c.toBlob(r, "image/png"));
+    const file = new File([blob], "partee-resultat.png", { type: "image/png" });
+    if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: G.meta.name, text: "Resultatet fra pubgolfen 🏆" }); return; } catch (e) { if (e?.name === "AbortError") return; } }
+    const url = URL.createObjectURL(blob);
+    openSheet(`<div class="shead"><span class="aemo">📸</span><div><h3>Resultatet</h3><p class="small muted">Trykk lenge på bildet for å lagre det</p></div></div><img class="resultimg" src="${url}" alt="Resultatet som bilde"><a class="btn soft" href="${url}" download="partee-resultat.png">Last ned bildet</a>`, () => {});
+  } catch { toast("Fikk ikke laget bildet", "😬"); }
 }
 
 /* ---------- route ---------- */
@@ -188,10 +250,12 @@ function tabTeams(G) {
     ${me ? myTeamCard(G, me) : ""}
     <div class="lbl-row"><strong>${G.teams.length} lag</strong><span>${G.players.length} spillere</span></div>
     <div class="lteams">${G.teams.map(t => lobbyTeam(G, t, me, host).replace(/<span class="readytag">KLARE<\/span>|<span class="dots3"[^>]*>.*?<\/span>/, `<span class="chip">${t.done ? "🏁" : "Hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</span>`)).join("")}</div>
-    ${!me ? `<button class="soft" data-go="team">Bli med med et lag</button>` : ""}`;
+    ${!me ? `<button class="soft" data-go="team">Bli med med et lag</button>` : ""}
+    <button class="soft" data-rules>📜 Reglene</button>`;
 }
 function bindTeams(G) {
   bindTicket(G); bindMyTeam(G, G.byId[myTeamId(G.gid)]); bindTeamRemove(G);
+  app.querySelector("[data-rules]")?.addEventListener("click", rulesSheet);
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; rerender(); window.scrollTo(0, 0); animateIn(); });
 }
 
@@ -215,10 +279,12 @@ function tabPlayers(G) {
       <button class="soft" type="submit">Legg til spiller</button>
     </form>
   </section>
-  ${backend.live ? `<div class="lbl-row"><strong>Del tavla</strong><span>Alle kan følge med live</span></div>${ticket(G, { qrOpen: !!view.qr })}` : ""}`;
+  ${backend.live ? `<div class="lbl-row"><strong>Del tavla</strong><span>Alle kan følge med live</span></div>${ticket(G, { qrOpen: !!view.qr })}` : ""}
+  <button class="soft" data-rules>📜 Reglene</button>`;
 }
 function bindPlayers(G) {
   if (backend.live) bindTicket(G);
+  app.querySelector("[data-rules]")?.addEventListener("click", rulesSheet);
   app.querySelectorAll("[data-del]").forEach(b => {
     b.onclick = () => {
       if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = "Fjern?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "✕"; } }, 3000); return; }

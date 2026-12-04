@@ -82,6 +82,10 @@ async function join(p, team, emoIdx, names) {
   await host.click("#cerclose", { timeout: 6000 }).catch(() => {}); await wait(400);
   for (const p of [b]) await p.click("#cerclose", { timeout: 6000 }).catch(() => {});
   await host.click("[data-tab=board]"); await wait(800); await shot(host, "16-board-done", true);
+  await host.evaluate(() => window.scrollTo(0, 0)); await host.click("#shareresult"); await wait(1500); await shot(host, "16b-share-sheet");
+  const png = await host.evaluate(async () => (await resultCanvas(data.G)).toDataURL("image/png"));
+  require("fs").writeFileSync(SHOTS + "16c-result.png", Buffer.from(png.split(",")[1], "base64"));
+  await host.click("#sheetclose");
   // voting
   await b.click("[data-tab=board]"); await wait(400);
   await b.locator("[data-vote='0']").first().click(); await wait(300);

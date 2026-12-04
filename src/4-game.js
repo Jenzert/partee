@@ -175,6 +175,12 @@ function renderLobby(G) {
       <button class="ghost tiny" id="forcestart">Verten borte? Start herfra</button></div></section>` : ""}
     ${guestFirst ? `<div class="lbl-row"><strong>Flere som skal være med?</strong><span></span></div>${ticket(G, { qrOpen: isQrOpen(G) })}` : ""}`;
   bindTicket(G); bindJoin(G); bindMyTeam(G, me); bindTeamRemove(G);
+  app.querySelectorAll("[data-startin]").forEach(b => b.onclick = () => {
+    const at = Math.ceil((Date.now() + +b.dataset.startin * 60000) / 300000) * 300000; // round to the next five minutes
+    if (put(G.gid, "", { ...G.meta, startAt: at })) feedPost(G.gid, `Første tee klokka ${hhmm(at)}`, "⏰");
+    buzz(20); refresh();
+  });
+  document.getElementById("clearstart")?.addEventListener("click", () => { const m = { ...G.meta }; delete m.startAt; put(G.gid, "", m); refresh(); });
   const start = () => {
     if (!G.teams.length) return;
     if (put(G.gid, "", { ...G.meta, status: "live", startedAt: Date.now() })) feedPost(G.gid, "Runden er i gang. Lykke til!", "⛳");
@@ -191,7 +197,15 @@ function renderLobby(G) {
 function hostLine(G, host) {
   const ht = G.teams.find(t => t.dev && t.dev === G.meta.host);
   const who = host ? "Det er deg" : ht ? `${esc(ht.emoji)} ${esc(ht.name)}` : "Den som laget runden";
-  return `<p class="hostline"><span class="hat" aria-hidden="true">🎩</span><span><b>Vert</b>${who}</span><span class="hl2">${host ? "Du starter runden" : "Starter runden for alle"}</span></p>`;
+  const at = +G.meta.startAt || 0, future = at > Date.now() - 5 * 60000;
+  return `<p class="hostline"><span class="hat" aria-hidden="true">🎩</span><span><b>Vert</b>${who}</span><span class="hl2">${host ? "Du starter runden" : "Starter runden for alle"}</span></p>
+    ${at && future ? `<div class="teetime"><span class="label">Første tee</span><strong>${hhmm(at)}</strong><span class="cdown" data-at="${at}">${untilText(at)}</span>${host ? `<button class="ghost tiny" id="clearstart">Fjern</button>` : ""}</div>` : ""}
+    ${host && !(at && future) ? `<div class="setstart"><span class="small muted">Sett starttid for alle:</span>${[15, 30, 45, 60].map(m => `<button class="chip" data-startin="${m}">om ${m} min</button>`).join("")}</div>` : ""}`;
+}
+const hhmm = t => new Date(t).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" });
+function untilText(at) {
+  const m = Math.ceil((at - Date.now()) / 60000);
+  return m > 1 ? `om ${m} min` : m === 1 ? "om ett minutt" : "nå!";
 }
 const teamDoc = t => ({ name: t.name, emoji: t.emoji, joinedAt: t.joinedAt || Date.now(), ready: !!t.ready, hole: t.hole || 0, done: !!t.done, dev: t.dev || "", ...(t.holeAt ? { holeAt: t.holeAt } : {}), ...(t.times && Object.keys(t.times).length ? { times: t.times } : {}) });
 // When did this team start its current hole? Falls back to the start of the round.
@@ -203,6 +217,7 @@ function clockText(since) {
 }
 const clockChip = since => since ? `<span class="clock ${Date.now() - since >= SLOW_MIN * 60000 ? "slow" : ""}" data-since="${since}" role="timer" aria-live="off">${clockText(since)}</span>` : "";
 function tickClocks() {
+  document.querySelectorAll(".cdown[data-at]").forEach(el => { el.textContent = untilText(+el.dataset.at); el.classList.toggle("now", +el.dataset.at <= Date.now()); });
   document.querySelectorAll(".clock[data-since]").forEach(el => { const s = +el.dataset.since; el.textContent = clockText(s); el.classList.toggle("slow", Date.now() - s >= SLOW_MIN * 60000); });
 }
 setInterval(tickClocks, 20000);

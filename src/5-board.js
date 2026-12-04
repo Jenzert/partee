@@ -36,7 +36,7 @@ function tabBoard(G) {
   ${finished && scored.length ? `<section class="winner">${MASCOT}<span class="tag">FERDIG SPILT</span><h1>${tie ? "Uavgjort!" : `${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} vant!`}</h1>
     <p><span>${fmtAvg(scored[0].total) === "E" ? "Akkurat på par" : fmtAvg(scored[0].total) + " mot par"}</span>${bestP ? `<span>⭐ Kveldens golfer: ${esc(bestP.p.name)} (${fmtPar(bestP.toPar)})</span>` : ""}</p></section>`
     : finished && rows[0]?.thru ? "" : scored.length && !tie ? `<section class="hero"><h1>${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} <span class="hl">leder!</span></h1></section>` : `<section class="hero"><h1>Hvem <span class="hl">leder?</span></h1></section>`}
-  ${finished && rows.some(r => r.thru) ? `<button class="primary sharebtn" id="shareresult">📸 Del resultatet</button>` : ""}
+  ${finished && rows.some(r => r.thru) ? `<button class="primary sharebtn" id="shareresult">📸 Del resultatet</button><button class="ghost sharetext" id="sharetext">📋 Kopier som tekst til gruppechatten</button>` : ""}
   ${!finished && !rows.some(r => r.thru) ? `<section class="emptycard busycard">${MASCOT}<div><h3>Ingen slurker ennå</h3><p class="small">${G.mode === "teams" ? "Lagene fører under «Vårt lag» på sine mobiler." : "Dommeren fører under «Dommer»."} Tavla oppdaterer seg selv.</p></div></section>` : ""}
   ${cur ? `<section class="sheet nowcard"><span class="no">${(G.meta.current || 0) + 1}</span>
     <div><span class="label">Nå · hull ${(G.meta.current || 0) + 1} av ${holes.length}</span><h3>${esc(cur.name)}</h3><p class="small muted">${PINT}${esc(cur.drink)} · par ${cur.par}</p></div>
@@ -208,6 +208,7 @@ function bindBoard(G) {
   app.querySelectorAll("[data-pl]").forEach(el => el.onclick = () => playerSheet(G, el.dataset.pl));
   app.querySelectorAll("[data-pic]").forEach(b => b.onclick = () => openPic(G, +b.dataset.pic));
   document.getElementById("shareresult")?.addEventListener("click", () => shareResult(G));
+  document.getElementById("sharetext")?.addEventListener("click", () => shareText(G));
   document.getElementById("endgame")?.addEventListener("click", e => {
     if (!e.target.dataset.armed) { e.target.dataset.armed = 1; e.target.textContent = "Sikker? Trykk igjen, så kåres vinneren nå"; return; }
     if (put(G.gid, "", { ...G.meta, status: "done", endedAt: Date.now() })) feedPost(G.gid, "Verten avsluttet runden", "🏁");
@@ -292,6 +293,23 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   return c;
 }
 const slugName = n => ("partee-" + String(n || "resultat").toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "o").replace(/å/g, "a").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).slice(0, 60);
+// The same result as plain text, for a group chat that would rather read than open a picture.
+function resultText(G) {
+  const { rows, teamRows } = standings(G), med = k => ["🥇", "🥈", "🥉"][k - 1] || `${k}.`;
+  const lines = [`⛳ ${G.meta.name}${G.meta.area ? " · " + G.meta.area : ""}`, ""];
+  if (G.mode === "teams") teamRows.filter(r => r.started || r.bonus).forEach(r => lines.push(`${med(r.rank)} ${r.tm.emoji} ${r.tm.name}  ${fmtAvg(r.total)}`));
+  else rows.filter(r => r.thru).forEach(r => { const rk = 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length; lines.push(`${med(rk)} ${r.p.name}  ${fmtPar(r.toPar)} (${r.strokes} slurker)`); });
+  const T = computeTitles(G, rows);
+  if (T.length) { lines.push("", "Kveldens titler:"); T.forEach(x => lines.push(`${x.e} ${x.t}: ${x.who.map(p => p.name).join(" og ")}`)); }
+  lines.push("", IN_CLAUDE ? "Spilt med Partee" : `Spilt med Partee · ${location.origin + location.pathname}`);
+  return lines.join("\n");
+}
+async function shareText(G) {
+  const text = resultText(G);
+  if (navigator.share && !IN_CLAUDE) { try { await navigator.share({ text }); return; } catch (e) { if (e?.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(text); toast("Resultatet er kopiert. Lim det inn i gruppechatten.", "📋"); }
+  catch { openSheet(`<div class="shead"><span class="aemo">📋</span><div><h3>Resultatet som tekst</h3><p class="small muted">Merk teksten og kopier den</p></div></div><textarea class="resulttext" readonly rows="10">${esc(text)}</textarea>`, el => el.querySelector("textarea").select()); }
+}
 async function shareResult(G) {
   toast("Lager bildet …", "📸");
   try {

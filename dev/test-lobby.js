@@ -50,6 +50,8 @@ const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = 
   await join(c, "Hole in Wine", 5, ["Mia"]);
   await b.click("#ready"); await wait(400);
   console.log("READY", await b.evaluate(() => { const e = document.querySelector("#ready"), r = e.getBoundingClientRect(), cs = getComputedStyle(e); const q = document.querySelector("#ctabar").getBoundingClientRect(); return JSON.stringify([innerWidth, innerHeight, visualViewport.scale, [q.left, q.top, q.width, q.height], r.left, r.top, r.width, r.height, cs.transform, cs.fontSize, e.className, document.querySelector("#ctabar").className]); }));
+  await host.click("[data-startin='30']"); await wait(900);
+  console.log(await b.locator(".teetime .cdown").count() ? "✓ starttid vises for de andre lagene" : "✗ starttid vises ikke");
   await shot(host, "07-lobby-host", true); await shot(b, "08-lobby-guest-ready");
   await host.click("#startgame"); await wait(250); await shot(b, "09-countdown");
   await wait(3800);
@@ -92,6 +94,8 @@ const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = 
   await host.locator(".polaroid").first().click(); await wait(400); await shot(host, "16d-album-pic");
   await host.click("#sheetclose"); await wait(300);
   await host.evaluate(() => window.scrollTo(0, 0)); await host.click("#shareresult"); await wait(1500); await shot(host, "16b-share-sheet");
+  const txt = await host.evaluate(() => resultText(data.G));
+  console.log(/🥇/.test(txt) && /Kveldens titler/.test(txt) ? "✓ resultatet som tekst" : "✗ resultattekst: " + txt);
   const png = await host.evaluate(async () => (await resultCanvas(data.G)).toDataURL("image/png"));
   require("fs").writeFileSync(SHOTS + "16c-result.png", Buffer.from(png.split(",")[1], "base64"));
   await host.click("#sheetclose");

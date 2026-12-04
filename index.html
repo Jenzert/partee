@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fff6e6">
+<meta name="theme-color" content="#f2e8d0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Partee">
 <title>Partee · pubgolf med gjengen</title>
 <meta name="description" content="Pubgolf med gjengen. Hvert lag fører slurkene på sin egen mobil, tavla er live.">
 <meta property="og:title" content="Partee · pubgolf med gjengen">
 <meta property="og:description" content="Bli med i runden. Hvert lag fører på sin egen mobil, tavla er live.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2216%22%20fill%3D%22%23ffc53d%22%20stroke%3D%22%2322183b%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M24%2052V12%22%20stroke%3D%22%2322183b%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M24%2012l22%208-22%208z%22%20fill%3D%22%23ff6a55%22%20stroke%3D%22%2322183b%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cellipse%20cx%3D%2226%22%20cy%3D%2252%22%20rx%3D%2214%22%20ry%3D%224%22%20fill%3D%22%2322c06a%22%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2229%22%20fill%3D%22%231f6b45%22%20stroke%3D%22%2316291f%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2224%22%20fill%3D%22none%22%20stroke%3D%22%23e0ae35%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M27%2050V14%22%20stroke%3D%22%23fbf3dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M27%2014l17%207-17%207z%22%20fill%3D%22%23cf4630%22%2F%3E%3Cellipse%20cx%3D%2229%22%20cy%3D%2250%22%20rx%3D%2211%22%20ry%3D%223%22%20fill%3D%22%23e0ae35%22%2F%3E%3C%2Fsvg%3E">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -781,7 +781,7 @@ nav.tabs button[aria-current="page"] svg{background:var(--gold);color:var(--ink)
 /* ---------- scorecard marks, like a real golf card: circle under par, square over ---------- */
 .val[data-m],.mk[data-m]{position:relative;z-index:0}
 .val[data-m]::before,.mk[data-m]::before{content:"";position:absolute;left:50%;top:50%;width:1.2em;height:1.2em;transform:translate(-50%,-48%);border:1.5px solid currentColor;z-index:-1;opacity:0;transition:opacity .2s}
-.mk[data-m]::before{width:1.9em;height:1.9em}
+.mk[data-m]::before{width:1.7em;height:1.7em}
 .val[data-m="-1"]::before,.val[data-m="-2"]::before,.mk[data-m="-1"]::before,.mk[data-m="-2"]::before{border-radius:50%;opacity:1}
 .val[data-m="-2"]::before,.mk[data-m="-2"]::before{box-shadow:0 0 0 2.5px var(--card),0 0 0 4px currentColor}
 .val[data-m="1"]::before,.val[data-m="2"]::before,.mk[data-m="1"]::before,.mk[data-m="2"]::before{border-radius:3px;opacity:1}
@@ -822,6 +822,22 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .clock.slow{background:var(--t-coral);color:var(--over)}
 .camchip{border-width:1.5px}
 .camchip.has{background:var(--t-mint)}
+
+/* ---------- big moments ---------- */
+.countdown{background:var(--argyle),var(--green)}
+.countdown span{color:var(--gold);font-family:var(--f-head);font-variation-settings:"opsz" 144,"SOFT" 0;text-shadow:0 6px 0 var(--green-d)}
+.countdown span.go{background:#fbf3dc;color:var(--green);border:1.5px solid var(--ink);border-radius:14px;box-shadow:inset 0 0 0 5px #fbf3dc,inset 0 0 0 6.5px var(--gold),0 10px 0 var(--green-d);font-style:italic;text-shadow:none}
+.golfterm{background:#fbf3dc;color:var(--green);border:1.5px solid var(--ink);border-radius:50%;width:220px;height:220px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 0 0 8px #fbf3dc,inset 0 0 0 10px var(--gold),inset 0 0 0 14px #fbf3dc,inset 0 0 0 15.5px var(--green),0 14px 30px -10px rgba(18,63,41,.7);font:800 2.3rem/1 var(--f-head);font-style:italic;font-variation-settings:"opsz" 144,"SOFT" 100,"WONK" 1}
+.golfterm small{font:700 .72rem/1.2 var(--f-body);text-transform:uppercase;letter-spacing:.12em;color:var(--ink);font-style:normal;max-width:15ch}
+.sticker,.termchip{background:var(--gold);border-width:1.5px;border-radius:4px}
+.ceremony{background:var(--argyle),var(--green-d)}
+.ceremony h1,.ceremony h2{color:#fbf3dc}
+.ceremony .tag{background:var(--gold);color:var(--ink);border-radius:3px;letter-spacing:.2em}
+.ceremony .wphoto{border:1.5px solid var(--ink);box-shadow:0 0 0 6px var(--gold),0 0 0 7.5px var(--ink),0 18px 30px -10px rgba(0,0,0,.6);border-radius:50%}
+.ceremony h1{font-style:italic;font-variation-settings:"opsz" 144,"SOFT" 100,"WONK" 1}
+.ceremony .wsub{color:var(--gold)}
+.ceremony button.primary{background:var(--gold);color:var(--ink);border-color:var(--gold-d);box-shadow:inset 0 0 0 3px var(--gold),inset 0 0 0 4px rgba(22,41,31,.5),0 4px 0 var(--gold-d)}
+.bsheet{background:var(--bg) var(--paper);border-top:1.5px solid var(--ink)}
 </style>
 </head>
 <body>
@@ -947,7 +963,7 @@ function showTerm(diff, strokes, who = "") {
 function confetti(n = 90) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const c = document.getElementById("confetti"), ctx = c.getContext("2d"); c.hidden = false;
-  const W = c.width = innerWidth, H = c.height = innerHeight, cols = ["#ffc53d", "#ff6a55", "#4ec5ff", "#22c06a", "#ff86c8", "#8f6bff", "#c5f25c"];
+  const W = c.width = innerWidth, H = c.height = innerHeight, cols = ["#e0ae35", "#cf4630", "#1f6b45", "#fbf3dc", "#7fb3c8", "#e6a49c", "#b7cb67"];
   const ps = Array.from({ length: n }, () => ({ x: W / 2 + (Math.random() - .5) * 80, y: H * .42, vx: (Math.random() - .5) * 11, vy: -Math.random() * 12 - 4, r: Math.random() * 6 + 4, a: Math.random() * 6, va: (Math.random() - .5) * .3, c: cols[Math.floor(Math.random() * cols.length)] }));
   let f = 0;
   (function tick() {
@@ -2381,47 +2397,63 @@ function bindBoard(G) {
 }
 
 /* ---------- shareable result picture ---------- */
-async function resultCanvas(G) {
+async function resultCanvas(G) { // a framed club certificate, sized for stories and feeds
   const { rows, teamRows } = standings(G), top = teamRows.filter(r => r.started || r.bonus);
   const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
-  const x = c.getContext("2d"), ink = "#22183b";
+  const x = c.getContext("2d"), ink = "#16291f", green = "#1f6b45", greenD = "#123f29", gold = "#e0ae35", cream = "#fbf3dc", paper = "#f6eedb";
   try { await document.fonts.ready; } catch {}
-  const head = (px, w = 800) => `${w} ${px}px "Bricolage Grotesque", system-ui, sans-serif`, body = px => `800 ${px}px Figtree, system-ui, sans-serif`;
-  const rr = (X, Y, w, h, r, fill, stroke = ink, lw = 7) => { x.beginPath(); x.roundRect(X, Y, w, h, r); if (fill) { x.fillStyle = fill; x.fill(); } if (lw) { x.lineWidth = lw; x.strokeStyle = stroke; x.stroke(); } };
-  const fit = (t, px, maxW, font = head) => { let s = px; x.font = font(s); while (x.measureText(t).width > maxW && s > 20) x.font = font(--s); return s; };
-  x.fillStyle = "#fff6e6"; x.fillRect(0, 0, W, H);
-  // confetti dots
-  const cols = ["#ffc53d", "#ff6a55", "#4ec5ff", "#22c06a", "#ff86c8", "#8f6bff"];
-  for (let k = 0; k < 70; k++) { x.fillStyle = cols[k % cols.length]; x.save(); x.translate((k * 397) % W, (k * 211) % 300 + (k % 2 ? 1050 : 0)); x.rotate(k); x.fillRect(-9, -4, 18, 8); x.restore(); }
+  const serif = (px, w = 800, it = false) => `${it ? "italic " : ""}${w} ${px}px Fraunces, Georgia, serif`, body = (px, w = 700) => `${w} ${px}px Figtree, system-ui, sans-serif`;
+  const emo = px => `${px}px system-ui, 'Apple Color Emoji', 'Noto Color Emoji'`;
+  const rr = (X, Y, w, h, r, fill, stroke, lw = 0) => { x.beginPath(); x.roundRect(X, Y, w, h, r); if (fill) { x.fillStyle = fill; x.fill(); } if (lw) { x.lineWidth = lw; x.strokeStyle = stroke; x.stroke(); } };
+  const fit = (t, px, maxW, font) => { let s = px; x.font = font(s); while (x.measureText(t).width > maxW && s > 20) x.font = font(--s); return s; };
+  const spaced = (t, X, Y, sp) => { x.save(); x.textAlign = "left"; const w = [...t].reduce((a, ch) => a + x.measureText(ch).width + sp, -sp); let cx = X - w / 2; [...t].forEach(ch => { x.fillText(ch, cx, Y); cx += x.measureText(ch).width + sp; }); x.restore(); };
+  // argyle green field
+  x.fillStyle = green; x.fillRect(0, 0, W, H);
+  x.fillStyle = "rgba(0,0,0,.10)"; const D = 120;
+  for (let yy = -D; yy < H + D; yy += D) for (let xx = -D; xx < W + D; xx += D) { x.beginPath(); x.moveTo(xx, yy - D / 2); x.lineTo(xx + D / 2, yy); x.lineTo(xx, yy + D / 2); x.lineTo(xx - D / 2, yy); x.closePath(); x.fill(); }
+  x.strokeStyle = "rgba(251,243,220,.22)"; x.lineWidth = 2; x.setLineDash([10, 12]);
+  for (let k = -H; k < W + H; k += D) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k + H, H); x.stroke(); x.beginPath(); x.moveTo(k + H, 0); x.lineTo(k, H); x.stroke(); }
+  x.setLineDash([]);
+  // cream certificate with a brass double frame
+  rr(60, 60, W - 120, H - 120, 34, paper, ink, 5);
+  rr(80, 80, W - 160, H - 160, 22, null, gold, 4);
+  rr(92, 92, W - 184, H - 184, 16, null, "rgba(22,41,31,.25)", 2);
   x.textAlign = "center"; x.textBaseline = "alphabetic";
-  x.fillStyle = ink; x.font = body(34); x.fillText("PARTEE · PUBGOLF", W / 2, 92);
-  fit(G.meta.name, 60, 900); x.fillText(G.meta.name, W / 2, 166);
-  x.font = body(30); x.fillStyle = "#655c7c"; x.fillText([G.meta.area, G.holes.length + " hull", new Date(G.meta.startedAt || G.meta.createdAt || Date.now()).toLocaleDateString("nb-NO", { day: "numeric", month: "long", year: "numeric" })].filter(Boolean).join(" · "), W / 2, 214);
-  // winner card
-  x.save(); x.translate(W / 2, 520); x.rotate(-0.025);
-  rr(-440, -260, 880, 520, 56, "#ffc53d"); x.restore();
+  x.fillStyle = green; x.font = body(26, 800); spaced("PARTEE GOLF- & PILSKLUBB", W / 2, 168, 7);
+  x.fillStyle = ink; fit(G.meta.name, 64, 820, px => serif(px, 800)); x.fillText(G.meta.name, W / 2, 246);
+  x.font = body(28, 600); x.fillStyle = "#55604f"; x.fillText([G.meta.area, G.holes.length + " hull", new Date(G.meta.startedAt || G.meta.createdAt || Date.now()).toLocaleDateString("nb-NO", { day: "numeric", month: "long", year: "numeric" })].filter(Boolean).join(" · "), W / 2, 292);
+  x.strokeStyle = gold; x.lineWidth = 3; x.beginPath(); x.moveTo(300, 330); x.lineTo(780, 330); x.stroke();
+  // winner medallion
   const win = top[0], tie = top[1] && Math.abs(top[1].total - top[0].total) < 1e-9;
-  x.fillStyle = ink; rr(W / 2 - 110, 285, 220, 60, 16, ink, ink, 0); x.fillStyle = "#fff"; x.font = body(30); x.fillText("VINNER", W / 2, 327);
-  let wy = 470;
+  const cy = 500, R = 128;
+  x.beginPath(); x.arc(W / 2, cy, R + 22, 0, Math.PI * 2); x.fillStyle = green; x.fill(); x.lineWidth = 5; x.strokeStyle = ink; x.stroke();
+  x.beginPath(); x.arc(W / 2, cy, R + 10, 0, Math.PI * 2); x.lineWidth = 5; x.strokeStyle = gold; x.stroke();
+  let drawn = false;
   if (win && !tie && win.tm.photo) {
-    const im = new Image(); im.src = win.tm.photo; try { await im.decode(); x.save(); x.beginPath(); x.roundRect(W / 2 - 120, 370, 240, 240, 36); x.clip(); const s = Math.max(240 / im.width, 240 / im.height); x.drawImage(im, W / 2 - im.width * s / 2, 490 - im.height * s / 2, im.width * s, im.height * s); x.restore(); rr(W / 2 - 120, 370, 240, 240, 36, null); wy = 690; } catch {}
-  } else { x.font = "150px system-ui, 'Apple Color Emoji', 'Noto Color Emoji'"; x.fillText(win ? (tie ? top.filter(r => r.rank === 1).map(r => r.tm.emoji).join(" ") : win.tm.emoji) : "🏆", W / 2, 540); wy = 680; }
-  x.fillStyle = ink; const wname = win ? (tie ? "Delt seier!" : win.tm.name) : (rows[0]?.p.name || "");
-  fit(wname, 96, 800); x.fillText(wname, W / 2, wy);
-  x.font = body(36); x.fillText(win ? (fmtAvg(win.total) === "E" ? "Akkurat på par" : fmtAvg(win.total).replace("−", "-") + " mot par") : "", W / 2, wy + 56);
-  // ranking
-  let y = 880;
+    const im = new Image(); im.src = win.tm.photo;
+    try { await im.decode(); x.save(); x.beginPath(); x.arc(W / 2, cy, R, 0, Math.PI * 2); x.clip(); const s = Math.max(2 * R / im.width, 2 * R / im.height); x.drawImage(im, W / 2 - im.width * s / 2, cy - im.height * s / 2, im.width * s, im.height * s); x.restore(); drawn = true; } catch {}
+  }
+  if (!drawn) { x.fillStyle = cream; x.beginPath(); x.arc(W / 2, cy, R, 0, Math.PI * 2); x.fill(); x.font = emo(130); x.fillText(win ? (tie ? top.filter(r => r.rank === 1).slice(0, 2).map(r => r.tm.emoji).join("") : win.tm.emoji) : "🏆", W / 2, cy + 46); }
+  rr(W / 2 - 150, cy + R - 6, 300, 58, 8, "#cf4630", ink, 4);
+  x.fillStyle = cream; x.font = body(26, 800); spaced(tie ? "DELT SEIER" : "KVELDENS MESTER", W / 2, cy + R + 32, 4);
+  x.fillStyle = ink; const wname = win ? (tie ? top.filter(r => r.rank === 1).map(r => r.tm.name).join(" & ") : win.tm.name) : (rows[0]?.p.name || "");
+  fit(wname, 92, 820, px => serif(px, 800, true)); x.fillText(wname, W / 2, cy + R + 140);
+  x.font = body(34, 700); x.fillStyle = green; x.fillText(win ? (fmtAvg(win.total) === "E" ? "Akkurat på par" : fmtAvg(win.total).replace("−", "-") + " mot par") : "", W / 2, cy + R + 192);
+  // standings as a scorecard
+  let y = 910;
+  x.strokeStyle = ink; x.lineWidth = 3; x.beginPath(); x.moveTo(150, y - 52); x.lineTo(930, y - 52); x.stroke();
   top.slice(0, 4).forEach((r, k) => {
-    rr(110, y - 58, 860, 84, 24, ["#fff", "#d2efff", "#ffdcef", "#e4f9b4"][k % 4], ink, 5);
-    x.textAlign = "left"; x.fillStyle = ink; x.font = body(36); x.fillText(r.rank + ".", 140, y);
-    x.font = "40px system-ui, 'Apple Color Emoji', 'Noto Color Emoji'"; x.fillText(r.tm.emoji, 200, y + 2);
-    fit(r.tm.name, 40, 540); x.fillText(r.tm.name, 262, y);
-    x.textAlign = "right"; x.font = head(44); x.fillText(fmtAvg(r.total).replace("−", "-"), 940, y + 2); x.textAlign = "center";
-    y += 100;
+    x.textAlign = "left"; x.fillStyle = ink; x.font = serif(40, 800, true); x.fillText(r.rank + ".", 160, y);
+    x.font = emo(38); x.fillText(r.tm.emoji, 222, y + 2);
+    fit(r.tm.name, 38, 470, px => serif(px, 700)); x.fillText(r.tm.name, 282, y);
+    x.textAlign = "right"; x.font = serif(46, 800); x.fillStyle = r.total < 0 ? green : r.total > 0 ? "#c03a25" : ink; x.fillText(fmtAvg(r.total).replace("−", "-"), 920, y + 2);
+    x.strokeStyle = "rgba(22,41,31,.25)"; x.lineWidth = 2; x.setLineDash([3, 7]); x.beginPath(); x.moveTo(150, y + 28); x.lineTo(930, y + 28); x.stroke(); x.setLineDash([]);
+    y += 72;
   });
+  x.textAlign = "center";
   const T = computeTitles(G, rows).slice(0, 2);
-  if (T.length && top.length <= 3) { x.font = body(30); x.fillStyle = ink; T.forEach((t, k) => x.fillText(`${t.e} ${t.t}: ${t.who.map(p => p.name).join(" og ")}`, W / 2, y + 10 + k * 46)); }
-  x.font = body(28); x.fillStyle = "#655c7c"; x.fillText(IN_CLAUDE ? "Laget med Partee" : (location.host + location.pathname).replace(/\/$/, ""), W / 2, H - 46);
+  if (T.length && top.length <= 3) { x.font = body(28, 700); x.fillStyle = ink; T.forEach((t, k) => x.fillText(`${t.e} ${t.t}: ${t.who.map(p => p.name).join(" og ")}`, W / 2, y + 14 + k * 40)); }
+  x.font = body(24, 700); x.fillStyle = "#55604f"; spaced((IN_CLAUDE ? "LAGET MED PARTEE" : (location.host + location.pathname).replace(/\/$/, "").toUpperCase()), W / 2, H - 118, 3);
   return c;
 }
 async function shareResult(G) {
@@ -2457,7 +2489,7 @@ function drawTrail() { // a dotted trail through the level nodes, like a game ma
   if (pts.length < 2) return;
   let d = `M${pts[0][0]} ${pts[0][1]}`;
   for (let k = 1; k < pts.length; k++) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], my = (y0 + y1) / 2; d += ` C${x0} ${my} ${x1} ${my} ${x1} ${y1}`; }
-  path.insertAdjacentHTML("afterbegin", `<svg class="trail" width="${box.width}" height="${box.height}" aria-hidden="true"><path d="${d}" fill="none" stroke="#22183b" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/></svg>`);
+  path.insertAdjacentHTML("afterbegin", `<svg class="trail" width="${box.width}" height="${box.height}" aria-hidden="true"><path d="${d}" fill="none" stroke="#16291f" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/></svg>`);
 }
 function tabRoute(G) {
   const holes = G.holes;

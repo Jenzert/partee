@@ -113,7 +113,7 @@ function showTerm(diff, strokes, who = "") {
 function confetti(n = 90) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const c = document.getElementById("confetti"), ctx = c.getContext("2d"); c.hidden = false;
-  const W = c.width = innerWidth, H = c.height = innerHeight, cols = ["#ffc53d", "#ff6a55", "#4ec5ff", "#22c06a", "#ff86c8", "#8f6bff", "#c5f25c"];
+  const W = c.width = innerWidth, H = c.height = innerHeight, cols = ["#e0ae35", "#cf4630", "#1f6b45", "#fbf3dc", "#7fb3c8", "#e6a49c", "#b7cb67"];
   const ps = Array.from({ length: n }, () => ({ x: W / 2 + (Math.random() - .5) * 80, y: H * .42, vx: (Math.random() - .5) * 11, vy: -Math.random() * 12 - 4, r: Math.random() * 6 + 4, a: Math.random() * 6, va: (Math.random() - .5) * .3, c: cols[Math.floor(Math.random() * cols.length)] }));
   let f = 0;
   (function tick() {

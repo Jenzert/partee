@@ -166,47 +166,63 @@ function bindBoard(G) {
 }
 
 /* ---------- shareable result picture ---------- */
-async function resultCanvas(G) {
+async function resultCanvas(G) { // a framed club certificate, sized for stories and feeds
   const { rows, teamRows } = standings(G), top = teamRows.filter(r => r.started || r.bonus);
   const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
-  const x = c.getContext("2d"), ink = "#22183b";
+  const x = c.getContext("2d"), ink = "#16291f", green = "#1f6b45", greenD = "#123f29", gold = "#e0ae35", cream = "#fbf3dc", paper = "#f6eedb";
   try { await document.fonts.ready; } catch {}
-  const head = (px, w = 800) => `${w} ${px}px "Bricolage Grotesque", system-ui, sans-serif`, body = px => `800 ${px}px Figtree, system-ui, sans-serif`;
-  const rr = (X, Y, w, h, r, fill, stroke = ink, lw = 7) => { x.beginPath(); x.roundRect(X, Y, w, h, r); if (fill) { x.fillStyle = fill; x.fill(); } if (lw) { x.lineWidth = lw; x.strokeStyle = stroke; x.stroke(); } };
-  const fit = (t, px, maxW, font = head) => { let s = px; x.font = font(s); while (x.measureText(t).width > maxW && s > 20) x.font = font(--s); return s; };
-  x.fillStyle = "#fff6e6"; x.fillRect(0, 0, W, H);
-  // confetti dots
-  const cols = ["#ffc53d", "#ff6a55", "#4ec5ff", "#22c06a", "#ff86c8", "#8f6bff"];
-  for (let k = 0; k < 70; k++) { x.fillStyle = cols[k % cols.length]; x.save(); x.translate((k * 397) % W, (k * 211) % 300 + (k % 2 ? 1050 : 0)); x.rotate(k); x.fillRect(-9, -4, 18, 8); x.restore(); }
+  const serif = (px, w = 800, it = false) => `${it ? "italic " : ""}${w} ${px}px Fraunces, Georgia, serif`, body = (px, w = 700) => `${w} ${px}px Figtree, system-ui, sans-serif`;
+  const emo = px => `${px}px system-ui, 'Apple Color Emoji', 'Noto Color Emoji'`;
+  const rr = (X, Y, w, h, r, fill, stroke, lw = 0) => { x.beginPath(); x.roundRect(X, Y, w, h, r); if (fill) { x.fillStyle = fill; x.fill(); } if (lw) { x.lineWidth = lw; x.strokeStyle = stroke; x.stroke(); } };
+  const fit = (t, px, maxW, font) => { let s = px; x.font = font(s); while (x.measureText(t).width > maxW && s > 20) x.font = font(--s); return s; };
+  const spaced = (t, X, Y, sp) => { x.save(); x.textAlign = "left"; const w = [...t].reduce((a, ch) => a + x.measureText(ch).width + sp, -sp); let cx = X - w / 2; [...t].forEach(ch => { x.fillText(ch, cx, Y); cx += x.measureText(ch).width + sp; }); x.restore(); };
+  // argyle green field
+  x.fillStyle = green; x.fillRect(0, 0, W, H);
+  x.fillStyle = "rgba(0,0,0,.10)"; const D = 120;
+  for (let yy = -D; yy < H + D; yy += D) for (let xx = -D; xx < W + D; xx += D) { x.beginPath(); x.moveTo(xx, yy - D / 2); x.lineTo(xx + D / 2, yy); x.lineTo(xx, yy + D / 2); x.lineTo(xx - D / 2, yy); x.closePath(); x.fill(); }
+  x.strokeStyle = "rgba(251,243,220,.22)"; x.lineWidth = 2; x.setLineDash([10, 12]);
+  for (let k = -H; k < W + H; k += D) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k + H, H); x.stroke(); x.beginPath(); x.moveTo(k + H, 0); x.lineTo(k, H); x.stroke(); }
+  x.setLineDash([]);
+  // cream certificate with a brass double frame
+  rr(60, 60, W - 120, H - 120, 34, paper, ink, 5);
+  rr(80, 80, W - 160, H - 160, 22, null, gold, 4);
+  rr(92, 92, W - 184, H - 184, 16, null, "rgba(22,41,31,.25)", 2);
   x.textAlign = "center"; x.textBaseline = "alphabetic";
-  x.fillStyle = ink; x.font = body(34); x.fillText("PARTEE · PUBGOLF", W / 2, 92);
-  fit(G.meta.name, 60, 900); x.fillText(G.meta.name, W / 2, 166);
-  x.font = body(30); x.fillStyle = "#655c7c"; x.fillText([G.meta.area, G.holes.length + " hull", new Date(G.meta.startedAt || G.meta.createdAt || Date.now()).toLocaleDateString("nb-NO", { day: "numeric", month: "long", year: "numeric" })].filter(Boolean).join(" · "), W / 2, 214);
-  // winner card
-  x.save(); x.translate(W / 2, 520); x.rotate(-0.025);
-  rr(-440, -260, 880, 520, 56, "#ffc53d"); x.restore();
+  x.fillStyle = green; x.font = body(26, 800); spaced("PARTEE GOLF- & PILSKLUBB", W / 2, 168, 7);
+  x.fillStyle = ink; fit(G.meta.name, 64, 820, px => serif(px, 800)); x.fillText(G.meta.name, W / 2, 246);
+  x.font = body(28, 600); x.fillStyle = "#55604f"; x.fillText([G.meta.area, G.holes.length + " hull", new Date(G.meta.startedAt || G.meta.createdAt || Date.now()).toLocaleDateString("nb-NO", { day: "numeric", month: "long", year: "numeric" })].filter(Boolean).join(" · "), W / 2, 292);
+  x.strokeStyle = gold; x.lineWidth = 3; x.beginPath(); x.moveTo(300, 330); x.lineTo(780, 330); x.stroke();
+  // winner medallion
   const win = top[0], tie = top[1] && Math.abs(top[1].total - top[0].total) < 1e-9;
-  x.fillStyle = ink; rr(W / 2 - 110, 285, 220, 60, 16, ink, ink, 0); x.fillStyle = "#fff"; x.font = body(30); x.fillText("VINNER", W / 2, 327);
-  let wy = 470;
+  const cy = 500, R = 128;
+  x.beginPath(); x.arc(W / 2, cy, R + 22, 0, Math.PI * 2); x.fillStyle = green; x.fill(); x.lineWidth = 5; x.strokeStyle = ink; x.stroke();
+  x.beginPath(); x.arc(W / 2, cy, R + 10, 0, Math.PI * 2); x.lineWidth = 5; x.strokeStyle = gold; x.stroke();
+  let drawn = false;
   if (win && !tie && win.tm.photo) {
-    const im = new Image(); im.src = win.tm.photo; try { await im.decode(); x.save(); x.beginPath(); x.roundRect(W / 2 - 120, 370, 240, 240, 36); x.clip(); const s = Math.max(240 / im.width, 240 / im.height); x.drawImage(im, W / 2 - im.width * s / 2, 490 - im.height * s / 2, im.width * s, im.height * s); x.restore(); rr(W / 2 - 120, 370, 240, 240, 36, null); wy = 690; } catch {}
-  } else { x.font = "150px system-ui, 'Apple Color Emoji', 'Noto Color Emoji'"; x.fillText(win ? (tie ? top.filter(r => r.rank === 1).map(r => r.tm.emoji).join(" ") : win.tm.emoji) : "🏆", W / 2, 540); wy = 680; }
-  x.fillStyle = ink; const wname = win ? (tie ? "Delt seier!" : win.tm.name) : (rows[0]?.p.name || "");
-  fit(wname, 96, 800); x.fillText(wname, W / 2, wy);
-  x.font = body(36); x.fillText(win ? (fmtAvg(win.total) === "E" ? "Akkurat på par" : fmtAvg(win.total).replace("−", "-") + " mot par") : "", W / 2, wy + 56);
-  // ranking
-  let y = 880;
+    const im = new Image(); im.src = win.tm.photo;
+    try { await im.decode(); x.save(); x.beginPath(); x.arc(W / 2, cy, R, 0, Math.PI * 2); x.clip(); const s = Math.max(2 * R / im.width, 2 * R / im.height); x.drawImage(im, W / 2 - im.width * s / 2, cy - im.height * s / 2, im.width * s, im.height * s); x.restore(); drawn = true; } catch {}
+  }
+  if (!drawn) { x.fillStyle = cream; x.beginPath(); x.arc(W / 2, cy, R, 0, Math.PI * 2); x.fill(); x.font = emo(130); x.fillText(win ? (tie ? top.filter(r => r.rank === 1).slice(0, 2).map(r => r.tm.emoji).join("") : win.tm.emoji) : "🏆", W / 2, cy + 46); }
+  rr(W / 2 - 150, cy + R - 6, 300, 58, 8, "#cf4630", ink, 4);
+  x.fillStyle = cream; x.font = body(26, 800); spaced(tie ? "DELT SEIER" : "KVELDENS MESTER", W / 2, cy + R + 32, 4);
+  x.fillStyle = ink; const wname = win ? (tie ? top.filter(r => r.rank === 1).map(r => r.tm.name).join(" & ") : win.tm.name) : (rows[0]?.p.name || "");
+  fit(wname, 92, 820, px => serif(px, 800, true)); x.fillText(wname, W / 2, cy + R + 140);
+  x.font = body(34, 700); x.fillStyle = green; x.fillText(win ? (fmtAvg(win.total) === "E" ? "Akkurat på par" : fmtAvg(win.total).replace("−", "-") + " mot par") : "", W / 2, cy + R + 192);
+  // standings as a scorecard
+  let y = 910;
+  x.strokeStyle = ink; x.lineWidth = 3; x.beginPath(); x.moveTo(150, y - 52); x.lineTo(930, y - 52); x.stroke();
   top.slice(0, 4).forEach((r, k) => {
-    rr(110, y - 58, 860, 84, 24, ["#fff", "#d2efff", "#ffdcef", "#e4f9b4"][k % 4], ink, 5);
-    x.textAlign = "left"; x.fillStyle = ink; x.font = body(36); x.fillText(r.rank + ".", 140, y);
-    x.font = "40px system-ui, 'Apple Color Emoji', 'Noto Color Emoji'"; x.fillText(r.tm.emoji, 200, y + 2);
-    fit(r.tm.name, 40, 540); x.fillText(r.tm.name, 262, y);
-    x.textAlign = "right"; x.font = head(44); x.fillText(fmtAvg(r.total).replace("−", "-"), 940, y + 2); x.textAlign = "center";
-    y += 100;
+    x.textAlign = "left"; x.fillStyle = ink; x.font = serif(40, 800, true); x.fillText(r.rank + ".", 160, y);
+    x.font = emo(38); x.fillText(r.tm.emoji, 222, y + 2);
+    fit(r.tm.name, 38, 470, px => serif(px, 700)); x.fillText(r.tm.name, 282, y);
+    x.textAlign = "right"; x.font = serif(46, 800); x.fillStyle = r.total < 0 ? green : r.total > 0 ? "#c03a25" : ink; x.fillText(fmtAvg(r.total).replace("−", "-"), 920, y + 2);
+    x.strokeStyle = "rgba(22,41,31,.25)"; x.lineWidth = 2; x.setLineDash([3, 7]); x.beginPath(); x.moveTo(150, y + 28); x.lineTo(930, y + 28); x.stroke(); x.setLineDash([]);
+    y += 72;
   });
+  x.textAlign = "center";
   const T = computeTitles(G, rows).slice(0, 2);
-  if (T.length && top.length <= 3) { x.font = body(30); x.fillStyle = ink; T.forEach((t, k) => x.fillText(`${t.e} ${t.t}: ${t.who.map(p => p.name).join(" og ")}`, W / 2, y + 10 + k * 46)); }
-  x.font = body(28); x.fillStyle = "#655c7c"; x.fillText(IN_CLAUDE ? "Laget med Partee" : (location.host + location.pathname).replace(/\/$/, ""), W / 2, H - 46);
+  if (T.length && top.length <= 3) { x.font = body(28, 700); x.fillStyle = ink; T.forEach((t, k) => x.fillText(`${t.e} ${t.t}: ${t.who.map(p => p.name).join(" og ")}`, W / 2, y + 14 + k * 40)); }
+  x.font = body(24, 700); x.fillStyle = "#55604f"; spaced((IN_CLAUDE ? "LAGET MED PARTEE" : (location.host + location.pathname).replace(/\/$/, "").toUpperCase()), W / 2, H - 118, 3);
   return c;
 }
 async function shareResult(G) {
@@ -242,7 +258,7 @@ function drawTrail() { // a dotted trail through the level nodes, like a game ma
   if (pts.length < 2) return;
   let d = `M${pts[0][0]} ${pts[0][1]}`;
   for (let k = 1; k < pts.length; k++) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], my = (y0 + y1) / 2; d += ` C${x0} ${my} ${x1} ${my} ${x1} ${y1}`; }
-  path.insertAdjacentHTML("afterbegin", `<svg class="trail" width="${box.width}" height="${box.height}" aria-hidden="true"><path d="${d}" fill="none" stroke="#22183b" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/></svg>`);
+  path.insertAdjacentHTML("afterbegin", `<svg class="trail" width="${box.width}" height="${box.height}" aria-hidden="true"><path d="${d}" fill="none" stroke="#16291f" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/></svg>`);
 }
 function tabRoute(G) {
   const holes = G.holes;

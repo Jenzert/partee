@@ -21,13 +21,13 @@ ${body}
 ${js}
 </script>
 `);
-const icon = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="3" y="3" width="58" height="58" rx="16" fill="#ffc53d" stroke="#22183b" stroke-width="4"/><path d="M24 52V12" stroke="#22183b" stroke-width="5" stroke-linecap="round"/><path d="M24 12l22 8-22 8z" fill="#ff6a55" stroke="#22183b" stroke-width="3" stroke-linejoin="round"/><ellipse cx="26" cy="52" rx="14" ry="4" fill="#22c06a"/></svg>')}`;
+const icon = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#1f6b45" stroke="#16291f" stroke-width="3"/><circle cx="32" cy="32" r="24" fill="none" stroke="#e0ae35" stroke-width="2"/><path d="M27 50V14" stroke="#fbf3dc" stroke-width="4" stroke-linecap="round"/><path d="M27 14l17 7-17 7z" fill="#cf4630"/><ellipse cx="29" cy="50" rx="11" ry="3" fill="#e0ae35"/></svg>')}`;
 fs.writeFileSync(p("index.html"), `<!doctype html>
 <html lang="nb">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fff6e6">
+<meta name="theme-color" content="#f2e8d0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Partee">
 <title>Partee · pubgolf med gjengen</title>

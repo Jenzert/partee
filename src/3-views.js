@@ -139,7 +139,7 @@ function renderCreate() {
     ${d.holes.length > 1 ? statRow(d.holes) : ""}
     ${d.note ? `<p class="small muted">${esc(d.note)}</p>` : ""}
     ${d.holes.length ? holeEditor(d.holes, "d") : `<section class="emptycard"><span class="big" aria-hidden="true">🍻</span><div><h3>Ingen barer ennå</h3><p class="small">Skriv inn den første baren under.</p></div></section>`}
-    <form class="inputcard" id="addhole">${ICON.pin}<input id="in-newhole" placeholder="Legg til en bar" aria-label="Navn på bar" enterkeyhint="done"><button type="submit" class="ghost">LEGG TIL</button></form>
+    <form class="inputcard" id="addhole">${ICON.pin}<input id="in-newhole" placeholder="Legg til en bar" aria-label="Navn på bar" enterkeyhint="done"><button type="submit" class="ghost">Legg til</button></form>
     ${d.holes.length > 2 ? `<button class="ghost" id="reorder" style="align-self:center">Sorter for kortest gåtur</button>` : ""}`;
     $("addhole").onsubmit = e => {
       e.preventDefault(); const n = $("in-newhole").value.trim(); if (!n) return;

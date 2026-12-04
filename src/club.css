@@ -1,6 +1,6 @@
 /* ================= Klubbhuset: retro golf club theme ================= */
 :root{
-  --bg:#f2e8d0;--card:#fffaf0;--ink:#16291f;--ink-2:#55604f;--ink-3:#959a88;--line:#16291f;
+  --bg:#f2e8d0;--card:#fffaf0;--ink:#16291f;--ink-2:#55604f;--ink-3:#6c7363;--line:#16291f;
   --green:#1f6b45;--green-d:#123f29;--gold:#e0ae35;--gold-d:#a97d14;--coral:#cf4630;--sky:#7fb3c8;--pink:#e6a49c;--purple:#4c5488;--lime:#b7cb67;
   --t-lime:#e3e8c3;--t-sky:#d9e7e6;--t-coral:#f2d8cc;--t-sun:#f5e4b1;--t-pink:#f1dbd2;--t-mint:#d3e6d2;
   --under:#1f6b45;--over:#c03a25;
@@ -306,3 +306,14 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .hostline b{font:800 .68rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin-bottom:3px}
 .hostline .hl2{font-size:.78rem;color:#5b665d;text-align:right}
 @media (max-width:370px){.hostline .hl2{display:none}.reveal.place h2{font-size:1.9rem}}
+.emptycard{background:var(--card);border-style:dashed;border-color:rgba(22,41,31,.45)}
+.emptycard h3{font-style:italic}
+/* focus: dark ring on paper, gold ring on the green surfaces */
+:is(button,.btn,a,input,select,[tabindex],[role=button]):focus-visible{outline:3px solid var(--green-d);outline-offset:2px;box-shadow:0 0 0 6px rgba(224,174,53,.55)}
+:is(.tabs,.ceremony,.hero,.ticket,.teecard .holeno,#ctabar) :is(button,.btn,a,input,[tabindex]):focus-visible{outline-color:var(--gold);box-shadow:0 0 0 6px rgba(18,63,41,.55)}
+/* contrast fixes found in the round 8 sweep */
+.hl.lime,.hl.sky{background:none}
+.clock.slow{color:#9a2d1b}
+.challenge .label{color:#b2381f}
+.lbl-row .livechip,.livechip{color:#fff8e8;background:#b3381f}
+.feed .fago,.fago{color:#636b5d}

@@ -38,7 +38,7 @@ const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = 
   for (const [n, t] of [["Jens", "Bogeybanden"], ["Ola", "Bogeybanden"], ["Kari", "Skumtoppene"]]) { await a.fill("#in-pname", n); await a.fill("#in-pteam", t); await a.click("#addp button[type=submit]"); }
   await shot(a, "22-ref-setup");
   await a.click("#start"); await wait(700); await shot(a, "23-ref-hole1");
-  for (let h = 0; h < 5; h++) { await scoreAll(a); await a.click("#refnext"); await wait(400); }
+  for (let h = 0; h < 5; h++) { await scoreAll(a); await a.click("#refnext"); await wait(400); if (h === 0) { await wait(1500); await shot(a, "23b-ref-tee"); } await tee(a); if (h === 0) await shot(a, "23c-ref-hole2"); }
   await wait(800); await shot(a, "24-ref-board", true);
   check((await a.locator(".winner").count()) === 1, "dommerrunde ender med vinner");
   // A2: team game in the artifact, one phone
@@ -58,7 +58,7 @@ const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = 
   check(await b.locator("[data-mode=teams]").isDisabled(), "uten nett-synk er lagmodus av");
   await shot(b, "26-local-mode");
   await b.fill("#in-pname", "Ola"); await b.click("#addp button[type=submit]"); await b.click("#start"); await wait(500);
-  await scoreAll(b); await b.click("#refnext"); await wait(600);
+  await scoreAll(b); await b.click("#refnext"); await wait(600); await tee(b);
   check(await b.locator(".winner").count() === 1, "lokal dommerrunde fungerer");
 
   // C: hosted with Firebase: OpenStreetMap suggestions, late joiner, dropped connection

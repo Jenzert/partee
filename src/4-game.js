@@ -201,6 +201,7 @@ function clockText(since) {
   const m = Math.max(0, Math.floor((Date.now() - since) / 60000));
   return m < 1 ? "⏱ Nettopp kommet" : m >= SLOW_MIN ? `⏱ ${m} min. Videre?` : `⏱ ${m} min her`;
 }
+const clockChip = since => since ? `<span class="clock ${Date.now() - since >= SLOW_MIN * 60000 ? "slow" : ""}" data-since="${since}" role="timer" aria-live="off">${clockText(since)}</span>` : "";
 function tickClocks() {
   document.querySelectorAll(".clock[data-since]").forEach(el => { const s = +el.dataset.since; el.textContent = clockText(s); el.classList.toggle("slow", Date.now() - s >= SLOW_MIN * 60000); });
 }
@@ -482,7 +483,7 @@ function tabTeam(G) {
   return `${rivalLine(G, tm)}
     ${tip}
     ${walk}
-    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : `<div class="hchips">${holeStart(G, tm) ? `<span class="clock ${Date.now() - holeStart(G, tm) >= SLOW_MIN * 60000 ? "slow" : ""}" data-since="${holeStart(G, tm)}">${clockText(holeStart(G, tm))}</span>` : ""}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Bilde herfra"}</button></div>` })}
+    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : `<div class="hchips">${clockChip(holeStart(G, tm))}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Bilde herfra"}</button></div>` })}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
     ${scoreGroup(G, tm, i, h, true)}
     ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte dere den? Trykk ★ ved navnet, eller «Hele laget» over.</p>`)}
@@ -566,24 +567,27 @@ function finishHole(G, tm, i) {
   setTimeout(() => { if (view.name === "game" && view.gid === G.gid && view.thole === i + 1 && !document.querySelector(".bsheet")) nextTee(G.gid, tm.id, i + 1); }, best ? 1500 : 250);
 }
 // The walk to the next bar is its own little moment: where, what to drink, and the challenge on the way.
+// tid is null on the referee phone: then the sheet speaks to the whole gang.
 function nextTee(gid, tid, k) {
-  const G = data.G, tm = G?.byId[tid], h = G?.holes[k], prev = G?.holes[k - 1]; if (!h || !tm) return;
+  const G = data.G, tm = tid ? G?.byId[tid] : null, h = G?.holes[k], prev = G?.holes[k - 1]; if (!h || (tid && !tm)) return;
   const dist = hasPos(prev) && hasPos(h) ? km(prev, h) : 0;
-  const mine = standings(G).teamRows.find(r => r.tm.id === tid);
+  const mine = tm && standings(G).teamRows.find(r => r.tm.id === tid);
+  const lead = !tm && standings(G).rows.find(r => r.thru);
   const road = prev.challenge?.type === "vei" ? prev.challenge.text : "";
   openSheet(`<div class="teecard">
       <span class="label">Neste tee</span>
       <div class="teehead"><div class="holeno"><small>Hull</small><b>${k + 1}</b><small>av ${G.holes.length}</small></div>
         <div><h2>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span></div></div>
-      <p class="teemeta">${dist ? `🚶 ${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : "🚶 Bar " + (k + 1) + " av " + G.holes.length}${mine && (mine.started || mine.bonus) ? ` · dere ligger <b>${mine.rank}.</b> (${fmtAvg(mine.total)})` : ""}</p>
+      <p class="teemeta">${dist ? `🚶 ${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : "🚶 Bar " + (k + 1) + " av " + G.holes.length}${mine && (mine.started || mine.bonus) ? ` · dere ligger <b>${mine.rank}.</b> (${fmtAvg(mine.total)})` : ""}${lead ? ` · <b>${esc(lead.p.name)}</b> leder (${fmtPar(lead.toPar)})` : ""}</p>
       ${road ? `<div class="challenge"><span class="label">Utfordring på veien</span><p>${esc(road)}</p><button class="pen" id="teeroad">★ Vi klarte den</button></div>` : ""}
     </div>
     <div class="row nowrap"><a class="btn soft grow" target="_blank" rel="noopener" href="${esc(mapsRoute([prev, h]))}">Vis vei ↗</a><button class="primary grow" id="teego">Vi går! 🚶</button></div>`, el => {
     el.querySelector("#teego").onclick = () => { closeSheet(); buzz(15); };
     el.querySelector("#teeroad")?.addEventListener("click", e => {
-      const g = data.G, t = g?.byId[tid]; if (!t) return;
-      if (t.players.every(p => p.ch[k - 1])) { e.target.textContent = "✓ Klart! −1 hver"; return; }
-      if (savePlayers(g, t.players.map(p => p.id), np => { np.ch[k - 1] = 1; })) { confetti(70); feedPost(g.gid, `${t.name} klarte utfordringen på veien`, "🎯", { team: t.id }); e.target.textContent = "✓ Klart! −1 hver"; e.target.classList.add("won"); }
+      const g = data.G, t = tid ? g?.byId[tid] : null; if (!g || (tid && !t)) return;
+      const ps = t ? t.players : g.players;
+      if (ps.every(p => p.ch[k - 1])) { e.target.textContent = "✓ Klart! −1 hver"; return; }
+      if (savePlayers(g, ps.map(p => p.id), np => { np.ch[k - 1] = 1; })) { confetti(70); feedPost(g.gid, `${t ? t.name : "Gjengen"} klarte utfordringen på veien`, "🎯", t ? { team: t.id } : {}); e.target.textContent = "✓ Klart! −1 hver"; e.target.classList.add("won"); }
     });
   });
 }
@@ -600,7 +604,8 @@ function tabRef(G) {
   const doneN = players.filter(p => Number.isFinite(p.scores[i])).length;
   const last = i >= holes.length - 1;
   setCta(`<button class="primary full" id="refnext">${last ? "Se resultatet 🏁" : doneN < players.length ? `Neste hull (${doneN}/${players.length} ført)` : `Ferdig, til hull ${i + 2}`}</button>`, true);
-  return `${holeHead(G, i, { dotsDone: k => players.every(p => Number.isFinite(p.scores[k])), nowAt: G.meta.current })}
+  const since = (i === (G.meta.current || 0)) ? (G.meta.holeAt || G.meta.startedAt || 0) : 0;
+  return `${holeHead(G, i, { dotsDone: k => players.every(p => Number.isFinite(p.scores[k])), nowAt: G.meta.current, extra: since ? `<div class="hchips">${clockChip(since)}</div>` : "" })}
     ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte de den? Trykk ★ ved navnet for −1.</p>`)}
     <div class="lbl-row"><strong>Slurker</strong><span>+ starter på par</span></div>
     ${G.teams.map(tm => scoreGroup(G, tm, i, h)).join("")}
@@ -624,7 +629,8 @@ function bindRef(G) {
     const best = players.filter(p => Number.isFinite(p.scores[i])).map(p => ({ p, d: holeTotal(p, i) - h.par })).sort((a, b) => a.d - b.d)[0];
     if (best) showTerm(best.d, best.p.scores[i], "Beste: " + best.p.name);
     if (best && best.d < 0) feedPost(G.gid, `${best.p.name} fikk ${golfTerm(best.d, best.p.scores[i])[0].replace("!", "").toLowerCase()} på hull ${i + 1}!`, "🐦");
-    if (i >= (G.meta.current || 0)) put(G.gid, "", { ...G.meta, current: i + 1 });
+    if (i >= (G.meta.current || 0)) put(G.gid, "", { ...G.meta, current: i + 1, holeAt: Date.now() });
     view.rhole = i + 1; buzz(); refresh(); window.scrollTo(0, 0); slideIn(1);
+    setTimeout(() => { if (view.name === "game" && view.gid === G.gid && view.rhole === i + 1 && !document.querySelector(".bsheet")) nextTee(G.gid, null, i + 1); }, best ? 1500 : 250);
   });
 }

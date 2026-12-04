@@ -1118,6 +1118,12 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .linkbtn.undo{display:block;margin:12px auto 0;background:none;border:0;padding:8px 6px;font:inherit;font-size:.86rem;font-weight:600;color:var(--ink-2);text-decoration:underline;text-decoration-color:rgba(85,96,79,.4);text-underline-offset:3px;cursor:pointer;box-shadow:none;min-height:40px}
 .linkbtn.undo:hover{color:var(--coral)}
 .linkbtn.undo:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+/* Long team names in the board headline: smaller, so the leader fits in two lines */
+.hero h1.longname{font-size:clamp(1.55rem,7vw,2.1rem);line-height:1.08;overflow-wrap:anywhere}
+/* Team names may take two lines on the board before they are cut */
+.stand .who strong.tn{display:flex;gap:.3em;align-items:flex-start;white-space:normal;overflow:visible}
+.stand .who strong.tn i{font-style:normal;flex:none}
+.stand .who strong.tn em{font-style:normal;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:break-word;hyphens:auto}
 </style>
 </head>
 <body>
@@ -2752,7 +2758,7 @@ function tabBoard(G) {
     <p><span>${rows[0].toPar === 0 ? "Akkurat på par" : fmtPar(rows[0].toPar) + " mot par"}</span><span>${rows[0].strokes} slurker på ${holes.length} hull</span></p></section>` : ""}
   ${finished && scored.length ? `<section class="winner">${MASCOT}<span class="tag">FERDIG SPILT</span><h1>${tie ? "Uavgjort!" : `${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} vant!`}</h1>
     <p><span>${fmtAvg(scored[0].total) === "E" ? "Akkurat på par" : fmtAvg(scored[0].total) + " mot par"}</span>${bestP ? `<span>⭐ Kveldens golfer: ${esc(bestP.p.name)} (${fmtPar(bestP.toPar)})</span>` : ""}</p></section>`
-    : finished && rows[0]?.thru ? "" : scored.length && !tie ? `<section class="hero"><h1>${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} <span class="hl">leder!</span></h1></section>` : `<section class="hero"><h1>Hvem <span class="hl">leder?</span></h1></section>`}
+    : finished && rows[0]?.thru ? "" : scored.length && !tie ? `<section class="hero"><h1${scored[0].tm.name.length > 16 ? ' class="longname"' : ""}>${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} <span class="hl">leder!</span></h1></section>` : `<section class="hero"><h1>Hvem <span class="hl">leder?</span></h1></section>`}
   ${finished && rows.some(r => r.thru) ? `<button class="primary sharebtn" id="shareresult">📸 Del resultatet</button><button class="ghost sharetext" id="sharetext">📋 Kopier som tekst til gruppechatten</button>` : ""}
   ${!finished && !rows.some(r => r.thru) ? `<section class="emptycard busycard">${MASCOT}<div><h3>Ingen slurker ennå</h3><p class="small">${G.mode === "teams" ? "Lagene fører under «Vårt lag» på sine mobiler." : "Dommeren fører under «Dommer»."} Tavla oppdaterer seg selv.</p></div></section>` : ""}
   ${cur ? `<section class="sheet nowcard"><span class="no">${(G.meta.current || 0) + 1}</span>
@@ -2764,7 +2770,7 @@ function tabBoard(G) {
     <span class="topar ${parClass(scored[k].total)}">${fmtAvg(scored[k].total)}</span><div class="blk">${scored[k].rank}</div></div>` : "<div></div>").join("")}</div></section>` : ""}
   ${(trend = teamTrend(G, teamRows), "")}${teamRows.length ? `<div class="lbl-row"><strong>Lagtavla</strong><span>Snitt mot par, minus bonus</span></div>
   <section class="sheet" style="gap:0">${teamRows.map(t => { const on = t.started || t.bonus; return `<div class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}"><span class="rk">${on ? t.rank : "–"}${trend[t.tm.id] ? `<i class="trend ${trend[t.tm.id]}" aria-label="${trend[t.tm.id] === "up" ? "Klatret" : "Falt"} siden forrige hull">${trend[t.tm.id] === "up" ? "▲" : "▼"}</i>` : ""}</span>
-      <div class="who"><strong>${esc(t.tm.emoji)} ${esc(t.tm.name)}</strong><span>${t.n} ${t.n === 1 ? "spiller" : "spillere"}${G.mode === "teams" ? ` · ${t.tm.done ? "i mål" : "hull " + (Math.min(t.tm.hole, holes.length - 1) + 1)}` : ""}${t.bonus ? ` · bonus −${t.bonus}` : ""}</span></div>
+      <div class="who"><strong class="tn"><i aria-hidden="true">${esc(t.tm.emoji)}</i><em>${esc(t.tm.name)}</em></strong><span>${t.n} ${t.n === 1 ? "spiller" : "spillere"}${G.mode === "teams" ? ` · ${t.tm.done ? "i mål" : "hull " + (Math.min(t.tm.hole, holes.length - 1) + 1)}` : ""}${t.bonus ? ` · bonus −${t.bonus}` : ""}</span></div>
       <div class="sc"><span class="topar ${parClass(t.total)}">${on ? fmtAvg(t.total) : "–"}</span><span>${t.started ? "snitt " + fmtAvg(t.avg) : "ikke startet"}</span></div></div>`; }).join("")}</section>` : ""}
   ${feedBlock(G)}
   <div class="lbl-row"><strong>Spillerne</strong><span>${rows.length} stk</span></div>

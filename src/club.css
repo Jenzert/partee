@@ -435,3 +435,9 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .linkbtn.undo{display:block;margin:12px auto 0;background:none;border:0;padding:8px 6px;font:inherit;font-size:.86rem;font-weight:600;color:var(--ink-2);text-decoration:underline;text-decoration-color:rgba(85,96,79,.4);text-underline-offset:3px;cursor:pointer;box-shadow:none;min-height:40px}
 .linkbtn.undo:hover{color:var(--coral)}
 .linkbtn.undo:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+/* Long team names in the board headline: smaller, so the leader fits in two lines */
+.hero h1.longname{font-size:clamp(1.55rem,7vw,2.1rem);line-height:1.08;overflow-wrap:anywhere}
+/* Team names may take two lines on the board before they are cut */
+.stand .who strong.tn{display:flex;gap:.3em;align-items:flex-start;white-space:normal;overflow:visible}
+.stand .who strong.tn i{font-style:normal;flex:none}
+.stand .who strong.tn em{font-style:normal;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:break-word;hyphens:auto}

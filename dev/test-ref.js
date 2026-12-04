@@ -87,7 +87,7 @@ const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = 
   // offline at the bar: score while offline, comes through when the signal is back
   await d.context().setOffline(true); await wait(300);
   await d.locator("[data-rs][data-d='1']").first().click(); await wait(1500);
-  check(await d.locator("#netpill").isVisible(), "viser at nettet er borte");
+  check(await d.locator("#netpill").isVisible(), "viser at nettet er borte"); await shot(d, "29-offline");
   await d.context().setOffline(false); await wait(6000);
   const dump = JSON.parse(await (await fetch(DB + "/__dump")).text());
   const mia = Object.values(dump.games[code].players).find(p => p.name === "Mia");

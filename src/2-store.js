@@ -123,7 +123,7 @@ function queueWrite(key, fn) {
       try { await f(); tries = 0; if (!online && backend.kind !== "db") net(true); }
       catch (e) {
         if (isNetErr(e) && tries < 30) { // bad signal in a basement bar: keep the score and try again
-          tries++; net(false); if (tries === 1) toast("Dårlig nett. Lagrer så snart det er dekning.", "📶");
+          tries++; net(false);
           if (!w.next) w.next = f;
           await new Promise(r => setTimeout(r, Math.min(15000, 1000 * 2 ** Math.min(tries, 4))));
         } else onWriteError(e);

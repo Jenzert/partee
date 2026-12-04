@@ -11,7 +11,7 @@ const W = process.argv.slice(2).map(Number);
   await put("games/livexx/meta", meta("live"));
   const teams = { t1: ["Bogeybanden", "🐸", 2, ["Jens", "Ola"]], t2: ["Skumtoppene med veldig langt navn", "🦊", 1, ["Kari", "Per", "Lise", "Ingrid-Marie"]], t3: ["Hole in Wine", "🐝", 3, ["Mia"]] };
   for (const g of ["lobbyx", "livexx"]) for (const [tid, [name, emoji, hole, ps]] of Object.entries(teams)) {
-    await put(`games/${g}/teams/${tid}`, { name, emoji, joinedAt: Date.now(), ready: tid !== "t3", hole: g === "lobbyx" ? 0 : hole, done: false });
+    await put(`games/${g}/teams/${tid}`, { name, emoji, joinedAt: Date.now(), ready: tid !== "t3", hole: g === "lobbyx" ? 0 : hole, done: false, ...(g === "livexx" ? { holeAt: Date.now() - (tid === "t2" ? 47 : 12) * 60000, times: Object.fromEntries(Array.from({ length: hole }, (_, h) => [h, (14 + h * 9 + tid.length * 0 + (tid === "t3" ? 20 : tid === "t1" ? -6 : 0)) * 60000])) } : {}) });
     for (const [k, n] of ps.entries()) { const sc = {}; if (g === "livexx") for (let h = 0; h < hole; h++) sc[h] = Math.max(1, holes[h].par + ((k + h) % 3) - 1); await put(`games/${g}/players/${tid}p${k}`, { name: n, tid, team: name, scores: sc, joinedAt: Date.now() + k }); }
   }
   await put("games/livexx/feed/a1", { at: Date.now() - 60000, text: "Kari fikk birdie på hull 1!", emo: "🐦" });

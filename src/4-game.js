@@ -182,7 +182,18 @@ function renderLobby(G) {
   });
   document.getElementById("ready")?.addEventListener("click", () => { put(G.gid, "teams/" + me.id, { ...teamDoc(me), ready: !me.ready }); if (!me.ready) { feedPost(G.gid, `${me.name} er klare!`, me.emoji); confetti(40); } buzz(20); refresh(); });
 }
-const teamDoc = t => ({ name: t.name, emoji: t.emoji, joinedAt: t.joinedAt || Date.now(), ready: !!t.ready, hole: t.hole || 0, done: !!t.done, dev: t.dev || "" });
+const teamDoc = t => ({ name: t.name, emoji: t.emoji, joinedAt: t.joinedAt || Date.now(), ready: !!t.ready, hole: t.hole || 0, done: !!t.done, dev: t.dev || "", ...(t.holeAt ? { holeAt: t.holeAt } : {}), ...(t.times && Object.keys(t.times).length ? { times: t.times } : {}) });
+// When did this team start its current hole? Falls back to the start of the round.
+const holeStart = (G, tm) => tm.holeAt || G.meta.startedAt || 0;
+const SLOW_MIN = 40;
+function clockText(since) {
+  const m = Math.max(0, Math.floor((Date.now() - since) / 60000));
+  return m < 1 ? "⏱ Nettopp kommet" : m >= SLOW_MIN ? `⏱ ${m} min her. Videre snart?` : `⏱ ${m} min her`;
+}
+function tickClocks() {
+  document.querySelectorAll(".clock[data-since]").forEach(el => { const s = +el.dataset.since; el.textContent = clockText(s); el.classList.toggle("slow", Date.now() - s >= SLOW_MIN * 60000); });
+}
+setInterval(tickClocks, 20000);
 const playerDoc = p => ({ name: p.name, team: p.team || "", tid: p.tid, scores: p.scores || {}, pen: p.pen || {}, ch: p.ch || {}, joinedAt: p.joinedAt || Date.now() });
 function lobbyTeam(G, t, me, host) {
   const mine = me && me.id === t.id;
@@ -438,7 +449,7 @@ function tabTeam(G) {
   return `${rivalLine(G, tm)}
     ${tip}
     ${walk}
-    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : "" })}
+    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : holeStart(G, tm) ? `<span class="clock ${Date.now() - holeStart(G, tm) >= SLOW_MIN * 60000 ? "slow" : ""}" data-since="${holeStart(G, tm)}">${clockText(holeStart(G, tm))}</span>` : "" })}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
     ${scoreGroup(G, tm, i, h, true)}
     ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte dere den? Trykk ★ ved navnet, eller «Hele laget» over.</p>`)}
@@ -493,7 +504,9 @@ function finishHole(G, tm, i) {
   view.armed = null;
   const res = tm.players.filter(p => Number.isFinite(p.scores[i])).map(p => ({ p, d: holeTotal(p, i) - h.par })).sort((a, b) => a.d - b.d);
   const best = res[0];
-  if (!put(G.gid, "teams/" + tm.id, { ...teamDoc(tm), hole: last ? i : i + 1, done: last })) return;
+  const now = Date.now(), began = holeStart(G, tm), times = { ...tm.times };
+  if (began && !times[i]) times[i] = Math.max(0, now - began);
+  if (!put(G.gid, "teams/" + tm.id, { ...teamDoc(tm), hole: last ? i : i + 1, done: last, holeAt: now, times })) return;
   const word = best ? golfTerm(best.d, best.p.scores[i])[0] : "";
   if (best && best.d < 0) feedPost(G.gid, `${best.p.name} fikk ${word.replace("!", "").toLowerCase()} på hull ${i + 1}!`, best.d <= -2 ? "🦅" : "🐦", { team: tm.id });
   else if (!last) feedPost(G.gid, `${tm.name} er ferdig med hull ${i + 1}`, tm.emoji, { team: tm.id });

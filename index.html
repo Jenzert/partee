@@ -664,6 +664,10 @@ main{overflow-x:clip}
 .rulesbtn{align-self:center}
 .bsheet .rules{margin:2px 0}
 .counter .dash{flex-wrap:nowrap;gap:3px}.counter .dash i{width:auto;height:auto;flex:0 1 14px;aspect-ratio:1;min-width:0}
+.clock{display:table;margin:10px 0 0;background:rgba(255,255,255,.7);border:2px solid var(--ink);color:var(--ink);font:800 .72rem/1 var(--f-body);padding:6px 9px;border-radius:999px;vertical-align:middle}
+.clock.slow{background:var(--pink,#ff8fb8);animation:wig 2.4s ease-in-out infinite}
+@keyframes wig{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-4deg)}96%{transform:rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.clock.slow{animation:none}}
 </style>
 </head>
 <body>
@@ -1089,7 +1093,7 @@ function model(gid, raw) {
     .sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0) || a.name.localeCompare(b.name));
   let teams;
   if (mode === "teams") {
-    teams = Object.entries(t.teams).map(([id, x]) => ({ ...x, id, hole: +x.hole || 0, done: !!x.done, ready: !!x.ready })).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+    teams = Object.entries(t.teams).map(([id, x]) => ({ ...x, id, hole: +x.hole || 0, done: !!x.done, ready: !!x.ready, holeAt: +x.holeAt || 0, times: asObj(x.times) })).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
     players.forEach(p => { p.tkey = p.tid; });
   } else { // one-referee games: teams are just names typed on players
     players.forEach(p => { p.tkey = p.team || ""; });
@@ -1660,7 +1664,18 @@ function renderLobby(G) {
   });
   document.getElementById("ready")?.addEventListener("click", () => { put(G.gid, "teams/" + me.id, { ...teamDoc(me), ready: !me.ready }); if (!me.ready) { feedPost(G.gid, `${me.name} er klare!`, me.emoji); confetti(40); } buzz(20); refresh(); });
 }
-const teamDoc = t => ({ name: t.name, emoji: t.emoji, joinedAt: t.joinedAt || Date.now(), ready: !!t.ready, hole: t.hole || 0, done: !!t.done, dev: t.dev || "" });
+const teamDoc = t => ({ name: t.name, emoji: t.emoji, joinedAt: t.joinedAt || Date.now(), ready: !!t.ready, hole: t.hole || 0, done: !!t.done, dev: t.dev || "", ...(t.holeAt ? { holeAt: t.holeAt } : {}), ...(t.times && Object.keys(t.times).length ? { times: t.times } : {}) });
+// When did this team start its current hole? Falls back to the start of the round.
+const holeStart = (G, tm) => tm.holeAt || G.meta.startedAt || 0;
+const SLOW_MIN = 40;
+function clockText(since) {
+  const m = Math.max(0, Math.floor((Date.now() - since) / 60000));
+  return m < 1 ? "⏱ Nettopp kommet" : m >= SLOW_MIN ? `⏱ ${m} min her. Videre snart?` : `⏱ ${m} min her`;
+}
+function tickClocks() {
+  document.querySelectorAll(".clock[data-since]").forEach(el => { const s = +el.dataset.since; el.textContent = clockText(s); el.classList.toggle("slow", Date.now() - s >= SLOW_MIN * 60000); });
+}
+setInterval(tickClocks, 20000);
 const playerDoc = p => ({ name: p.name, team: p.team || "", tid: p.tid, scores: p.scores || {}, pen: p.pen || {}, ch: p.ch || {}, joinedAt: p.joinedAt || Date.now() });
 function lobbyTeam(G, t, me, host) {
   const mine = me && me.id === t.id;
@@ -1916,7 +1931,7 @@ function tabTeam(G) {
   return `${rivalLine(G, tm)}
     ${tip}
     ${walk}
-    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : "" })}
+    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : holeStart(G, tm) ? `<span class="clock ${Date.now() - holeStart(G, tm) >= SLOW_MIN * 60000 ? "slow" : ""}" data-since="${holeStart(G, tm)}">${clockText(holeStart(G, tm))}</span>` : "" })}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
     ${scoreGroup(G, tm, i, h, true)}
     ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte dere den? Trykk ★ ved navnet, eller «Hele laget» over.</p>`)}
@@ -1971,7 +1986,9 @@ function finishHole(G, tm, i) {
   view.armed = null;
   const res = tm.players.filter(p => Number.isFinite(p.scores[i])).map(p => ({ p, d: holeTotal(p, i) - h.par })).sort((a, b) => a.d - b.d);
   const best = res[0];
-  if (!put(G.gid, "teams/" + tm.id, { ...teamDoc(tm), hole: last ? i : i + 1, done: last })) return;
+  const now = Date.now(), began = holeStart(G, tm), times = { ...tm.times };
+  if (began && !times[i]) times[i] = Math.max(0, now - began);
+  if (!put(G.gid, "teams/" + tm.id, { ...teamDoc(tm), hole: last ? i : i + 1, done: last, holeAt: now, times })) return;
   const word = best ? golfTerm(best.d, best.p.scores[i])[0] : "";
   if (best && best.d < 0) feedPost(G.gid, `${best.p.name} fikk ${word.replace("!", "").toLowerCase()} på hull ${i + 1}!`, best.d <= -2 ? "🦅" : "🐦", { team: tm.id });
   else if (!last) feedPost(G.gid, `${tm.name} er ferdig med hull ${i + 1}`, tm.emoji, { team: tm.id });
@@ -2098,7 +2115,7 @@ function tabBoard(G) {
 // Fun titles from the numbers: no voting needed, the scorecard decides.
 function computeTitles(G, rows) {
   const holes = G.holes, played = rows.filter(r => r.thru);
-  if (played.length < 2) return [];
+  if (played.length < 2 && G.mode !== "teams") return [];
   const count = (p, f) => holes.reduce((s, h, i) => s + (Number.isFinite(p.scores[i]) ? f(p, i, h) : 0), 0);
   const T = [
     ["🐦", "Birdiemaskin", "flest hull under par", p => count(p, (p, i, h) => holeTotal(p, i) < h.par ? 1 : 0), x => x + " hull"],
@@ -2106,12 +2123,23 @@ function computeTitles(G, rows) {
     ["💦", "Sølekongen", "flest straffer", p => Object.values(p.pen).reduce((s, v) => s + (+v || 0), 0), x => "+" + x],
     ["⚡", "Lynslurken", "færrest slurker totalt", p => { const st = stats(p, holes); return st.thru === holes.length ? 1000 - st.strokes : 0; }, x => (1000 - x) + " slurker"],
   ].map(([e, t, why, f, fmt]) => {
+    if (played.length < 2) return null;
     const vals = played.map(r => ({ p: r.p, v: f(r.p) })), best = Math.max(...vals.map(x => x.v));
     if (!(best > 0)) return null;
     const who = vals.filter(x => x.v === best).map(x => x.p);
     if (who.length > 2) return null;
     return { e, t, why, who, val: fmt(best) };
   }).filter(Boolean);
+  // Team pace, from the minutes each team spent at every bar.
+  if (G.mode === "teams") {
+    const laps = G.teams.flatMap(tm => Object.entries(tm.times || {}).map(([i, ms]) => ({ tm, i: +i, ms: +ms })).filter(x => x.ms > 60000 && G.holes[x.i]));
+    if (laps.length >= 2 && new Set(laps.map(x => x.tm.id)).size >= 2) {
+      const fast = laps.reduce((a, b) => b.ms < a.ms ? b : a), slow = laps.reduce((a, b) => b.ms > a.ms ? b : a);
+      const min = ms => Math.round(ms / 60000) + " min";
+      T.push({ e: "🚀", t: "Rakettlaget", who: [{ name: `${fast.tm.emoji} ${fast.tm.name}` }], val: `${min(fast.ms)} på ${G.holes[fast.i].name}` });
+      if (slow !== fast && slow.ms - fast.ms > 5 * 60000) T.push({ e: "🐌", t: "Sneglen", who: [{ name: `${slow.tm.emoji} ${slow.tm.name}` }], val: `${min(slow.ms)} på ${G.holes[slow.i].name}` });
+    }
+  }
   return T;
 }
 function titlesBlock(G, rows) {

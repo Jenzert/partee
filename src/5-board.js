@@ -66,7 +66,7 @@ function tabBoard(G) {
 // Fun titles from the numbers: no voting needed, the scorecard decides.
 function computeTitles(G, rows) {
   const holes = G.holes, played = rows.filter(r => r.thru);
-  if (played.length < 2) return [];
+  if (played.length < 2 && G.mode !== "teams") return [];
   const count = (p, f) => holes.reduce((s, h, i) => s + (Number.isFinite(p.scores[i]) ? f(p, i, h) : 0), 0);
   const T = [
     ["🐦", "Birdiemaskin", "flest hull under par", p => count(p, (p, i, h) => holeTotal(p, i) < h.par ? 1 : 0), x => x + " hull"],
@@ -74,12 +74,23 @@ function computeTitles(G, rows) {
     ["💦", "Sølekongen", "flest straffer", p => Object.values(p.pen).reduce((s, v) => s + (+v || 0), 0), x => "+" + x],
     ["⚡", "Lynslurken", "færrest slurker totalt", p => { const st = stats(p, holes); return st.thru === holes.length ? 1000 - st.strokes : 0; }, x => (1000 - x) + " slurker"],
   ].map(([e, t, why, f, fmt]) => {
+    if (played.length < 2) return null;
     const vals = played.map(r => ({ p: r.p, v: f(r.p) })), best = Math.max(...vals.map(x => x.v));
     if (!(best > 0)) return null;
     const who = vals.filter(x => x.v === best).map(x => x.p);
     if (who.length > 2) return null;
     return { e, t, why, who, val: fmt(best) };
   }).filter(Boolean);
+  // Team pace, from the minutes each team spent at every bar.
+  if (G.mode === "teams") {
+    const laps = G.teams.flatMap(tm => Object.entries(tm.times || {}).map(([i, ms]) => ({ tm, i: +i, ms: +ms })).filter(x => x.ms > 60000 && G.holes[x.i]));
+    if (laps.length >= 2 && new Set(laps.map(x => x.tm.id)).size >= 2) {
+      const fast = laps.reduce((a, b) => b.ms < a.ms ? b : a), slow = laps.reduce((a, b) => b.ms > a.ms ? b : a);
+      const min = ms => Math.round(ms / 60000) + " min";
+      T.push({ e: "🚀", t: "Rakettlaget", who: [{ name: `${fast.tm.emoji} ${fast.tm.name}` }], val: `${min(fast.ms)} på ${G.holes[fast.i].name}` });
+      if (slow !== fast && slow.ms - fast.ms > 5 * 60000) T.push({ e: "🐌", t: "Sneglen", who: [{ name: `${slow.tm.emoji} ${slow.tm.name}` }], val: `${min(slow.ms)} på ${G.holes[slow.i].name}` });
+    }
+  }
   return T;
 }
 function titlesBlock(G, rows) {

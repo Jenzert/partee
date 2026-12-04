@@ -248,3 +248,7 @@ main{overflow-x:clip}
 .rulesbtn{align-self:center}
 .bsheet .rules{margin:2px 0}
 .counter .dash{flex-wrap:nowrap;gap:3px}.counter .dash i{width:auto;height:auto;flex:0 1 14px;aspect-ratio:1;min-width:0}
+.clock{display:table;margin:10px 0 0;background:rgba(255,255,255,.7);border:2px solid var(--ink);color:var(--ink);font:800 .72rem/1 var(--f-body);padding:6px 9px;border-radius:999px;vertical-align:middle}
+.clock.slow{background:var(--pink,#ff8fb8);animation:wig 2.4s ease-in-out infinite}
+@keyframes wig{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-4deg)}96%{transform:rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.clock.slow{animation:none}}

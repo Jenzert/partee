@@ -182,7 +182,7 @@ function model(gid, raw) {
     .sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0) || a.name.localeCompare(b.name));
   let teams;
   if (mode === "teams") {
-    teams = Object.entries(t.teams).map(([id, x]) => ({ ...x, id, hole: +x.hole || 0, done: !!x.done, ready: !!x.ready })).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+    teams = Object.entries(t.teams).map(([id, x]) => ({ ...x, id, hole: +x.hole || 0, done: !!x.done, ready: !!x.ready, holeAt: +x.holeAt || 0, times: asObj(x.times) })).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
     players.forEach(p => { p.tkey = p.tid; });
   } else { // one-referee games: teams are just names typed on players
     players.forEach(p => { p.tkey = p.team || ""; });

@@ -68,7 +68,9 @@ const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = 
   await b.locator("[data-rteamch]").click(); await wait(200);
   await shot(b, "12-team-scored", true);
   await b.evaluate(() => scrollTo(0, 0)); await b.click("#whoorders"); await wait(3200); await shot(b, "12b-who-orders"); console.log(/bestiller/.test(await b.locator("#slotsub").textContent()) ? "✓ hvem bestiller lander på en spiller" : "✗ hvem bestiller landet ikke"); await b.click("#sheetclose"); await wait(300);
-  await b.click("#finish"); await wait(200); await shot(b, "13-golfterm"); await wait(1700); await shot(b, "13c-next-tee"); await b.click("#teego"); await wait(300);
+  await b.click("#finish"); await wait(200); await shot(b, "13-golfterm"); await wait(1700); await shot(b, "13c-next-tee");
+  await b.click("#teeundo"); await wait(500); console.log(/Tilbake på hull 1/.test(await b.locator("#toast").textContent()) && await b.locator("#finish").count() ? "✓ angreknappen tok laget tilbake til hull 1" : "✗ angreknappen virket ikke");
+  await b.click("#finish"); await wait(1900); await b.click("#teego"); await wait(300);
   await host.click("[data-cheer='0']"); await wait(700); await shot(b, "13b-cheer-received");
   await wait(2500); await host.click("#hostcall"); await wait(900);
   console.log(/10 minutter/.test(await b.locator("#toast").textContent()) ? "✓ verten sa fra om 10 min" : "✗ 10-minutters beskjed kom ikke fram");

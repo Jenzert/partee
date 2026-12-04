@@ -431,3 +431,7 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .tnight span+span{border-left:1px dashed rgba(22,41,31,.3)}
 .tnight b{font:italic 700 1.4rem/1 var(--f-head);letter-spacing:0;text-transform:none;color:var(--green-d);margin-bottom:4px}
 .tnight span:last-child b{color:#b3381f}
+/* Undo a hole finished too early */
+.linkbtn.undo{display:block;margin:12px auto 0;background:none;border:0;padding:8px 6px;font:inherit;font-size:.86rem;font-weight:600;color:var(--ink-2);text-decoration:underline;text-decoration-color:rgba(85,96,79,.4);text-underline-offset:3px;cursor:pointer;box-shadow:none;min-height:40px}
+.linkbtn.undo:hover{color:var(--coral)}
+.linkbtn.undo:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}

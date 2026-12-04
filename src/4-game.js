@@ -667,6 +667,8 @@ function teamNight(G, tm) {
   if (!any) return "";
   return `<div class="tnight" aria-label="Lagets kveld så langt"><span><b>${sips}</b>slurker</span><span><b>${birdies}</b>${birdies === 1 ? "birdie" : "birdies"}</span><span><b>${chs}</b>utfordr.</span><span><b>${pens}</b>${pens === 1 ? "straff" : "straffer"}</span></div>`;
 }
+// A team that tapped «Ferdig» too early can step back, as long as nobody has scored the new hole yet.
+const canUndo = (tm, k) => !!tm && !tm.done && tm.hole === k && k > 0 && tm.players.every(p => !Number.isFinite(p.scores[k]));
 // tid is null on the referee phone: then the sheet speaks to the whole gang.
 function nextTee(gid, tid, k) {
   const G = data.G, tm = tid ? G?.byId[tid] : null, h = G?.holes[k], prev = G?.holes[k - 1]; if (!h || (tid && !tm)) return;
@@ -683,8 +685,19 @@ function nextTee(gid, tid, k) {
       ${road ? `<div class="challenge"><span class="label">Utfordring på veien</span><p>${esc(road)}</p><button class="pen" id="teeroad">★ Vi klarte den</button></div>` : ""}
     </div>
     ${!holeTouched(G, k) ? `<button class="ghost tiny" id="teeswap">Stengt eller fullt der? Bytt bar</button>` : ""}
-    <div class="row nowrap"><a class="btn soft grow" target="_blank" rel="noopener" href="${esc(mapsRoute([prev, h]))}">Vis vei ↗</a><button class="primary grow" id="teego">Vi går! 🚶</button></div>`, el => {
+    <div class="row nowrap"><a class="btn soft grow" target="_blank" rel="noopener" href="${esc(mapsRoute([prev, h]))}">Vis vei ↗</a><button class="primary grow" id="teego">Vi går! 🚶</button></div>
+    ${canUndo(tm, k) ? `<button class="linkbtn undo" id="teeundo">↩ Trykket for tidlig? Tilbake til hull ${k}</button>` : ""}`, el => {
     el.querySelector("#teego").onclick = () => { closeSheet(); buzz(15); };
+    el.querySelector("#teeundo")?.addEventListener("click", () => {
+      const g = data.G, t = g?.byId[tid]; if (!t || !canUndo(t, k)) { closeSheet(); return; }
+      const times = { ...t.times }, spent = times[k - 1]; delete times[k - 1];
+      const back = { ...teamDoc(t), hole: k - 1, done: false, holeAt: spent && t.holeAt ? t.holeAt - spent : Date.now() };
+      if (times && Object.keys(times).length) back.times = times; else delete back.times;
+      if (!put(g.gid, "teams/" + t.id, back)) return;
+      feedPost(g.gid, `${t.name} gikk tilbake til hull ${k} for å rette opp`, "↩", { team: t.id });
+      closeSheet(); view.thole = k - 1; view.reviewing = false; buzz(20); toast(`Tilbake på hull ${k}`, "↩");
+      refresh(); window.scrollTo(0, 0); slideIn(-1);
+    });
     el.querySelector("#teeswap")?.addEventListener("click", () => { closeSheet(); swapBar(data.G || G, k); });
     el.querySelector("#teeroad")?.addEventListener("click", e => {
       const g = data.G, t = tid ? g?.byId[tid] : null; if (!g || (tid && !t)) return;

@@ -202,3 +202,12 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .refrow{transition:box-shadow .2s,background .2s}
 .refrow.done{background:linear-gradient(90deg,rgba(31,107,69,.06),transparent 60%),var(--card)}
 .refrow .rname span.under{color:var(--under)}.refrow .rname span.over{color:var(--over)}
+
+/* ---------- small pieces ---------- */
+.refmini{background:var(--green-d);color:#fbf3dc;border:1.5px solid var(--gold);box-shadow:0 8px 18px -8px rgba(0,0,0,.5)}
+.refmini strong{font-family:var(--f-head)}
+.challenge{border:1.5px dashed var(--ink);border-radius:12px;background:var(--card)}
+.challenge::after{content:"";position:absolute;right:10px;top:10px;width:30px;height:20px;background:linear-gradient(var(--coral),var(--coral)) 0 0/100% 50% no-repeat;clip-path:polygon(0 0,100% 25%,0 50%);opacity:.85}
+.walkcard{border-width:1.5px;border-radius:14px}
+.walkcard strong{font-family:var(--f-head)}
+.mycard{background:var(--card)!important}

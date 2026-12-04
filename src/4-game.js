@@ -46,8 +46,18 @@ function renderGame() {
     tabsEl.hidden = true; setCta(`<button class="primary full" id="tohome">Til forsiden</button>`);
     setBar({ title: "Fant ikke runden", back: () => go({ name: "home" }) });
     app.innerHTML = `<section class="emptycard">${MASCOT}<div><h3>Ingen runde med koden ${esc(view.gid.toUpperCase())}</h3>
-      <p class="small">${backend.live ? "Sjekk at koden er riktig. Den har fem bokstaver." : "Denne siden er ikke koblet til nett-synk, så bare runder laget på denne mobilen finnes her."}</p></div></section>`;
+      <p class="small">${backend.live ? "Sjekk at koden er riktig. Den har fem bokstaver." : "Denne siden er ikke koblet til nett-synk, så bare runder laget på denne mobilen finnes her."}</p></div></section>
+      ${backend.live ? `<form class="joinbox" id="retry"><div><span class="label">Skrev du feil?</span><strong>Prøv en annen kode</strong></div>
+        <div class="joinrow"><input id="in-code" placeholder="KODE" value="${esc(view.gid.toUpperCase().slice(0, 5))}" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Spillkode"><button type="submit" class="primary">Prøv igjen</button></div></form>` : ""}`;
     document.getElementById("tohome").onclick = () => go({ name: "home" });
+    document.getElementById("retry")?.addEventListener("submit", e => {
+      e.preventDefault();
+      const c = document.getElementById("in-code").value.trim().toLowerCase().replace(/^.*#g-/, "").replace(/[^a-z0-9]/g, "");
+      if (c.length < 4) { toast("Koden har fem bokstaver", "🤔"); return; }
+      if (c === view.gid) { toast("Fortsatt ingen runde med den koden", "🤔"); buzz(30); return; }
+      go({ name: "game", gid: c });
+    });
+    const inp = document.getElementById("in-code"); if (inp) { inp.focus({ preventScroll: true }); inp.select(); }
     return;
   }
   if (G.mode === "teams" && G.status === "lobby") return renderLobby(G);
@@ -460,7 +470,8 @@ function rivalLine(G, tm) {
 function tabTeam(G) {
   const tm = G.byId[myTeamId(G.gid)];
   if (!tm) {
-    return `${joinCard(G)}
+    const lost = myTeamId(G.gid);
+    return `${lost ? `<div class="lostteam" role="status"><span aria-hidden="true">🤷</span><p><b>Laget deres er ikke med lenger.</b> Kanskje verten fjernet det. Velg laget under hvis det er der, eller lag det på nytt.</p></div>` : ""}${joinCard(G)}
       ${G.teams.length ? `<div class="lbl-row"><strong>Er laget ditt allerede med?</strong><span></span></div>
       <div class="stack">${G.teams.map(t => `<button class="list-btn" data-claim="${esc(t.id)}" style="--nc:${tint(t.k)}"><span><strong>${esc(t.emoji)} ${esc(t.name)}</strong><span class="muted small">${t.players.map(p => esc(p.name)).join(", ")}</span></span><span class="chip">Det er oss</span></button>`).join("")}</div>` : ""}
       <button class="ghost" data-go="board" style="align-self:center">Bare se på tavla</button>`;

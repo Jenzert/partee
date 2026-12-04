@@ -192,7 +192,7 @@ const holeStart = (G, tm) => tm.holeAt || G.meta.startedAt || 0;
 const SLOW_MIN = 40;
 function clockText(since) {
   const m = Math.max(0, Math.floor((Date.now() - since) / 60000));
-  return m < 1 ? "⏱ Nettopp kommet" : m >= SLOW_MIN ? `⏱ ${m} min her. Videre snart?` : `⏱ ${m} min her`;
+  return m < 1 ? "⏱ Nettopp kommet" : m >= SLOW_MIN ? `⏱ ${m} min. Videre?` : `⏱ ${m} min her`;
 }
 function tickClocks() {
   document.querySelectorAll(".clock[data-since]").forEach(el => { const s = +el.dataset.since; el.textContent = clockText(s); el.classList.toggle("slow", Date.now() - s >= SLOW_MIN * 60000); });

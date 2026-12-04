@@ -48,7 +48,7 @@ const check = (cond, msg) => { if (!cond) { errors.push("CHECK FAILED: " + msg);
   await a.click("#startgame"); await wait(4500);
   check(await a.locator(".refrow").count() === 1, "lagmodus i Claude: laget fører hull 1");
   await scoreAll(a); await a.click("#finish"); await wait(800);
-  check((await a.locator(".refhead .tag").textContent()).includes("HULL 2"), "lagmodus i Claude: videre til hull 2");
+  check((await a.locator(".refhead .holeno b").textContent()).trim() === "2", "lagmodus i Claude: videre til hull 2");
 
   // B: hosted without Firebase config: one phone, teams mode disabled
   const b = await phone(browser, "local");
@@ -74,7 +74,7 @@ const check = (cond, msg) => { if (!cond) { errors.push("CHECK FAILED: " + msg);
   await d.goto("http://localhost:8080/#g-" + code); await wait(800); await shot(d, "28-late-join");
   check(await d.locator("#joinform").count() === 1, "sen deltaker ser bli-med-skjema");
   await d.fill("#in-tname", "Sene Svaner"); await d.fill("#in-pn", "Mia"); await d.click("#joinform button[type=submit]"); await wait(600);
-  check((await d.locator(".refhead .tag").textContent()).includes("HULL 1"), "sen deltaker starter på hull 1");
+  check((await d.locator(".refhead .holeno b").textContent()).trim() === "1", "sen deltaker starter på hull 1");
   await fetch(DB + "/__kill"); await wait(400);
   await scoreAll(c); await c.click("#finish"); await wait(3800);
   await shot(d, "29-after-reconnect");

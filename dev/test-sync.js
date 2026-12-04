@@ -27,6 +27,6 @@ let fails = 0; const check = (c, m) => { console.log(c ? "✓" : "✗", m); if (
   await wait(2500);
   check(await vals(A) === await vals(B), "samtidige trykk på samme spiller ender likt på begge: " + await vals(A) + " / " + await vals(B));
   await A.click("#finish"); await wait(1500);
-  check((await B.locator(".refhead .tag").textContent()).includes("HULL 2"), "når A går videre, følger B med til hull 2");
+  check((await B.locator(".refhead .holeno b").textContent()).trim() === "2", "når A går videre, følger B med til hull 2");
   await b.close(); process.exit(fails ? 1 : 0);
 })();

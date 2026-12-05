@@ -1172,6 +1172,12 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .vslast b{flex:none;font-size:.86rem;padding:4px 10px;border-radius:999px;background:var(--t-sun)}
 .vslast b.better{background:var(--t-mint);color:var(--green-d)}
 .vslast b.worse{background:var(--t-coral);color:#8f2a1b}
+/* Narrow phones: code tiles share the width instead of spilling past the ticket notches */
+@media (max-width:370px){
+  .codetiles{gap:4px;padding:0 14px}
+  .codetiles span{flex:0 1 38px;min-width:30px;width:38px;height:50px;font-size:1.6rem}
+}
+.mno{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 </style>
 </head>
 <body>

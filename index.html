@@ -1142,6 +1142,13 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 .lostteam p{margin:0;font-size:.9rem;line-height:1.35;color:var(--ink)}
 .lostteam b{display:block;font-family:var(--f-head);font-size:1rem;margin-bottom:2px}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* Sheets leave the way they came */
+.bsheet{transition:transform .2s ease-out}
+.bsheet:focus{outline:none}
+.sheetbg.closing{animation:fadeout .2s forwards;pointer-events:none}
+.sheetbg.closing .bsheet{animation:sheetdown .2s ease-in forwards}
+@keyframes fadeout{to{opacity:0}}
+@keyframes sheetdown{to{transform:translateY(100%)}}
 </style>
 </head>
 <body>
@@ -2329,15 +2336,41 @@ function ceremony(G) {
 
 /* ---------- bottom sheet ---------- */
 function openSheet(html, bind) {
-  closeSheet();
+  const opener = document.getElementById("sheetbg") ? sheetOpener : document.activeElement;
+  closeSheet(true); sheetOpener = opener;
   const bg = document.createElement("div"); bg.className = "sheetbg"; bg.id = "sheetbg";
-  bg.innerHTML = `<div class="bsheet" role="dialog" aria-modal="true"><span class="grab" aria-hidden="true"></span>${html}<button class="ghost" id="sheetclose">Lukk</button></div>`;
+  bg.innerHTML = `<div class="bsheet" role="dialog" aria-modal="true" tabindex="-1"><span class="grab" aria-hidden="true"></span>${html}<button class="ghost" id="sheetclose">Lukk</button></div>`;
   document.body.appendChild(bg);
+  const sh = bg.querySelector(".bsheet"), head = sh.querySelector("h2,h3,.label");
+  if (head) { head.id ||= "sheethead"; sh.setAttribute("aria-labelledby", head.id); }
   bg.onclick = e => { if (e.target === bg) closeSheet(); };
-  bg.querySelector("#sheetclose").onclick = closeSheet;
+  bg.querySelector("#sheetclose").onclick = () => closeSheet();
+  // Keyboard: Escape closes, Tab stays inside the sheet.
+  bg.addEventListener("keydown", e => {
+    if (e.key === "Escape") { e.preventDefault(); closeSheet(); return; }
+    if (e.key !== "Tab") return;
+    const f = [...sh.querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.offsetParent);
+    if (!f.length) return;
+    if (e.shiftKey && (document.activeElement === f[0] || document.activeElement === sh)) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  });
+  // Touch: pull the sheet down to put it away.
+  let y0 = null, dy = 0;
+  sh.addEventListener("touchstart", e => { y0 = sh.scrollTop <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+  sh.addEventListener("touchmove", e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); if (dy > 8) { sh.style.transition = "none"; sh.style.transform = `translateY(${dy}px)`; } }, { passive: true });
+  sh.addEventListener("touchend", () => { if (y0 === null) return; y0 = null; sh.style.transition = ""; if (dy > 110) closeSheet(); else sh.style.transform = ""; });
   bind(bg);
+  if (!sh.contains(document.activeElement)) sh.focus({ preventScroll: true });
 }
-function closeSheet() { document.getElementById("sheetbg")?.remove(); }
+let sheetOpener = null;
+function closeSheet(instant) {
+  const bg = document.getElementById("sheetbg"); if (!bg) return;
+  bg.removeAttribute("id"); bg.querySelectorAll("[id]").forEach(x => x.removeAttribute("id"));
+  const back = sheetOpener; sheetOpener = null;
+  if (instant || matchMedia("(prefers-reduced-motion: reduce)").matches) bg.remove();
+  else { bg.classList.add("closing"); setTimeout(() => bg.remove(), 200); }
+  if (!instant && back?.isConnected && back !== document.body) back.focus({ preventScroll: true });
+}
 
 /* ---------- scoring rows (shared by team phones and the referee) ---------- */
 function savePlayers(G, ids, mut) {
@@ -2589,7 +2622,7 @@ function finishHole(G, tm, i) {
   if (best) showTerm(best.d, best.p.scores[i], res.length > 1 ? "Beste: " + best.p.name : best.p.name);
   view.thole = i + 1; view.reviewing = false;
   refresh(); window.scrollTo(0, 0); slideIn(1);
-  setTimeout(() => { if (view.name === "game" && view.gid === G.gid && view.thole === i + 1 && !document.querySelector(".bsheet")) nextTee(G.gid, tm.id, i + 1); }, best ? 1500 : 250);
+  setTimeout(() => { if (view.name === "game" && view.gid === G.gid && view.thole === i + 1 && !document.getElementById("sheetbg")) nextTee(G.gid, tm.id, i + 1); }, best ? 1500 : 250);
 }
 // The walk to the next bar is its own little moment: where, what to drink, and the challenge on the way.
 // How the hole you just left went: each player's card, and where the team landed among those who have played it.
@@ -2752,7 +2785,7 @@ function bindRef(G) {
     if (best && best.d < 0) feedPost(G.gid, `${best.p.name} fikk ${golfTerm(best.d, best.p.scores[i])[0].replace("!", "").toLowerCase()} på hull ${i + 1}!`, "🐦");
     if (i >= (G.meta.current || 0)) put(G.gid, "", { ...G.meta, current: i + 1, holeAt: Date.now() });
     view.rhole = i + 1; buzz(); refresh(); window.scrollTo(0, 0); slideIn(1);
-    setTimeout(() => { if (view.name === "game" && view.gid === G.gid && view.rhole === i + 1 && !document.querySelector(".bsheet")) nextTee(G.gid, null, i + 1); }, best ? 1500 : 250);
+    setTimeout(() => { if (view.name === "game" && view.gid === G.gid && view.rhole === i + 1 && !document.getElementById("sheetbg")) nextTee(G.gid, null, i + 1); }, best ? 1500 : 250);
   });
 }
 

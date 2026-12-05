@@ -421,12 +421,12 @@ function bindRoute(G) {
 /* ---------- team list (team games) ---------- */
 function tabTeams(G) {
   const me = G.byId[myTeamId(G.gid)], host = G.meta.host === DEV;
-  return `<section class="hero"><h1>Lagene <span class="hl coral">i kveld</span></h1><p class="muted">Kommer det flere? De blir med med koden, også midt i runden.</p></section>
+  return `<section class="hero"><h1>Lagene <span class="hl coral">i kveld</span></h1><p class="muted">Kommer det flere? Gi dem koden, så kan de bli med midt i runden også.</p></section>
     ${ticket(G, { qrOpen: !!view.qr })}
     ${me ? myTeamCard(G, me) : ""}
     <div class="lbl-row"><strong>${G.teams.length} lag</strong><span>${G.players.length} spillere</span></div>
-    <div class="lteams">${G.teams.map(t => lobbyTeam(G, t, me, host).replace(/<span class="readytag"[^>]*>.*?<\/span>|<span class="dots3"[^>]*>.*?<\/span>/, `<span class="chip">${t.done ? "🏁" : "Hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</span>`)).join("")}</div>
-    ${!me ? `<button class="soft" data-go="team">Bli med med et lag</button>` : ""}
+    <div class="lteams">${G.teams.map(t => lobbyTeam(G, t, me, host).replace(/<span class="readytag"[^>]*>.*?<\/span>|<span class="dots3"[^>]*>.*?<\/span>/, `<span class="tstat"><span class="chip">${t.done ? "🏁 I mål" : "Hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</span>${teamAvgChip(G, t)}</span>`)).join("")}</div>
+    ${!me ? `<button class="soft" data-go="team">Bli med som lag</button>` : ""}
     <button class="soft" data-rules>📜 Reglene</button>`;
 }
 function bindTeams(G) {

@@ -255,7 +255,9 @@ function bindTeamRemove(G) {
     b.onclick = () => {
       if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = "Fjern?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "✕"; } }, 3000); return; }
       const t = G.byId[b.dataset.rmteam]; if (!t) return;
-      t.players.forEach(p => remove(G.gid, "players/" + p.id)); remove(G.gid, "teams/" + t.id); refresh();
+      t.players.forEach(p => remove(G.gid, "players/" + p.id)); remove(G.gid, "teams/" + t.id);
+      if (G.status !== "lobby") feedPost(G.gid, `${t.name} ble tatt ut av runden`, "👋");
+      toast(`${t.name} er fjernet`, "👋"); refresh();
     };
   });
 }

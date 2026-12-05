@@ -294,6 +294,8 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   const emo = px => `${px}px system-ui, 'Apple Color Emoji', 'Noto Color Emoji'`;
   const rr = (X, Y, w, h, r, fill, stroke, lw = 0) => { x.beginPath(); x.roundRect(X, Y, w, h, r); if (fill) { x.fillStyle = fill; x.fill(); } if (lw) { x.lineWidth = lw; x.strokeStyle = stroke; x.stroke(); } };
   const fit = (t, px, maxW, font) => { let s = px; x.font = font(s); while (x.measureText(t).width > maxW && s > 20) x.font = font(--s); return s; };
+  // Shrink a little, then cut with an ellipsis: long team names stay readable on a phone screen.
+  const clip = (t, px, min, maxW, font) => { let s = px; x.font = font(s); while (x.measureText(t).width > maxW && s > min) x.font = font(--s); let u = t; while (x.measureText(u).width > maxW && u.length > 3) u = u.slice(0, -2).trimEnd() + "…"; return u; };
   const spaced = (t, X, Y, sp) => { x.save(); x.textAlign = "left"; const w = [...t].reduce((a, ch) => a + x.measureText(ch).width + sp, -sp); let cx = X - w / 2; [...t].forEach(ch => { x.fillText(ch, cx, Y); cx += x.measureText(ch).width + sp; }); x.restore(); };
   // argyle green field
   x.fillStyle = green; x.fillRect(0, 0, W, H);
@@ -325,8 +327,16 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   rr(W / 2 - 150, cy + R - 6, 300, 58, 8, "#cf4630", ink, 4);
   x.fillStyle = cream; x.font = body(26, 800); spaced(tie ? "DELT SEIER" : "KVELDENS MESTER", W / 2, cy + R + 32, 4);
   x.fillStyle = ink; const wname = win ? (tie ? top.filter(r => r.rank === 1).map(r => r.tm.name).join(" & ") : win.tm.name) : (rows[0]?.p.name || "");
-  fit(wname, 92, 820, px => serif(px, 800, true)); x.fillText(wname, W / 2, cy + R + 140);
-  x.font = body(34, 700); x.fillStyle = green; x.fillText(win ? (fmtAvg(win.total) === "E" ? "Akkurat på par" : fmtAvg(win.total).replace("−", "-") + " mot par") : "", W / 2, cy + R + 192);
+  // A long winner's name goes on two lines instead of shrinking to nothing.
+  let twoLine = false;
+  if (fit(wname, 92, 820, px => serif(px, 800, true)) < 66 && wname.includes(" ")) {
+    const ws = wname.split(" "); let best = 1, bd = 1e9;
+    for (let k = 1; k < ws.length; k++) { const d = Math.abs(ws.slice(0, k).join(" ").length - ws.slice(k).join(" ").length); if (d < bd) { bd = d; best = k; } }
+    const l1 = ws.slice(0, best).join(" "), l2 = ws.slice(best).join(" ");
+    const sz = Math.min(fit(l1, 52, 820, px => serif(px, 800, true)), fit(l2, 52, 820, px => serif(px, 800, true)));
+    x.font = serif(sz, 800, true); x.fillText(l1, W / 2, cy + R + 104); x.fillText(l2, W / 2, cy + R + 104 + sz + 2); twoLine = true;
+  } else x.fillText(wname, W / 2, cy + R + 140);
+  x.font = body(34, 700); x.fillStyle = green; x.fillText(win ? (fmtAvg(win.total) === "E" ? "Akkurat på par" : fmtAvg(win.total).replace("−", "-") + " mot par") : "", W / 2, cy + R + (twoLine ? 200 : 192));
   // standings as a scorecard
   let y = 910;
   x.strokeStyle = ink; x.lineWidth = 3; x.beginPath(); x.moveTo(150, y - 52); x.lineTo(930, y - 52); x.stroke();
@@ -337,7 +347,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
     x.textAlign = "left"; x.fillStyle = ink;
     if (r.spoon) { x.font = emo(36); x.fillText("🥄", 156, y); } else { x.font = serif(40, 800, true); x.fillText(r.rank + ".", 160, y); }
     x.font = emo(38); x.fillText(r.tm.emoji, 222, y + 2);
-    fit(r.tm.name, 38, 470, px => serif(px, 700)); x.fillText(r.tm.name, 282, y);
+    x.fillText(clip(r.tm.name, 38, 32, 520, px => serif(px, 700)), 282, y);
     x.textAlign = "right"; x.font = serif(46, 800); x.fillStyle = r.total < 0 ? green : r.total > 0 ? "#c03a25" : ink; x.fillText(fmtAvg(r.total).replace("−", "-"), 920, y + 2);
     x.strokeStyle = "rgba(22,41,31,.25)"; x.lineWidth = 2; x.setLineDash([3, 7]); x.beginPath(); x.moveTo(150, y + 28); x.lineTo(930, y + 28); x.stroke(); x.setLineDash([]);
     y += 72;

@@ -528,3 +528,6 @@ button.primary.isready{justify-content:center}
 .busyline{animation:busypulse 1.6s ease-in-out infinite;color:var(--ink-2)}
 @keyframes busypulse{50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.busyline{animation:none}}
+/* Player list: hole count first, a long team name trails off on one line */
+.who .pmeta{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.who{min-width:0}

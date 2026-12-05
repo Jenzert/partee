@@ -1222,6 +1222,9 @@ button.primary.isready{justify-content:center}
 /* Player list: hole count first, a long team name trails off on one line */
 .who .pmeta{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .who{min-width:0}
+/* Bar swap: the picked bar asks once more before it changes the route for everyone */
+.list-btn.armed{border-color:var(--green);box-shadow:0 0 0 2px var(--green)}
+.list-btn.armed .chip{background:var(--green);color:#fffaf0;border-color:var(--ink)}
 </style>
 </head>
 <body>
@@ -2854,7 +2857,14 @@ function swapBar(G, i) {
     nearbyBars(h, (data.G || G).holes.map(x => x.name)).then(list => {
       const box = el.querySelector("#swaplist"); if (!box) return;
       box.innerHTML = list.length ? list.map((b, k) => `<button class="list-btn" data-nb="${k}"><span><strong>${esc(b.name)}</strong><span class="muted small">${fmtKm(b.d)} unna${b.address ? " · " + esc(b.address) : ""}</span></span><span class="chip">Velg</span></button>`).join("") : `<p class="small muted">Fant ingen andre barer like i nærheten. Skriv inn en selv.</p>`;
-      box.querySelectorAll("[data-nb]").forEach(b => b.onclick = () => apply(list[+b.dataset.nb]));
+      box.querySelectorAll("[data-nb]").forEach(b => b.onclick = () => {
+        // The swap changes the route for every team: first tap picks, second tap confirms.
+        if (!b.dataset.armed) {
+          box.querySelectorAll("[data-nb][data-armed]").forEach(o => { delete o.dataset.armed; o.classList.remove("armed"); o.querySelector(".chip").textContent = "Velg"; });
+          b.dataset.armed = 1; b.classList.add("armed"); b.querySelector(".chip").textContent = "Bytt hit for alle"; buzz(20); return;
+        }
+        apply(list[+b.dataset.nb]);
+      });
     }).catch(() => { const box = el.querySelector("#swaplist"); if (box) box.innerHTML = `<p class="small muted">Fikk ikke hentet barer i nærheten. Skriv inn en selv.</p>`; });
   });
 }

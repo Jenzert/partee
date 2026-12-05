@@ -507,7 +507,12 @@ function rivalLine(G, tm) {
   const lead = live[0];
   const medal = ["🥇", "🥈", "🥉"][mine.rank - 1] || "🏌️";
   const txt = mine.rank === 1 ? (live.filter(r => r.rank === 1).length > 1 ? "Delt ledelse!" : "Dere leder!") : `${mine.rank}. plass · ${lead.tm.emoji} ${lead.tm.name} leder på ${fmtAvg(lead.total)}`;
-  return `<button class="rival" data-go="board"><span class="medal">${medal}</span><span class="grow">${esc(txt)}</span><span class="tscore ${parClass(mine.total)}">${fmtAvg(mine.total)}</span></button>`;
+  // Where the other teams are right now: ahead, with you, or behind.
+  const others = G.teams.filter(t => t.id !== tm.id), n = G.holes.length;
+  const pos = t => t.done ? n : t.hole;
+  const ahead = others.filter(t => pos(t) > pos(tm)).length, same = others.filter(t => pos(t) === pos(tm)).length, behind = others.length - ahead - same;
+  const where = others.length ? "På ruta: " + [ahead ? `${ahead} lag foran` : "", same ? `${same} på samme bar` : "", behind ? `${behind} bak dere` : ""].filter(Boolean).join(", ") : "";
+  return `<button class="rival" data-go="board"><span class="medal">${medal}</span><span class="grow">${esc(txt)}${where ? `<small class="rwhere">${esc(where)}</small>` : ""}</span><span class="tscore ${parClass(mine.total)}">${fmtAvg(mine.total)}</span></button>`;
 }
 function tabTeam(G) {
   const tm = G.byId[myTeamId(G.gid)];

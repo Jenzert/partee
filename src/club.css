@@ -510,3 +510,5 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 /* Rival line: where the other teams are */
 .rival .grow{display:flex;flex-direction:column;min-width:0}
 .rival .rwhere{font-size:.74rem;font-weight:600;opacity:.75;margin-top:1px}
+/* Award vote chips: compact so two teams fit side by side */
+.award .row .pen{font-size:.82rem;padding:6px 10px;min-height:36px}

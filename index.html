@@ -2900,7 +2900,7 @@ function raceTrack(G) {
     </div>`; }).join("")}</section>`;
 }
 function feedBlock(G, max = 8) {
-  if (!G.feed.length) return G.status === "live" && !G.teams.filter(t => t.players.length).every(t => t.done) ? `<div class="lbl-row"><strong>Klubbavisa</strong><span class="chip livechip">Live</span></div>
+  if (!G.feed.length) return G.status === "live" && !standings(G).finished && !G.teams.filter(t => t.players.length).every(t => t.done) ? `<div class="lbl-row"><strong>Klubbavisa</strong><span class="chip livechip">Live</span></div>
   <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>Første utgave</i></div><p class="fempty">Ingen nyheter ennå. Første birdie havner på forsiden.</p></section>` : "";
   const [lead, ...rest] = G.feed.slice(0, max);
   return `<div class="lbl-row"><strong>Klubbavisa</strong><span class="chip livechip">Live</span></div>

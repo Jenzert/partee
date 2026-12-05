@@ -500,3 +500,6 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
   .refhead .hchips.wide{gap:5px}
   .refhead .hchips.wide .camchip,.refhead .hchips.wide .clock{font-size:.7rem;padding:5px 8px;letter-spacing:-.01em}
 }
+/* Wooden spoon for last place */
+.reveal.spoon .tag{background:#b98a52;color:#2b1a0b}
+.reveal.spoon .pmed{filter:saturate(.8)}

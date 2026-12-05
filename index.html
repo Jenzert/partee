@@ -1183,6 +1183,9 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
   .refhead .hchips.wide{gap:5px}
   .refhead .hchips.wide .camchip,.refhead .hchips.wide .clock{font-size:.7rem;padding:5px 8px;letter-spacing:-.01em}
 }
+/* Wooden spoon for last place */
+.reveal.spoon .tag{background:#b98a52;color:#2b1a0b}
+.reveal.spoon .pmed{filter:saturate(.8)}
 </style>
 </head>
 <body>
@@ -2344,6 +2347,9 @@ function ceremony(G) {
   const below = win && !tie ? top.slice(1, 3) : [];
   const pre = [...new Set(below.map(r => r.rank))].sort((a, b) => b - a).map(k => below.filter(r => r.rank === k));
   const titles = computeTitles(G, rows).slice(0, 3);
+  // Four teams or more: the last one gets the wooden spoon first, before the medals.
+  const lastRank = top.length ? top[top.length - 1].rank : 0;
+  const spoon = win && !tie && top.length >= 4 && lastRank > 3 ? top.filter(r => r.rank === lastRank) : [];
   const el = document.createElement("div"); el.className = "ceremony"; el.setAttribute("role", "dialog"); el.setAttribute("aria-live", "polite");
   el.innerHTML = `<div class="drum"><span class="drumemo">🥁</span><h2>${pre.length ? "Premieutdeling!" : "Og vinneren er …"}</h2><p class="small">Trykk for å hoppe rett til vinneren</p></div>`;
   document.body.appendChild(el); buzz(20);
@@ -2368,6 +2374,10 @@ function ceremony(G) {
     el.querySelector("#cershare").onclick = () => { close(); setTimeout(() => shareResult(data.G || G), 400); };
   };
   let at = 1900;
+  if (spoon.length) {
+    later(at, () => { el.innerHTML = `<div class="reveal place spoon"><span class="pmed">🥄</span><span class="tag">TRESKJEEN</span><span class="pemo">${spoon.map(x => esc(x.tm.emoji)).join(" ")}</span><h2>${spoon.map(x => esc(x.tm.name)).join(" og ")}</h2><p class="wsub">Sist, men ikke glemt. Dere spanderer neste runde?</p></div>`; buzz(30); });
+    at += 2300;
+  }
   pre.forEach(r => { later(at, () => showPlace(r)); at += 1900; });
   if (pre.length) later(at, () => { el.innerHTML = `<div class="drum"><span class="drumemo">🥁</span><h2>Og vinneren er …</h2></div>`; buzz(20); }), at += 1500;
   later(at, showWinner);
@@ -3184,6 +3194,8 @@ function resultText(G) {
   if (G.mode === "teams") teamRows.filter(r => r.started || r.bonus).forEach(r => lines.push(`${med(r.rank)} ${r.tm.emoji} ${r.tm.name}  ${fmtAvg(r.total)}`));
   else rows.filter(r => r.thru).forEach(r => { const rk = 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length; lines.push(`${med(rk)} ${r.p.name}  ${fmtPar(r.toPar)} (${r.strokes} slurker)`); });
   const T = computeTitles(G, rows);
+  if (G.mode === "teams") { const on = teamRows.filter(r => r.started || r.bonus), lr = on.length >= 4 ? on[on.length - 1].rank : 0;
+    if (lr > 3 && !(on[1] && Math.abs(on[1].total - on[0].total) < 1e-9)) lines.push("", `🥄 Treskjeen: ${on.filter(r => r.rank === lr).map(r => `${r.tm.emoji} ${r.tm.name}`).join(" og ")}`); }
   if (T.length) { lines.push("", "Kveldens titler:"); T.forEach(x => lines.push(`${x.e} ${x.t}: ${x.who.map(p => p.name).join(" og ")}`)); }
   const vs = vsItems(G);
   if (vs.length) { lines.push("", "Mot forrige runde:"); vs.forEach(x => lines.push(`${x.label}: ${vsWord(x).replace(/^[▲▼] /, "")}`)); }

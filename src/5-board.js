@@ -352,6 +352,8 @@ function resultText(G) {
   if (G.mode === "teams") teamRows.filter(r => r.started || r.bonus).forEach(r => lines.push(`${med(r.rank)} ${r.tm.emoji} ${r.tm.name}  ${fmtAvg(r.total)}`));
   else rows.filter(r => r.thru).forEach(r => { const rk = 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length; lines.push(`${med(rk)} ${r.p.name}  ${fmtPar(r.toPar)} (${r.strokes} slurker)`); });
   const T = computeTitles(G, rows);
+  if (G.mode === "teams") { const on = teamRows.filter(r => r.started || r.bonus), lr = on.length >= 4 ? on[on.length - 1].rank : 0;
+    if (lr > 3 && !(on[1] && Math.abs(on[1].total - on[0].total) < 1e-9)) lines.push("", `🥄 Treskjeen: ${on.filter(r => r.rank === lr).map(r => `${r.tm.emoji} ${r.tm.name}`).join(" og ")}`); }
   if (T.length) { lines.push("", "Kveldens titler:"); T.forEach(x => lines.push(`${x.e} ${x.t}: ${x.who.map(p => p.name).join(" og ")}`)); }
   const vs = vsItems(G);
   if (vs.length) { lines.push("", "Mot forrige runde:"); vs.forEach(x => lines.push(`${x.label}: ${vsWord(x).replace(/^[▲▼] /, "")}`)); }

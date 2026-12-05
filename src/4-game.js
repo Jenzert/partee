@@ -316,6 +316,9 @@ function ceremony(G) {
   const below = win && !tie ? top.slice(1, 3) : [];
   const pre = [...new Set(below.map(r => r.rank))].sort((a, b) => b - a).map(k => below.filter(r => r.rank === k));
   const titles = computeTitles(G, rows).slice(0, 3);
+  // Four teams or more: the last one gets the wooden spoon first, before the medals.
+  const lastRank = top.length ? top[top.length - 1].rank : 0;
+  const spoon = win && !tie && top.length >= 4 && lastRank > 3 ? top.filter(r => r.rank === lastRank) : [];
   const el = document.createElement("div"); el.className = "ceremony"; el.setAttribute("role", "dialog"); el.setAttribute("aria-live", "polite");
   el.innerHTML = `<div class="drum"><span class="drumemo">🥁</span><h2>${pre.length ? "Premieutdeling!" : "Og vinneren er …"}</h2><p class="small">Trykk for å hoppe rett til vinneren</p></div>`;
   document.body.appendChild(el); buzz(20);
@@ -340,6 +343,10 @@ function ceremony(G) {
     el.querySelector("#cershare").onclick = () => { close(); setTimeout(() => shareResult(data.G || G), 400); };
   };
   let at = 1900;
+  if (spoon.length) {
+    later(at, () => { el.innerHTML = `<div class="reveal place spoon"><span class="pmed">🥄</span><span class="tag">TRESKJEEN</span><span class="pemo">${spoon.map(x => esc(x.tm.emoji)).join(" ")}</span><h2>${spoon.map(x => esc(x.tm.name)).join(" og ")}</h2><p class="wsub">Sist, men ikke glemt. Dere spanderer neste runde?</p></div>`; buzz(30); });
+    at += 2300;
+  }
   pre.forEach(r => { later(at, () => showPlace(r)); at += 1900; });
   if (pre.length) later(at, () => { el.innerHTML = `<div class="drum"><span class="drumemo">🥁</span><h2>Og vinneren er …</h2></div>`; buzz(20); }), at += 1500;
   later(at, showWinner);

@@ -21,7 +21,8 @@ function go(v) {
   if (v.name === "game") {
     try { history.replaceState(null, "", "#g-" + v.gid); } catch {}
     data.since = Date.now();
-    unsubs.push(backend.watch(v.gid, raw => { data.raw = raw; data.loaded = true; onGameData(); }));
+    // Streams resend the same tree on reconnects and echoes of our own writes: skip those, a full redraw costs on old phones.
+    unsubs.push(backend.watch(v.gid, raw => { let sig = ""; try { sig = JSON.stringify(raw); } catch {} if (data.loaded && sig && sig === data.sig) return; data.sig = sig; data.raw = raw; data.loaded = true; onGameData(); }));
   } else {
     try { history.replaceState(null, "", location.pathname + location.search); } catch {}
     if (v.name === "home" && backend.recent) unsubs.push(backend.recent(gs => { data.recent = gs; rerender(); }));

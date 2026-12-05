@@ -330,8 +330,12 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   // standings as a scorecard
   let y = 910;
   x.strokeStyle = ink; x.lineWidth = 3; x.beginPath(); x.moveTo(150, y - 52); x.lineTo(930, y - 52); x.stroke();
-  top.slice(0, 4).forEach((r, k) => {
-    x.textAlign = "left"; x.fillStyle = ink; x.font = serif(40, 800, true); x.fillText(r.rank + ".", 160, y);
+  // Four teams or more: the podium, then the wooden spoon for whoever came last.
+  const lr = top.length >= 4 ? top[top.length - 1].rank : 0, spoonOn = lr > 3 && !tie;
+  const list = spoonOn ? [...top.slice(0, 3), { ...top.find(r => r.rank === lr), spoon: true }] : top.slice(0, 4);
+  list.forEach((r, k) => {
+    x.textAlign = "left"; x.fillStyle = ink;
+    if (r.spoon) { x.font = emo(36); x.fillText("🥄", 156, y); } else { x.font = serif(40, 800, true); x.fillText(r.rank + ".", 160, y); }
     x.font = emo(38); x.fillText(r.tm.emoji, 222, y + 2);
     fit(r.tm.name, 38, 470, px => serif(px, 700)); x.fillText(r.tm.name, 282, y);
     x.textAlign = "right"; x.font = serif(46, 800); x.fillStyle = r.total < 0 ? green : r.total > 0 ? "#c03a25" : ink; x.fillText(fmtAvg(r.total).replace("−", "-"), 920, y + 2);

@@ -109,6 +109,9 @@ const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = 
   await host.evaluate(() => document.querySelector(".award")?.scrollIntoView()); await shot(host, "17-awards");
   await b.click("[data-tab=route]"); await wait(600); await shot(b, "18-route", true);
   await b.click("[data-tab=teams]"); await wait(400); await shot(b, "19-teams");
+  await c.click("[data-tab=board]"); await wait(400); await c.click("#rematch"); await wait(600); await shot(c, "20-rematch");
+  { const r = await c.evaluate(() => [view.name, draft?.step, draft?.holes.length, draft?.holes.some(h => h.challenge), draft?.name]);
+    console.log(r[0] === "create" && r[1] === 2 && r[2] > 0 && r[3] && /^Revansj/.test(r[4]) ? "✓ revansj åpner samme rute" : "✗ revansj: " + JSON.stringify(r)); }
   console.log("DB:", JSON.stringify(JSON.parse(await (await fetch(DB + "/__dump")).text()).games[code].meta.status));
   console.log("errors:", errors.length ? errors.join("\n") : "none");
   await browser.close();

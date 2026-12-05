@@ -517,3 +517,10 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 /* "Klare" is a state, not a way forward: no arrow */
 button.primary.isready::after{display:none}
 button.primary.isready{justify-content:center}
+/* Prize giving: bigger medal and teams, under a soft spotlight */
+.reveal.place{padding:40px 20px;border-radius:50%;background:radial-gradient(closest-side,rgba(251,243,220,.16),rgba(251,243,220,.05) 70%,transparent)}
+.reveal.place .pmed{font-size:6rem}
+.reveal.place .pemo{font-size:4.4rem}
+.reveal.place h2{font-size:2.6rem;line-height:1.02;text-wrap:balance}
+.reveal.place .wsub{font-size:1.1rem}
+@media (max-width:370px){.reveal.place h2{font-size:2.1rem}.reveal.place .pmed{font-size:5rem}}

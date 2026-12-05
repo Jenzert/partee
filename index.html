@@ -1776,6 +1776,16 @@ function renderHome() {
     if (c.length < 4) { toast("Koden har fem bokstaver", "🤔"); return; }
     go({ name: "game", gid: c });
   };
+  // A pasted invite link or message: pull out the code and go straight in
+  document.getElementById("in-code").addEventListener("paste", e => {
+    const t = (e.clipboardData || window.clipboardData)?.getData("text") || "";
+    const m = t.match(/#g-([a-z0-9]{4,})/i) || t.match(/\bkode(?:n)?:?\s*([a-z0-9]{5})\b/i);
+    if (!m) return;
+    e.preventDefault();
+    e.target.value = m[1].toUpperCase();
+    buzz();
+    document.getElementById("join").requestSubmit();
+  });
   app.querySelectorAll("[data-open]").forEach(b => b.onclick = () => go({ name: "game", gid: b.dataset.open }));
   document.getElementById("moregames")?.addEventListener("click", () => { view.allGames = true; buzz(); rerender(); });
   document.getElementById("tidy")?.addEventListener("click", () => { view.tidy = !view.tidy; rerender(); });

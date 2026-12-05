@@ -177,14 +177,14 @@ function renderLobby(G) {
   const ready = G.teams.filter(t => t.ready).length;
   const teeTime = +G.meta.startAt && +G.meta.startAt <= Date.now() && G.teams.length;
   if (host) setCta(`<button class="primary full ${teeTime ? "teenow" : ""}" id="startgame" ${G.teams.length ? "" : "disabled"}>${teeTime ? "Tid for første tee! Start runden" : G.teams.length ? `Start runden · ${G.teams.length} lag` : "Venter på første lag …"}</button>`);
-  else if (me) setCta(`<button class="primary full ${me.ready ? "isready" : ""}" id="ready">${me.ready ? "Klare ✓ Venter på start" : "Vi er klare!"}</button>`);
+  else if (me) setCta(`<button class="primary full ${me.ready ? "isready" : ""}" id="ready">${me.ready ? "Klare ✓ · venter på start" : "Vi er klare!"}</button>`);
   else setCta("");
   const guestFirst = !host && !me;
   app.innerHTML = `
     ${guestFirst ? "" : ticket(G, { qrOpen: isQrOpen(G) })}
     ${me ? myTeamCard(G, me) : joinCard(G)}
     <div class="lbl-row"><strong>Lagene</strong><span>${G.teams.length ? `${ready} av ${G.teams.length} klare` : ""}</span></div>
-    ${G.teams.length ? `<div class="readymeter" role="progressbar" aria-label="Lag som er klare" aria-valuemin="0" aria-valuemax="${G.teams.length}" aria-valuenow="${ready}">${G.teams.map(t => `<i class="${t.ready ? "on" : ""}" title="${esc(t.name)}">${t.ready ? esc(t.emoji) : ""}</i>`).join("")}</div>` : ""}
+    ${G.teams.length ? `<div class="readymeter" role="progressbar" aria-label="Lag som er klare" aria-valuemin="0" aria-valuemax="${G.teams.length}" aria-valuenow="${ready}">${G.teams.map(t => `<i class="${t.ready ? "on" : ""}" title="${esc(t.name)}">${esc(t.emoji)}</i>`).join("")}</div>` : ""}
     ${hostLine(G, host)}
     ${G.teams.length ? `<div class="lteams">${G.teams.map(t => lobbyTeam(G, t, me, host)).join("")}</div>`
       : `<section class="emptycard waiting"><span class="big">👀</span><div><h3>Ingen lag ennå</h3><p class="small">Vis koden til de andre, eller del lenken i gruppechatten.</p></div></section>`}

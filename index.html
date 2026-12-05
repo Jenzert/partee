@@ -2866,15 +2866,19 @@ function resultSnap(G) {
   return out.length ? out.slice(0, 20) : undefined;
 }
 // On a rematch: who did better than last time.
-function vsLast(G, teamRows, rows, finished) {
-  const prev = Object.fromEntries((Array.isArray(G.meta.prev) ? G.meta.prev : Object.values(G.meta.prev || {})).filter(x => x && typeof x.n === "string" && Number.isFinite(+x.v)).map(x => [x.n, +x.v])), now = G.mode === "teams"
+function vsItems(G) {
+  const { rows, teamRows } = standings(G);
+  const prev = Object.fromEntries((Array.isArray(G.meta.prev) ? G.meta.prev : Object.values(G.meta.prev || {})).filter(x => x && typeof x.n === "string" && Number.isFinite(+x.v)).map(x => [x.n, +x.v]));
+  const now = G.mode === "teams"
     ? teamRows.filter(r => r.started || r.bonus).map(r => [r.tm.emoji + " " + r.tm.name, r.tm.name, r.total])
     : rows.filter(r => r.thru).map(r => [r.p.name, r.p.name, r.toPar]);
-  const items = now.filter(([, k]) => Number.isFinite(prev[k.slice(0, 30)])).map(([label, k, v]) => ({ label, d: v - prev[k.slice(0, 30)], was: prev[k.slice(0, 30)] }));
-  if (!items.length) return "";
-  items.sort((a, b) => a.d - b.d);
+  return now.filter(([, k]) => Number.isFinite(prev[k.slice(0, 30)])).map(([label, k, v]) => ({ label, d: v - prev[k.slice(0, 30)], was: prev[k.slice(0, 30)] })).sort((a, b) => a.d - b.d);
+}
+const vsWord = x => Math.abs(x.d) < 1e-9 ? "Likt" : (x.d < 0 ? "▲ " : "▼ ") + fmtAvg(Math.abs(x.d)).replace(/^[+−-]/, "") + (x.d < 0 ? " bedre" : " verre");
+function vsLast(G, teamRows, rows, finished) {
+  const items = vsItems(G); if (!items.length) return "";
   return `<section class="vslast"><div class="lbl-row"><strong>Mot forrige runde</strong><span>${finished ? "sluttresultat" : "så langt"}</span></div>
-    ${items.map(x => `<div class="vsrow"><span class="grow">${esc(x.label)}</span><span class="muted small">sist ${esc(G.mode === "teams" ? fmtAvg(x.was) : fmtPar(x.was))}</span><b class="${Math.abs(x.d) < 1e-9 ? "same" : x.d < 0 ? "better" : "worse"}">${Math.abs(x.d) < 1e-9 ? "Likt" : (x.d < 0 ? "▲ " : "▼ ") + fmtAvg(Math.abs(x.d)).replace(/^[+−-]/, "") + (x.d < 0 ? " bedre" : " verre")}</b></div>`).join("")}</section>`;
+    ${items.map(x => `<div class="vsrow"><span class="grow">${esc(x.label)}</span><span class="muted small">sist ${esc(G.mode === "teams" ? fmtAvg(x.was) : fmtPar(x.was))}</span><b class="${Math.abs(x.d) < 1e-9 ? "same" : x.d < 0 ? "better" : "worse"}">${vsWord(x)}</b></div>`).join("")}</section>`;
 }
 // The newest rematch someone set up from this round, if any.
 function rematchOf(G) { const f = G.feed.filter(x => x.kind === "rematch" && /^[a-z0-9]{4,12}$/.test(x.next || "")).sort((a, b) => (b.at || 0) - (a.at || 0))[0]; return f ? f.next : ""; }
@@ -3170,6 +3174,8 @@ function resultText(G) {
   else rows.filter(r => r.thru).forEach(r => { const rk = 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length; lines.push(`${med(rk)} ${r.p.name}  ${fmtPar(r.toPar)} (${r.strokes} slurker)`); });
   const T = computeTitles(G, rows);
   if (T.length) { lines.push("", "Kveldens titler:"); T.forEach(x => lines.push(`${x.e} ${x.t}: ${x.who.map(p => p.name).join(" og ")}`)); }
+  const vs = vsItems(G);
+  if (vs.length) { lines.push("", "Mot forrige runde:"); vs.forEach(x => lines.push(`${x.label}: ${vsWord(x).replace(/^[▲▼] /, "")}`)); }
   lines.push("", IN_CLAUDE ? "Spilt med Partee" : `Spilt med Partee · ${location.origin + location.pathname}`);
   return lines.join("\n");
 }

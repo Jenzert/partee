@@ -3007,6 +3007,12 @@ function momentsBlock(G, rows, finished) {
   // The toughest bar: highest average against par.
   const hard = holes.map((h, i) => { const v = played.map(r => r.p).filter(p => Number.isFinite(p.scores[i])).map(p => holeTotal(p, i) - h.par); return { h, n: v.length, avg: v.length ? v.reduce((a, b) => a + b, 0) / v.length : -99 }; }).filter(x => x.n >= 2).sort((a, b) => b.avg - a.avg)[0];
   if (hard && hard.avg > 0) M.push(["🧱", "Tøffeste hull", `${hard.h.name}, snitt ${fmtAvg(hard.avg)} mot par`]);
+  // The bar nobody wanted to leave: longest average stay across the teams.
+  if (G.mode === "teams") {
+    const stay = holes.map((h, i) => { const v = G.teams.map(t => +(t.times || {})[i]).filter(ms => ms > 60000); return { h, n: v.length, avg: v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0 }; })
+      .filter(x => x.n >= Math.min(2, G.teams.length)).sort((a, b) => b.avg - a.avg)[0];
+    if (stay && stay.avg >= 10 * 60000) M.push(["🛋️", "Baren ingen ville forlate", `${stay.h.name}, ${Math.round(stay.avg / 60000)} min i snitt`]);
+  }
   // The night in numbers.
   const sips = played.reduce((a, r) => a + r.strokes, 0);
   let dist = 0; for (let i = 1; i < holes.length; i++) if (hasPos(holes[i - 1]) && hasPos(holes[i])) dist += km(holes[i - 1], holes[i]);

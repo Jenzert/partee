@@ -1868,6 +1868,8 @@ function renderCreate() {
     for (let k = 0; k < 3 && backend.exists && await backend.exists(gid); k++) gid = gameCode();
     const meta = { name: d.name.trim() || "Pubgolf " + new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long" }), area: d.area.trim(), price: d.price, holes: withChallenges(d.holes), current: 0, createdAt: Date.now(), awards: DEFAULT_AWARDS.map(a => ({ ...a, winner: "" })), mode: d.mode, status: d.mode === "teams" ? "lobby" : "live", host: DEV };
     put(gid, "", meta); remember(gid, meta);
+    // A rematch leaves a signpost in the old round, so everyone on the finished board can follow.
+    if (d.from) feedPost(d.from, `Revansj! Ny runde med samme barer, kode ${gid.toUpperCase()}`, "🔁", { kind: "rematch", next: gid });
     if (ref) d.players.forEach((p, k) => put(gid, "players/" + uid(8), { name: p.name, team: p.team, scores: {}, pen: {}, ch: {}, joinedAt: Date.now() + k }));
     draft = null; go({ name: "game", gid, tab: ref ? (d.players.length ? "ref" : "players") : undefined });
   };
@@ -2826,6 +2828,8 @@ function teamTrend(G, teamRows) {
   prev.forEach(x => { const was = 1 + prev.filter(y => y.t < x.t - 1e-9).length; if (was !== x.now) out[x.id] = was > x.now ? "up" : "down"; });
   return out;
 }
+// The newest rematch someone set up from this round, if any.
+function rematchOf(G) { const f = G.feed.filter(x => x.kind === "rematch" && /^[a-z0-9]{4,12}$/.test(x.next || "")).sort((a, b) => (b.at || 0) - (a.at || 0))[0]; return f ? f.next : ""; }
 function tabBoard(G) {
   const { rows, teamRows, finished } = standings(G), holes = G.holes; let trend = {};
   const scored = teamRows.filter(r => r.started || r.bonus);
@@ -2835,14 +2839,16 @@ function tabBoard(G) {
   const myT = G.mode === "teams" ? myTeamId(G.gid) : null;
   const cur = G.mode === "ref" && !finished ? holes[G.meta.current || 0] : null;
   const news = G.status === "live" && G.feed[0] && Date.now() - G.feed[0].at < 20 * 60000 ? G.feed[0] : null;
-  return `${news ? `<p class="newsline" aria-live="polite"><span class="nl">Siste nytt</span><span class="femo">${esc(news.emo || "•")}</span><span class="grow">${esc(news.text)}</span><span class="fago">${ago(news.at)}</span></p>` : ""}
+  const nextGid = rematchOf(G);
+  const nxt = nextGid ? `<button class="resume nextround" id="gorematch"><span class="rsdot" aria-hidden="true"></span><span class="rstxt"><small>Revansj er klar</small><strong>Kode ${esc(nextGid.toUpperCase())}</strong></span><span class="rsgo">Bli med <span aria-hidden="true">→</span></span></button>` : "";
+  return `${nxt}${news ? `<p class="newsline" aria-live="polite"><span class="nl">Siste nytt</span><span class="femo">${esc(news.emo || "•")}</span><span class="grow">${esc(news.text)}</span><span class="fago">${ago(news.at)}</span></p>` : ""}
   ${finished && !scored.length && rows[0]?.thru ? `<section class="winner">${MASCOT}<span class="tag">FERDIG SPILT</span><h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? "Uavgjort!" : esc(rows[0].p.name) + " vant!"}</h1>
     <p><span>${rows[0].toPar === 0 ? "Akkurat på par" : fmtPar(rows[0].toPar) + " mot par"}</span><span>${rows[0].strokes} slurker på ${holes.length} hull</span></p></section>` : ""}
   ${finished && scored.length ? `<section class="winner">${MASCOT}<span class="tag">FERDIG SPILT</span><h1>${tie ? "Uavgjort!" : `${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} vant!`}</h1>
     <p><span>${fmtAvg(scored[0].total) === "E" ? "Akkurat på par" : fmtAvg(scored[0].total) + " mot par"}</span>${bestP ? `<span>⭐ Kveldens golfer: ${esc(bestP.p.name)} (${fmtPar(bestP.toPar)})</span>` : ""}</p></section>`
     : finished && rows[0]?.thru ? "" : scored.length && !tie ? `<section class="hero"><h1${scored[0].tm.name.length > 16 ? ' class="longname"' : ""}>${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} <span class="hl">leder!</span></h1></section>` : `<section class="hero"><h1>Hvem <span class="hl">leder?</span></h1></section>`}
   ${finished && rows.some(r => r.thru) ? `<button class="primary sharebtn" id="shareresult">📸 Del resultatet</button><button class="ghost sharetext" id="sharetext">📋 Kopier som tekst til gruppechatten</button>` : ""}
-  ${finished && G.holes.length ? `<button class="soft rematch" id="rematch">🔁 Revansj? Spill samme rute igjen</button>` : ""}
+  ${finished && G.holes.length && !rematchOf(G) ? `<button class="soft rematch" id="rematch">🔁 Revansj? Spill samme rute igjen</button>` : ""}
   ${!finished && !rows.some(r => r.thru) ? `<section class="emptycard busycard">${MASCOT}<div><h3>Ingen slurker ennå</h3><p class="small">${G.mode === "teams" ? "Lagene fører under «Vårt lag» på sine mobiler." : "Dommeren fører under «Dommer»."} Tavla oppdaterer seg selv.</p></div></section>` : ""}
   ${cur ? `<section class="sheet nowcard"><span class="no">${(G.meta.current || 0) + 1}</span>
     <div><span class="label">Nå · hull ${(G.meta.current || 0) + 1} av ${holes.length}</span><h3>${esc(cur.name)}</h3><p class="small muted">${PINT}${esc(cur.drink)} · par ${cur.par}</p></div>
@@ -3016,10 +3022,11 @@ function bindBoard(G) {
   document.getElementById("shareresult")?.addEventListener("click", () => shareResult(G));
   document.getElementById("sharetext")?.addEventListener("click", () => shareText(G));
   // Same bars, fresh challenges, a new code: the losers usually want another go.
+  document.getElementById("gorematch")?.addEventListener("click", () => { buzz(); go({ name: "game", gid: rematchOf(G) }); window.scrollTo(0, 0); });
   document.getElementById("rematch")?.addEventListener("click", () => {
     const base = G.meta.name.replace(/^Revansj: /, "");
     draft = { step: 2, name: ("Revansj: " + base).slice(0, 60), area: G.meta.area || "", count: G.holes.length, price: G.meta.price || "blandet",
-      holes: withChallenges(G.holes.map(({ challenge, ...h }) => ({ ...h }))), busy: false, note: "Samme barer som sist. Nye utfordringer og ny kode.", players: G.mode === "teams" ? [] : G.players.map(p => ({ name: p.name, team: p.team || "" })), mode: G.mode };
+      holes: withChallenges(G.holes.map(({ challenge, ...h }) => ({ ...h }))), busy: false, note: "Samme barer som sist. Nye utfordringer og ny kode.", players: G.mode === "teams" ? [] : G.players.map(p => ({ name: p.name, team: p.team || "" })), mode: G.mode, from: G.gid };
     buzz(); go({ name: "create" }); window.scrollTo(0, 0);
   });
   document.getElementById("endgame")?.addEventListener("click", e => {

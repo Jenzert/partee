@@ -112,6 +112,10 @@ const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = 
   await c.click("[data-tab=board]"); await wait(400); await c.click("#rematch"); await wait(600); await shot(c, "20-rematch");
   { const r = await c.evaluate(() => [view.name, draft?.step, draft?.holes.length, draft?.holes.some(h => h.challenge), draft?.name]);
     console.log(r[0] === "create" && r[1] === 2 && r[2] > 0 && r[3] && /^Revansj/.test(r[4]) ? "✓ revansj åpner samme rute" : "✗ revansj: " + JSON.stringify(r)); }
+  await c.click("#tonext"); await wait(400); await c.click("#start"); await wait(1500);
+  await host.click("[data-tab=board]"); await wait(800); await host.evaluate(() => scrollTo(0, 0)); await shot(host, "20b-rematch-banner");
+  console.log(await host.locator("#gorematch").count() && !(await host.locator("#rematch").count()) ? "✓ de andre ser revansjen på tavla" : "✗ revansj-banneret mangler");
+  await host.click("#gorematch"); await wait(1200); console.log(await host.evaluate(() => view.gid) !== code ? "✓ bli med i revansjen" : "✗ ble ikke med i revansjen");
   console.log("DB:", JSON.stringify(JSON.parse(await (await fetch(DB + "/__dump")).text()).games[code].meta.status));
   console.log("errors:", errors.length ? errors.join("\n") : "none");
   await browser.close();

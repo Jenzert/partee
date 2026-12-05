@@ -35,7 +35,7 @@ function onGameData() {
 }
 const refresh = () => onGameData();
 function gameBar(G, sub) {
-  setBar({ title: G.meta.name, sub: sub ?? [G.meta.area, G.holes.length + " hull", "kode " + G.gid.toUpperCase()].filter(Boolean).join(" · "), back: () => go({ name: "home" }),
+  setBar({ title: G.meta.name, sub: sub ?? ["kode " + G.gid.toUpperCase(), G.holes.length + " hull", G.meta.area].filter(Boolean).join(" · "), back: () => go({ name: "home" }),
     right: `<button class="iconbtn" id="barshare" aria-label="Del spillet">${ICON.share}</button>` });
   document.getElementById("barshare").onclick = () => shareGame(G.gid, G.meta.name, G.meta);
 }

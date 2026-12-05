@@ -1215,6 +1215,10 @@ button.primary.isready{justify-content:center}
 .reveal.place h2{font-size:2.6rem;line-height:1.02;text-wrap:balance}
 .reveal.place .wsub{font-size:1.1rem}
 @media (max-width:370px){.reveal.place h2{font-size:2.1rem}.reveal.place .pmed{font-size:5rem}}
+/* Busy line: a gentle pulse that stays readable */
+.busyline{animation:busypulse 1.6s ease-in-out infinite;color:var(--ink-2)}
+@keyframes busypulse{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.busyline{animation:none}}
 </style>
 </head>
 <body>
@@ -1998,7 +2002,7 @@ async function suggest() {
   const d = draft;
   if (!d.area.trim()) { toast("Skriv inn et område eller en startpub først.", "📍"); document.getElementById("in-area").focus(); return; }
   const sample = IN_CLAUDE ? await window.claude.use("sample").catch(() => null) : null;
-  d.busy = true; d.note = ""; rerender();
+  d.busy = true; d.note = ""; rerender(); document.querySelector(".busycard")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
   const lines = ["Teller barkrakker …", "Sjekker pilsprisen …", "Måler gåavstand …", "Finner beste skummet …", "Spør bartenderen …"];
   let li = 0; const ticker = setInterval(() => { const el = document.getElementById("busytxt"); if (el) el.textContent = lines[++li % lines.length]; }, 1400);
   try {

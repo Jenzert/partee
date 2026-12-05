@@ -260,7 +260,7 @@ async function suggest() {
   const d = draft;
   if (!d.area.trim()) { toast("Skriv inn et område eller en startpub først.", "📍"); document.getElementById("in-area").focus(); return; }
   const sample = IN_CLAUDE ? await window.claude.use("sample").catch(() => null) : null;
-  d.busy = true; d.note = ""; rerender();
+  d.busy = true; d.note = ""; rerender(); document.querySelector(".busycard")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
   const lines = ["Teller barkrakker …", "Sjekker pilsprisen …", "Måler gåavstand …", "Finner beste skummet …", "Spør bartenderen …"];
   let li = 0; const ticker = setInterval(() => { const el = document.getElementById("busytxt"); if (el) el.textContent = lines[++li % lines.length]; }, 1400);
   try {

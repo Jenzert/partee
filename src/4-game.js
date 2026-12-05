@@ -574,11 +574,11 @@ function tabTeam(G) {
     ${tip}
     ${walk}
     ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
-    ${teamNight(G, tm)}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
     ${scoreGroup(G, tm, i, h, true)}
     ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte dere den? Trykk ★ ved navnet, eller «Hele laget» over.</p>`)}
     <p class="small muted legend">★ klarte utfordringen (−1) · ⚑ straff (+1)</p>
+    ${teamNight(G, tm)}
     ${G.teams.length > 1 ? `<div class="lbl-row"><strong>Rop til de andre</strong><span>Dukker opp på mobilene deres</span></div>
     <div class="cheers">${CHEERS.map(([e, t], k) => `<button data-cheer="${k}"><span>${e}</span>${esc(t)}</button>`).join("")}</div>
     ${G.meta.host === DEV ? `<button class="soft hostcall" id="hostcall">⏰ Si fra til alle: 10 min til neste bar</button>` : ""}` : ""}

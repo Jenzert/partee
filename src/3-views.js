@@ -105,7 +105,8 @@ const RULES = `<ol class="rules emo">
       <li>+1 i straff for søl, do-tur eller å bryte en regel dere fant på.</li>
       <li>Hvert hull har en utfordring. Klarer du den, får du −1.</li>
       <li>Lagene stemmer på beste lagnavn, lagbilde og mer. Vinneren får bonus.</li>
-      <li>Laget med lavest snitt mot par etter siste hull vinner.</li>
+      <li>Laget med lavest snitt mot par etter siste hull vinner. Med fire lag eller flere får sistemann Treskjeen 🥄.</li>
+      <li>Tapte dere? Trykk «Revansj» på tavla etterpå: samme barer, nye utfordringer, og tavla viser om dere gjorde det bedre enn sist.</li>
     </ol>
     <div class="gloss" aria-label="Golfordene"><span class="label">Golfordene</span>
       <span><b>Birdie</b>1 under par</span><span><b>Eagle</b>2 under</span><span><b>Bogey</b>1 over</span><span><b>Hole in one</b>alt i én slurk</span></div>`;

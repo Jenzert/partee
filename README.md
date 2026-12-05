@@ -27,7 +27,12 @@ Appen ser ut som en gammel golfklubb: krempapir, mørk fairway-grønn, messing o
 - **Neste tee:** viser hvordan hullet gikk, hvor laget havnet på baren, veien videre og utfordringen på veien.
 - **Lagsiden:** viser lagets kveld i fire tall: slurker, birdies, utfordringer og straffer.
 - **Tavla:** har siste nytt øverst og trendpiler på lagtavla. Når runden er ferdig, kommer kveldens øyeblikk, løpet hull for hull, titlene, albumet og kåringene.
-- **Premieutdelingen:** viser 3. plass, så 2. plass, så vinneren. Resultatet kan deles som bilde eller kopieres som tekst til gruppechatten.
+- **Premieutdelingen:** viser 3. plass, så 2. plass, så vinneren. Med fire lag eller flere får sisteplassen Treskjeen 🥄 først. Resultatet kan deles som bilde eller kopieres som tekst til gruppechatten.
+- **Revansj:** fra den ferdige tavla kan noen sette opp samme rute på nytt med nye utfordringer og ny kode. Alle på den gamle tavla får et «Bli med»-kort, lagnavn, maskot og spillere fylles inn, og tavla i revansjen viser «Mot forrige runde» for hvert lag.
+- **Angre:** trykket laget «Ferdig med hullet» for tidlig, kan de gå tilbake fra «Neste tee» så lenge ingen har ført på det nye hullet.
+- **Rute-fanen:** viser under runden hvor langt laget har kommet og åpner resten av ruta i kart.
+- **Forsiden:** har et «Fortsett»-kort når kveldens runde pågår, og viser kveldens runder først. Eldre runder ligger bak «Vis alle».
+- **Tilgjengelighet:** +/− leser opp ny stilling for skjermleser, fokuset blir på knappen etter hvert trykk, og ark lukkes med Escape eller ved å dra dem ned.
 
 - Appen holder seg i lyst tema (`color-scheme: only light`) og er sjekket ned til 320px bredde.
 

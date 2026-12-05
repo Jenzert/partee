@@ -2275,7 +2275,7 @@ function takePhoto(G, tm, hole) { // no hole: the team photo; a hole number: a s
 function renderLobby(G) {
   tabsEl.hidden = true; data.sawLobby = true;
   const me = G.byId[myTeamId(G.gid)], host = G.meta.host === DEV;
-  gameBar(G, `Lobby · ${G.holes.length} hull${G.meta.area ? " · " + G.meta.area : ""}`);
+  gameBar(G, `Lobby · kode ${G.gid.toUpperCase()} · ${G.holes.length} hull${G.meta.area ? " · " + G.meta.area : ""}`);
   const ready = G.teams.filter(t => t.ready).length;
   const teeTime = +G.meta.startAt && +G.meta.startAt <= Date.now() && G.teams.length;
   if (host) setCta(`<button class="primary full ${teeTime ? "teenow" : ""}" id="startgame" ${G.teams.length ? "" : "disabled"}>${teeTime ? "Tid for første tee! Start runden" : G.teams.length ? `Start runden · ${G.teams.length} lag` : "Venter på første lag …"}</button>`);

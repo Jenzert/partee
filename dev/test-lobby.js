@@ -53,7 +53,7 @@ const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = 
   await host.click("[data-startin='30']"); await wait(900);
   console.log(await b.locator(".teetime .cdown").count() ? "✓ starttid vises for de andre lagene" : "✗ starttid vises ikke");
   await shot(host, "07-lobby-host", true); await shot(b, "08-lobby-guest-ready");
-  await host.click("#startgame"); await wait(250); await shot(b, "09-countdown");
+  await host.click("#startgame"); await wait(150); console.log((await host.locator("#startgame").textContent().catch(() => "")).includes("ikke klare") ? "✓ start ber om bekreftelse når lag ikke er klare" : "✗ ingen bekreftelse før start"); await host.click("#startgame"); await wait(250); await shot(b, "09-countdown");
   await wait(3800);
   await shot(b, "10-team-hole1");
   // B scores hole 1: everyone + (par), one birdie, a penalty

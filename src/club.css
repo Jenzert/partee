@@ -513,7 +513,7 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 /* Award vote chips: compact so two teams fit side by side */
 .award .row .pen{font-size:.82rem;padding:6px 10px;min-height:36px}
 /* Ready meter: every team has its slot; waiting teams sit faded until they are ready */
-.readymeter i:not(.on){filter:grayscale(1);opacity:.5}
+.readymeter i:not(.on){filter:grayscale(1);opacity:.65}
 /* "Klare" is a state, not a way forward: no arrow */
 button.primary.isready::after{display:none}
 button.primary.isready{justify-content:center}

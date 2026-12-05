@@ -203,7 +203,14 @@ function renderLobby(G) {
     if (put(G.gid, "", { ...G.meta, status: "live", startedAt: Date.now() })) feedPost(G.gid, "Runden er i gang. Lykke til!", "⛳");
     refresh();
   };
-  document.getElementById("startgame")?.addEventListener("click", start);
+  // Teams that are not ready yet: one more tap to be sure, so nobody starts the round by accident.
+  document.getElementById("startgame")?.addEventListener("click", e => {
+    const waiting = G.teams.filter(t => !t.ready).length, btn = e.currentTarget;
+    if (!waiting || btn.dataset.armed) return start();
+    btn.dataset.armed = 1; buzz(30);
+    btn.textContent = `${waiting} lag er ikke klare. Trykk igjen for å starte`;
+    setTimeout(() => { if (btn.isConnected && btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = `Start runden · ${G.teams.length} lag`; } }, 5000);
+  });
   document.getElementById("forcestart")?.addEventListener("click", e => {
     if (e.target.dataset.armed) return start();
     e.target.dataset.armed = 1; e.target.textContent = "Sikker? Trykk igjen for å starte for alle";

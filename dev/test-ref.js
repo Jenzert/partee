@@ -50,7 +50,7 @@ const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = 
   for (const bar of ["Nordover", "Tilt", "Parkteatret"]) { await a.fill("#in-newhole", bar); await a.click("#addhole button"); }
   await a.click("#tonext"); await a.click("#start"); await wait(500);
   await a.fill("#in-tname", "Ølbirdiene"); await a.fill("#in-pn", "Jens"); await a.click("#joinform button[type=submit]"); await wait(400);
-  await a.click("#startgame"); await wait(4500);
+  await a.click("#startgame"); await wait(150); if (await a.locator("#startgame[data-armed]").count()) await a.click("#startgame"); await wait(4500);
   check(await a.locator(".refrow").count() === 1, "lagmodus i Claude: laget fører hull 1");
   await scoreAll(a); await a.click("#finish"); await wait(800); await tee(a);
   check((await a.locator(".refhead .holeno b").textContent()).trim() === "2", "lagmodus i Claude: videre til hull 2");
@@ -73,7 +73,7 @@ const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = 
   check((await c.locator(".note.hole .order strong").first().textContent()).length > 3, "drikke satt per bar");
   await c.click("#tonext"); await c.click("#start"); await wait(500);
   await c.fill("#in-tname", "Verten"); await c.fill("#in-pn", "Jens"); await c.click("#joinform button[type=submit]"); await wait(300);
-  await c.click("#startgame"); await wait(4300);
+  await c.click("#startgame"); await wait(150); if (await c.locator("#startgame[data-armed]").count()) await c.click("#startgame"); await wait(4300);
   await scoreAll(c); await c.click("#finish"); await wait(500); await tee(c);
   const code = await c.evaluate(() => location.hash.slice(3));
   await d.goto("http://localhost:8080/#g-" + code); await wait(800); await shot(d, "28-late-join");

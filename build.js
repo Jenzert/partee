@@ -35,6 +35,14 @@ fs.writeFileSync(p("index.html"), `<!doctype html>
 <meta name="description" content="Pubgolf med gjengen. Hvert lag fører slurkene på sin egen mobil, tavla er live.">
 <meta property="og:title" content="Partee · pubgolf med gjengen">
 <meta property="og:description" content="Bli med i runden. Hvert lag fører på sin egen mobil, tavla er live.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jenzert.github.io/partee/">
+<meta property="og:image" content="https://jenzert.github.io/partee/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Partee: pubgolf med gjengen">
+<meta property="og:locale" content="nb_NO">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${icon}">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">

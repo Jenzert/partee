@@ -37,7 +37,7 @@ const refresh = () => onGameData();
 function gameBar(G, sub) {
   setBar({ title: G.meta.name, sub: sub ?? [G.meta.area, G.holes.length + " hull", "kode " + G.gid.toUpperCase()].filter(Boolean).join(" · "), back: () => go({ name: "home" }),
     right: `<button class="iconbtn" id="barshare" aria-label="Del spillet">${ICON.share}</button>` });
-  document.getElementById("barshare").onclick = () => shareGame(G.gid, G.meta.name);
+  document.getElementById("barshare").onclick = () => shareGame(G.gid, G.meta.name, G.meta);
 }
 function renderGame() {
   if (!data.loaded) { tabsEl.hidden = true; setBar({ title: "Henter runden …", back: () => go({ name: "home" }) }); app.innerHTML = `<section class="emptycard busycard">${MASCOT}<div><h3>Henter runden …</h3><p class="small">Kode ${esc(view.gid.toUpperCase())}</p></div></section>`; return; }
@@ -86,7 +86,7 @@ function ticket(G, { qrOpen }) {
   </section>`;
 }
 function bindTicket(G) {
-  document.getElementById("sharebtn")?.addEventListener("click", () => shareGame(G.gid, G.meta.name));
+  document.getElementById("sharebtn")?.addEventListener("click", () => shareGame(G.gid, G.meta.name, G.meta));
   document.getElementById("qrbtn")?.addEventListener("click", () => { view.qr = !isQrOpen(G); buzz(); rerender(); });
 }
 const isQrOpen = G => view.qr ?? (G.meta.host === DEV && G.status === "lobby" && !!G.byId[myTeamId(G.gid)]);

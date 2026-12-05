@@ -34,6 +34,8 @@ function teamTrend(G, teamRows) {
   prev.forEach(x => { const was = 1 + prev.filter(y => y.t < x.t - 1e-9).length; if (was !== x.now) out[x.id] = was > x.now ? "up" : "down"; });
   return out;
 }
+// This phone's team from the round, ready to fill the join card of the rematch.
+function lastTeam(G) { const t = G.byId[myTeamId(G.gid)]; return t ? { name: t.name, emo: t.emoji, names: t.players.map(p => p.name).slice(0, 12), pre: true } : undefined; }
 // The newest rematch someone set up from this round, if any.
 function rematchOf(G) { const f = G.feed.filter(x => x.kind === "rematch" && /^[a-z0-9]{4,12}$/.test(x.next || "")).sort((a, b) => (b.at || 0) - (a.at || 0))[0]; return f ? f.next : ""; }
 function tabBoard(G) {
@@ -228,11 +230,11 @@ function bindBoard(G) {
   document.getElementById("shareresult")?.addEventListener("click", () => shareResult(G));
   document.getElementById("sharetext")?.addEventListener("click", () => shareText(G));
   // Same bars, fresh challenges, a new code: the losers usually want another go.
-  document.getElementById("gorematch")?.addEventListener("click", () => { buzz(); go({ name: "game", gid: rematchOf(G) }); window.scrollTo(0, 0); });
+  document.getElementById("gorematch")?.addEventListener("click", () => { buzz(); go({ name: "game", gid: rematchOf(G), jd: lastTeam(G) }); window.scrollTo(0, 0); });
   document.getElementById("rematch")?.addEventListener("click", () => {
     const base = G.meta.name.replace(/^Revansj: /, "");
     draft = { step: 2, name: ("Revansj: " + base).slice(0, 60), area: G.meta.area || "", count: G.holes.length, price: G.meta.price || "blandet",
-      holes: withChallenges(G.holes.map(({ challenge, ...h }) => ({ ...h }))), busy: false, note: "Samme barer som sist. Nye utfordringer og ny kode.", players: G.mode === "teams" ? [] : G.players.map(p => ({ name: p.name, team: p.team || "" })), mode: G.mode, from: G.gid };
+      holes: withChallenges(G.holes.map(({ challenge, ...h }) => ({ ...h }))), busy: false, note: "Samme barer som sist. Nye utfordringer og ny kode.", players: G.mode === "teams" ? [] : G.players.map(p => ({ name: p.name, team: p.team || "" })), mode: G.mode, from: G.gid, jd: lastTeam(G) };
     buzz(); go({ name: "create" }); window.scrollTo(0, 0);
   });
   document.getElementById("endgame")?.addEventListener("click", e => {

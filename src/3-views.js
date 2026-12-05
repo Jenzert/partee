@@ -234,7 +234,7 @@ function renderCreate() {
     // A rematch leaves a signpost in the old round, so everyone on the finished board can follow.
     if (d.from) feedPost(d.from, `Revansj! Ny runde med samme barer, kode ${gid.toUpperCase()}`, "🔁", { kind: "rematch", next: gid });
     if (ref) d.players.forEach((p, k) => put(gid, "players/" + uid(8), { name: p.name, team: p.team, scores: {}, pen: {}, ch: {}, joinedAt: Date.now() + k }));
-    draft = null; go({ name: "game", gid, tab: ref ? (d.players.length ? "ref" : "players") : undefined });
+    draft = null; go({ name: "game", gid, tab: ref ? (d.players.length ? "ref" : "players") : undefined, jd: ref ? undefined : d.jd });
   };
 }
 

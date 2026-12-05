@@ -95,7 +95,10 @@ const isQrOpen = G => view.qr ?? (G.meta.host === DEV && G.status === "lobby" &&
 function joinCard(G) {
   const used = new Set(G.teams.map(t => t.emoji));
   const j = view.jd ||= { name: "", emo: pick(TEAM_EMOJI.filter(e => !used.has(e))), names: [] };
+  // Brought over from the last round: keep the mascot unless someone already took it here.
+  if (j.pre && used.has(j.emo)) j.emo = pick(TEAM_EMOJI.filter(e => !used.has(e)));
   return `<form class="sheet joincard" id="joinform" autocomplete="off">
+    ${view.jd.pre ? `<p class="prenote">🔁 Samme lag som sist? Vi har fylt inn navn, maskot og spillere. Endre det dere vil.</p>` : ""}
     ${G.meta.host === DEV ? `<div><span class="label">Spiller du selv?</span><h2>Lag ditt lag</h2></div>` : `<div><span class="label">Du er invitert til</span><h2>${esc(G.meta.name)}</h2><p class="small invsub">${G.holes.length} hull${G.meta.area ? " på " + esc(G.meta.area) : ""} · ${G.teams.length ? G.teams.length + " lag er med" : "dere er først"}</p></div>`}
     <div class="field"><span class="flabel">Lagnavn</span>
       <div class="row nowrap"><input id="in-tname" maxlength="24" placeholder="Lagnavn, eller trykk 🎲" aria-label="Lagnavn" value="${esc(j.name)}">
@@ -117,7 +120,7 @@ function bindJoin(G) {
   const j = view.jd, $ = id => document.getElementById(id);
   $("in-tname").oninput = e => j.name = e.target.value;
   $("dice").onclick = () => { const used = new Set(G.teams.map(t => t.name.toLowerCase())); j.name = pick(TEAM_NAMES.filter(t => !used.has(t.toLowerCase()))); $("in-tname").value = j.name; buzz(); $("dice").classList.remove("roll"); void $("dice").offsetWidth; $("dice").classList.add("roll"); };
-  f.querySelectorAll("[data-emo]").forEach(b => b.onclick = () => { j.emo = b.dataset.emo; buzz(); rerender(); });
+  f.querySelectorAll("[data-emo]").forEach(b => b.onclick = () => { j.emo = b.dataset.emo; j.pre = false; buzz(); rerender(); });
   const addName = () => { const n = $("in-pn").value.trim().slice(0, 30); if (!n) return false; j.names.push(n); $("in-pn").value = ""; rerender(); $("in-pn")?.focus(); return true; };
   $("addpn").onclick = addName;
   $("in-pn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addName(); } };

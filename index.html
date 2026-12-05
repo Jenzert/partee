@@ -1150,6 +1150,8 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 @keyframes fadeout{to{opacity:0}}
 @keyframes sheetdown{to{transform:translateY(100%)}}
 .rematch{align-self:center;margin-top:2px}
+/* Rematch: the old team is filled in */
+.prenote{margin:0 0 4px;padding:10px 12px;border-radius:12px;background:var(--t-sun);border:1.5px dashed rgba(22,41,31,.3);font-size:.88rem;line-height:1.35;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -1871,7 +1873,7 @@ function renderCreate() {
     // A rematch leaves a signpost in the old round, so everyone on the finished board can follow.
     if (d.from) feedPost(d.from, `Revansj! Ny runde med samme barer, kode ${gid.toUpperCase()}`, "🔁", { kind: "rematch", next: gid });
     if (ref) d.players.forEach((p, k) => put(gid, "players/" + uid(8), { name: p.name, team: p.team, scores: {}, pen: {}, ch: {}, joinedAt: Date.now() + k }));
-    draft = null; go({ name: "game", gid, tab: ref ? (d.players.length ? "ref" : "players") : undefined });
+    draft = null; go({ name: "game", gid, tab: ref ? (d.players.length ? "ref" : "players") : undefined, jd: ref ? undefined : d.jd });
   };
 }
 
@@ -2090,7 +2092,10 @@ const isQrOpen = G => view.qr ?? (G.meta.host === DEV && G.status === "lobby" &&
 function joinCard(G) {
   const used = new Set(G.teams.map(t => t.emoji));
   const j = view.jd ||= { name: "", emo: pick(TEAM_EMOJI.filter(e => !used.has(e))), names: [] };
+  // Brought over from the last round: keep the mascot unless someone already took it here.
+  if (j.pre && used.has(j.emo)) j.emo = pick(TEAM_EMOJI.filter(e => !used.has(e)));
   return `<form class="sheet joincard" id="joinform" autocomplete="off">
+    ${view.jd.pre ? `<p class="prenote">🔁 Samme lag som sist? Vi har fylt inn navn, maskot og spillere. Endre det dere vil.</p>` : ""}
     ${G.meta.host === DEV ? `<div><span class="label">Spiller du selv?</span><h2>Lag ditt lag</h2></div>` : `<div><span class="label">Du er invitert til</span><h2>${esc(G.meta.name)}</h2><p class="small invsub">${G.holes.length} hull${G.meta.area ? " på " + esc(G.meta.area) : ""} · ${G.teams.length ? G.teams.length + " lag er med" : "dere er først"}</p></div>`}
     <div class="field"><span class="flabel">Lagnavn</span>
       <div class="row nowrap"><input id="in-tname" maxlength="24" placeholder="Lagnavn, eller trykk 🎲" aria-label="Lagnavn" value="${esc(j.name)}">
@@ -2112,7 +2117,7 @@ function bindJoin(G) {
   const j = view.jd, $ = id => document.getElementById(id);
   $("in-tname").oninput = e => j.name = e.target.value;
   $("dice").onclick = () => { const used = new Set(G.teams.map(t => t.name.toLowerCase())); j.name = pick(TEAM_NAMES.filter(t => !used.has(t.toLowerCase()))); $("in-tname").value = j.name; buzz(); $("dice").classList.remove("roll"); void $("dice").offsetWidth; $("dice").classList.add("roll"); };
-  f.querySelectorAll("[data-emo]").forEach(b => b.onclick = () => { j.emo = b.dataset.emo; buzz(); rerender(); });
+  f.querySelectorAll("[data-emo]").forEach(b => b.onclick = () => { j.emo = b.dataset.emo; j.pre = false; buzz(); rerender(); });
   const addName = () => { const n = $("in-pn").value.trim().slice(0, 30); if (!n) return false; j.names.push(n); $("in-pn").value = ""; rerender(); $("in-pn")?.focus(); return true; };
   $("addpn").onclick = addName;
   $("in-pn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addName(); } };
@@ -2828,6 +2833,8 @@ function teamTrend(G, teamRows) {
   prev.forEach(x => { const was = 1 + prev.filter(y => y.t < x.t - 1e-9).length; if (was !== x.now) out[x.id] = was > x.now ? "up" : "down"; });
   return out;
 }
+// This phone's team from the round, ready to fill the join card of the rematch.
+function lastTeam(G) { const t = G.byId[myTeamId(G.gid)]; return t ? { name: t.name, emo: t.emoji, names: t.players.map(p => p.name).slice(0, 12), pre: true } : undefined; }
 // The newest rematch someone set up from this round, if any.
 function rematchOf(G) { const f = G.feed.filter(x => x.kind === "rematch" && /^[a-z0-9]{4,12}$/.test(x.next || "")).sort((a, b) => (b.at || 0) - (a.at || 0))[0]; return f ? f.next : ""; }
 function tabBoard(G) {
@@ -3022,11 +3029,11 @@ function bindBoard(G) {
   document.getElementById("shareresult")?.addEventListener("click", () => shareResult(G));
   document.getElementById("sharetext")?.addEventListener("click", () => shareText(G));
   // Same bars, fresh challenges, a new code: the losers usually want another go.
-  document.getElementById("gorematch")?.addEventListener("click", () => { buzz(); go({ name: "game", gid: rematchOf(G) }); window.scrollTo(0, 0); });
+  document.getElementById("gorematch")?.addEventListener("click", () => { buzz(); go({ name: "game", gid: rematchOf(G), jd: lastTeam(G) }); window.scrollTo(0, 0); });
   document.getElementById("rematch")?.addEventListener("click", () => {
     const base = G.meta.name.replace(/^Revansj: /, "");
     draft = { step: 2, name: ("Revansj: " + base).slice(0, 60), area: G.meta.area || "", count: G.holes.length, price: G.meta.price || "blandet",
-      holes: withChallenges(G.holes.map(({ challenge, ...h }) => ({ ...h }))), busy: false, note: "Samme barer som sist. Nye utfordringer og ny kode.", players: G.mode === "teams" ? [] : G.players.map(p => ({ name: p.name, team: p.team || "" })), mode: G.mode, from: G.gid };
+      holes: withChallenges(G.holes.map(({ challenge, ...h }) => ({ ...h }))), busy: false, note: "Samme barer som sist. Nye utfordringer og ny kode.", players: G.mode === "teams" ? [] : G.players.map(p => ({ name: p.name, team: p.team || "" })), mode: G.mode, from: G.gid, jd: lastTeam(G) };
     buzz(); go({ name: "create" }); window.scrollTo(0, 0);
   });
   document.getElementById("endgame")?.addEventListener("click", e => {

@@ -116,6 +116,9 @@ const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = 
   await host.click("[data-tab=board]"); await wait(800); await host.evaluate(() => scrollTo(0, 0)); await shot(host, "20b-rematch-banner");
   console.log(await host.locator("#gorematch").count() && !(await host.locator("#rematch").count()) ? "✓ de andre ser revansjen på tavla" : "✗ revansj-banneret mangler");
   await host.click("#gorematch"); await wait(1200); console.log(await host.evaluate(() => view.gid) !== code ? "✓ bli med i revansjen" : "✗ ble ikke med i revansjen");
+  await shot(host, "20c-rematch-join");
+  { const v = await host.locator("#in-tname").inputValue().catch(() => ""), n = await host.locator(".prenote").count(), cv = await c.locator("#in-tname").inputValue().catch(() => "");
+    console.log(v && n && cv ? `✓ revansjen fyller inn laget (${v} / ${cv})` : `✗ revansj-utfylling: ${JSON.stringify([v, n, cv])}`); }
   console.log("DB:", JSON.stringify(JSON.parse(await (await fetch(DB + "/__dump")).text()).games[code].meta.status));
   console.log("errors:", errors.length ? errors.join("\n") : "none");
   await browser.close();

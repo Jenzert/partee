@@ -467,3 +467,5 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 @keyframes fadeout{to{opacity:0}}
 @keyframes sheetdown{to{transform:translateY(100%)}}
 .rematch{align-self:center;margin-top:2px}
+/* Rematch: the old team is filled in */
+.prenote{margin:0 0 4px;padding:10px 12px;border-radius:12px;background:var(--t-sun);border:1.5px dashed rgba(22,41,31,.3);font-size:.88rem;line-height:1.35;color:var(--ink)}

@@ -1186,6 +1186,9 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 /* Wooden spoon for last place */
 .reveal.spoon .tag{background:#b98a52;color:#2b1a0b}
 .reveal.spoon .pmed{filter:saturate(.8)}
+/* Home list: tonight first, older folded */
+.gsep{display:block;margin:6px 2px -2px;font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.moregames{align-self:center;margin:2px auto 0;display:block}
 </style>
 </head>
 <body>
@@ -1729,7 +1732,12 @@ function renderHome() {
   tabsEl.hidden = true; setBar({}); setCta(`<button class="primary full" id="new">Start en ny runde</button>`);
   const mine = ls.get(MINE, []);
   const ids = new Set(mine.map(g => g.id));
-  const games = [...mine, ...(data.recent || []).filter(g => !ids.has(g.id)).map(g => ({ id: g.id, name: g.name, area: g.area, n: (g.holes || []).length, createdAt: g.createdAt, mode: g.mode }))].slice(0, 8);
+  const all = [...mine, ...(data.recent || []).filter(g => !ids.has(g.id)).map(g => ({ id: g.id, name: g.name, area: g.area, n: (g.holes || []).length, createdAt: g.createdAt, mode: g.mode }))].slice(0, 20);
+  // Tonight's rounds first; older ones fold away after a few so the list stays short.
+  const fresh = g => Date.now() - (g.createdAt || 0) < 16 * 3600e3;
+  const tonight = all.filter(fresh), older = all.filter(g => !fresh(g));
+  const shownOld = view.allGames || view.tidy ? older : older.slice(0, Math.max(0, 5 - tonight.length) || 2);
+  const games = [...tonight, ...shownOld];
   // Back on the home screen mid-round: the round that is on tonight sits on top, one tap away.
   const on = mine.find(g => (g.st === "live" || g.st === "lobby") && Date.now() - (g.createdAt || 0) < 14 * 3600e3);
   app.innerHTML = `
@@ -1745,11 +1753,11 @@ function renderHome() {
   </form>
   ${modeBanner()}
   ${games.length ? `<div class="lbl-row"><strong>Rundene deres</strong><button class="ghost tiny" id="tidy">${view.tidy ? "Ferdig" : "Rydd i lista"}</button></div>
-    <div class="stack">${games.map((g, k) => `
+    <div class="stack">${games.map((g, k) => `${k === tonight.length && k > 0 ? `<span class="gsep">Tidligere</span>` : ""}
       <div class="gamerow">${view.tidy ? `<button class="xround" data-forget="${esc(g.id)}" aria-label="Fjern ${esc(g.name)} fra lista">✕</button>` : ""}<button class="list-btn" data-open="${esc(g.id)}" style="--nc:${tint(k)}">
-        <span><strong>${esc(g.name)}</strong><span class="muted small">${[g.area, (g.n || 0) + " hull", g.mode === "teams" ? "lagmodus" : "dommermodus", g.createdAt ? new Date(g.createdAt).toLocaleDateString("nb-NO", { day: "numeric", month: "short" }) : ""].filter(Boolean).map(esc).join(" · ")}</span>${g.win ? `<span class="gwin">🏆 ${esc(g.win)}</span>` : ""}</span>
+        <span><strong>${esc(g.name)}</strong><span class="muted small">${[g.area, (g.n || 0) + " hull", g.mode === "teams" ? "lagmodus" : "dommermodus", g.createdAt ? (fresh(g) ? "i kveld" : new Date(g.createdAt).toLocaleDateString("nb-NO", { day: "numeric", month: "short" })) : ""].filter(Boolean).map(esc).join(" · ")}</span>${g.win ? `<span class="gwin">🏆 ${esc(g.win)}</span>` : ""}</span>
         <span class="gstat">${g.st === "live" ? `<span class="chip livechip">Pågår</span>` : g.st === "lobby" ? `<span class="chip">Lobby</span>` : g.st === "done" ? `<span class="chip donechip">Ferdig</span>` : ""}<span class="chip num codechip">${esc(g.id.toUpperCase())}</span></span>
-      </button></div>`).join("")}</div>` : ""}
+      </button></div>`).join("")}${older.length > shownOld.length ? `<button class="ghost tiny moregames" id="moregames">Vis alle ${all.length} rundene</button>` : ""}</div>` : ""}
   <details class="sheet"><summary>Første gang? Slik spiller dere</summary>${RULES}</details>`;
   document.getElementById("new").onclick = () => go({ name: "create" });
   document.getElementById("join").onsubmit = e => {
@@ -1759,6 +1767,7 @@ function renderHome() {
     go({ name: "game", gid: c });
   };
   app.querySelectorAll("[data-open]").forEach(b => b.onclick = () => go({ name: "game", gid: b.dataset.open }));
+  document.getElementById("moregames")?.addEventListener("click", () => { view.allGames = true; buzz(); rerender(); });
   document.getElementById("tidy")?.addEventListener("click", () => { view.tidy = !view.tidy; rerender(); });
   app.querySelectorAll("[data-forget]").forEach(b => b.onclick = () => {
     ls.set(MINE, ls.get(MINE, []).filter(x => x.id !== b.dataset.forget));

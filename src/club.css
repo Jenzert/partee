@@ -503,3 +503,6 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 /* Wooden spoon for last place */
 .reveal.spoon .tag{background:#b98a52;color:#2b1a0b}
 .reveal.spoon .pmed{filter:saturate(.8)}
+/* Home list: tonight first, older folded */
+.gsep{display:block;margin:6px 2px -2px;font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.moregames{align-self:center;margin:2px auto 0;display:block}

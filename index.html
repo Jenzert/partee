@@ -2289,16 +2289,17 @@ const teamDoc = t => ({ name: t.name, emoji: t.emoji, joinedAt: t.joinedAt || Da
 // When did this team start its current hole? Falls back to the start of the round.
 const holeStart = (G, tm) => tm.holeAt || G.meta.startedAt || 0;
 const SLOW_MIN = 40;
-function clockText(since) {
+function clockText(since, walk) {
   const m = Math.max(0, Math.floor((Date.now() - since) / 60000));
+  if (walk) return m < 1 ? "⏱ Akkurat ferdig med forrige" : `⏱ ${m} min siden forrige hull`;
   return m < 1 ? "⏱ Nettopp kommet" : m >= SLOW_MIN ? `⏱ ${m} min. Videre?` : `⏱ ${m} min her`;
 }
-const clockChip = since => since ? `<span class="clock ${Date.now() - since >= SLOW_MIN * 60000 ? "slow" : ""}" data-since="${since}" role="timer" aria-live="off">${clockText(since)}</span>` : "";
+const clockChip = (since, walk) => since ? `<span class="clock ${!walk && Date.now() - since >= SLOW_MIN * 60000 ? "slow" : ""}" data-since="${since}"${walk ? " data-walk" : ""} role="timer" aria-live="off">${clockText(since, walk)}</span>` : "";
 function tickClocks() {
   let flipped = false;
   document.querySelectorAll(".cdown[data-at]").forEach(el => { const now = +el.dataset.at <= Date.now(); if (now && !el.classList.contains("now")) flipped = true; el.textContent = untilText(+el.dataset.at); el.classList.toggle("now", now); });
   if (flipped && view.name === "game") { buzz(80); rerender(); }
-  document.querySelectorAll(".clock[data-since]").forEach(el => { const s = +el.dataset.since; el.textContent = clockText(s); el.classList.toggle("slow", Date.now() - s >= SLOW_MIN * 60000); });
+  document.querySelectorAll(".clock[data-since]").forEach(el => { const s = +el.dataset.since; const w = el.hasAttribute("data-walk"); el.textContent = clockText(s, w); el.classList.toggle("slow", !w && Date.now() - s >= SLOW_MIN * 60000); });
 }
 setInterval(tickClocks, 20000);
 const playerDoc = p => ({ name: p.name, team: p.team || "", tid: p.tid, scores: p.scores || {}, pen: p.pen || {}, ch: p.ch || {}, joinedAt: p.joinedAt || Date.now() });
@@ -2633,7 +2634,7 @@ function tabTeam(G) {
   return `${rivalLine(G, tm)}
     ${tip}
     ${walk}
-    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${clockChip(holeStart(G, tm))}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
+    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
     ${teamNight(G, tm)}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
     ${scoreGroup(G, tm, i, h, true)}

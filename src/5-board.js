@@ -110,7 +110,7 @@ function tabBoard(G) {
   ${rows.length && holes.length ? `<div class="lbl-row"><strong>Scorekort</strong><span>○ under par · □ over par</span></div><section class="sheet"><div class="table-wrap"><table class="grid">
     <thead><tr><th>Spiller</th>${holes.map((_, i) => `<th>${i + 1}</th>`).join("")}<th>Tot</th></tr>
     <tr><td class="muted small">Par</td>${holes.map(h => `<td class="muted">${h.par}</td>`).join("")}<td class="muted">${holes.reduce((s, h) => s + h.par, 0)}</td></tr></thead>
-    <tbody>${rows.map(r => `<tr><td>${esc(r.p.name)}</td>${holes.map((h, i) => {
+    <tbody>${rows.map(r => `<tr><td class="pname" title="${esc(r.p.name)}">${r.p.teamObj && r.p.tkey !== "" ? `<span aria-hidden="true">${esc(r.p.teamObj.emoji)}</span> ` : ""}${esc(r.p.name)}</td>${holes.map((h, i) => {
       const s = r.p.scores[i]; if (!Number.isFinite(s)) return "<td class='muted'>·</td>";
       const t = holeTotal(r.p, i); return `<td class="${parClass(t - h.par)}"><span class="mk" data-m="${Math.max(-2, Math.min(2, t - h.par))}">${t}</span></td>`;
     }).join("")}<td>${r.thru ? r.strokes : "–"}</td></tr>`).join("")}</tbody></table></div></section>` : ""}`;

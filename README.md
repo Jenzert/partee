@@ -55,6 +55,7 @@ node dev/test-ref.js               # dommermodus, OSM-forslag, sen deltaker, bru
 node dev/test-race.js              # to lag i mål samtidig
 node dev/test-sync.js              # to mobiler på samme lag, omlasting, samtidige trykk
 node dev/test-swap.js              # «Bytt bar» spør én gang før ruta endres for alle
+node dev/edge.js                   # 18 hull og 10 lag med lange navn, skjermbilder i dev/shots/edge-*
 node dev/widths.js 320 360 390 430 # skjermbilder i flere bredder, varsler om noe stikker utenfor
 ```
 

@@ -381,10 +381,22 @@ function drawTrail() { // a dotted trail through the level nodes, like a game ma
   for (let k = 1; k < pts.length; k++) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], my = (y0 + y1) / 2; d += ` C${x0} ${my} ${x1} ${my} ${x1} ${y1}`; }
   path.insertAdjacentHTML("afterbegin", `<svg class="trail" width="${box.width}" height="${box.height}" aria-hidden="true"><path d="${d}" fill="none" stroke="#16291f" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/></svg>`);
 }
+// Mid-round: how much is left of the night, and the way there from where you stand.
+function routeLeft(G) {
+  if (G.status !== "live") return "";
+  const n = G.holes.length, tm = G.mode === "teams" ? G.byId[myTeamId(G.gid)] : null;
+  if (G.mode === "teams" && (!tm || tm.done)) return "";
+  const at = Math.min(tm ? tm.hole : G.meta.current || 0, n - 1), rest = G.holes.slice(at), left = n - at - 1;
+  const d = rest.filter(hasPos).length >= 2 ? routeKm(rest) : 0;
+  return `<section class="leftbar"><div class="lbtxt"><span class="label">${tm ? "Dere er på" : "Gjengen er på"} hull ${at + 1} av ${n}</span>
+      <strong>${left ? `${left} ${left === 1 ? "bar" : "barer"} igjen${d ? ` · ca. ${fmtKm(d)} å gå` : ""}` : "Siste hull!"}</strong></div>
+    <div class="lbmeter" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${at}" aria-label="Hull spilt"><i style="width:${Math.round(at / n * 100)}%"></i></div>
+    ${left && rest.length > 1 ? `<a class="btn soft tiny" target="_blank" rel="noopener" href="${esc(mapsRoute(rest))}">Resten av ruta i kart ↗</a>` : ""}</section>`;
+}
 function tabRoute(G) {
   const holes = G.holes;
   return `<section class="hero"><h1>Banen <span class="hl sky">i kveld.</span></h1></section>
-  ${holes.length > 1 ? statRow(holes) : ""}
+  ${(left => `${holes.length > 1 ? statRow(holes, !left) : ""}${left}`)(routeLeft(G))}
   ${levelPath(G)}
   <button class="soft" id="editroute">${view.editRoute ? "Ferdig med å endre" : "✏️ Endre ruta"}</button>
   ${view.editRoute ? `${G.mode === "teams" ? `<p class="small muted">Endringer gjelder alle lagene. Ikke flytt hull dere andre allerede har spilt.</p>` : ""}${holeEditor(holes, "r", G.mode === "ref" ? G.meta.current : -1)}

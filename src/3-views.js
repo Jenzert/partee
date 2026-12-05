@@ -112,13 +112,13 @@ function modeBanner() {
 /* ---------- create ---------- */
 let draft = null;
 const PRICE_CARDS = { billig: ["🍺", "Billig pils", "lommebokvennlig"], blandet: ["🍹", "Blandet", "litt av alt"], egal: ["🥂", "Egal", "uansett pris"] };
-const statRow = holes => {
+const statRow = (holes, maps = true) => {
   const d = routeKm(holes), par = holes.reduce((s, h) => s + (+h.par || 0), 0);
   const known = holes.filter(hasPos).length >= 2;
   return `<div class="statrow"><div class="stat"><b>${holes.length}</b><span>barer</span></div>${known
     ? `<div class="stat"><b>${fmtKm(d)}</b><span>gåtur</span></div><div class="stat"><b>${walkMin(d)}</b><span>min å gå</span></div>`
     : `<div class="stat"><b>${par}</b><span>par totalt</span></div><div class="stat"><b>${holes.filter(h => h.challenge).length}</b><span>utfordringer</span></div>`}</div>
-  <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute(holes))}">🗺️ Åpne ruta i Google Maps</a>`;
+  ${maps ? `<a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute(holes))}">🗺️ Åpne ruta i Google Maps</a>` : ""}`;
 };
 function renderCreate() {
   tabsEl.hidden = true;

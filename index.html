@@ -3470,5 +3470,6 @@ if (IN_CLAUDE) window.claude.use("db").then(async db => {
 }).catch(fallBack);
 
 </script>
+<script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

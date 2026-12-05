@@ -1478,7 +1478,7 @@ function rtdbBackend(base) { // Firebase Realtime Database over REST + server-se
   const url = (gid, rel) => `${base}/games/${gid}/${rel || "meta"}.json`;
   const req = async (method, u, body) => {
     const r = await fetch(u, { method, body: body === undefined ? undefined : JSON.stringify(body) });
-    if (!r.ok) { const e = new Error("http " + r.status); e.code = r.status === 401 || r.status === 403 ? "denied" : "http"; throw e; }
+    if (!r.ok) { const e = new Error("http " + r.status); e.code = r.status === 401 || r.status === 403 ? "denied" : r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429 ? "rejected" : "http"; throw e; }
   };
   const applyAt = (root, path, val, merge) => {
     const segs = path.split("/").filter(Boolean);
@@ -1511,6 +1511,7 @@ function rtdbBackend(base) { // Firebase Realtime Database over REST + server-se
       return () => { closed = true; es?.close(); document.removeEventListener("visibilitychange", wake); removeEventListener("online", wake); };
     },
     put: (gid, rel, obj) => req("PUT", url(gid, rel), obj),
+    async get(gid, rel) { const r = await fetch(url(gid, rel)); if (!r.ok) { const e = new Error("http " + r.status); e.code = "http"; throw e; } return r.json(); },
     remove: (gid, rel) => req("DELETE", url(gid, rel)),
     async exists(gid) { try { const r = await fetch(url(gid, "") + "?shallow=true"); return r.ok && (await r.json()) !== null; } catch { return false; } },
   };
@@ -1562,21 +1563,46 @@ function net(ok) {
 // Writes: one at a time per doc, latest wins, shown at once through a pending overlay.
 const writers = {}, pending = {};
 let readOnly = false;
-function queueWrite(key, fn) {
+// Unsent writes also live in localStorage, so a score survives a dead battery, a killed tab or a long basement.
+const OUTBOX = "pubgolf.outbox";
+const outbox = {
+  all: () => ls.get(OUTBOX, {}),
+  add(k, e) { if (backend.kind !== "rtdb") return 0; const o = outbox.all(); const seq = (o[k]?.seq || 0) + 1; o[k] = { ...e, seq, at: Date.now() }; ls.set(OUTBOX, o); return seq; },
+  done(k, seq) { const o = outbox.all(); if (o[k] && o[k].seq === seq) { delete o[k]; ls.set(OUTBOX, Object.keys(o).length ? o : null); } },
+};
+function replayOutbox() {
+  const o = outbox.all();
+  Object.entries(o).forEach(([k, e]) => {
+    if (Date.now() - (e.at || 0) > 3 * 3600e3 || backend.kind !== "rtdb") { outbox.done(k, e.seq); return; }
+    if (writers[k]?.busy) return;
+    pending[k] = { v: e.op === "rm" ? null : e.v };
+    queueWrite(k, async () => {
+      if (e.op === "rm") return backend.remove(e.gid, e.rel);
+      // Another phone may have moved on while this one was dead: never pull a team back, and keep slurks we did not know about.
+      const cur = await backend.get(e.gid, e.rel), [c] = e.rel.split("/");
+      let v = e.v;
+      if (cur && c === "teams" && ((cur.hole || 0) > (v.hole || 0) || (cur.done && !v.done))) return;
+      if (cur && c === "players") v = { ...cur, ...v, scores: { ...asObj(cur.scores), ...asObj(v.scores) }, pen: { ...asObj(cur.pen), ...asObj(v.pen) }, ch: { ...asObj(cur.ch), ...asObj(v.ch) } };
+      return backend.put(e.gid, e.rel, clean(v));
+    }, e.seq);
+  });
+}
+function queueWrite(key, fn, seq = 0) {
   const w = writers[key] ||= { busy: false, next: null };
-  w.next = fn;
+  w.next = fn; w.nextSeq = seq;
   if (!w.busy) (async () => {
     w.busy = true;
     let tries = 0;
     while (w.next) {
-      const f = w.next; w.next = null;
-      try { await f(); tries = 0; if (!online && backend.kind !== "db") net(true); }
+      const f = w.next, sq = w.nextSeq; w.next = null;
+      try { await f(); tries = 0; if (sq) outbox.done(key, sq); if (!online && backend.kind !== "db") net(true); }
       catch (e) {
-        if (isNetErr(e) && tries < 30) { // bad signal in a basement bar: keep the score and try again
+        if (isNetErr(e)) { // bad signal in a basement bar: keep the score and keep trying, however long it takes
           tries++; net(false);
-          if (!w.next) w.next = f;
-          await new Promise(r => setTimeout(r, Math.min(15000, 1000 * 2 ** Math.min(tries, 4))));
-        } else onWriteError(e);
+          if (!w.next) { w.next = f; w.nextSeq = sq; }
+          await new Promise(r => { const t = setTimeout(r, Math.min(15000, 1000 * 2 ** Math.min(tries, 4))); w.kick = () => { clearTimeout(t); r(); }; });
+          w.kick = null;
+        } else { if (sq) outbox.done(key, sq); onWriteError(e); }
       }
     }
     w.busy = false; setTimeout(() => { if (!writers[key]?.busy) dropPending(key); }, 1500);
@@ -1596,19 +1622,20 @@ const isNetErr = e => !e?.code || e.code === "http" || e.code === "unavailable" 
 function onWriteError(e) {
   if (e?.code === "invalid_argument" || e?.code === "denied" || e?.code === "permission_denied") {
     readOnly = true; toast(IN_CLAUDE ? "Du har bare lesetilgang. Be eieren invitere deg som redigerer." : "Databasen nektet å lagre.", "🔒"); rerender();
-  } else if (e?.code === "quota_exceeded") toast("Lagringen er full. Slett gamle spill for å lage nye.");
+  } else if (e?.code === "rejected") toast("Databasen avviste endringen. Prøv igjen.", "⚠️");
+  else if (e?.code === "quota_exceeded") toast("Lagringen er full. Slett gamle spill for å lage nye.");
   else { net(false); toast("Kunne ikke lagre. Sjekk nettet, så prøver vi igjen.", "📶"); }
 }
 const clean = o => JSON.parse(JSON.stringify(o)); // drops undefined, which Firebase and db both refuse
 function put(gid, rel, obj) {
   if (readOnly) { toast("Du har bare lesetilgang.", "🔒"); return false; }
   const k = gid + "|" + rel, v = clean(obj);
-  pending[k] = { v }; queueWrite(k, () => backend.put(gid, rel, v)); return true;
+  pending[k] = { v }; queueWrite(k, () => backend.put(gid, rel, v), outbox.add(k, { gid, rel, v, op: "put" })); return true;
 }
 function remove(gid, rel) {
   if (readOnly) { toast("Du har bare lesetilgang.", "🔒"); return false; }
   const k = gid + "|" + rel;
-  pending[k] = { v: null }; queueWrite(k, () => backend.remove(gid, rel)); return true;
+  pending[k] = { v: null }; queueWrite(k, () => backend.remove(gid, rel), outbox.add(k, { gid, rel, op: "rm" })); return true;
 }
 
 // Firebase turns {0:3,1:4} into arrays and drops empty objects; make every shape predictable.
@@ -1690,6 +1717,12 @@ function standings(G) {
   const finished = G.holes.length > 0 && (G.mode === "teams" ? G.status === "done" || (G.teams.length > 0 && G.teams.every(t => t.done)) : rows.length > 0 && rows.every(r => r.thru === G.holes.length));
   return { rows, teamRows, finished };
 }
+
+// Back online or back in the app: send what is waiting at once instead of waiting out the backoff.
+const kickWriters = () => Object.values(writers).forEach(w => w.kick?.());
+addEventListener("online", kickWriters);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) kickWriters(); });
+replayOutbox();
 
 /* ---------- state & routing ---------- */
 let view = { name: "home" }, unsubs = [], data = {};

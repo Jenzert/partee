@@ -93,6 +93,17 @@ const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = 
   const mia = Object.values(dump.games[code].players).find(p => p.name === "Mia");
   check(mia.scores && (mia.scores[0] || mia.scores["0"]), "slurken fra offline-mobilen kom fram etterpå: " + JSON.stringify(mia.scores));
   await shot(d, "30-back-online");
+  // the phone dies while offline: the slurk waits in localStorage and is sent the next time the app opens
+  const before = +(mia.scores[0] ?? mia.scores["0"]);
+  await d.context().setOffline(true); await wait(300);
+  await d.locator("[data-rs][data-d='1']").first().click(); await wait(800);
+  const gameUrl = d.url(), dctx = d.context(); await d.close();
+  await dctx.setOffline(false);
+  const d2 = await dctx.newPage(); await d2.goto(gameUrl); await wait(5000);
+  const dump2 = JSON.parse(await (await fetch(DB + "/__dump")).text());
+  const mia2 = Object.values(dump2.games[code].players).find(p => p.name === "Mia");
+  check(+(mia2.scores[0] ?? mia2.scores["0"]) === before + 1, "slurken overlevde at appen ble lukket uten nett: " + JSON.stringify(mia2.scores));
+  check(!(await d2.evaluate(() => localStorage.getItem("pubgolf.outbox"))), "køen er tom når alt er sendt");
   console.log("errors:", errors.length ? errors.join("\n") : "none");
   await browser.close();
 })().catch(e => { console.error(e); console.log("errors:", errors.join("\n")); process.exit(1); });

@@ -2573,7 +2573,16 @@ function rivalLine(G, tm) {
   const pos = t => t.done ? n : t.hole;
   const ahead = others.filter(t => pos(t) > pos(tm)).length, same = others.filter(t => pos(t) === pos(tm)).length, behind = others.length - ahead - same;
   const where = others.length ? "På ruta: " + [ahead ? `${ahead} lag foran` : "", same ? `${same} på samme bar` : "", behind ? `${behind} bak dere` : ""].filter(Boolean).join(", ") : "";
-  return `<button class="rival" data-go="board"><span class="medal">${medal}</span><span class="grow">${esc(txt)}${where ? `<small class="rwhere">${esc(where)}</small>` : ""}</span><span class="tscore ${parClass(mine.total)}">${fmtAvg(mine.total)}</span></button>`;
+  // Pace: average time per finished hole and a rough finish time.
+  const spent = Object.values(tm.times || {}).filter(v => v > 0);
+  let pace = "";
+  if (!tm.done && spent.length >= 2) {
+    const avg = spent.reduce((a, v) => a + v, 0) / spent.length;
+    const inHole = Math.max(0, Date.now() - holeStart(G, tm));
+    const eta = Date.now() + Math.max(0, (n - tm.hole) * avg - inHole);
+    if (avg >= 60000) pace = `Ca. ${Math.round(avg / 60000)} min per hull · i mål rundt ${hhmm(eta)}`;
+  }
+  return `<button class="rival" data-go="board"><span class="medal">${medal}</span><span class="grow">${esc(txt)}${where ? `<small class="rwhere">${esc(where)}</small>` : ""}${pace ? `<small class="rwhere rpace">${esc(pace)}</small>` : ""}</span><span class="tscore ${parClass(mine.total)}">${fmtAvg(mine.total)}</span></button>`;
 }
 function tabTeam(G) {
   const tm = G.byId[myTeamId(G.gid)];

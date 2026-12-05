@@ -36,6 +36,25 @@ function teamTrend(G, teamRows) {
 }
 // This phone's team from the round, ready to fill the join card of the rematch.
 function lastTeam(G) { const t = G.byId[myTeamId(G.gid)]; return t ? { name: t.name, emo: t.emoji, names: t.players.map(p => p.name).slice(0, 12), pre: true } : undefined; }
+// What a round ended on, kept small so a rematch can compare against it.
+function resultSnap(G) {
+  // A list, not a map: names can hold characters the database refuses in keys.
+  const { rows, teamRows } = standings(G);
+  const out = G.mode === "teams" ? teamRows.filter(r => r.started || r.bonus).map(r => ({ n: r.tm.name.slice(0, 30), v: Math.round(r.total * 100) / 100 }))
+    : rows.filter(r => r.thru).map(r => ({ n: r.p.name.slice(0, 30), v: r.toPar }));
+  return out.length ? out.slice(0, 20) : undefined;
+}
+// On a rematch: who did better than last time.
+function vsLast(G, teamRows, rows, finished) {
+  const prev = Object.fromEntries((Array.isArray(G.meta.prev) ? G.meta.prev : Object.values(G.meta.prev || {})).filter(x => x && typeof x.n === "string" && Number.isFinite(+x.v)).map(x => [x.n, +x.v])), now = G.mode === "teams"
+    ? teamRows.filter(r => r.started || r.bonus).map(r => [r.tm.emoji + " " + r.tm.name, r.tm.name, r.total])
+    : rows.filter(r => r.thru).map(r => [r.p.name, r.p.name, r.toPar]);
+  const items = now.filter(([, k]) => Number.isFinite(prev[k.slice(0, 30)])).map(([label, k, v]) => ({ label, d: v - prev[k.slice(0, 30)], was: prev[k.slice(0, 30)] }));
+  if (!items.length) return "";
+  items.sort((a, b) => a.d - b.d);
+  return `<section class="vslast"><div class="lbl-row"><strong>Mot forrige runde</strong><span>${finished ? "sluttresultat" : "så langt"}</span></div>
+    ${items.map(x => `<div class="vsrow"><span class="grow">${esc(x.label)}</span><span class="muted small">sist ${esc(G.mode === "teams" ? fmtAvg(x.was) : fmtPar(x.was))}</span><b class="${Math.abs(x.d) < 1e-9 ? "same" : x.d < 0 ? "better" : "worse"}">${Math.abs(x.d) < 1e-9 ? "Likt" : (x.d < 0 ? "▲ " : "▼ ") + fmtAvg(Math.abs(x.d)).replace(/^[+−-]/, "") + (x.d < 0 ? " bedre" : " verre")}</b></div>`).join("")}</section>`;
+}
 // The newest rematch someone set up from this round, if any.
 function rematchOf(G) { const f = G.feed.filter(x => x.kind === "rematch" && /^[a-z0-9]{4,12}$/.test(x.next || "")).sort((a, b) => (b.at || 0) - (a.at || 0))[0]; return f ? f.next : ""; }
 function tabBoard(G) {
@@ -56,6 +75,7 @@ function tabBoard(G) {
     <p><span>${fmtAvg(scored[0].total) === "E" ? "Akkurat på par" : fmtAvg(scored[0].total) + " mot par"}</span>${bestP ? `<span>⭐ Kveldens golfer: ${esc(bestP.p.name)} (${fmtPar(bestP.toPar)})</span>` : ""}</p></section>`
     : finished && rows[0]?.thru ? "" : scored.length && !tie ? `<section class="hero"><h1${scored[0].tm.name.length > 16 ? ' class="longname"' : ""}>${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} <span class="hl">leder!</span></h1></section>` : `<section class="hero"><h1>Hvem <span class="hl">leder?</span></h1></section>`}
   ${finished && rows.some(r => r.thru) ? `<button class="primary sharebtn" id="shareresult">📸 Del resultatet</button><button class="ghost sharetext" id="sharetext">📋 Kopier som tekst til gruppechatten</button>` : ""}
+  ${G.meta.prev && rows.some(r => r.thru) ? vsLast(G, teamRows, rows, finished) : ""}
   ${finished && G.holes.length && !rematchOf(G) ? `<button class="soft rematch" id="rematch">🔁 Revansj? Spill samme rute igjen</button>` : ""}
   ${!finished && !rows.some(r => r.thru) ? `<section class="emptycard busycard">${MASCOT}<div><h3>Ingen slurker ennå</h3><p class="small">${G.mode === "teams" ? "Lagene fører under «Vårt lag» på sine mobiler." : "Dommeren fører under «Dommer»."} Tavla oppdaterer seg selv.</p></div></section>` : ""}
   ${cur ? `<section class="sheet nowcard"><span class="no">${(G.meta.current || 0) + 1}</span>
@@ -234,7 +254,7 @@ function bindBoard(G) {
   document.getElementById("rematch")?.addEventListener("click", () => {
     const base = G.meta.name.replace(/^Revansj: /, "");
     draft = { step: 2, name: ("Revansj: " + base).slice(0, 60), area: G.meta.area || "", count: G.holes.length, price: G.meta.price || "blandet",
-      holes: withChallenges(G.holes.map(({ challenge, ...h }) => ({ ...h }))), busy: false, note: "Samme barer som sist. Nye utfordringer og ny kode.", players: G.mode === "teams" ? [] : G.players.map(p => ({ name: p.name, team: p.team || "" })), mode: G.mode, from: G.gid, jd: lastTeam(G) };
+      holes: withChallenges(G.holes.map(({ challenge, ...h }) => ({ ...h }))), busy: false, note: "Samme barer som sist. Nye utfordringer og ny kode.", players: G.mode === "teams" ? [] : G.players.map(p => ({ name: p.name, team: p.team || "" })), mode: G.mode, from: G.gid, jd: lastTeam(G), prev: resultSnap(G) };
     buzz(); go({ name: "create" }); window.scrollTo(0, 0);
   });
   document.getElementById("endgame")?.addEventListener("click", e => {

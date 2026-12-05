@@ -119,6 +119,8 @@ const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = 
   await shot(host, "20c-rematch-join");
   { const v = await host.locator("#in-tname").inputValue().catch(() => ""), n = await host.locator(".prenote").count(), cv = await c.locator("#in-tname").inputValue().catch(() => "");
     console.log(v && n && cv ? `✓ revansjen fyller inn laget (${v} / ${cv})` : `✗ revansj-utfylling: ${JSON.stringify([v, n, cv])}`); }
+  { const pv = await host.evaluate(() => data.G.meta.prev);
+    console.log(Array.isArray(pv) && pv.length >= 2 && pv.every(x => typeof x.n === "string" && Number.isFinite(x.v)) ? `✓ revansjen husker forrige resultat (${pv.length} lag)` : "✗ forrige resultat mangler: " + JSON.stringify(pv)); }
   console.log("DB:", JSON.stringify(JSON.parse(await (await fetch(DB + "/__dump")).text()).games[code].meta.status));
   console.log("errors:", errors.length ? errors.join("\n") : "none");
   await browser.close();

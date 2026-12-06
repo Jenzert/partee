@@ -309,8 +309,14 @@ function bindBoard(G) {
 }
 
 /* ---------- shareable result picture ---------- */
+// Who stands on the podium: teams when there are any, otherwise each player (a referee round without teams).
+function podium(G) {
+  const { rows, teamRows } = standings(G), t = teamRows.filter(r => r.started || r.bonus);
+  if (t.length) return t;
+  return rows.filter(r => r.thru).map(r => ({ rank: 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length, total: r.toPar, strokes: r.strokes, solo: true, tm: { name: r.p.name, emoji: teamEmoji(r.p.name) } }));
+}
 async function resultCanvas(G) { // a framed club certificate, sized for stories and feeds
-  const { rows, teamRows } = standings(G), top = teamRows.filter(r => r.started || r.bonus);
+  const { rows } = standings(G), top = podium(G);
   const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d"), ink = "#16291f", green = "#1f6b45", greenD = "#123f29", gold = "#e0ae35", cream = "#fbf3dc", paper = "#f6eedb";
   try { await document.fonts.ready; } catch {}
@@ -348,8 +354,10 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
     try { await im.decode(); x.save(); x.beginPath(); x.arc(W / 2, cy, R, 0, Math.PI * 2); x.clip(); const s = Math.max(2 * R / im.width, 2 * R / im.height); x.drawImage(im, W / 2 - im.width * s / 2, cy - im.height * s / 2, im.width * s, im.height * s); x.restore(); drawn = true; } catch {}
   }
   if (!drawn) { x.fillStyle = cream; x.beginPath(); x.arc(W / 2, cy, R, 0, Math.PI * 2); x.fill(); x.font = emo(130); x.fillText(win ? (tie ? top.filter(r => r.rank === 1).slice(0, 2).map(r => r.tm.emoji).join("") : win.tm.emoji) : "🏆", W / 2, cy + 46); }
-  rr(W / 2 - 150, cy + R - 6, 300, 58, 8, "#cf4630", ink, 4);
-  x.fillStyle = cream; x.font = body(26, 800); spaced(tie ? "DELT SEIER" : "KVELDENS MESTER", W / 2, cy + R + 32, 4);
+  const badge = tie ? "DELT SEIER" : "KVELDENS MESTER"; x.font = body(26, 800);
+  const bw = Math.max(300, [...badge].reduce((a, ch) => a + x.measureText(ch).width + 4, -4) + 64); // room for the letters, whatever the font
+  rr(W / 2 - bw / 2, cy + R - 6, bw, 58, 8, "#cf4630", ink, 4);
+  x.fillStyle = cream; spaced(badge, W / 2, cy + R + 32, 4);
   x.fillStyle = ink; const wname = win ? (tie ? top.filter(r => r.rank === 1).map(r => r.tm.name).join(" & ") : win.tm.name) : (rows[0]?.p.name || "");
   // A long winner's name goes on two lines instead of shrinking to nothing.
   let twoLine = false;
@@ -370,8 +378,9 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   list.forEach((r, k) => {
     x.textAlign = "left"; x.fillStyle = ink;
     if (r.spoon) { x.font = emo(36); x.fillText("🥄", 156, y); } else { x.font = serif(40, 800, true); x.fillText(r.rank + ".", 160, y); }
-    x.font = emo(38); x.fillText(r.tm.emoji, 222, y + 2);
-    x.fillText(clip(r.tm.name, 38, 32, r.spoon ? 380 : 520, px => serif(px, 700)), 282, y);
+    const nx = r.solo ? 226 : 282; // players have no team mascot, so the name moves in
+    if (!r.solo) { x.font = emo(38); x.fillText(r.tm.emoji, 222, y + 2); }
+    x.fillText(clip(r.tm.name, 38, 32, r.spoon ? 380 + 282 - nx : 520 + 282 - nx, px => serif(px, 700)), nx, y);
     if (r.spoon) { x.font = body(20, 800); x.fillStyle = "#8a6d1f"; spaced("TRESKJEEN", 770, y - 4, 3); x.fillStyle = ink; }
     x.textAlign = "right"; x.font = serif(46, 800); x.fillStyle = r.total < 0 ? green : r.total > 0 ? "#c03a25" : ink; x.fillText(fmtAvg(r.total).replace("−", "-"), 920, y + 2);
     x.strokeStyle = "rgba(22,41,31,.25)"; x.lineWidth = 2; x.setLineDash([3, 7]); x.beginPath(); x.moveTo(150, y + 28); x.lineTo(930, y + 28); x.stroke(); x.setLineDash([]);
@@ -388,11 +397,11 @@ const slugName = n => ("partee-" + String(n || "resultat").toLowerCase().replace
 function resultText(G) {
   const { rows, teamRows } = standings(G), med = k => ["🥇", "🥈", "🥉"][k - 1] || `${k}.`;
   const lines = [`⛳ ${G.meta.name}${G.meta.area ? " · " + G.meta.area : ""}`, ""];
-  if (G.mode === "teams") teamRows.filter(r => r.started || r.bonus).forEach(r => lines.push(`${med(r.rank)} ${r.tm.emoji} ${r.tm.name}  ${fmtAvg(r.total)}`));
-  else rows.filter(r => r.thru).forEach(r => { const rk = 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length; lines.push(`${med(rk)} ${r.p.name}  ${fmtPar(r.toPar)} (${r.strokes} slurker)`); });
+  const on = podium(G), solo = on[0]?.solo;
+  on.forEach(r => lines.push(solo ? `${med(r.rank)} ${r.tm.name}  ${fmtPar(r.total)} (${r.strokes} slurker)` : `${med(r.rank)} ${r.tm.emoji} ${r.tm.name}  ${fmtAvg(r.total)}`));
   const T = computeTitles(G, rows);
-  if (G.mode === "teams") { const on = teamRows.filter(r => r.started || r.bonus), lr = on.length >= 4 ? on[on.length - 1].rank : 0;
-    if (lr > 3 && !(on[1] && Math.abs(on[1].total - on[0].total) < 1e-9)) lines.push("", `🥄 Treskjeen: ${on.filter(r => r.rank === lr).map(r => `${r.tm.emoji} ${r.tm.name}`).join(" og ")}`); }
+  { const lr = on.length >= 4 ? on[on.length - 1].rank : 0;
+    if (lr > 3 && !(on[1] && Math.abs(on[1].total - on[0].total) < 1e-9)) lines.push("", `🥄 Treskjeen: ${on.filter(r => r.rank === lr).map(r => solo ? r.tm.name : `${r.tm.emoji} ${r.tm.name}`).join(" og ")}`); }
   if (T.length) { lines.push("", "Kveldens titler:"); T.forEach(x => lines.push(`${x.e} ${x.t}: ${x.who.map(p => p.name).join(" og ")}`)); }
   const vs = vsItems(G);
   if (vs.length) { lines.push("", "Mot forrige runde:"); vs.forEach(x => lines.push(`${x.label}: ${vsWord(x).replace(/^[▲▼] /, "")}`)); }

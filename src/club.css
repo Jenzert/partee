@@ -561,3 +561,11 @@ button.ghost.tiny#leaveteam{min-height:40px}
 .lvl .cap strong.longname{font-size:.86rem}
 .grow>strong.tnm{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .grow:has(>strong.tnm){min-width:0}
+/* 320 px: long names stay clear of buttons */
+.walkcard .grow,.other .grow,.who{min-width:0}
+.walkcard .grow strong{overflow-wrap:anywhere;hyphens:auto}
+.walkcard .grow strong.longname{font-size:clamp(1rem,5.4vw,1.25rem)}
+.other .grow strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stand .who strong:has(>.pn){display:flex;align-items:baseline;gap:4px;min-width:0}
+.who .pn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who strong>.birds{flex:none}

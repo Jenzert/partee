@@ -1252,6 +1252,14 @@ button.ghost.tiny#leaveteam{min-height:40px}
 .lvl .cap strong.longname{font-size:.86rem}
 .grow>strong.tnm{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .grow:has(>strong.tnm){min-width:0}
+/* 320 px: long names stay clear of buttons */
+.walkcard .grow,.other .grow,.who{min-width:0}
+.walkcard .grow strong{overflow-wrap:anywhere;hyphens:auto}
+.walkcard .grow strong.longname{font-size:clamp(1rem,5.4vw,1.25rem)}
+.other .grow strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stand .who strong:has(>.pn){display:flex;align-items:baseline;gap:4px;min-width:0}
+.who .pn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who strong>.birds{flex:none}
 </style>
 </head>
 <body>
@@ -2727,7 +2735,7 @@ function tabTeam(G) {
   const dist = prev && hasPos(prev) && hasPos(h) ? km(prev, h) : 0;
   const walk = walking ? `<section class="walkcard">
       <span class="wk" aria-hidden="true">🚶</span>
-      <div class="grow"><span class="label">På vei til hull ${i + 1}</span><strong>${esc(h.name)}</strong><span class="small">${dist ? `${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : esc(h.address && h.address !== G.meta.area ? h.address : `Bar ${i + 1} av ${n}`)}</span></div>
+      <div class="grow"><span class="label">På vei til hull ${i + 1}</span><strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span class="small">${dist ? `${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : esc(h.address && h.address !== G.meta.area ? h.address : `Bar ${i + 1} av ${n}`)}</span></div>
       <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute([prev, h]))}">Vis vei</a>
       ${prev.challenge?.type === "vei" ? `<div class="wkch"><span>🎯 På veien: ${esc(prev.challenge.text)}</span><button class="pen ${prevAll ? "won" : ""}" id="walkch">${prevAll ? "✓ Klart! −1 hver" : "★ Vi klarte den"}</button></div>` : ""}
     </section>` : "";
@@ -3095,7 +3103,7 @@ function tabBoard(G) {
   <div class="lbl-row"><strong>Spillerne</strong><span>${rows.length} stk</span></div>
   <section class="sheet" style="gap:0">
     ${rows.length ? rows.map(r => { const rk = 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length; const b = holes.filter((h, i) => Number.isFinite(r.p.scores[i]) && holeTotal(r.p, i) < h.par).length; return `<div class="stand tappable ${r.thru ? "m" + Math.min(rk, 4) : "ns"} ${rk === 1 && r.thru ? "lead" : ""}" data-pl="${esc(r.p.id)}" role="button" tabindex="0" aria-label="Scorekortet til ${esc(r.p.name)}"><span class="rk">${r.thru ? rk : "–"}</span>
-      <div class="who"><strong>${esc(r.p.name)}${b ? ` <span class="birds" title="Hull under par">🐦×${b}</span>` : ""}</strong><span class="pmeta">${r.thru}/${holes.length} hull${r.p.teamObj && r.p.tkey !== "" ? " · " + esc(r.p.teamObj.emoji) + " " + esc(r.p.teamObj.name) : ""}</span></div>
+      <div class="who"><strong><span class="pn">${esc(r.p.name)}</span>${b ? ` <span class="birds" title="Hull under par">🐦×${b}</span>` : ""}</strong><span class="pmeta">${r.thru}/${holes.length} hull${r.p.teamObj && r.p.tkey !== "" ? " · " + esc(r.p.teamObj.emoji) + " " + esc(r.p.teamObj.name) : ""}</span></div>
       <div class="sc"><span class="topar ${parClass(r.toPar)}">${r.thru ? fmtPar(r.toPar) : "–"}</span><span>${r.thru ? r.strokes + " slurker" : "ikke startet"}</span></div></div>`; }).join("")
       : `<p class="muted">Ingen spillere ennå.</p>`}
   </section>

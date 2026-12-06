@@ -571,7 +571,7 @@ function tabTeam(G) {
   const dist = prev && hasPos(prev) && hasPos(h) ? km(prev, h) : 0;
   const walk = walking ? `<section class="walkcard">
       <span class="wk" aria-hidden="true">🚶</span>
-      <div class="grow"><span class="label">På vei til hull ${i + 1}</span><strong>${esc(h.name)}</strong><span class="small">${dist ? `${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : esc(h.address && h.address !== G.meta.area ? h.address : `Bar ${i + 1} av ${n}`)}</span></div>
+      <div class="grow"><span class="label">På vei til hull ${i + 1}</span><strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span class="small">${dist ? `${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : esc(h.address && h.address !== G.meta.area ? h.address : `Bar ${i + 1} av ${n}`)}</span></div>
       <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute([prev, h]))}">Vis vei</a>
       ${prev.challenge?.type === "vei" ? `<div class="wkch"><span>🎯 På veien: ${esc(prev.challenge.text)}</span><button class="pen ${prevAll ? "won" : ""}" id="walkch">${prevAll ? "✓ Klart! −1 hver" : "★ Vi klarte den"}</button></div>` : ""}
     </section>` : "";

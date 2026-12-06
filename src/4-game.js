@@ -257,6 +257,12 @@ setInterval(tickClocks, 20000);
 const playerDoc = p => ({ name: p.name, team: p.team || "", tid: p.tid, scores: p.scores || {}, pen: p.pen || {}, ch: p.ch || {}, joinedAt: p.joinedAt || Date.now() });
 // A team that just joined slides into the list, and a team that just said "klare" gets its stamp; both only once.
 // Redraws inside the animation window (live echoes) carry on from where it was instead of restarting.
+// "Kari, Per og Lise" for a small team; "Kari, Per og 3 til" for a big one, so a card never ends in "…".
+function nameList(ps) {
+  const n = ps.map(p => esc(p.name));
+  if (n.length <= 3) return n.length > 1 ? n.slice(0, -1).join(", ") + " og " + n[n.length - 1] : n[0] || "";
+  return `${n.slice(0, 2).join(", ")} og ${n.length - 2} til`;
+}
 function lobbyFresh(G, t) {
   const seen = data.lobbySeen ||= {}, at = Date.now(), first = !data.lobbyInit;
   const prev = seen[t.id];
@@ -270,7 +276,7 @@ function lobbyTeam(G, t, me, host) {
   const mine = me && me.id === t.id, f = lobbyFresh(G, t);
   return `<div class="lteam ${t.ready ? "ready" : ""} ${mine ? "mine" : ""} ${f.join >= 0 ? "fresh" : ""} ${f.ready >= 0 ? "justready" : ""}" style="--nc:${tint(t.k)};--ej:${Math.max(0, f.join)}ms;--er:${Math.max(0, f.ready)}ms">
     ${teamBadge(t, "big")}
-    <div class="grow"><span class="mno">Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}</span><strong class="tnm" title="${esc(t.name)}">${esc(t.name)}</strong><span class="small">${t.players.map(p => esc(p.name)).join(", ") || "Ingen spillere ennå"}</span></div>
+    <div class="grow"><span class="mno">Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}</span><strong class="tnm" title="${esc(t.name)}">${esc(t.name)}</strong><span class="small">${nameList(t.players) || "Ingen spillere ennå"}</span></div>
     ${t.ready ? `<span class="readytag" aria-label="Klare">Klare<i>✓</i></span>` : `<span class="dots3" aria-label="Gjør seg klare"><i></i><i></i><i></i></span>`}
     ${host && !mine ? `<button class="ghost xbtn" data-rmteam="${esc(t.id)}" aria-label="Fjern ${esc(t.name)}">✕</button>` : ""}
   </div>`;
@@ -560,7 +566,7 @@ function tabTeam(G) {
     const lost = myTeamId(G.gid);
     return `${lost ? `<div class="lostteam" role="status"><span aria-hidden="true">🤷</span><p><b>Laget deres er ikke med lenger.</b> Kanskje verten fjernet det. Velg laget under hvis det er der, eller lag det på nytt.</p></div>` : ""}${joinCard(G)}
       ${G.teams.length ? `<div class="lbl-row"><strong>Er laget ditt allerede med?</strong><span></span></div>
-      <div class="stack">${G.teams.map(t => `<button class="list-btn" data-claim="${esc(t.id)}" style="--nc:${tint(t.k)}"><span><strong>${esc(t.emoji)} ${esc(t.name)}</strong><span class="muted small">${t.players.map(p => esc(p.name)).join(", ")}</span></span><span class="chip">Det er oss</span></button>`).join("")}</div>` : ""}
+      <div class="stack">${G.teams.map(t => `<button class="list-btn" data-claim="${esc(t.id)}" style="--nc:${tint(t.k)}"><span><strong>${esc(t.emoji)} ${esc(t.name)}</strong><span class="muted small">${nameList(t.players)}</span></span><span class="chip">Det er oss</span></button>`).join("")}</div>` : ""}
       <button class="ghost" data-go="board" style="align-self:center">Bare se på tavla</button>`;
   }
   const holes = G.holes, n = holes.length;

@@ -110,13 +110,13 @@ function renderHome() {
   });
 }
 const RULES = `<ol class="rules emo">
-      <li>Hver bar er et hull med en drikke og et par: hvor mange slurker drikken skal ta.</li>
-      <li>Hvert lag fører sine egne slurker på sin mobil. Eller én dommer fører for alle.</li>
-      <li>+1 i straff for søl, do-tur eller å bryte en regel dere fant på.</li>
-      <li>Hvert hull har en utfordring. Klarer du den, får du −1.</li>
-      <li>Lagene stemmer på beste lagnavn, lagbilde og mer. Vinneren får bonus.</li>
-      <li>Laget med lavest snitt mot par etter siste hull vinner. Med fire lag eller flere får sistemann Treskjeen 🥄.</li>
-      <li>Tapte dere? Trykk «Revansj» på tavla etterpå: samme barer, nye utfordringer, og tavla viser om dere gjorde det bedre enn sist.</li>
+      <li>Hver bar er et hull. Drikken har et par: så mange slurker den skal ta. Færre er bedre, som i golf.</li>
+      <li>Hvert lag fører slurkene sine på egen mobil, eller én dommer fører for alle.</li>
+      <li>Søl, do-tur eller brudd på en regel dere har funnet på: +1.</li>
+      <li>Hvert hull har en utfordring. Klarer dere den, blir det −1.</li>
+      <li>Lagene stemmer på beste lagnavn, lagbilde og mer. Vinnerne får bonus.</li>
+      <li>Lavest snitt mot par etter siste hull vinner. Med fire lag eller flere får sistemann Treskjeen 🥄.</li>
+      <li>Vil dere ha revansj? Trykk «Revansj» på tavla for samme barer med nye utfordringer.</li>
     </ol>
     <div class="gloss" aria-label="Golfordene"><span class="label">Golfordene</span>
       <span><b>Birdie</b>1 under par</span><span><b>Eagle</b>2 under</span><span><b>Bogey</b>1 over</span><span><b>Hole in one</b>alt i én slurk</span></div>`;

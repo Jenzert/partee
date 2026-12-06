@@ -549,3 +549,6 @@ table.grid .mk[data-m]::before{width:1.5em;height:1.5em}
 .tools .ghost,.tools .btn.ghost{min-height:40px;min-width:40px}
 .dicebtn{flex:0 0 48px!important;min-width:48px}
 button.ghost.tiny.rulesbtn{min-height:40px}
+/* hole chips are used mid-round with a pint in the other hand */
+.hchips .camchip,.hchips .clock,.refhead .hchips.wide .camchip,.refhead .hchips.wide .clock{min-height:36px;padding-top:0;padding-bottom:0;display:inline-flex;align-items:center}
+button.ghost.tiny#leaveteam{min-height:40px}

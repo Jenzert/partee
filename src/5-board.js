@@ -98,7 +98,7 @@ function tabBoard(G) {
       <div class="sc"><span class="topar ${parClass(t.total)}">${on ? fmtAvg(t.total) : "–"}</span><span>${t.started ? "snitt " + fmtAvg(t.avg) : "ikke startet"}</span></div></div>`; }).join("")}</section>` : ""}
   ${feedBlock(G)}
   <div class="lbl-row"><strong>Spillerne</strong><span>${rows.length} stk</span></div>
-  <section class="sheet" style="gap:0">
+  <section class="sheet lazy" style="gap:0">
     ${rows.length ? rows.map(r => { const rk = 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length; const b = holes.filter((h, i) => Number.isFinite(r.p.scores[i]) && holeTotal(r.p, i) < h.par).length; return `<div class="stand tappable ${r.thru ? "m" + Math.min(rk, 4) : "ns"} ${rk === 1 && r.thru ? "lead" : ""}" data-pl="${esc(r.p.id)}" role="button" tabindex="0" aria-label="Scorekortet til ${esc(r.p.name)}"><span class="rk">${r.thru ? rk : "–"}</span>
       <div class="who"><strong><span class="pn">${esc(r.p.name)}</span>${b ? ` <span class="birds" title="Hull under par">🐦×${b}</span>` : ""}</strong><span class="pmeta">${r.thru}/${holes.length} hull${r.p.teamObj && r.p.tkey !== "" ? " · " + esc(r.p.teamObj.emoji) + " " + esc(r.p.teamObj.name) : ""}</span></div>
       <div class="sc"><span class="topar ${parClass(r.toPar)}">${r.thru ? fmtPar(r.toPar) : "–"}</span><span>${r.thru ? r.strokes + " slurker" : "ikke startet"}</span></div></div>`; }).join("")
@@ -110,7 +110,7 @@ function tabBoard(G) {
   ${albumBlock(G)}
   ${awardsBlock(G)}
   ${G.mode === "teams" && G.status === "live" && (G.meta.host === DEV || stuckRound(G)) ? `<button class="ghost tiny endbtn" id="endgame">Har noen lag gitt opp? Avslutt runden for alle</button>` : ""}
-  ${rows.length && holes.length ? `<div class="lbl-row"><strong>Scorekort</strong><span>○ under par · □ over par</span></div><section class="sheet"><div class="table-wrap"><table class="grid">
+  ${rows.length && holes.length ? `<div class="lbl-row"><strong>Scorekort</strong><span>○ under par · □ over par</span></div><section class="sheet lazy"><div class="table-wrap"><table class="grid">
     <thead><tr><th>Spiller</th>${holes.map((_, i) => `<th>${i + 1}</th>`).join("")}<th>Tot</th></tr>
     <tr><td class="muted small">Par</td>${holes.map(h => `<td class="muted">${h.par}</td>`).join("")}<td class="muted">${holes.reduce((s, h) => s + h.par, 0)}</td></tr></thead>
     <tbody>${rows.map(r => `<tr><td class="pname" title="${esc(r.p.name)}">${r.p.teamObj && r.p.tkey !== "" ? `<span aria-hidden="true">${esc(r.p.teamObj.emoji)}</span> ` : ""}${esc(r.p.name)}</td>${holes.map((h, i) => {

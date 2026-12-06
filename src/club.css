@@ -620,3 +620,6 @@ nav.tabs.sliding button[aria-current="page"] .ti::before{animation:pillslide .34
 .lteam.justready .readytag{animation:stamp .45s cubic-bezier(.34,1.6,.64,1) backwards;animation-delay:calc(var(--er,0ms) * -1)}
 .lteam:not(.fresh){animation:none}
 main[data-calm] :is(.walkcard,.newsline:not(.newnews),.codetiles span,.readymeter i.on){animation:none}
+/* The long parts of the board (players, the pace chart, the scorecard) are only laid out when they scroll near the screen.
+   On an old phone that keeps each live update light; the remembered size stops the page from jumping. */
+.sheet.lazy,.sheet.pace{content-visibility:auto;contain-intrinsic-size:auto 420px}

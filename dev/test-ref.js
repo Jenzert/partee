@@ -3,6 +3,8 @@ const DB = "http://localhost:9000", SHOTS = __dirname + "/shots/";
 const errors = [], wait = ms => new Promise(r => setTimeout(r, ms));
 async function phone(browser, name, { config = null, artifact = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+  // The end-of-round ceremony is covered by test-refnight; here it would only cover the buttons this test presses.
+  await ctx.addInitScript(() => { const g = Storage.prototype.getItem; Storage.prototype.getItem = function (k) { return String(k).startsWith("pubgolf.cer.") ? "true" : g.call(this, k); }; });
   await ctx.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: config ? `window.PARTEE_CONFIG={firebaseUrl:"${config}"}` : "window.PARTEE_CONFIG={}" }));
   await ctx.route("**/qrcode-generator/**", r => r.fulfill({ path: __dirname + "/../vendor/qrcode.js", contentType: "text/javascript" }));
   await ctx.route("https://nominatim.openstreetmap.org/**", r => r.fulfill({ contentType: "application/json", body: JSON.stringify([{ lat: "59.9225", lon: "10.7590", display_name: "Grünerløkka" }]) }));

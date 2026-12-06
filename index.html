@@ -2217,7 +2217,7 @@ function onGameData() {
       data.closing = true; setTimeout(() => { const g = data.G; if (g && g.status === "live" && playing(g).every(t => t.done)) put(g.gid, "", { ...g.meta, status: "done", endedAt: Date.now() }); refresh(); }, G.meta.host === DEV ? 300 : 2500);
     }
     if (data.lastStatus === "live" && G.status === "done") { view.tab = "board"; view.cheered = true; }
-    if (G.status === "done" && G.mode === "teams" && !ls.get("pubgolf.cer." + G.gid, false)) setTimeout(() => ceremony(G), data.lastStatus ? 600 : 300);
+    if (G.status === "done" && !ls.get("pubgolf.cer." + G.gid, false)) setTimeout(() => ceremony(G), data.lastStatus ? 600 : 300);
     data.lastStatus = G.status;
   }
   rerender();

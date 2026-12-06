@@ -188,6 +188,8 @@ function remove(gid, rel) {
   pending[k] = { v: null }; queueWrite(k, () => backend.remove(gid, rel), outbox.add(k, { gid, rel, op: "rm" })); return true;
 }
 
+// Teams without players (everyone left, or never joined) do not hold the round back.
+const playing = G => G.teams.filter(t => t.players.length);
 // Firebase turns {0:3,1:4} into arrays and drops empty objects; make every shape predictable.
 const asObj = v => Array.isArray(v) ? Object.fromEntries(v.map((x, i) => [i, x]).filter(([, x]) => x !== null && x !== undefined)) : (v && typeof v === "object" ? v : {});
 const asArr = v => Array.isArray(v) ? v.filter(x => x != null) : (v && typeof v === "object" ? Object.keys(v).sort((a, b) => a - b).map(k => v[k]) : []);
@@ -264,7 +266,7 @@ function standings(G) {
   }).filter(r => r.n > 0 && (G.mode === "teams" || r.tm.id !== ""))
     .sort((a, b) => (b.started || b.bonus > 0) - (a.started || a.bonus > 0) || a.total - b.total || b.thru - a.thru);
   teamRows.forEach(r => { r.rank = 1 + teamRows.filter(x => (x.started || x.bonus) && x.total < r.total - 1e-9).length; });
-  const finished = G.holes.length > 0 && (G.mode === "teams" ? G.status === "done" || (G.teams.length > 0 && G.teams.every(t => t.done)) : rows.length > 0 && rows.every(r => r.thru === G.holes.length));
+  const finished = G.holes.length > 0 && (G.mode === "teams" ? G.status === "done" || (playing(G).length > 0 && playing(G).every(t => t.done)) : rows.length > 0 && rows.every(r => r.thru === G.holes.length));
   return { rows, teamRows, finished };
 }
 

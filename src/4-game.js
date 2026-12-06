@@ -24,8 +24,8 @@ function onGameData() {
     if (news.length) { toast(news[0].text, news[0].emo); buzz(15); const ch = news.find(f => f.kind === "cheer"); if (ch) floatEmoji(ch.emo, 14); }
     if (data.lastStatus === "lobby" && G.status === "live") countdown();
     // Two teams finishing at the same second can both miss the end; whoever sees it first closes the round.
-    if (G.mode === "teams" && G.status === "live" && G.teams.length && G.teams.every(t => t.done) && !data.closing) {
-      data.closing = true; setTimeout(() => { const g = data.G; if (g && g.status === "live" && g.teams.every(t => t.done)) put(g.gid, "", { ...g.meta, status: "done", endedAt: Date.now() }); refresh(); }, G.meta.host === DEV ? 300 : 2500);
+    if (G.mode === "teams" && G.status === "live" && playing(G).length && playing(G).every(t => t.done) && !data.closing) {
+      data.closing = true; setTimeout(() => { const g = data.G; if (g && g.status === "live" && playing(g).every(t => t.done)) put(g.gid, "", { ...g.meta, status: "done", endedAt: Date.now() }); refresh(); }, G.meta.host === DEV ? 300 : 2500);
     }
     if (data.lastStatus === "live" && G.status === "done") { view.tab = "board"; view.cheered = true; }
     if (G.status === "done" && G.mode === "teams" && !ls.get("pubgolf.cer." + G.gid, false)) setTimeout(() => ceremony(G), data.lastStatus ? 600 : 300);
@@ -554,7 +554,7 @@ function tabTeam(G) {
     const mine = teamRows.find(r => r.tm.id === tm.id);
     setCta(`<button class="primary full" data-go="board">${finished ? "Se hvem som vant" : "Følg tavla"}</button>`, true);
     return `<section class="winner done-card">${MASCOT}<span class="tag">I MÅL</span><h1>${esc(tm.emoji)} ${esc(tm.name)}</h1>
-        <p><span>${mine ? `${mine.rank}. plass akkurat nå · ${fmtAvg(mine.total)} mot par` : ""}</span><span>${finished ? "Alle lag er ferdige!" : `Venter på ${G.teams.filter(t => !t.done).length} lag til`}</span></p></section>
+        <p><span>${mine ? `${mine.rank}. plass akkurat nå · ${fmtAvg(mine.total)} mot par` : ""}</span><span>${finished ? "Alle lag er ferdige!" : `Venter på ${playing(G).filter(t => !t.done).length} lag til`}</span></p></section>
       ${rivalLine(G, tm)}
       <button class="soft" id="review">✏️ Rett opp et hull</button>`;
   }
@@ -654,7 +654,7 @@ function finishHole(G, tm, i) {
   else if (!last) feedPost(G.gid, `${tm.name} er ferdig med hull ${i + 1}`, tm.emoji, { team: tm.id });
   if (last) {
     feedPost(G.gid, `${tm.name} er i mål!`, "🏁", { team: tm.id });
-    const allDone = G.teams.every(t => t.id === tm.id || t.done);
+    const allDone = playing(G).every(t => t.id === tm.id || t.done);
     if (allDone) put(G.gid, "", { ...G.meta, status: "done", endedAt: Date.now() });
     confetti(160); buzz(80);
     view.thole = null; view.reviewing = false;

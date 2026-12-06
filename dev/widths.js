@@ -3,7 +3,7 @@ const { chromium } = require("/opt/node-tools/node_modules/playwright");
 const DB = "http://localhost:9000", SITE = "http://localhost:8080/", OUT = __dirname + "/shots/";
 const put = (p, v) => fetch(`${DB}/${p}.json`, { method: "PUT", body: JSON.stringify(v) });
 const holes = [["Schouskjelleren", "Husets IPA", 3], ["Café Sara", "Pils 0,5", 3], ["Bar Boca", "Margarita", 2], ["Tilt", "Pils 0,4", 2], ["Bortenfor", "Shot", 1]]
-  .map(([name, drink, par], i) => ({ name, drink, par, challenge: { type: i % 2 ? "vei" : "bar", text: ["Bestill drikken på et annet språk enn norsk.", "Gå til neste bar i gåsegang.", "Hele laget skåler med en skål som rimer.", "Syng en Kygo-låt hele veien.", "Hold en seierstale på 20 sekunder før første slurk."][i] } }));
+  .map(([name, drink, par], i) => ({ name, drink, par, challenge: { type: i % 2 ? "vei" : "bar", text: ["Bestill drikken på et annet språk enn norsk.", "Gå til neste bar i gåsegang.", "Hele laget skåler med en skål som rimer.", "Syng refrenget på en norsk klassiker i kor på veien.", "Hold en seierstale på 20 sekunder før første slurk."][i] } }));
 const meta = (status) => ({ name: "Fredagsgolf på Løkka", area: "Grünerløkka", price: "blandet", holes, current: 0, createdAt: Date.now(), mode: "teams", status, host: "hostdev1", awards: [{ title: "Beste lagnavn", bonus: 2, winner: "" }, { title: "Beste lagbilde", bonus: 2, winner: "" }] });
 const W = process.argv.slice(2).map(Number);
 (async () => {

@@ -32,12 +32,12 @@ const CHALLENGES = {
     "Ingen får snakke på veien til neste bar.",
     "Ta et lagbilde med en statue, skulptur eller kunst på veien.",
     "Finn noe med logoen til et fotballag før dere er fremme.",
-    "Syng en Kygo-låt hele veien.",
+    "Syng refrenget på en norsk klassiker i kor på veien.",
     "Gjett antall skritt til neste bar. Nærmest vinner.",
     "Hils høflig på en hund (spør eieren først).",
-    "Gå baklengs ti skritt ved hvert lyskryss.",
+    "Gå i takt hele veien. Den som kommer ut av takt, tar straff.",
     "Finn en ting som starter på hver bokstav i lagnavnet.",
-    "High-five en fremmed på veien.",
+    "Gjett hvor mange røde dører dere går forbi. Nærmest vinner.",
   ],
 };
 const DEFAULT_AWARDS = [

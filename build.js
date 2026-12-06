@@ -11,6 +11,7 @@ const body = `<header class="appbar" id="bar"></header>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <canvas id="confetti" hidden></canvas>`;
 fs.writeFileSync(p("dist/partee.html"), `<title>Partee</title>
+<link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 ${fonts}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>

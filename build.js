@@ -66,4 +66,5 @@ fs.copyFileSync(p("vendor/qrcode.js"), p("qrcode.js"));
 console.log("built", fs.statSync(p("dist/partee.html")).size, fs.statSync(p("index.html")).size);
 const frag = fs.readFileSync(p("dist/partee.html"), "utf8");
 fs.writeFileSync(p("dist/test.html"), '<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="/stub.js"></script></head><body>' + frag + "</body></html>");
+fs.copyFileSync(p("og.png"), p("dist/thumb.png")); // artifact thumbnail
 fs.copyFileSync(p("dev/stub.js"), p("dist/stub.js")); fs.copyFileSync(p("vendor/qrcode.js"), p("dist/qrcode.js"));

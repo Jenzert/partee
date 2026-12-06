@@ -2503,7 +2503,10 @@ function ceremony(G) {
   if (document.querySelector(".ceremony")) return;
   ls.set("pubgolf.cer." + G.gid, true);
   const { teamRows, rows } = standings(G);
-  const top = teamRows.filter(r => r.started || r.bonus);
+  let top = teamRows.filter(r => r.started || r.bonus);
+  // A referee night without teams: each player gets the podium, the medals and the spoon instead.
+  const solo = !top.length;
+  if (solo) top = rows.filter(r => r.thru).map(r => ({ rank: 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length, total: r.toPar, won: [], tm: { name: r.p.name, emoji: teamEmoji(r.p.name) } }));
   const win = top[0], tie = top[1] && Math.abs(top[1].total - top[0].total) < 1e-9;
   const who = win ? (tie ? top.filter(r => r.rank === 1).map(r => r.tm.emoji).join(" ") : win.tm.emoji) : "🏆";
   const name = win ? (tie ? "Delt seier!" : win.tm.name) : (rows[0]?.p.name || "Alle");
@@ -2541,7 +2544,7 @@ function ceremony(G) {
   };
   let at = 1900;
   if (spoon.length) {
-    later(at, () => { el.innerHTML = `<div class="reveal place spoon"><span class="pmed">🥄</span><span class="tag">TRESKJEEN</span><span class="pemo">${spoon.map(x => esc(x.tm.emoji)).join(" ")}</span><h2>${spoon.map(x => esc(x.tm.name)).join(" og ")}</h2><p class="wsub">Sist, men ikke glemt. Dere spanderer neste runde?</p></div>`; buzz(30); });
+    later(at, () => { el.innerHTML = `<div class="reveal place spoon"><span class="pmed">🥄</span><span class="tag">TRESKJEEN</span><span class="pemo">${spoon.map(x => esc(x.tm.emoji)).join(" ")}</span><h2>${spoon.map(x => esc(x.tm.name)).join(" og ")}</h2><p class="wsub">Sist, men ikke glemt. ${solo && spoon.length === 1 ? "Du spanderer" : "Dere spanderer"} neste runde?</p></div>`; buzz(30); });
     at += 2300;
   }
   pre.forEach(r => { later(at, () => showPlace(r)); at += 1900; });

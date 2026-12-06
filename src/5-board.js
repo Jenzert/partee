@@ -433,7 +433,7 @@ function levelPath(G) {
   return `<div class="pathwrap"><div class="path">${holes.map((h, k) => `<div class="lvl ${done(k) ? "done" : k === cur ? "now" : ""}">
     <button class="node" data-lvl="${k}" aria-label="Hull ${k + 1}: ${esc(h.name)}">${k === cur && !done(k) ? `<span class="bubble" style="left:50%;transform:translate(-50%,-110%)">${teams ? "DERE" : "NÅ"}</span>` : ""}${k + 1}${done(k) ? `<span class="ck">✓</span>` : ""}
       ${at(k).length ? `<span class="here">${at(k).slice(0, 4).map(t => `<i>${esc(t.emoji)}</i>`).join("")}</span>` : ""}</button>
-    <div class="cap"><strong>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span></div></div>`).join("")}<div class="flagend" aria-hidden="true"><span>⛳</span></div></div></div>`;
+    <div class="cap"><strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span></div></div>`).join("")}<div class="flagend" aria-hidden="true"><span>⛳</span></div></div></div>`;
 }
 function drawTrail() { // a dotted trail through the level nodes, like a game map
   const path = app.querySelector(".path"); if (!path) return;

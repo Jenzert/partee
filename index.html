@@ -1246,6 +1246,12 @@ button.ghost.tiny#leaveteam{min-height:40px}
 .refhead h2.longname{font-size:clamp(1.05rem,calc((100vw - 214px) / (var(--hl) * .45)),1.65rem);hyphens:auto;overflow-wrap:anywhere}
 .refhead h2{hyphens:auto;overflow-wrap:break-word}
 .refhead .dot{width:38px;height:38px;min-height:38px}
+/* route map: long one-word bar names shrink, then break, instead of leaving the card */
+.lvl .cap{flex:0 1 auto}
+.lvl .cap strong{overflow-wrap:anywhere;hyphens:auto}
+.lvl .cap strong.longname{font-size:.86rem}
+.grow>strong.tnm{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grow:has(>strong.tnm){min-width:0}
 </style>
 </head>
 <body>
@@ -2403,7 +2409,7 @@ function lobbyTeam(G, t, me, host) {
   const mine = me && me.id === t.id;
   return `<div class="lteam ${t.ready ? "ready" : ""} ${mine ? "mine" : ""}" style="--nc:${tint(t.k)}">
     ${teamBadge(t, "big")}
-    <div class="grow"><span class="mno">Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}</span><strong>${esc(t.name)}</strong><span class="small">${t.players.map(p => esc(p.name)).join(", ") || "Ingen spillere ennå"}</span></div>
+    <div class="grow"><span class="mno">Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}</span><strong class="tnm" title="${esc(t.name)}">${esc(t.name)}</strong><span class="small">${t.players.map(p => esc(p.name)).join(", ") || "Ingen spillere ennå"}</span></div>
     ${t.ready ? `<span class="readytag" aria-label="Klare">Klare<i>✓</i></span>` : `<span class="dots3" aria-label="Gjør seg klare"><i></i><i></i><i></i></span>`}
     ${host && !mine ? `<button class="ghost xbtn" data-rmteam="${esc(t.id)}" aria-label="Fjern ${esc(t.name)}">✕</button>` : ""}
   </div>`;
@@ -3425,7 +3431,7 @@ function levelPath(G) {
   return `<div class="pathwrap"><div class="path">${holes.map((h, k) => `<div class="lvl ${done(k) ? "done" : k === cur ? "now" : ""}">
     <button class="node" data-lvl="${k}" aria-label="Hull ${k + 1}: ${esc(h.name)}">${k === cur && !done(k) ? `<span class="bubble" style="left:50%;transform:translate(-50%,-110%)">${teams ? "DERE" : "NÅ"}</span>` : ""}${k + 1}${done(k) ? `<span class="ck">✓</span>` : ""}
       ${at(k).length ? `<span class="here">${at(k).slice(0, 4).map(t => `<i>${esc(t.emoji)}</i>`).join("")}</span>` : ""}</button>
-    <div class="cap"><strong>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span></div></div>`).join("")}<div class="flagend" aria-hidden="true"><span>⛳</span></div></div></div>`;
+    <div class="cap"><strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span></div></div>`).join("")}<div class="flagend" aria-hidden="true"><span>⛳</span></div></div></div>`;
 }
 function drawTrail() { // a dotted trail through the level nodes, like a game map
   const path = app.querySelector(".path"); if (!path) return;

@@ -253,7 +253,7 @@ function lobbyTeam(G, t, me, host) {
   const mine = me && me.id === t.id;
   return `<div class="lteam ${t.ready ? "ready" : ""} ${mine ? "mine" : ""}" style="--nc:${tint(t.k)}">
     ${teamBadge(t, "big")}
-    <div class="grow"><span class="mno">Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}</span><strong>${esc(t.name)}</strong><span class="small">${t.players.map(p => esc(p.name)).join(", ") || "Ingen spillere ennå"}</span></div>
+    <div class="grow"><span class="mno">Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}</span><strong class="tnm" title="${esc(t.name)}">${esc(t.name)}</strong><span class="small">${t.players.map(p => esc(p.name)).join(", ") || "Ingen spillere ennå"}</span></div>
     ${t.ready ? `<span class="readytag" aria-label="Klare">Klare<i>✓</i></span>` : `<span class="dots3" aria-label="Gjør seg klare"><i></i><i></i><i></i></span>`}
     ${host && !mine ? `<button class="ghost xbtn" data-rmteam="${esc(t.id)}" aria-label="Fjern ${esc(t.name)}">✕</button>` : ""}
   </div>`;

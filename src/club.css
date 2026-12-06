@@ -555,3 +555,9 @@ button.ghost.tiny#leaveteam{min-height:40px}
 .refhead h2.longname{font-size:clamp(1.05rem,calc((100vw - 214px) / (var(--hl) * .45)),1.65rem);hyphens:auto;overflow-wrap:anywhere}
 .refhead h2{hyphens:auto;overflow-wrap:break-word}
 .refhead .dot{width:38px;height:38px;min-height:38px}
+/* route map: long one-word bar names shrink, then break, instead of leaving the card */
+.lvl .cap{flex:0 1 auto}
+.lvl .cap strong{overflow-wrap:anywhere;hyphens:auto}
+.lvl .cap strong.longname{font-size:.86rem}
+.grow>strong.tnm{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grow:has(>strong.tnm){min-width:0}

@@ -43,7 +43,7 @@ function rerender() {
   const active = document.activeElement?.id, kept = {};
   const sel = active && document.activeElement.selectionStart;
   // Score buttons are redrawn on every tap: remember which one had focus so keyboard and switch users keep their place.
-  const ae = document.activeElement, fkey = ae && app.contains(ae) && !active ? ["data-rs", "data-rch", "data-rpen", "data-rpar", "data-rteamch"].filter(a => ae.hasAttribute(a)).map(a => `[${a}="${CSS.escape(ae.getAttribute(a))}"]`).join("") + (ae.dataset.d ? `[data-d="${CSS.escape(ae.dataset.d)}"]` : "") : "";
+  const ae = document.activeElement, fkey = ae && app.contains(ae) && !active ? ["data-rs", "data-rch", "data-rpen", "data-rpar", "data-rteamch", "data-emo"].filter(a => ae.hasAttribute(a)).map(a => `[${a}="${CSS.escape(ae.getAttribute(a))}"]`).join("") + (ae.dataset.d ? `[data-d="${CSS.escape(ae.dataset.d)}"]` : "") : "";
   app.querySelectorAll('input[id^="in-"]:not([data-f]):not([readonly])').forEach(el => kept[el.id] = el.type === "checkbox" ? el.checked : el.value);
   ({ home: renderHome, create: renderCreate, game: renderGame })[view.name]();
   Object.entries(kept).forEach(([id, v]) => { const el = document.getElementById(id); if (!el || el.type === "range") return; el.type === "checkbox" ? el.checked = v : el.value = v; });

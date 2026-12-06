@@ -123,7 +123,7 @@ function joinCard(G) {
       <div class="row nowrap"><input id="in-tname" maxlength="24" placeholder="Lagnavn, eller trykk 🎲" aria-label="Lagnavn" value="${esc(j.name)}">
       <button type="button" class="soft dicebtn" id="dice" aria-label="Foreslå lagnavn">🎲</button></div></div>
     <div class="field"><span class="flabel">Maskot</span>
-      <div class="emopick" role="radiogroup" aria-label="Maskot">${TEAM_EMOJI.map(e => `<button type="button" role="radio" data-emo="${e}" aria-checked="${j.emo === e}" aria-label="${EMOJI_NAME[e] || e}${used.has(e) && j.emo !== e ? ", tatt av et annet lag" : ""}" ${used.has(e) && j.emo !== e ? 'class="taken"' : ""}>${e}</button>`).join("")}</div></div>
+      <div class="emopick" role="radiogroup" aria-label="Maskot">${(rov => TEAM_EMOJI.map(e => `<button type="button" role="radio" data-emo="${e}" aria-checked="${j.emo === e}" tabindex="${e === rov ? 0 : -1}" aria-label="${EMOJI_NAME[e] || e}${used.has(e) && j.emo !== e ? ", tatt av et annet lag" : ""}" ${used.has(e) && j.emo !== e ? 'class="taken"' : ""}>${e}</button>`).join(""))(TEAM_EMOJI.includes(j.emo) ? j.emo : TEAM_EMOJI.find(e => !used.has(e)) || TEAM_EMOJI[0])}</div></div>
     <div class="field"><span class="flabel">Hvem er på laget? <em>${j.names.length ? j.names.length + " stk" : ""}</em></span>
       ${j.names.length ? `<div class="namechips">${j.names.map((n, k) => `<button type="button" class="pen" data-rmn="${k}" aria-label="Fjern ${esc(n)}">${esc(n)} <span aria-hidden="true">✕</span></button>`).join("")}</div>` : ""}
       <div class="row nowrap"><input id="in-pn" maxlength="30" placeholder="${j.names.length ? "Én til?" : "Ditt navn"}" aria-label="Navn på spiller" enterkeyhint="next">
@@ -140,6 +140,14 @@ function bindJoin(G) {
   $("in-tname").oninput = e => j.name = e.target.value;
   $("dice").onclick = () => { const used = new Set(G.teams.map(t => t.name.toLowerCase())); j.name = pick(TEAM_NAMES.filter(t => !used.has(t.toLowerCase()))); $("in-tname").value = j.name; buzz(); $("dice").classList.remove("roll"); void $("dice").offsetWidth; $("dice").classList.add("roll"); };
   f.querySelectorAll("[data-emo]").forEach(b => b.onclick = () => { j.emo = b.dataset.emo; j.pre = false; buzz(); rerender(); });
+  // One tab stop for the whole mascot row; arrow keys move and pick, skipping mascots another team has.
+  f.querySelector(".emopick")?.addEventListener("keydown", e => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!step) return;
+    e.preventDefault();
+    const bs = [...f.querySelectorAll("[data-emo]")], free = bs.filter(b => !b.classList.contains("taken") || b.getAttribute("aria-checked") === "true");
+    const at = free.indexOf(document.activeElement), nx = free[(at + step + free.length) % free.length];
+    nx?.focus(); nx?.click();
+  });
   const addName = () => { const n = $("in-pn").value.trim().slice(0, 30); if (!n) return false; j.names.push(n); $("in-pn").value = ""; rerender(); $("in-pn")?.focus(); return true; };
   $("addpn").onclick = addName;
   $("in-pn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addName(); } };

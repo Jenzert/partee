@@ -1693,7 +1693,7 @@ function onWriteError(e) {
   if (e?.code === "invalid_argument" || e?.code === "denied" || e?.code === "permission_denied") {
     readOnly = true; toast(IN_CLAUDE ? "Du har bare lesetilgang. Be eieren invitere deg som redigerer." : "Databasen nektet å lagre.", "🔒"); rerender();
   } else if (e?.code === "rejected") toast("Databasen avviste endringen. Prøv igjen.", "⚠️");
-  else if (e?.code === "quota_exceeded") toast("Lagringen er full. Slett gamle spill for å lage nye.");
+  else if (e?.code === "quota_exceeded") toast("Lagringen er full. Slett gamle runder for å lage nye.");
   else { net(false); toast("Kunne ikke lagre. Sjekk nettet, så prøver vi igjen.", "📶"); }
 }
 const clean = o => JSON.parse(JSON.stringify(o)); // drops undefined, which Firebase and db both refuse
@@ -1872,7 +1872,7 @@ function renderHome() {
   </section>
   <form class="joinbox" id="join">
     <div><span class="label">Har dere fått en kode?</span><strong>Bli med i en runde</strong></div>
-    <div class="joinrow"><input id="in-code" placeholder="KODE" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Spillkode"><button type="submit" class="primary" aria-label="Bli med">Bli med</button></div>
+    <div class="joinrow"><input id="in-code" placeholder="KODE" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Koden til runden"><button type="submit" class="primary" aria-label="Bli med">Bli med</button></div>
   </form>
   ${modeBanner()}
   ${games.length ? `<div class="lbl-row"><strong>Rundene deres</strong><button class="ghost tiny" id="tidy">${view.tidy ? "Ferdig" : "Rydd i lista"}</button></div>
@@ -2214,7 +2214,7 @@ function onGameData() {
 const refresh = () => onGameData();
 function gameBar(G, sub) {
   setBar({ title: G.meta.name, sub: sub ?? ["kode " + G.gid.toUpperCase(), G.holes.length + " hull", G.meta.area].filter(Boolean).join(" · "), back: () => go({ name: "home" }),
-    right: `<button class="iconbtn" id="barshare" aria-label="Del spillet">${ICON.share}</button>` });
+    right: `<button class="iconbtn" id="barshare" aria-label="Del runden">${ICON.share}</button>` });
   document.getElementById("barshare").onclick = () => shareGame(G.gid, G.meta.name, G.meta);
 }
 function renderGame() {
@@ -2226,7 +2226,7 @@ function renderGame() {
     app.innerHTML = `<section class="emptycard">${MASCOT}<div><h3>Ingen runde med koden ${esc(view.gid.toUpperCase())}</h3>
       <p class="small">${backend.live ? "Sjekk at koden er riktig. Den har fem bokstaver." : "Denne siden er ikke koblet til nett-synk, så bare runder laget på denne mobilen finnes her."}</p></div></section>
       ${backend.live ? `<form class="joinbox" id="retry"><div><span class="label">Skrev du feil?</span><strong>Prøv en annen kode</strong></div>
-        <div class="joinrow"><input id="in-code" placeholder="KODE" value="${esc(view.gid.toUpperCase().slice(0, 5))}" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Spillkode"><button type="submit" class="primary">Prøv igjen</button></div></form>` : ""}`;
+        <div class="joinrow"><input id="in-code" placeholder="KODE" value="${esc(view.gid.toUpperCase().slice(0, 5))}" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Koden til runden"><button type="submit" class="primary">Prøv igjen</button></div></form>` : ""}`;
     document.getElementById("tohome").onclick = () => go({ name: "home" });
     document.getElementById("retry")?.addEventListener("submit", e => {
       e.preventDefault();
@@ -2615,7 +2615,7 @@ function scoreGroup(G, tm, i, h, bare = false) {
   const all = tm.players.length && tm.players.every(p => p.ch[i]);
   return `<section class="teamcard refteam ${bare ? "bare" : ""}" style="--nc:${tint(tm.k)}">
     ${bare ? "" : `<div class="teamhead"><span class="badge">${esc(tm.emoji)}</span><strong>${esc(tm.name)}</strong>${teamAvgChip(G, tm)}</div>`}
-    ${tm.players.length > 1 || h.challenge ? `<span class="row" style="gap:6px">${tm.players.length > 1 ? `<button class="pen" data-rpar="${esc(tm.id)}" title="Sett par for de som mangler">Alle par</button>` : ""}${h.challenge && tm.players.length ? `<button class="pen ${all ? "won" : ""}" data-rteamch="${esc(tm.id)}">${all ? "✓ Hele laget klarte den" : "★ Hele laget klarte den"}</button>` : ""}</span>` : ""}
+    ${tm.players.length > 1 || h.challenge ? `<span class="row" style="gap:6px">${tm.players.length > 1 ? `<button class="pen" data-rpar="${esc(tm.id)}" title="Sett par for dem som mangler">Alle par</button>` : ""}${h.challenge && tm.players.length ? `<button class="pen ${all ? "won" : ""}" data-rteamch="${esc(tm.id)}">${all ? "✓ Hele laget klarte den" : "★ Hele laget klarte den"}</button>` : ""}</span>` : ""}
     ${tm.players.map(p => scoreRow(G, p, i, h)).join("") || `<p class="small muted">Ingen spillere på laget.</p>`}
   </section>`;
 }
@@ -2912,7 +2912,7 @@ function swapBar(G, i) {
     if (IN_CLAUDE || !hasPos(h)) return;
     nearbyBars(h, (data.G || G).holes.map(x => x.name)).then(list => {
       const box = el.querySelector("#swaplist"); if (!box) return;
-      box.innerHTML = list.length ? list.map((b, k) => `<button class="list-btn" data-nb="${k}"><span><strong>${esc(b.name)}</strong><span class="muted small">${fmtKm(b.d)} unna${b.address ? " · " + esc(b.address) : ""}</span></span><span class="chip">Velg</span></button>`).join("") : `<p class="small muted">Fant ingen andre barer like i nærheten. Skriv inn en selv.</p>`;
+      box.innerHTML = list.length ? list.map((b, k) => `<button class="list-btn" data-nb="${k}"><span><strong>${esc(b.name)}</strong><span class="muted small">${fmtKm(b.d)} unna${b.address ? " · " + esc(b.address) : ""}</span></span><span class="chip">Velg</span></button>`).join("") : `<p class="small muted">Fant ingen flere barer i nærheten. Skriv inn en selv.</p>`;
       box.querySelectorAll("[data-nb]").forEach(b => b.onclick = () => {
         // The swap changes the route for every team: first tap picks, second tap confirms.
         if (!b.dataset.armed) {
@@ -3126,7 +3126,7 @@ function tabBoard(G) {
   ${titlesBlock(G, rows)}
   ${albumBlock(G)}
   ${awardsBlock(G)}
-  ${G.mode === "teams" && G.status === "live" && (G.meta.host === DEV || stuckRound(G)) ? `<button class="ghost tiny endbtn" id="endgame">Noen lag gitt opp? Avslutt runden for alle</button>` : ""}
+  ${G.mode === "teams" && G.status === "live" && (G.meta.host === DEV || stuckRound(G)) ? `<button class="ghost tiny endbtn" id="endgame">Har noen lag gitt opp? Avslutt runden for alle</button>` : ""}
   ${rows.length && holes.length ? `<div class="lbl-row"><strong>Scorekort</strong><span>○ under par · □ over par</span></div><section class="sheet"><div class="table-wrap"><table class="grid">
     <thead><tr><th>Spiller</th>${holes.map((_, i) => `<th>${i + 1}</th>`).join("")}<th>Tot</th></tr>
     <tr><td class="muted small">Par</td>${holes.map(h => `<td class="muted">${h.par}</td>`).join("")}<td class="muted">${holes.reduce((s, h) => s + h.par, 0)}</td></tr></thead>
@@ -3485,7 +3485,7 @@ function tabRoute(G) {
   ${(left => `${holes.length > 1 ? statRow(holes, !left) : ""}${left}`)(routeLeft(G))}
   ${levelPath(G)}
   <button class="soft" id="editroute">${view.editRoute ? "Ferdig med å endre" : "✏️ Endre ruta"}</button>
-  ${view.editRoute ? `${G.mode === "teams" ? `<p class="small muted">Endringer gjelder alle lagene. Ikke flytt hull dere andre allerede har spilt.</p>` : ""}${holeEditor(holes, "r", G.mode === "ref" ? G.meta.current : -1)}
+  ${view.editRoute ? `${G.mode === "teams" ? `<p class="small muted">Endringer gjelder alle lagene. Ikke flytt hull som noen lag allerede har spilt.</p>` : ""}${holeEditor(holes, "r", G.mode === "ref" ? G.meta.current : -1)}
   ${G.mode === "ref" ? `<section class="sheet"><label class="field small">Hullet dere er på nå
       <select id="in-cur">${holes.map((h, i) => `<option value="${i}" ${i === G.meta.current ? "selected" : ""}>${i + 1}. ${esc(h.name)}</option>`).join("")}</select></label>
   </section>` : ""}` : ""}`;

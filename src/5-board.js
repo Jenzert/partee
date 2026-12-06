@@ -106,7 +106,7 @@ function tabBoard(G) {
   ${titlesBlock(G, rows)}
   ${albumBlock(G)}
   ${awardsBlock(G)}
-  ${G.mode === "teams" && G.status === "live" && (G.meta.host === DEV || stuckRound(G)) ? `<button class="ghost tiny endbtn" id="endgame">Noen lag gitt opp? Avslutt runden for alle</button>` : ""}
+  ${G.mode === "teams" && G.status === "live" && (G.meta.host === DEV || stuckRound(G)) ? `<button class="ghost tiny endbtn" id="endgame">Har noen lag gitt opp? Avslutt runden for alle</button>` : ""}
   ${rows.length && holes.length ? `<div class="lbl-row"><strong>Scorekort</strong><span>○ under par · □ over par</span></div><section class="sheet"><div class="table-wrap"><table class="grid">
     <thead><tr><th>Spiller</th>${holes.map((_, i) => `<th>${i + 1}</th>`).join("")}<th>Tot</th></tr>
     <tr><td class="muted small">Par</td>${holes.map(h => `<td class="muted">${h.par}</td>`).join("")}<td class="muted">${holes.reduce((s, h) => s + h.par, 0)}</td></tr></thead>
@@ -465,7 +465,7 @@ function tabRoute(G) {
   ${(left => `${holes.length > 1 ? statRow(holes, !left) : ""}${left}`)(routeLeft(G))}
   ${levelPath(G)}
   <button class="soft" id="editroute">${view.editRoute ? "Ferdig med å endre" : "✏️ Endre ruta"}</button>
-  ${view.editRoute ? `${G.mode === "teams" ? `<p class="small muted">Endringer gjelder alle lagene. Ikke flytt hull dere andre allerede har spilt.</p>` : ""}${holeEditor(holes, "r", G.mode === "ref" ? G.meta.current : -1)}
+  ${view.editRoute ? `${G.mode === "teams" ? `<p class="small muted">Endringer gjelder alle lagene. Ikke flytt hull som noen lag allerede har spilt.</p>` : ""}${holeEditor(holes, "r", G.mode === "ref" ? G.meta.current : -1)}
   ${G.mode === "ref" ? `<section class="sheet"><label class="field small">Hullet dere er på nå
       <select id="in-cur">${holes.map((h, i) => `<option value="${i}" ${i === G.meta.current ? "selected" : ""}>${i + 1}. ${esc(h.name)}</option>`).join("")}</select></label>
   </section>` : ""}` : ""}`;

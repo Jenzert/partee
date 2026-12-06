@@ -74,7 +74,7 @@ function renderHome() {
   </section>
   <form class="joinbox" id="join">
     <div><span class="label">Har dere fått en kode?</span><strong>Bli med i en runde</strong></div>
-    <div class="joinrow"><input id="in-code" placeholder="KODE" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Spillkode"><button type="submit" class="primary" aria-label="Bli med">Bli med</button></div>
+    <div class="joinrow"><input id="in-code" placeholder="KODE" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Koden til runden"><button type="submit" class="primary" aria-label="Bli med">Bli med</button></div>
   </form>
   ${modeBanner()}
   ${games.length ? `<div class="lbl-row"><strong>Rundene deres</strong><button class="ghost tiny" id="tidy">${view.tidy ? "Ferdig" : "Rydd i lista"}</button></div>

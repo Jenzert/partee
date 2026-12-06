@@ -36,7 +36,7 @@ function onGameData() {
 const refresh = () => onGameData();
 function gameBar(G, sub) {
   setBar({ title: G.meta.name, sub: sub ?? ["kode " + G.gid.toUpperCase(), G.holes.length + " hull", G.meta.area].filter(Boolean).join(" · "), back: () => go({ name: "home" }),
-    right: `<button class="iconbtn" id="barshare" aria-label="Del spillet">${ICON.share}</button>` });
+    right: `<button class="iconbtn" id="barshare" aria-label="Del runden">${ICON.share}</button>` });
   document.getElementById("barshare").onclick = () => shareGame(G.gid, G.meta.name, G.meta);
 }
 function renderGame() {
@@ -48,7 +48,7 @@ function renderGame() {
     app.innerHTML = `<section class="emptycard">${MASCOT}<div><h3>Ingen runde med koden ${esc(view.gid.toUpperCase())}</h3>
       <p class="small">${backend.live ? "Sjekk at koden er riktig. Den har fem bokstaver." : "Denne siden er ikke koblet til nett-synk, så bare runder laget på denne mobilen finnes her."}</p></div></section>
       ${backend.live ? `<form class="joinbox" id="retry"><div><span class="label">Skrev du feil?</span><strong>Prøv en annen kode</strong></div>
-        <div class="joinrow"><input id="in-code" placeholder="KODE" value="${esc(view.gid.toUpperCase().slice(0, 5))}" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Spillkode"><button type="submit" class="primary">Prøv igjen</button></div></form>` : ""}`;
+        <div class="joinrow"><input id="in-code" placeholder="KODE" value="${esc(view.gid.toUpperCase().slice(0, 5))}" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Koden til runden"><button type="submit" class="primary">Prøv igjen</button></div></form>` : ""}`;
     document.getElementById("tohome").onclick = () => go({ name: "home" });
     document.getElementById("retry")?.addEventListener("submit", e => {
       e.preventDefault();
@@ -437,7 +437,7 @@ function scoreGroup(G, tm, i, h, bare = false) {
   const all = tm.players.length && tm.players.every(p => p.ch[i]);
   return `<section class="teamcard refteam ${bare ? "bare" : ""}" style="--nc:${tint(tm.k)}">
     ${bare ? "" : `<div class="teamhead"><span class="badge">${esc(tm.emoji)}</span><strong>${esc(tm.name)}</strong>${teamAvgChip(G, tm)}</div>`}
-    ${tm.players.length > 1 || h.challenge ? `<span class="row" style="gap:6px">${tm.players.length > 1 ? `<button class="pen" data-rpar="${esc(tm.id)}" title="Sett par for de som mangler">Alle par</button>` : ""}${h.challenge && tm.players.length ? `<button class="pen ${all ? "won" : ""}" data-rteamch="${esc(tm.id)}">${all ? "✓ Hele laget klarte den" : "★ Hele laget klarte den"}</button>` : ""}</span>` : ""}
+    ${tm.players.length > 1 || h.challenge ? `<span class="row" style="gap:6px">${tm.players.length > 1 ? `<button class="pen" data-rpar="${esc(tm.id)}" title="Sett par for dem som mangler">Alle par</button>` : ""}${h.challenge && tm.players.length ? `<button class="pen ${all ? "won" : ""}" data-rteamch="${esc(tm.id)}">${all ? "✓ Hele laget klarte den" : "★ Hele laget klarte den"}</button>` : ""}</span>` : ""}
     ${tm.players.map(p => scoreRow(G, p, i, h)).join("") || `<p class="small muted">Ingen spillere på laget.</p>`}
   </section>`;
 }
@@ -734,7 +734,7 @@ function swapBar(G, i) {
     if (IN_CLAUDE || !hasPos(h)) return;
     nearbyBars(h, (data.G || G).holes.map(x => x.name)).then(list => {
       const box = el.querySelector("#swaplist"); if (!box) return;
-      box.innerHTML = list.length ? list.map((b, k) => `<button class="list-btn" data-nb="${k}"><span><strong>${esc(b.name)}</strong><span class="muted small">${fmtKm(b.d)} unna${b.address ? " · " + esc(b.address) : ""}</span></span><span class="chip">Velg</span></button>`).join("") : `<p class="small muted">Fant ingen andre barer like i nærheten. Skriv inn en selv.</p>`;
+      box.innerHTML = list.length ? list.map((b, k) => `<button class="list-btn" data-nb="${k}"><span><strong>${esc(b.name)}</strong><span class="muted small">${fmtKm(b.d)} unna${b.address ? " · " + esc(b.address) : ""}</span></span><span class="chip">Velg</span></button>`).join("") : `<p class="small muted">Fant ingen flere barer i nærheten. Skriv inn en selv.</p>`;
       box.querySelectorAll("[data-nb]").forEach(b => b.onclick = () => {
         // The swap changes the route for every team: first tap picks, second tap confirms.
         if (!b.dataset.armed) {

@@ -14,7 +14,7 @@ fs.writeFileSync(p("dist/partee.html"), `<title>Partee</title>
 <link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 ${fonts}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <style>
 ${css}</style>
 ${body}
@@ -48,7 +48,7 @@ fs.writeFileSync(p("index.html"), `<!doctype html>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 ${fonts}
-<script src="qrcode.js"></script>
+<script src="qrcode.js" defer></script>
 <script src="config.js"></script>
 <style>
 ${css}</style>

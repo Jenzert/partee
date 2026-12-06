@@ -375,3 +375,5 @@ function bindHoleEditor(holes, ns, commit) {
   app.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => { view.editing ||= new Set(); const k = b.dataset.edit; view.editing.has(k) ? view.editing.delete(k) : view.editing.add(k); rerender(); });
   app.querySelectorAll("[data-reroll]").forEach(b => b.onclick = () => commit(withChallenges(holes, +b.dataset.reroll)));
 }
+// The QR library loads after first paint; once it lands, draw the QR button and code on any ticket already on screen.
+document.querySelector('script[src*="qrcode"]')?.addEventListener("load", () => { if (document.getElementById("sharebtn")) rerender(); });

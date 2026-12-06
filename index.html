@@ -24,7 +24,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..900,0..100,0..1;1,9..144,400..900,0..100,0..1&family=Figtree:wght@500;600;700;800&display=swap">
-<script src="qrcode.js"></script>
+<script src="qrcode.js" defer></script>
 <script src="config.js"></script>
 <style>
 :root{
@@ -2173,6 +2173,8 @@ function bindHoleEditor(holes, ns, commit) {
   app.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => { view.editing ||= new Set(); const k = b.dataset.edit; view.editing.has(k) ? view.editing.delete(k) : view.editing.add(k); rerender(); });
   app.querySelectorAll("[data-reroll]").forEach(b => b.onclick = () => commit(withChallenges(holes, +b.dataset.reroll)));
 }
+// The QR library loads after first paint; once it lands, draw the QR button and code on any ticket already on screen.
+document.querySelector('script[src*="qrcode"]')?.addEventListener("load", () => { if (document.getElementById("sharebtn")) rerender(); });
 
 /* ---------- game shell ---------- */
 const TAB_ICONS = {

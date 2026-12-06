@@ -149,7 +149,7 @@ function renderCreate() {
     setCta(`<button class="primary full" id="suggest" ${d.busy ? "disabled" : ""}>${d.busy ? `Finner barer … <span class="spinner"></span>` : "Finn ruta mi"}</button>`);
     app.innerHTML = `
     <section class="hero"><h1>Hvor skal dere <span class="hl">spille?</span></h1></section>
-    <label class="inputcard">${ICON.pin}<input id="in-area" value="${esc(d.area)}" placeholder="Grünerløkka, Oslo" aria-label="Område" enterkeyhint="search"></label>
+    <label class="inputcard">${ICON.pin}<input id="in-area" value="${esc(d.area)}" placeholder="Bydel eller startpub, f.eks. Løkka" aria-label="Område" enterkeyhint="search"></label>
     <div class="lbl-row"><strong>Antall hull</strong><span>3 til 18</span></div>
     <section class="sheet counter">
       <button id="cminus" aria-label="Færre hull" ${d.count <= 3 ? "disabled" : ""}>−</button>
@@ -162,7 +162,7 @@ function renderCreate() {
     ${d.busy ? `<section class="emptycard busycard">${MASCOT}<div><h3>Leter etter barer …</h3><p class="small busyline" id="busytxt">Teller barkrakker …</p></div></section>` : ""}
     ${d.note ? `<p class="small muted">${esc(d.note)}</p>` : ""}
     <button class="ghost" id="manual" style="align-self:center">Jeg vil legge inn barene selv</button>`;
-    $("in-area").oninput = e => d.area = e.target.value;
+    $("in-area").oninput = e => { d.area = e.target.value; const lc = e.target.closest(".inputcard"); lc.classList.remove("nudge"); if (lc.nextElementSibling?.classList.contains("fieldhint")) lc.nextElementSibling.remove(); };
     $("in-area").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); suggest(); } };
     d.bump = false;
     $("cminus").onclick = () => { d.count = Math.max(3, d.count - 1); d.bump = true; buzz(); rerender(); };
@@ -258,7 +258,9 @@ function renderCreate() {
 
 async function suggest() {
   const d = draft;
-  if (!d.area.trim()) { toast("Skriv inn et område eller en startpub først.", "📍"); document.getElementById("in-area").focus(); return; }
+  if (!d.area.trim()) { const ia = document.getElementById("in-area"); ia.focus(); const lc = ia.closest(".inputcard");
+    // The toast would sit on top of the very field it points at, so the hint goes right under it.
+    if (!lc.nextElementSibling?.classList.contains("fieldhint")) lc.insertAdjacentHTML("afterend", `<p class="fieldhint" role="alert">📍 Skriv inn en bydel eller en startpub først.</p>`); lc.classList.remove("nudge"); void lc.offsetWidth; lc.classList.add("nudge"); return; }
   const sample = IN_CLAUDE ? await window.claude.use("sample").catch(() => null) : null;
   d.busy = true; d.note = ""; rerender(); document.querySelector(".busycard")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
   const lines = ["Teller barkrakker …", "Sjekker pilsprisen …", "Måler gåavstand …", "Finner beste skummet …", "Spør bartenderen …"];

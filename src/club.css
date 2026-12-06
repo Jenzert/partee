@@ -539,3 +539,9 @@ table.grid td.pname{max-width:112px;overflow:hidden;text-overflow:ellipsis;box-s
 /* Scorecard marks: room for the double ring of an eagle or a double bogey */
 table.grid td+td,table.grid th+th{min-width:32px;padding-left:4px;padding-right:4px}
 table.grid .mk[data-m]::before{width:1.5em;height:1.5em}
+
+/* empty area on create: show where to type */
+.inputcard.nudge{animation:nudge .45s ease;border-color:#cf4630;box-shadow:0 0 0 3px rgba(207,70,48,.18)}
+@keyframes nudge{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.inputcard.nudge{animation:none}}
+.fieldhint{margin:8px 4px 0;font-weight:700;font-size:14px;color:#b33a24;animation:rise .25s ease}

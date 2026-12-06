@@ -16,8 +16,11 @@ function gameBadge(G) {
     : (rows[0]?.thru ? (rows[1]?.thru && rows[1].toPar === rows[0].toPar ? "Uavgjort" : rows[0].p.name) : "");
   return { st, win: String(w).slice(0, 60) };
 }
+// Screens sit in a row: home, then a new round, then the round itself. Going deeper slides in from the right, back from the left.
+const DEPTH = { home: 0, create: 1, game: 2 };
 function go(v) {
-  clearSubs(); closeSheet(); document.querySelectorAll(".ceremony").forEach(e => e.remove()); view = v; data = {}; setCta("");
+  const dir = Math.sign((DEPTH[v.name] ?? 1) - (DEPTH[view?.name] ?? 0)), first = !app.firstElementChild;
+  clearSubs(); closeSheet(); stopConfetti(); document.querySelectorAll(".ceremony").forEach(e => e.remove()); view = v; data = {}; setCta("");
   if (v.name === "game") {
     try { history.replaceState(null, "", "#g-" + v.gid); } catch {}
     data.since = Date.now();
@@ -27,7 +30,7 @@ function go(v) {
     try { history.replaceState(null, "", location.pathname + location.search); } catch {}
     if (v.name === "home" && backend.recent) unsubs.push(backend.recent(gs => { data.recent = gs; rerender(); }));
   }
-  rerender(); window.scrollTo(0, 0); animateIn();
+  rerender(); window.scrollTo(0, 0); if (first || !dir) animateIn(); else slideIn(dir);
 }
 function slideIn(dir) { app.classList.remove("enter", "slr", "sll"); void app.offsetWidth; app.classList.add(dir > 0 ? "slr" : "sll"); }
 function animateIn() { app.classList.remove("enter", "slr", "sll"); void app.offsetWidth; app.classList.add("enter"); }
@@ -144,7 +147,7 @@ function renderCreate() {
   draft ||= { step: 1, name: "", area: "", count: 9, price: "blandet", holes: [], busy: false, note: "", players: [], mode: backend.live ? "teams" : "ref" };
   const d = draft, $ = id => document.getElementById(id);
   if (!backend.live) d.mode = "ref";
-  setBar({ back: () => { if (d.step > 1 && !d.busy) { d.step--; rerender(); animateIn(); } else { draft = d.busy ? draft : null; go({ name: "home" }); } }, title: ["Ny runde", "Ruta", "Hvordan spiller dere?"][d.step - 1], step: d.step });
+  setBar({ back: () => { if (d.step > 1 && !d.busy) { d.step--; rerender(); window.scrollTo(0, 0); slideIn(-1); } else { draft = d.busy ? draft : null; go({ name: "home" }); } }, title: ["Ny runde", "Ruta", "Hvordan spiller dere?"][d.step - 1], step: d.step });
 
   if (d.step === 1) {
     setCta(`<button class="primary full" id="suggest" ${d.busy ? "disabled" : ""}>${d.busy ? `Finner barer … <span class="spinner"></span>` : "Finn ruta mi"}</button>`);
@@ -170,7 +173,7 @@ function renderCreate() {
     $("cplus").onclick = () => { d.count = Math.min(18, d.count + 1); d.bump = true; buzz(); rerender(); };
     app.querySelectorAll("[data-price]").forEach(b => b.onclick = () => { d.price = b.dataset.price; buzz(); rerender(); });
     $("suggest").onclick = suggest;
-    $("manual").onclick = () => { d.step = 2; rerender(); animateIn(); };
+    $("manual").onclick = () => { d.step = 2; rerender(); slideIn(1); };
     return;
   }
 
@@ -191,7 +194,7 @@ function renderCreate() {
     };
     $("reorder") && ($("reorder").onclick = () => { d.holes = withChallenges(orderRoute(d.holes)); rerender(); });
     bindHoleEditor(d.holes, "d", hs => { d.holes = hs; rerender(); });
-    $("tonext").onclick = () => { d.step = 3; rerender(); window.scrollTo(0, 0); animateIn(); };
+    $("tonext").onclick = () => { d.step = 3; rerender(); window.scrollTo(0, 0); slideIn(1); };
     return;
   }
 
@@ -273,7 +276,7 @@ async function suggest() {
   } catch (e) {
     d.note = e?.code === "rate_limited" ? "For mange forespørsler nå. Vent litt og prøv igjen." : e?.code === "not_granted" ? "Forslag er slått av for denne siden. Legg til barer selv." : e?.code === "noplace" ? "Fant ikke det stedet. Prøv f.eks. «Grünerløkka, Oslo»." : "Fikk ikke hentet barer akkurat nå. Prøv igjen, eller legg dem inn selv.";
   }
-  clearInterval(ticker); d.busy = false; rerender(); if (d.step === 2) animateIn();
+  clearInterval(ticker); d.busy = false; rerender(); if (d.step === 2) slideIn(1);
 }
 async function claudeSuggest(sample, d) {
   const priceRule = {

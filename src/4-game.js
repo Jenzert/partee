@@ -12,6 +12,7 @@ const REF_TABS = [["ref", "Dommer", "ref"], ["board", "Tavle", "board"], ["route
 
 function onGameData() {
   const G = data.G = model(view.gid, data.raw);
+  let anim = G && !data.lastStatus; // the round's first frame rises in, instead of popping over "Henter runden …"
   if (G) {
     const b = gameBadge(G), me = G.byId[myTeamId(G.gid)];
     if (b.st === "live") b.hole = G.mode === "teams" ? (me ? (me.done ? "mål" : me.hole + 1) : "") : (G.meta.current || 0) + 1;
@@ -22,16 +23,16 @@ function onGameData() {
     fresh.forEach(f => data.seen.add(f.id));
     const news = fresh.filter(f => f.dev !== DEV && (f.at || 0) > data.since - 5000);
     if (news.length) { toast(news[0].text, news[0].emo); buzz(15); const ch = news.find(f => f.kind === "cheer"); if (ch) floatEmoji(ch.emo, 14); }
-    if (data.lastStatus === "lobby" && G.status === "live") countdown();
+    if (data.lastStatus === "lobby" && G.status === "live") { countdown(); anim = true; }
     // Two teams finishing at the same second can both miss the end; whoever sees it first closes the round.
     if (G.mode === "teams" && G.status === "live" && playing(G).length && playing(G).every(t => t.done) && !data.closing) {
       data.closing = true; setTimeout(() => { const g = data.G; if (g && g.status === "live" && playing(g).every(t => t.done)) put(g.gid, "", { ...g.meta, status: "done", endedAt: Date.now() }); refresh(); }, G.meta.host === DEV ? 300 : 2500);
     }
-    if (data.lastStatus === "live" && G.status === "done") { view.tab = "board"; view.cheered = true; }
+    if (data.lastStatus === "live" && G.status === "done") { view.tab = "board"; view.cheered = true; anim = true; }
     if (G.status === "done" && !ls.get("pubgolf.cer." + G.gid, false)) setTimeout(() => ceremony(G), data.lastStatus ? 600 : 300);
     data.lastStatus = G.status;
   }
-  rerender();
+  rerender(); if (anim) animateIn();
 }
 const refresh = () => onGameData();
 function gameBar(G, sub) {

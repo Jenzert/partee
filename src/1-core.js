@@ -121,14 +121,17 @@ function showTerm(diff, strokes, who = "") {
   document.body.appendChild(el); setTimeout(() => el.remove(), 1400);
   if (diff < 0) confetti();
 }
+// Leaving a screen sweeps its confetti away with it.
+function stopConfetti() { confetti.gen = (confetti.gen || 0) + 1; const c = document.getElementById("confetti"); if (c) { c.getContext("2d").clearRect(0, 0, c.width, c.height); c.hidden = true; } }
 function confetti(n = 90) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const c = document.getElementById("confetti"), ctx = c.getContext("2d"); c.hidden = false;
   const W = c.width = innerWidth, H = c.height = innerHeight, cols = ["#e0ae35", "#cf4630", "#1f6b45", "#fbf3dc", "#7fb3c8", "#e6a49c", "#b7cb67"];
   const ps = Array.from({ length: n }, () => ({ x: W / 2 + (Math.random() - .5) * 80, y: H * .42, vx: (Math.random() - .5) * 11, vy: -Math.random() * 12 - 4, r: Math.random() * 6 + 4, a: Math.random() * 6, va: (Math.random() - .5) * .3, c: cols[Math.floor(Math.random() * cols.length)] }));
-  let f = 0;
+  let f = 0; const gen = confetti.gen = (confetti.gen || 0) + 1;
   (function tick() {
     ctx.clearRect(0, 0, W, H);
+    if (gen !== confetti.gen) return; // a newer burst took over, or the screen changed
     ps.forEach(p => { p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); ctx.restore(); });
     if (++f < 110) requestAnimationFrame(tick); else { ctx.clearRect(0, 0, W, H); c.hidden = true; }
   })();

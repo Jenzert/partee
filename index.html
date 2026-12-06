@@ -1421,14 +1421,17 @@ function showTerm(diff, strokes, who = "") {
   document.body.appendChild(el); setTimeout(() => el.remove(), 1400);
   if (diff < 0) confetti();
 }
+// Leaving a screen sweeps its confetti away with it.
+function stopConfetti() { confetti.gen = (confetti.gen || 0) + 1; const c = document.getElementById("confetti"); if (c) { c.getContext("2d").clearRect(0, 0, c.width, c.height); c.hidden = true; } }
 function confetti(n = 90) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const c = document.getElementById("confetti"), ctx = c.getContext("2d"); c.hidden = false;
   const W = c.width = innerWidth, H = c.height = innerHeight, cols = ["#e0ae35", "#cf4630", "#1f6b45", "#fbf3dc", "#7fb3c8", "#e6a49c", "#b7cb67"];
   const ps = Array.from({ length: n }, () => ({ x: W / 2 + (Math.random() - .5) * 80, y: H * .42, vx: (Math.random() - .5) * 11, vy: -Math.random() * 12 - 4, r: Math.random() * 6 + 4, a: Math.random() * 6, va: (Math.random() - .5) * .3, c: cols[Math.floor(Math.random() * cols.length)] }));
-  let f = 0;
+  let f = 0; const gen = confetti.gen = (confetti.gen || 0) + 1;
   (function tick() {
     ctx.clearRect(0, 0, W, H);
+    if (gen !== confetti.gen) return; // a newer burst took over, or the screen changed
     ps.forEach(p => { p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); ctx.restore(); });
     if (++f < 110) requestAnimationFrame(tick); else { ctx.clearRect(0, 0, W, H); c.hidden = true; }
   })();
@@ -1841,8 +1844,11 @@ function gameBadge(G) {
     : (rows[0]?.thru ? (rows[1]?.thru && rows[1].toPar === rows[0].toPar ? "Uavgjort" : rows[0].p.name) : "");
   return { st, win: String(w).slice(0, 60) };
 }
+// Screens sit in a row: home, then a new round, then the round itself. Going deeper slides in from the right, back from the left.
+const DEPTH = { home: 0, create: 1, game: 2 };
 function go(v) {
-  clearSubs(); closeSheet(); document.querySelectorAll(".ceremony").forEach(e => e.remove()); view = v; data = {}; setCta("");
+  const dir = Math.sign((DEPTH[v.name] ?? 1) - (DEPTH[view?.name] ?? 0)), first = !app.firstElementChild;
+  clearSubs(); closeSheet(); stopConfetti(); document.querySelectorAll(".ceremony").forEach(e => e.remove()); view = v; data = {}; setCta("");
   if (v.name === "game") {
     try { history.replaceState(null, "", "#g-" + v.gid); } catch {}
     data.since = Date.now();
@@ -1852,7 +1858,7 @@ function go(v) {
     try { history.replaceState(null, "", location.pathname + location.search); } catch {}
     if (v.name === "home" && backend.recent) unsubs.push(backend.recent(gs => { data.recent = gs; rerender(); }));
   }
-  rerender(); window.scrollTo(0, 0); animateIn();
+  rerender(); window.scrollTo(0, 0); if (first || !dir) animateIn(); else slideIn(dir);
 }
 function slideIn(dir) { app.classList.remove("enter", "slr", "sll"); void app.offsetWidth; app.classList.add(dir > 0 ? "slr" : "sll"); }
 function animateIn() { app.classList.remove("enter", "slr", "sll"); void app.offsetWidth; app.classList.add("enter"); }
@@ -1969,7 +1975,7 @@ function renderCreate() {
   draft ||= { step: 1, name: "", area: "", count: 9, price: "blandet", holes: [], busy: false, note: "", players: [], mode: backend.live ? "teams" : "ref" };
   const d = draft, $ = id => document.getElementById(id);
   if (!backend.live) d.mode = "ref";
-  setBar({ back: () => { if (d.step > 1 && !d.busy) { d.step--; rerender(); animateIn(); } else { draft = d.busy ? draft : null; go({ name: "home" }); } }, title: ["Ny runde", "Ruta", "Hvordan spiller dere?"][d.step - 1], step: d.step });
+  setBar({ back: () => { if (d.step > 1 && !d.busy) { d.step--; rerender(); window.scrollTo(0, 0); slideIn(-1); } else { draft = d.busy ? draft : null; go({ name: "home" }); } }, title: ["Ny runde", "Ruta", "Hvordan spiller dere?"][d.step - 1], step: d.step });
 
   if (d.step === 1) {
     setCta(`<button class="primary full" id="suggest" ${d.busy ? "disabled" : ""}>${d.busy ? `Finner barer … <span class="spinner"></span>` : "Finn ruta mi"}</button>`);
@@ -1995,7 +2001,7 @@ function renderCreate() {
     $("cplus").onclick = () => { d.count = Math.min(18, d.count + 1); d.bump = true; buzz(); rerender(); };
     app.querySelectorAll("[data-price]").forEach(b => b.onclick = () => { d.price = b.dataset.price; buzz(); rerender(); });
     $("suggest").onclick = suggest;
-    $("manual").onclick = () => { d.step = 2; rerender(); animateIn(); };
+    $("manual").onclick = () => { d.step = 2; rerender(); slideIn(1); };
     return;
   }
 
@@ -2016,7 +2022,7 @@ function renderCreate() {
     };
     $("reorder") && ($("reorder").onclick = () => { d.holes = withChallenges(orderRoute(d.holes)); rerender(); });
     bindHoleEditor(d.holes, "d", hs => { d.holes = hs; rerender(); });
-    $("tonext").onclick = () => { d.step = 3; rerender(); window.scrollTo(0, 0); animateIn(); };
+    $("tonext").onclick = () => { d.step = 3; rerender(); window.scrollTo(0, 0); slideIn(1); };
     return;
   }
 
@@ -2098,7 +2104,7 @@ async function suggest() {
   } catch (e) {
     d.note = e?.code === "rate_limited" ? "For mange forespørsler nå. Vent litt og prøv igjen." : e?.code === "not_granted" ? "Forslag er slått av for denne siden. Legg til barer selv." : e?.code === "noplace" ? "Fant ikke det stedet. Prøv f.eks. «Grünerløkka, Oslo»." : "Fikk ikke hentet barer akkurat nå. Prøv igjen, eller legg dem inn selv.";
   }
-  clearInterval(ticker); d.busy = false; rerender(); if (d.step === 2) animateIn();
+  clearInterval(ticker); d.busy = false; rerender(); if (d.step === 2) slideIn(1);
 }
 async function claudeSuggest(sample, d) {
   const priceRule = {
@@ -2218,6 +2224,7 @@ const REF_TABS = [["ref", "Dommer", "ref"], ["board", "Tavle", "board"], ["route
 
 function onGameData() {
   const G = data.G = model(view.gid, data.raw);
+  let anim = G && !data.lastStatus; // the round's first frame rises in, instead of popping over "Henter runden …"
   if (G) {
     const b = gameBadge(G), me = G.byId[myTeamId(G.gid)];
     if (b.st === "live") b.hole = G.mode === "teams" ? (me ? (me.done ? "mål" : me.hole + 1) : "") : (G.meta.current || 0) + 1;
@@ -2228,16 +2235,16 @@ function onGameData() {
     fresh.forEach(f => data.seen.add(f.id));
     const news = fresh.filter(f => f.dev !== DEV && (f.at || 0) > data.since - 5000);
     if (news.length) { toast(news[0].text, news[0].emo); buzz(15); const ch = news.find(f => f.kind === "cheer"); if (ch) floatEmoji(ch.emo, 14); }
-    if (data.lastStatus === "lobby" && G.status === "live") countdown();
+    if (data.lastStatus === "lobby" && G.status === "live") { countdown(); anim = true; }
     // Two teams finishing at the same second can both miss the end; whoever sees it first closes the round.
     if (G.mode === "teams" && G.status === "live" && playing(G).length && playing(G).every(t => t.done) && !data.closing) {
       data.closing = true; setTimeout(() => { const g = data.G; if (g && g.status === "live" && playing(g).every(t => t.done)) put(g.gid, "", { ...g.meta, status: "done", endedAt: Date.now() }); refresh(); }, G.meta.host === DEV ? 300 : 2500);
     }
-    if (data.lastStatus === "live" && G.status === "done") { view.tab = "board"; view.cheered = true; }
+    if (data.lastStatus === "live" && G.status === "done") { view.tab = "board"; view.cheered = true; anim = true; }
     if (G.status === "done" && !ls.get("pubgolf.cer." + G.gid, false)) setTimeout(() => ceremony(G), data.lastStatus ? 600 : 300);
     data.lastStatus = G.status;
   }
-  rerender();
+  rerender(); if (anim) animateIn();
 }
 const refresh = () => onGameData();
 function gameBar(G, sub) {

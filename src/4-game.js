@@ -123,7 +123,7 @@ function joinCard(G) {
       <div class="row nowrap"><input id="in-tname" maxlength="24" placeholder="Lagnavn, eller trykk 🎲" aria-label="Lagnavn" value="${esc(j.name)}">
       <button type="button" class="soft dicebtn" id="dice" aria-label="Foreslå lagnavn">🎲</button></div></div>
     <div class="field"><span class="flabel">Maskot</span>
-      <div class="emopick" role="radiogroup" aria-label="Maskot">${TEAM_EMOJI.map(e => `<button type="button" role="radio" data-emo="${e}" aria-checked="${j.emo === e}" ${used.has(e) && j.emo !== e ? 'class="taken"' : ""}>${e}</button>`).join("")}</div></div>
+      <div class="emopick" role="radiogroup" aria-label="Maskot">${TEAM_EMOJI.map(e => `<button type="button" role="radio" data-emo="${e}" aria-checked="${j.emo === e}" aria-label="${EMOJI_NAME[e] || e}${used.has(e) && j.emo !== e ? ", tatt av et annet lag" : ""}" ${used.has(e) && j.emo !== e ? 'class="taken"' : ""}>${e}</button>`).join("")}</div></div>
     <div class="field"><span class="flabel">Hvem er på laget? <em>${j.names.length ? j.names.length + " stk" : ""}</em></span>
       ${j.names.length ? `<div class="namechips">${j.names.map((n, k) => `<button type="button" class="pen" data-rmn="${k}" aria-label="Fjern ${esc(n)}">${esc(n)} <span aria-hidden="true">✕</span></button>`).join("")}</div>` : ""}
       <div class="row nowrap"><input id="in-pn" maxlength="30" placeholder="${j.names.length ? "Én til?" : "Ditt navn"}" aria-label="Navn på spiller" enterkeyhint="next">

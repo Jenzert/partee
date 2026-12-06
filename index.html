@@ -1405,6 +1405,8 @@ const PENALTIES = [
   ["📱", "Mobilen fram"], ["🙊", "Sa «øl»"], ["🤷", "Annet"],
 ];
 const TEAM_EMOJI = ["🦩", "🐸", "🦊", "🐙", "🦖", "🐝", "🦄", "🐧", "🦀", "🐯", "🦉", "🐳"];
+// What a screen reader says for each mascot, instead of reading out the emoji's English name.
+const EMOJI_NAME = { "🦩": "Flamingo", "🐸": "Frosk", "🦊": "Rev", "🐙": "Blekksprut", "🦖": "Dinosaur", "🐝": "Bie", "🦄": "Enhjørning", "🐧": "Pingvin", "🦀": "Krabbe", "🐯": "Tiger", "🦉": "Ugle", "🐳": "Hval" };
 const TEAM_NAMES = ["Bogeybanden", "Tørste Tees", "Ølbirdiene", "Hole in Wine", "Par-ty People", "Slurk Norris", "Fairway til Baren", "Skumtoppene", "Pilsprinsene", "Glade Greener", "Kaptein Kork", "Putt & Pils", "Caddy Shots", "Bunkerbrødrene", "Tee-totalt", "Albatrøstene"];
 const teamEmoji = t => { if (!t) return "🙋"; let h = 0; for (const c of t) h = (h * 31 + c.codePointAt(0)) >>> 0; return TEAM_EMOJI[h % TEAM_EMOJI.length]; };
 const pick = (arr, avoid = []) => { const pool = arr.filter(x => !avoid.includes(x)); return (pool.length ? pool : arr)[Math.floor(Math.random() * (pool.length || arr.length))]; };
@@ -2384,7 +2386,7 @@ function joinCard(G) {
       <div class="row nowrap"><input id="in-tname" maxlength="24" placeholder="Lagnavn, eller trykk 🎲" aria-label="Lagnavn" value="${esc(j.name)}">
       <button type="button" class="soft dicebtn" id="dice" aria-label="Foreslå lagnavn">🎲</button></div></div>
     <div class="field"><span class="flabel">Maskot</span>
-      <div class="emopick" role="radiogroup" aria-label="Maskot">${TEAM_EMOJI.map(e => `<button type="button" role="radio" data-emo="${e}" aria-checked="${j.emo === e}" ${used.has(e) && j.emo !== e ? 'class="taken"' : ""}>${e}</button>`).join("")}</div></div>
+      <div class="emopick" role="radiogroup" aria-label="Maskot">${TEAM_EMOJI.map(e => `<button type="button" role="radio" data-emo="${e}" aria-checked="${j.emo === e}" aria-label="${EMOJI_NAME[e] || e}${used.has(e) && j.emo !== e ? ", tatt av et annet lag" : ""}" ${used.has(e) && j.emo !== e ? 'class="taken"' : ""}>${e}</button>`).join("")}</div></div>
     <div class="field"><span class="flabel">Hvem er på laget? <em>${j.names.length ? j.names.length + " stk" : ""}</em></span>
       ${j.names.length ? `<div class="namechips">${j.names.map((n, k) => `<button type="button" class="pen" data-rmn="${k}" aria-label="Fjern ${esc(n)}">${esc(n)} <span aria-hidden="true">✕</span></button>`).join("")}</div>` : ""}
       <div class="row nowrap"><input id="in-pn" maxlength="30" placeholder="${j.names.length ? "Én til?" : "Ditt navn"}" aria-label="Navn på spiller" enterkeyhint="next">
@@ -3220,7 +3222,7 @@ function tabBoard(G) {
   const nextGid = rematchOf(G);
   const nxt = nextGid ? `<button class="resume nextround" id="gorematch"><span class="rsdot" aria-hidden="true"></span><span class="rstxt"><small>Revansj er klar</small><strong>Kode ${esc(nextGid.toUpperCase())}</strong></span><span class="rsgo">Bli med <span aria-hidden="true">→</span></span></button>` : "";
   if (news && news.id !== data.newsId) { data.newsAt = data.newsId ? Date.now() : 0; data.newsId = news.id; } // the first one on screen comes in with the page
-  return `${nxt}${news ? `<p class="newsline ${Date.now() - (data.newsAt || 0) < 500 ? "newnews" : ""}" aria-live="polite"><span class="nl">Siste nytt</span><span class="femo">${esc(news.emo || "•")}</span><span class="grow">${esc(news.text)}</span><span class="fago">${ago(news.at)}</span></p>` : ""}
+  return `${nxt}${news ? `<p class="newsline ${Date.now() - (data.newsAt || 0) < 500 ? "newnews" : ""}"><span class="nl">Siste nytt</span><span class="femo">${esc(news.emo || "•")}</span><span class="grow">${esc(news.text)}</span><span class="fago">${ago(news.at)}</span></p>` : ""}
   ${finished && !scored.length && rows[0]?.thru ? `<section class="winner">${MASCOT}<span class="tag">FERDIG SPILT</span><h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? "Uavgjort!" : esc(rows[0].p.name) + " vant!"}</h1>
     <p><span>${rows[0].toPar === 0 ? "Akkurat på par" : fmtPar(rows[0].toPar) + " mot par"}</span><span>${rows[0].strokes} slurker på ${holes.length} hull</span></p></section>` : ""}
   ${finished && scored.length ? `<section class="winner">${MASCOT}<span class="tag">FERDIG SPILT</span><h1>${tie ? "Uavgjort!" : `${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} vant!`}</h1>

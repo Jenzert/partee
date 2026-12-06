@@ -3153,6 +3153,15 @@ function paceBlock(G) {
     return { t, pts, ink: TEAM_INK[t.k % TEAM_INK.length] };
   }).filter(l => l.pts.length > 1);
   if (lines.length < 2 || Math.max(...lines.map(l => l.pts.length)) < 3) return "";
+  // Many teams turn the chart into spaghetti: keep the top five, plus this phone's team.
+  let few = "";
+  if (lines.length > 5) {
+    const order = standings(G).teamRows.map(r => r.tm.id), mine = myTeamId(G.gid);
+    const keep = new Set(order.slice(0, 5)); if (mine) keep.add(mine);
+    lines.splice(0, lines.length, ...lines.filter(l => keep.has(l.t.id)));
+    few = mine && !order.slice(0, 5).includes(mine) ? "Topp 5 og dere" : "Topp 5";
+  }
+  if (lines.length <= TEAM_INK.length) lines.forEach((l, k) => l.ink = TEAM_INK[k]); // every line its own colour
   const W = 320, H = 170, L = 30, R = 34, T = 12, B = 24;
   const all = lines.flatMap(l => l.pts), lo = Math.floor(Math.min(0, ...all)), hi = Math.ceil(Math.max(0, ...all));
   const span = Math.max(1, hi - lo);
@@ -3164,7 +3173,7 @@ function paceBlock(G) {
   const paths = lines.map(l => `<g class="ln"><path d="${l.pts.map((v, k) => (k ? "L" : "M") + x(k).toFixed(1) + " " + y(v).toFixed(1)).join("")}" stroke="${l.ink}"/>
     ${l.pts.slice(1).map((v, k) => `<circle cx="${x(k + 1)}" cy="${y(v)}" r="3.2" fill="${l.ink}"><title>${esc(l.t.name)} etter hull ${k + 1}: ${fmtAvg(v)}</title></circle>`).join("")}
     <text x="${x(l.pts.length - 1) + 7}" y="${y(l.pts.at(-1)) + 5}" class="em">${esc(l.t.emoji)}</text></g>`).join("");
-  return `<div class="lbl-row"><strong>Løpet hull for hull</strong><span>Snitt mot par · opp er bedre</span></div>
+  return `<div class="lbl-row"><strong>Løpet hull for hull</strong><span>${few ? few + " · opp er bedre" : "Snitt mot par · opp er bedre"}</span></div>
   <section class="sheet pace"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Lagenes snitt mot par etter hvert hull">${grid}${xs}${paths}</svg>
     <div class="legend">${lines.map(l => `<span><i style="background:${l.ink}"></i>${esc(l.t.emoji)} ${esc(l.t.name)}</span>`).join("")}</div></section>`;
 }

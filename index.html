@@ -1772,7 +1772,7 @@ function gameBadge(G) {
   return { st, win: String(w).slice(0, 60) };
 }
 function go(v) {
-  clearSubs(); closeSheet(); view = v; data = {}; setCta("");
+  clearSubs(); closeSheet(); document.querySelectorAll(".ceremony").forEach(e => e.remove()); view = v; data = {}; setCta("");
   if (v.name === "game") {
     try { history.replaceState(null, "", "#g-" + v.gid); } catch {}
     data.since = Date.now();
@@ -3077,7 +3077,7 @@ function tabBoard(G) {
   ${titlesBlock(G, rows)}
   ${albumBlock(G)}
   ${awardsBlock(G)}
-  ${G.mode === "teams" && G.status === "live" && G.meta.host === DEV ? `<button class="ghost tiny endbtn" id="endgame">Noen lag gitt opp? Avslutt runden for alle</button>` : ""}
+  ${G.mode === "teams" && G.status === "live" && (G.meta.host === DEV || stuckRound(G)) ? `<button class="ghost tiny endbtn" id="endgame">Noen lag gitt opp? Avslutt runden for alle</button>` : ""}
   ${rows.length && holes.length ? `<div class="lbl-row"><strong>Scorekort</strong><span>○ under par · □ over par</span></div><section class="sheet"><div class="table-wrap"><table class="grid">
     <thead><tr><th>Spiller</th>${holes.map((_, i) => `<th>${i + 1}</th>`).join("")}<th>Tot</th></tr>
     <tr><td class="muted small">Par</td>${holes.map(h => `<td class="muted">${h.par}</td>`).join("")}<td class="muted">${holes.reduce((s, h) => s + h.par, 0)}</td></tr></thead>
@@ -3145,6 +3145,13 @@ function titlesBlock(G, rows) {
   if (!T.length) return "";
   return `<div class="lbl-row"><strong>Kveldens titler</strong><span>Tallene har talt</span></div>
   <div class="titles">${T.map((x, k) => `<div class="titlecard" style="--nc:${tint(k + 1)}"><span class="te">${x.e}</span><strong>${esc(x.t)}</strong><span class="tw">${x.who.map(p => esc(p.name)).join(" og ")}</span><span class="tv">${esc(x.val)}</span></div>`).join("")}</div>`;
+}
+// If the host's phone is gone, a finished team can still end a round where the rest have gone quiet for 30 minutes.
+function stuckRound(G) {
+  const mine = G.byId[myTeamId(G.gid)];
+  if (!mine?.done) return false;
+  const open = playing(G).filter(t => !t.done);
+  return open.length > 0 && open.every(t => Date.now() - (t.holeAt || G.meta.startedAt || 0) > 30 * 60000);
 }
 // The round as a race: each team's average against par after every hole. Up is better, like a leaderboard.
 const TEAM_INK = ["#15834c", "#c08a06", "#3f4bb0", "#d2452c", "#1e8fc2", "#9a4a8c"];

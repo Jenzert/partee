@@ -17,7 +17,7 @@ function gameBadge(G) {
   return { st, win: String(w).slice(0, 60) };
 }
 function go(v) {
-  clearSubs(); closeSheet(); view = v; data = {}; setCta("");
+  clearSubs(); closeSheet(); document.querySelectorAll(".ceremony").forEach(e => e.remove()); view = v; data = {}; setCta("");
   if (v.name === "game") {
     try { history.replaceState(null, "", "#g-" + v.gid); } catch {}
     data.since = Date.now();

@@ -19,6 +19,17 @@ const DB = "http://localhost:9000", put = (p, v) => fetch(`${DB}/${p}.json`, { m
   await p.screenshot({ path: "dev/shots/solo-board.png", fullPage: true });
   const st = await (await fetch(DB + "/games/soloxx/meta/status.json")).json();
   console.log((st === "done" ? "✓ " : "✗ ") + "runden avsluttes selv om et lag er tomt: " + st);
+  // The host's phone is gone and the last team went quiet 40 minutes ago: a finished team may end the round.
+  await put("games/stuckx", { meta: { name: "Stille", area: "Oslo", createdAt: Date.now(), holes, mode: "teams", status: "live", startedAt: Date.now() - 7200000, host: "someoneelse" },
+    teams: { t1: { name: "Ferdige", emoji: "🐺", hole: 2, done: true }, t2: { name: "Borte", emoji: "🦥", hole: 1, done: false, holeAt: Date.now() - 40 * 60000 } },
+    players: { p1: { name: "Jens", tid: "t1", team: "Ferdige", scores: {0:3,1:2,2:3}, pen: {}, ch: {} }, p2: { name: "Ola", tid: "t2", team: "Borte", scores: {0:3}, pen: {}, ch: {} } } });
+  await p.evaluate(() => { localStorage.setItem("pubgolf.team.stuckx", '"t1"'); localStorage.setItem("pubgolf.cer.stuckx", "true"); });
+  await p.goto("http://localhost:8080/#g-stuckx"); await p.reload(); await p.waitForTimeout(1500);
+  await p.locator(".tabs button:nth-child(2)").click(); await p.waitForTimeout(800);
+  console.log((await p.locator("#endgame").count() ? "✓ " : "✗ ") + "ferdig lag kan avslutte når resten har vært stille i 30 min");
+  await p.click("#endgame"); await p.click("#endgame"); await p.waitForTimeout(1500);
+  const st2 = await (await fetch(DB + "/games/stuckx/meta/status.json")).json();
+  console.log((st2 === "done" ? "✓ " : "✗ ") + "runden ble avsluttet: " + st2);
   console.log("errors:", errors.length ? errors.join("\n") : "none");
   await b.close();
 })();

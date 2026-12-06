@@ -26,6 +26,11 @@ const CHALLENGES = {
     "Lær bort et kortspilltriks eller en gåte til et annet lag.",
     "Få et annet bord til å skåle med dere.",
     "Alle bytter jakke med noen på laget til neste hull.",
+    "Skål på tre språk før første slurk.",
+    "Hver på laget forteller en dårlig vits. Laget kårer den verste.",
+    "Drikk uten å bruke tommelen.",
+    "Gi bartenderen et kompliment når dere bestiller.",
+    "Finn opp et nytt lagrop og rop det før dere går.",
   ],
   vei: [
     "Gå til neste bar i gåsegang.",
@@ -38,6 +43,11 @@ const CHALLENGES = {
     "Gå i takt hele veien. Den som kommer ut av takt, tar straff.",
     "Finn en ting som starter på hver bokstav i lagnavnet.",
     "Gjett hvor mange røde dører dere går forbi. Nærmest vinner.",
+    "Hold hverandre i hånden hele veien.",
+    "Alle må si et golfuttrykk før dere går inn døra.",
+    "Ta en selfie der hele laget hopper samtidig.",
+    "Finn en bil i samme farge som lagets maskot.",
+    "Snakk bare på dialekt fra et annet sted i landet.",
   ],
 };
 const DEFAULT_AWARDS = [
@@ -57,7 +67,8 @@ const teamEmoji = t => { if (!t) return "🙋"; let h = 0; for (const c of t) h 
 const pick = (arr, avoid = []) => { const pool = arr.filter(x => !avoid.includes(x)); return (pool.length ? pool : arr)[Math.floor(Math.random() * (pool.length || arr.length))]; };
 // Every hole gets one challenge: alternating at the bar and on the way, the last hole always at the bar.
 function withChallenges(holes, reroll = -1) {
-  const used = [];
+  // Everything already on the route counts as used, so a reroll never repeats a challenge from a later hole either.
+  const used = holes.filter((h, i) => i !== reroll && h.challenge).map(h => h.challenge.text);
   return holes.map((h, i) => {
     const want = i === holes.length - 1 ? "bar" : (i % 2 ? "vei" : "bar");
     let c = h.challenge;

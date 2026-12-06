@@ -65,8 +65,12 @@ function renderGame() {
   if (!tabs.some(t => t[0] === view.tab)) view.tab = G.status === "done" ? "board" : tabs[0][0];
   tabsEl.hidden = false;
   tabsEl.style.setProperty("--n", tabs.length);
-  tabsEl.innerHTML = tabs.map(([k, l, ic]) => `<button data-tab="${k}" ${view.tab === k ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICONS[ic]}</svg>${l}</button>`).join("");
-  tabsEl.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { if (view.tab === b.dataset.tab) return; view.tab = b.dataset.tab; buzz(); rerender(); window.scrollTo(0, 0); animateIn(); });
+  tabsEl.innerHTML = tabs.map(([k, l, ic]) => `<button data-tab="${k}" ${view.tab === k ? 'aria-current="page"' : ""}><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICONS[ic]}</svg></span>${l}</button>`).join("");
+  // Switching tabs: the gold pill slides over from the old tab and the page comes in from that side.
+  tabsEl.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { if (view.tab === b.dataset.tab) return;
+    const from = tabs.findIndex(t => t[0] === view.tab), to = tabs.findIndex(t => t[0] === b.dataset.tab);
+    view.tab = b.dataset.tab; buzz(); tabsEl.style.setProperty("--d", from < 0 ? 0 : from - to); clearTimeout(tabsEl._d); tabsEl._d = setTimeout(() => tabsEl.style.setProperty("--d", 0), 400);
+    rerender(); window.scrollTo(0, 0); if (from < 0) animateIn(); else slideIn(to - from); });
   gameBar(G);
   setCta("");
   requestAnimationFrame(() => document.documentElement.style.setProperty("--tabs-h", (tabsEl.offsetHeight + 18) + "px"));

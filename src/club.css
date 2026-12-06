@@ -590,3 +590,10 @@ button.ghost.tiny#leaveteam{min-height:40px}
   body[data-screen=board] main>.lbl-row{break-after:avoid;margin-bottom:8px}
   body[data-screen=board] main>:is(.newsline,.hero,.winner,.sharebtn,.sharetext,.rematch,.modebanner,.emptycard){column-span:all}
 }
+/* Tab bar: the gold pill sits behind the icon and slides between tabs instead of popping on every live update. */
+nav.tabs{container-type:inline-size}
+nav.tabs .ti{position:relative;display:grid;place-items:center}
+nav.tabs .ti svg{position:relative;z-index:1}
+nav.tabs button[aria-current="page"] svg{background:transparent;border-color:transparent;box-shadow:none;animation:none}
+nav.tabs button[aria-current="page"] .ti::before{content:"";position:absolute;inset:0;border-radius:12px;background:var(--gold);border:2px solid var(--gold-d);animation:pillslide .34s cubic-bezier(.34,1.35,.64,1)}
+@keyframes pillslide{from{transform:translateX(calc(var(--d,0) * 100cqw / var(--n,4)))}}

@@ -186,7 +186,7 @@ function checkMark(key) {
 }
 const hasPos = h => Number.isFinite(h?.lat) && Number.isFinite(h?.lon);
 const walkMin = d => Math.max(1, Math.round(d * 1.3 / 5 * 60)); // 5 km/h, 30 % omvei
-const fmtKm = d => d < 1 ? Math.round(d * 1000 / 10) * 10 + " m" : d.toFixed(1).replace(".", ",") + " km";
+const fmtKm = d => { const m = Math.round(d * 100) * 10; return m < 1000 ? m + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km"; }; // 998 m reads "1,0 km", not "1000 m"
 const fmtPar = n => n === 0 ? "E" : (n > 0 ? "+" + n : "−" + Math.abs(n));
 const fmtAvg = v => Math.abs(v) < .05 ? "E" : (v > 0 ? "+" : "−") + (Math.abs(v) % 1 < .05 ? Math.abs(v).toFixed(0) : Math.abs(v).toFixed(1).replace(".", ","));
 const parClass = n => n < -0.04 ? "under" : n > 0.04 ? "over" : "";

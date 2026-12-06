@@ -635,3 +635,8 @@ main[data-calm] :is(.walkcard,.newsline:not(.newnews),.codetiles span,.readymete
 .wrow .whole{flex:0 0 auto;min-width:46px;text-align:center;font:800 1.35rem/1 var(--f-head);display:flex;flex-direction:column;align-items:center}
 .wrow .whole small{font:700 .55rem/1 var(--f-body);text-transform:uppercase;letter-spacing:.16em;color:var(--ink-2);margin-bottom:2px}
 .wrow.me .wname strong{color:var(--green-d,#123f29)}
+/* Home for someone who has played before: the club card stays, the three-step explainer steps aside for their rounds. */
+.homehero.back{padding-bottom:22px}
+.homehero.back h1{font-size:2.15rem;max-width:9ch}
+.homehero.back .mascot{width:104px}
+@media (max-width:370px){.homehero.back h1{max-width:6.6ch;font-size:2rem}.homehero.back .mascot{width:92px}}

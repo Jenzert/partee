@@ -1326,6 +1326,11 @@ main[data-calm] :is(.walkcard,.newsline:not(.newnews),.codetiles span,.readymete
 .wrow .whole{flex:0 0 auto;min-width:46px;text-align:center;font:800 1.35rem/1 var(--f-head);display:flex;flex-direction:column;align-items:center}
 .wrow .whole small{font:700 .55rem/1 var(--f-body);text-transform:uppercase;letter-spacing:.16em;color:var(--ink-2);margin-bottom:2px}
 .wrow.me .wname strong{color:var(--green-d,#123f29)}
+/* Home for someone who has played before: the club card stays, the three-step explainer steps aside for their rounds. */
+.homehero.back{padding-bottom:22px}
+.homehero.back h1{font-size:2.15rem;max-width:9ch}
+.homehero.back .mascot{width:104px}
+@media (max-width:370px){.homehero.back h1{max-width:6.6ch;font-size:2rem}.homehero.back .mascot{width:92px}}
 </style>
 </head>
 <body>
@@ -1934,17 +1939,19 @@ function renderHome() {
   const all = [...mine, ...(data.recent || []).filter(g => !ids.has(g.id)).map(g => ({ id: g.id, name: g.name, area: g.area, n: (g.holes || []).length, createdAt: g.createdAt, mode: g.mode }))].slice(0, 20);
   // Tonight's rounds first; older ones fold away after a few so the list stays short.
   const fresh = g => Date.now() - (g.createdAt || 0) < 16 * 3600e3;
-  const tonight = all.filter(fresh), older = all.filter(g => !fresh(g));
+  // Within tonight, a round that is on comes before one waiting in the lobby, and both before finished ones.
+  const stOrder = g => ({ live: 0, lobby: 1 })[g.st] ?? 2;
+  const tonight = all.filter(fresh).map((g, i) => [g, i]).sort((a, b) => stOrder(a[0]) - stOrder(b[0]) || a[1] - b[1]).map(x => x[0]), older = all.filter(g => !fresh(g));
   const shownOld = view.allGames || view.tidy ? older : older.slice(0, Math.max(0, 5 - tonight.length) || 2);
   const games = [...tonight, ...shownOld];
   // Back on the home screen mid-round: the round that is on tonight sits on top, one tap away.
   const on = mine.find(g => (g.st === "live" || g.st === "lobby") && Date.now() - (g.createdAt || 0) < 14 * 3600e3);
   app.innerHTML = `
   ${on ? `<button class="resume" data-open="${esc(on.id)}"><span class="rsdot" aria-hidden="true"></span><span class="rstxt"><small>${on.st === "live" ? (on.hole === "mål" ? "Dere er i mål" : on.hole ? `Runden pågår · hull ${esc(on.hole)} av ${on.n}` : "Runden pågår") : "Lobbyen venter"}</small><strong>${esc(on.name)}</strong></span><span class="rsgo">Fortsett <span aria-hidden="true">→</span></span></button>` : ""}
-  <section class="homehero">${MASCOT}
-    <span class="est">Medlemmer siden i kveld</span>
+  <section class="homehero ${mine.length ? "back" : ""}">${MASCOT}
+    <span class="est">${mine.length ? "Velkommen tilbake" : "Medlemmer siden i kveld"}</span>
     <h1>Pubgolf med <em>gjengen.</em></h1>
-    <div class="how"><span><b>1</b>Én bar er ett hull</span><span><b>2</b>Hvert lag fører på sin mobil</span><span><b>3</b>Færrest slurker vinner</span></div>
+    ${mine.length ? "" : `<div class="how"><span><b>1</b>Én bar er ett hull</span><span><b>2</b>Hvert lag fører på sin mobil</span><span><b>3</b>Færrest slurker vinner</span></div>`}
   </section>
   <form class="joinbox" id="join">
     <div><span class="label">Har dere fått en kode?</span><strong>Bli med i en runde</strong></div>

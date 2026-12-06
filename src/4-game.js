@@ -72,6 +72,7 @@ function renderGame() {
   requestAnimationFrame(() => document.documentElement.style.setProperty("--tabs-h", (tabsEl.offsetHeight + 18) + "px"));
   const T = { team: [tabTeam, bindTeam], ref: [tabRef, bindRef], board: [tabBoard, bindBoard], route: [tabRoute, bindRoute], teams: [tabTeams, bindTeams], players: [tabPlayers, bindPlayers] }[view.tab];
   app.innerHTML = (readOnly ? modeBanner() : "") + T[0](G);
+  document.body.dataset.screen = view.tab;
   T[1](G);
 }
 

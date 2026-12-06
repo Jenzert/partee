@@ -1272,6 +1272,15 @@ button.ghost.tiny#leaveteam{min-height:40px}
   .lteam strong.tnm{font-size:1rem}
 }
 .hl.coral{color:#a3301c}
+/* Big screens: a laptop or a TV in the bar shows the board bigger and in two columns, readable from a few metres away. */
+@media (min-width:1100px) and (min-height:600px){html{zoom:1.2}}
+@media (min-width:1600px) and (min-height:880px){html{zoom:1.45}}
+@media (min-width:1100px) and (orientation:landscape){
+  body[data-screen=board] main{max-width:1080px;display:block;columns:2;column-gap:32px}
+  body[data-screen=board] main>*{break-inside:avoid;margin:0 0 14px}
+  body[data-screen=board] main>.lbl-row{break-after:avoid;margin-bottom:8px}
+  body[data-screen=board] main>:is(.newsline,.hero,.winner,.sharebtn,.sharetext,.rematch,.modebanner,.emptycard){column-span:all}
+}
 </style>
 </head>
 <body>
@@ -1841,6 +1850,7 @@ function go(v) {
 function slideIn(dir) { app.classList.remove("enter", "slr", "sll"); void app.offsetWidth; app.classList.add(dir > 0 ? "slr" : "sll"); }
 function animateIn() { app.classList.remove("enter", "slr", "sll"); void app.offsetWidth; app.classList.add("enter"); }
 function rerender() {
+  document.body.dataset.screen = ""; // the game view sets its tab again; the big-screen board layout keys off it
   // Live snapshots re-render often; keep what someone is typing in free-text fields.
   const active = document.activeElement?.id, kept = {};
   const sel = active && document.activeElement.selectionStart;
@@ -2261,6 +2271,7 @@ function renderGame() {
   requestAnimationFrame(() => document.documentElement.style.setProperty("--tabs-h", (tabsEl.offsetHeight + 18) + "px"));
   const T = { team: [tabTeam, bindTeam], ref: [tabRef, bindRef], board: [tabBoard, bindBoard], route: [tabRoute, bindRoute], teams: [tabTeams, bindTeams], players: [tabPlayers, bindPlayers] }[view.tab];
   app.innerHTML = (readOnly ? modeBanner() : "") + T[0](G);
+  document.body.dataset.screen = view.tab;
   T[1](G);
 }
 

@@ -32,6 +32,7 @@ function go(v) {
 function slideIn(dir) { app.classList.remove("enter", "slr", "sll"); void app.offsetWidth; app.classList.add(dir > 0 ? "slr" : "sll"); }
 function animateIn() { app.classList.remove("enter", "slr", "sll"); void app.offsetWidth; app.classList.add("enter"); }
 function rerender() {
+  document.body.dataset.screen = ""; // the game view sets its tab again; the big-screen board layout keys off it
   // Live snapshots re-render often; keep what someone is typing in free-text fields.
   const active = document.activeElement?.id, kept = {};
   const sel = active && document.activeElement.selectionStart;

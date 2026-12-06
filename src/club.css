@@ -581,3 +581,12 @@ button.ghost.tiny#leaveteam{min-height:40px}
   .lteam strong.tnm{font-size:1rem}
 }
 .hl.coral{color:#a3301c}
+/* Big screens: a laptop or a TV in the bar shows the board bigger and in two columns, readable from a few metres away. */
+@media (min-width:1100px) and (min-height:600px){html{zoom:1.2}}
+@media (min-width:1600px) and (min-height:880px){html{zoom:1.45}}
+@media (min-width:1100px) and (orientation:landscape){
+  body[data-screen=board] main{max-width:1080px;display:block;columns:2;column-gap:32px}
+  body[data-screen=board] main>*{break-inside:avoid;margin:0 0 14px}
+  body[data-screen=board] main>.lbl-row{break-after:avoid;margin-bottom:8px}
+  body[data-screen=board] main>:is(.newsline,.hero,.winner,.sharebtn,.sharetext,.rematch,.modebanner,.emptycard){column-span:all}
+}

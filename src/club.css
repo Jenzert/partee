@@ -609,3 +609,6 @@ nav.tabs button[aria-current="page"] .ti::before{content:"";position:absolute;in
 /* Next tee: the new hole number stamps onto the card a beat after the sheet arrives. */
 .teecard .holeno b{display:inline-block;animation:holein .5s .18s cubic-bezier(.34,1.6,.64,1) backwards}
 @keyframes holein{from{transform:scale(.3) rotate(-24deg);opacity:0}}
+.steps i.on.grow{background:linear-gradient(var(--gold),var(--gold)) left center/0% 100% no-repeat var(--card);animation:stepgrow .42s .12s cubic-bezier(.3,.8,.4,1) forwards}
+@keyframes stepgrow{to{background-size:100% 100%}}
+@media (prefers-reduced-motion:reduce){.steps i.on.grow{background-size:100% 100%}}

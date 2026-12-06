@@ -92,7 +92,8 @@ const ICON = {
 function setBar({ title = "", sub = "", back = null, right = "", step = "" } = {}) {
   const lead = back ? `<button class="iconbtn" id="barback" aria-label="Tilbake">${ICON.back}</button>` : `<span class="logo">${ICON.flag}</span>`;
   const mid = title ? `<div class="bartitle"><strong>${esc(title)}</strong>${sub ? `<span>${esc(sub)}</span>` : ""}</div>` : `<div class="bartitle"><span class="brand">Partee</span><span class="club">Golf- &amp; pilsklubb</span></div>`;
-  barEl.innerHTML = lead + mid + `<div class="barright">${step ? `<div class="steps" aria-label="Steg ${step} av 3">${[1, 2, 3].map(k => `<i class="${k <= step ? "on" : ""}"></i>`).join("")}</div>` : right}</div>`;
+  barEl.innerHTML = lead + mid + `<div class="barright">${step ? `<div class="steps" aria-label="Steg ${step} av 3">${[1, 2, 3].map(k => `<i class="${k <= step ? "on" : ""}${k === step && step > (setBar.step || 0) ? " grow" : ""}"></i>`).join("")}</div>` : right}</div>`;
+  setBar.step = step || 0; // a step forward fills its pill from the left; going back just drops it
   if (back) document.getElementById("barback").onclick = back;
 }
 function setCta(html, above = false) { ctaEl.hidden = !html; ctaEl.innerHTML = html || ""; ctaEl.classList.toggle("above", !!html && above); }

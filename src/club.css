@@ -536,3 +536,6 @@ button.primary.isready{justify-content:center}
 .list-btn.armed .chip{background:var(--green);color:#fffaf0;border-color:var(--ink)}
 /* Scorecard: a long name trails off so the holes get the room; the team emoji tells two Olas apart */
 table.grid td.pname{max-width:112px;overflow:hidden;text-overflow:ellipsis;box-shadow:4px 0 6px -4px rgba(22,41,31,.25)}
+/* Scorecard marks: room for the double ring of an eagle or a double bogey */
+table.grid td+td,table.grid th+th{min-width:32px;padding-left:4px;padding-right:4px}
+table.grid .mk[data-m]::before{width:1.5em;height:1.5em}

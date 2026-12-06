@@ -661,6 +661,7 @@ function finishHole(G, tm, i) {
   const now = Date.now(), began = holeStart(G, tm), times = { ...tm.times };
   if (began && !times[i]) times[i] = Math.max(0, now - began);
   if (!put(G.gid, "teams/" + tm.id, { ...teamDoc(tm), hole: last ? i : i + 1, done: last, holeAt: now, times })) return;
+  toastHide(); // the "… mangler, trykk igjen" warning has been answered; don't let it sit over the next tee
   const word = best ? golfTerm(best.d, best.p.scores[i])[0] : "";
   if (best && best.d < 0) feedPost(G.gid, `${best.p.name} fikk ${word.replace("!", "").toLowerCase()} på hull ${i + 1}!`, best.d <= -2 ? "🦅" : "🐦", { team: tm.id });
   else if (!last) feedPost(G.gid, `${tm.name} er ferdig med hull ${i + 1}`, tm.emoji, { team: tm.id });
@@ -839,7 +840,7 @@ function bindRef(G) {
   document.getElementById("refnext")?.addEventListener("click", () => {
     const missing = players.filter(p => !Number.isFinite(p.scores[i]));
     if (missing.length && view.refArmed !== i) { view.refArmed = i; buzz(30); toast(`${missing.map(p => p.name).slice(0, 3).join(", ")}${missing.length > 3 ? " m.fl." : ""} mangler. Trykk igjen for å gå videre.`, "✋"); return; }
-    view.refArmed = null;
+    view.refArmed = null; toastHide();
     // Last hole with everyone scored: the round is over, so the home list, the spectators and the paper stop calling it live.
     if (i >= holes.length - 1) { const over = !missing.length && G.status === "live"; if (G.meta.current !== i || over) put(G.gid, "", { ...G.meta, current: i, ...(over ? { status: "done", endedAt: Date.now() } : {}) }); confetti(); view.tab = "board"; refresh(); window.scrollTo(0, 0); animateIn(); return; }
     const best = players.filter(p => Number.isFinite(p.scores[i])).map(p => ({ p, d: holeTotal(p, i) - h.par })).sort((a, b) => a.d - b.d)[0];

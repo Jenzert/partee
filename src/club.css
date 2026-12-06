@@ -606,3 +606,6 @@ nav.tabs button[aria-current="page"] .ti::before{content:"";position:absolute;in
 .stepper .val.pop[data-m]::before{animation:mkin .36s cubic-bezier(.34,1.6,.64,1) backwards;animation-delay:calc(60ms - var(--el,0ms))}
 @keyframes mkin{from{transform:translate(-50%,-48%) scale(.3);opacity:0}}
 .stepper .val{transition:color .25s}
+/* Next tee: the new hole number stamps onto the card a beat after the sheet arrives. */
+.teecard .holeno b{display:inline-block;animation:holein .5s .18s cubic-bezier(.34,1.6,.64,1) backwards}
+@keyframes holein{from{transform:scale(.3) rotate(-24deg);opacity:0}}

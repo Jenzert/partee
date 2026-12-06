@@ -41,8 +41,21 @@ function gameBar(G, sub) {
   document.getElementById("barshare").onclick = () => shareGame(G.gid, G.meta.name, G.meta);
 }
 function renderGame() {
-  if (!data.loaded) { tabsEl.hidden = true; setBar({ title: "Henter runden …", back: () => go({ name: "home" }) }); app.innerHTML = `<section class="emptycard busycard">${MASCOT}<div><h3>Henter runden …</h3><p class="small">Kode ${esc(view.gid.toUpperCase())}</p></div></section>`; return; }
+  if (!data.loaded) { tabsEl.hidden = true; setBar({ title: "Henter runden …", back: () => go({ name: "home" }) }); app.innerHTML = `<section class="emptycard busycard">${MASCOT}<div><h3>Henter runden …</h3><p class="small">Kode ${esc(view.gid.toUpperCase())}</p></div></section>`;
+    // Slow bar wifi: after a while, say that we are still trying, so nobody thinks the app froze.
+    const d = data; setTimeout(() => { if (data === d && !d.loaded && !app.querySelector(".slowhint")) app.querySelector(".busycard div")?.insertAdjacentHTML("beforeend", `<p class="small muted slowhint">Tregt nett? Vi prøver fortsatt. Det hjelper ofte å gå litt nærmere døra.</p>`); }, 6000);
+    return; }
   const G = data.G;
+  if (!G && data.lastStatus) {
+    // We were inside this round a moment ago and it is gone: the host deleted it. Say so, and drop it from the home list.
+    closeSheet(); tabsEl.hidden = true; setCta(`<button class="primary full" id="tohome">Til forsiden</button>`);
+    setBar({ title: "Runden er borte", back: () => go({ name: "home" }) });
+    ls.set(MINE, ls.get(MINE, []).filter(x => x.id !== view.gid));
+    app.innerHTML = `<section class="emptycard">${MASCOT}<div><h3>Runden finnes ikke lenger</h3>
+      <p class="small">Verten har slettet runden ${esc(view.gid.toUpperCase())}. Start en ny, eller be verten om den nye koden.</p></div></section>`;
+    document.getElementById("tohome").onclick = () => go({ name: "home" });
+    return;
+  }
   if (!G) {
     tabsEl.hidden = true; setCta(`<button class="primary full" id="tohome">Til forsiden</button>`);
     setBar({ title: "Fant ikke runden", back: () => go({ name: "home" }) });

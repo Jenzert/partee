@@ -1314,6 +1314,18 @@ main[data-calm] :is(.walkcard,.newsline:not(.newnews),.codetiles span,.readymete
 /* The long parts of the board (players, the pace chart, the scorecard) are only laid out when they scroll near the screen.
    On an old phone that keeps each live update light; the remembered size stops the page from jumping. */
 .sheet.lazy,.sheet.pace{content-visibility:auto;contain-intrinsic-size:auto 420px}
+/* Route tab: where every team is right now */
+.sheet.where{gap:0;padding:4px 12px}
+.wrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1.5px dashed rgba(22,41,31,.18)}
+.wrow:last-child{border-bottom:0}
+.wrow .wemo{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;font-size:1.3rem;background:var(--nc);border:1.5px solid var(--ink)}
+.wrow .wname{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.wrow .wname strong{font-family:var(--f-head);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrow .wname strong em{font:800 .62rem/1 var(--f-body);font-style:normal;text-transform:uppercase;letter-spacing:.12em;background:var(--gold);color:var(--ink);border-radius:6px;padding:2px 5px;vertical-align:2px;margin-left:4px}
+.wrow .wname>span{font-size:.82rem;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrow .whole{flex:0 0 auto;min-width:46px;text-align:center;font:800 1.35rem/1 var(--f-head);display:flex;flex-direction:column;align-items:center}
+.wrow .whole small{font:700 .55rem/1 var(--f-body);text-transform:uppercase;letter-spacing:.16em;color:var(--ink-2);margin-bottom:2px}
+.wrow.me .wname strong{color:var(--green-d,#123f29)}
 </style>
 </head>
 <body>
@@ -3584,10 +3596,20 @@ function routeLeft(G) {
     <div class="lbmeter" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${at}" aria-label="Hull spilt"><i style="width:${Math.round(at / n * 100)}%"></i></div>
     ${left && rest.length > 1 ? `<a class="btn soft tiny" target="_blank" rel="noopener" href="${esc(mapsRoute(rest))}">Resten av ruta i kart ↗</a>` : ""}</section>`;
 }
+// Where everyone is right now, in words: the map nodes only carry small mascots.
+function whereTeams(G) {
+  if (G.mode !== "teams" || G.status !== "live" || G.teams.length < 2) return "";
+  const n = G.holes.length, mine = myTeamId(G.gid);
+  const ts = [...G.teams].sort((a, b) => (b.done - a.done) || (b.hole - a.hole) || a.k - b.k);
+  return `<div class="lbl-row"><strong>Hvor lagene er</strong><span>Akkurat nå</span></div>
+  <section class="sheet where">${ts.map(t => { const k = Math.min(t.hole, n - 1);
+    return `<div class="wrow ${t.id === mine ? "me" : ""}" style="--nc:${tint(t.k)}"><span class="wemo" aria-hidden="true">${esc(t.emoji)}</span><span class="wname"><strong>${esc(t.name)}${t.id === mine ? " <em>dere</em>" : ""}</strong><span>${t.done ? "I mål 🏁" : esc(G.holes[k]?.name || "")}</span></span><span class="whole">${t.done ? "✓" : `<small>Hull</small>${k + 1}`}</span></div>`; }).join("")}</section>`;
+}
 function tabRoute(G) {
   const holes = G.holes;
   return `<section class="hero"><h1>Banen <span class="hl sky">i kveld.</span></h1></section>
   ${(left => `${holes.length > 1 ? statRow(holes, !left) : ""}${left}`)(routeLeft(G))}
+  ${whereTeams(G)}
   ${levelPath(G)}
   <button class="soft" id="editroute">${view.editRoute ? "Ferdig med å endre" : "✏️ Endre ruta"}</button>
   ${view.editRoute ? `${G.mode === "teams" ? `<p class="small muted">Endringer gjelder alle lagene. Ikke flytt hull som noen lag allerede har spilt.</p>` : ""}${holeEditor(holes, "r", G.mode === "ref" ? G.meta.current : -1)}

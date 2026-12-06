@@ -471,10 +471,20 @@ function routeLeft(G) {
     <div class="lbmeter" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${at}" aria-label="Hull spilt"><i style="width:${Math.round(at / n * 100)}%"></i></div>
     ${left && rest.length > 1 ? `<a class="btn soft tiny" target="_blank" rel="noopener" href="${esc(mapsRoute(rest))}">Resten av ruta i kart ↗</a>` : ""}</section>`;
 }
+// Where everyone is right now, in words: the map nodes only carry small mascots.
+function whereTeams(G) {
+  if (G.mode !== "teams" || G.status !== "live" || G.teams.length < 2) return "";
+  const n = G.holes.length, mine = myTeamId(G.gid);
+  const ts = [...G.teams].sort((a, b) => (b.done - a.done) || (b.hole - a.hole) || a.k - b.k);
+  return `<div class="lbl-row"><strong>Hvor lagene er</strong><span>Akkurat nå</span></div>
+  <section class="sheet where">${ts.map(t => { const k = Math.min(t.hole, n - 1);
+    return `<div class="wrow ${t.id === mine ? "me" : ""}" style="--nc:${tint(t.k)}"><span class="wemo" aria-hidden="true">${esc(t.emoji)}</span><span class="wname"><strong>${esc(t.name)}${t.id === mine ? " <em>dere</em>" : ""}</strong><span>${t.done ? "I mål 🏁" : esc(G.holes[k]?.name || "")}</span></span><span class="whole">${t.done ? "✓" : `<small>Hull</small>${k + 1}`}</span></div>`; }).join("")}</section>`;
+}
 function tabRoute(G) {
   const holes = G.holes;
   return `<section class="hero"><h1>Banen <span class="hl sky">i kveld.</span></h1></section>
   ${(left => `${holes.length > 1 ? statRow(holes, !left) : ""}${left}`)(routeLeft(G))}
+  ${whereTeams(G)}
   ${levelPath(G)}
   <button class="soft" id="editroute">${view.editRoute ? "Ferdig med å endre" : "✏️ Endre ruta"}</button>
   ${view.editRoute ? `${G.mode === "teams" ? `<p class="small muted">Endringer gjelder alle lagene. Ikke flytt hull som noen lag allerede har spilt.</p>` : ""}${holeEditor(holes, "r", G.mode === "ref" ? G.meta.current : -1)}

@@ -552,3 +552,6 @@ button.ghost.tiny.rulesbtn{min-height:40px}
 /* hole chips are used mid-round with a pint in the other hand */
 .hchips .camchip,.hchips .clock,.refhead .hchips.wide .camchip,.refhead .hchips.wide .clock{min-height:36px;padding-top:0;padding-bottom:0;display:inline-flex;align-items:center}
 button.ghost.tiny#leaveteam{min-height:40px}
+.refhead h2.longname{font-size:clamp(1.05rem,calc((100vw - 214px) / (var(--hl) * .45)),1.65rem);hyphens:auto;overflow-wrap:anywhere}
+.refhead h2{hyphens:auto;overflow-wrap:break-word}
+.refhead .dot{width:38px;height:38px;min-height:38px}

@@ -16,7 +16,9 @@ function feedBlock(G, max = 8) {
   if (!G.feed.length) return G.status === "live" && !standings(G).finished && !G.teams.filter(t => t.players.length).every(t => t.done) ? `<div class="lbl-row"><strong>Klubbavisa</strong><span class="chip livechip">Live</span></div>
   <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>Første utgave</i></div><p class="fempty">Ingen nyheter ennå. Første birdie havner på forsiden.</p></section>` : "";
   const [lead, ...rest] = G.feed.slice(0, max);
-  return `<div class="lbl-row"><strong>Klubbavisa</strong><span class="chip livechip">Live</span></div>
+  // Once every team is in, the paper is an archive: no live badge.
+  const over = G.status === "done" || standings(G).finished;
+  return `<div class="lbl-row"><strong>Klubbavisa</strong>${over ? `<span>${G.feed.length} saker</span>` : `<span class="chip livechip">Live</span>`}</div>
   <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>${new Date().toLocaleDateString("nb-NO", { weekday: "long", day: "numeric", month: "long" })}</i></div>
     <div class="fitem flead"><span class="femo">${esc(lead.emo || "•")}</span><span class="grow">${esc(lead.text)}</span><span class="fago">${ago(lead.at)}</span></div>
     ${rest.map(f => `<div class="fitem"><span class="femo">${esc(f.emo || "•")}</span><span class="grow">${esc(f.text)}</span><span class="fago">${ago(f.at)}</span></div>`).join("")}</section>`;

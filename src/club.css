@@ -612,3 +612,9 @@ nav.tabs button[aria-current="page"] .ti::before{content:"";position:absolute;in
 .steps i.on.grow{background:linear-gradient(var(--gold),var(--gold)) left center/0% 100% no-repeat var(--card);animation:stepgrow .42s .12s cubic-bezier(.3,.8,.4,1) forwards}
 @keyframes stepgrow{to{background-size:100% 100%}}
 @media (prefers-reduced-motion:reduce){.steps i.on.grow{background-size:100% 100%}}
+/* Lobby: a team that just joined slides in; a team that just got ready gets its stamp. Only once, never on every live update. */
+.lteam.fresh{animation:lteamin .5s cubic-bezier(.34,1.4,.64,1) backwards;animation-delay:calc(var(--ej,0ms) * -1)}
+@keyframes lteamin{from{opacity:0;transform:translateX(-24px) scale(.96)}}
+.lteam .readytag{animation:none}
+.lteam.justready .readytag{animation:stamp .45s cubic-bezier(.34,1.6,.64,1) backwards;animation-delay:calc(var(--er,0ms) * -1)}
+.lteam:not(.fresh){animation:none}

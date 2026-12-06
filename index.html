@@ -1303,6 +1303,12 @@ nav.tabs button[aria-current="page"] .ti::before{content:"";position:absolute;in
 .steps i.on.grow{background:linear-gradient(var(--gold),var(--gold)) left center/0% 100% no-repeat var(--card);animation:stepgrow .42s .12s cubic-bezier(.3,.8,.4,1) forwards}
 @keyframes stepgrow{to{background-size:100% 100%}}
 @media (prefers-reduced-motion:reduce){.steps i.on.grow{background-size:100% 100%}}
+/* Lobby: a team that just joined slides in; a team that just got ready gets its stamp. Only once, never on every live update. */
+.lteam.fresh{animation:lteamin .5s cubic-bezier(.34,1.4,.64,1) backwards;animation-delay:calc(var(--ej,0ms) * -1)}
+@keyframes lteamin{from{opacity:0;transform:translateX(-24px) scale(.96)}}
+.lteam .readytag{animation:none}
+.lteam.justready .readytag{animation:stamp .45s cubic-bezier(.34,1.6,.64,1) backwards;animation-delay:calc(var(--er,0ms) * -1)}
+.lteam:not(.fresh){animation:none}
 </style>
 </head>
 <body>
@@ -2422,7 +2428,7 @@ function renderLobby(G) {
     <div class="lbl-row"><strong>Lagene</strong><span>${G.teams.length ? `${ready} av ${G.teams.length} klare` : ""}</span></div>
     ${G.teams.length ? `<div class="readymeter" role="progressbar" aria-label="Lag som er klare" aria-valuemin="0" aria-valuemax="${G.teams.length}" aria-valuenow="${ready}">${G.teams.map(t => `<i class="${t.ready ? "on" : ""}" title="${esc(t.name)}">${esc(t.emoji)}</i>`).join("")}</div>` : ""}
     ${hostLine(G, host)}
-    ${G.teams.length ? `<div class="lteams">${G.teams.map(t => lobbyTeam(G, t, me, host)).join("")}</div>`
+    ${G.teams.length ? `<div class="lteams">${G.teams.map(t => lobbyTeam(G, t, me, host)).join("")}</div>${(data.lobbyInit = true, "")}`
       : `<section class="emptycard waiting"><span class="big">👀</span><div><h3>Ingen lag ennå</h3><p class="small">Vis koden til de andre, eller del lenken i gruppechatten.</p></div></section>`}
     ${!host && me ? `<section class="emptycard busycard">${MASCOT}<div><h3>${me.ready ? "Klare! Venter på verten" : "Trykk «Vi er klare!» når laget er samlet"}</h3><p class="small">Runden starter på alle mobilene samtidig.</p>
       <button class="ghost tiny" id="forcestart">Verten borte? Start herfra</button></div></section>` : ""}
@@ -2485,9 +2491,20 @@ function tickClocks() {
 }
 setInterval(tickClocks, 20000);
 const playerDoc = p => ({ name: p.name, team: p.team || "", tid: p.tid, scores: p.scores || {}, pen: p.pen || {}, ch: p.ch || {}, joinedAt: p.joinedAt || Date.now() });
+// A team that just joined slides into the list, and a team that just said "klare" gets its stamp; both only once.
+// Redraws inside the animation window (live echoes) carry on from where it was instead of restarting.
+function lobbyFresh(G, t) {
+  const seen = data.lobbySeen ||= {}, at = Date.now(), first = !data.lobbyInit;
+  const prev = seen[t.id];
+  if (!prev) seen[t.id] = { joined: first ? 0 : at, ready: t.ready ? (first ? 0 : at) : null };
+  else if (t.ready && prev.ready == null) prev.ready = at;
+  else if (!t.ready) prev.ready = null;
+  const e = seen[t.id], el = k => e[k] && at - e[k] < 600 ? at - e[k] : -1;
+  return { join: el("joined"), ready: el("ready") };
+}
 function lobbyTeam(G, t, me, host) {
-  const mine = me && me.id === t.id;
-  return `<div class="lteam ${t.ready ? "ready" : ""} ${mine ? "mine" : ""}" style="--nc:${tint(t.k)}">
+  const mine = me && me.id === t.id, f = lobbyFresh(G, t);
+  return `<div class="lteam ${t.ready ? "ready" : ""} ${mine ? "mine" : ""} ${f.join >= 0 ? "fresh" : ""} ${f.ready >= 0 ? "justready" : ""}" style="--nc:${tint(t.k)};--ej:${Math.max(0, f.join)}ms;--er:${Math.max(0, f.ready)}ms">
     ${teamBadge(t, "big")}
     <div class="grow"><span class="mno">Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}</span><strong class="tnm" title="${esc(t.name)}">${esc(t.name)}</strong><span class="small">${t.players.map(p => esc(p.name)).join(", ") || "Ingen spillere ennå"}</span></div>
     ${t.ready ? `<span class="readytag" aria-label="Klare">Klare<i>✓</i></span>` : `<span class="dots3" aria-label="Gjør seg klare"><i></i><i></i><i></i></span>`}

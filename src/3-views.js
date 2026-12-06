@@ -32,8 +32,10 @@ function go(v) {
   }
   rerender(); window.scrollTo(0, 0); if (first || !dir) animateIn(); else slideIn(dir);
 }
-function slideIn(dir) { app.classList.remove("enter", "slr", "sll"); void app.offsetWidth; app.classList.add(dir > 0 ? "slr" : "sll"); }
-function animateIn() { app.classList.remove("enter", "slr", "sll"); void app.offsetWidth; app.classList.add("enter"); }
+// The entrance class comes off once it has played, or every live update would replay it on the whole page.
+function playIn(cls) { app.classList.remove("enter", "slr", "sll"); void app.offsetWidth; app.classList.add(cls); clearTimeout(playIn.t); playIn.t = setTimeout(() => app.classList.remove(cls), 650); }
+function slideIn(dir) { playIn(dir > 0 ? "slr" : "sll"); }
+function animateIn() { playIn("enter"); }
 function rerender() {
   document.body.dataset.screen = ""; // the game view sets its tab again; the big-screen board layout keys off it
   // Live snapshots re-render often; keep what someone is typing in free-text fields.

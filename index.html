@@ -1288,6 +1288,15 @@ nav.tabs .ti svg{position:relative;z-index:1}
 nav.tabs button[aria-current="page"] svg{background:transparent;border-color:transparent;box-shadow:none;animation:none}
 nav.tabs button[aria-current="page"] .ti::before{content:"";position:absolute;inset:0;border-radius:12px;background:var(--gold);border:2px solid var(--gold-d);animation:pillslide .34s cubic-bezier(.34,1.35,.64,1)}
 @keyframes pillslide{from{transform:translateX(calc(var(--d,0) * 100cqw / var(--n,4)))}}
+/* Scoring: the number rolls the way it moved (up for one more, down for one less) and the birdie ring or bogey box draws itself in. */
+.stepper .val.pop.up{animation:tickup .3s cubic-bezier(.34,1.6,.64,1)}
+.stepper .val.pop.dn{animation:tickdn .3s cubic-bezier(.34,1.6,.64,1)}
+@keyframes tickup{from{transform:translateY(55%) scale(.75);opacity:.15}}
+@keyframes tickdn{from{transform:translateY(-55%) scale(.75);opacity:.15}}
+.stepper .val.pop{animation-delay:calc(var(--el,0ms) * -1)!important}
+.stepper .val.pop[data-m]::before{animation:mkin .36s cubic-bezier(.34,1.6,.64,1) backwards;animation-delay:calc(60ms - var(--el,0ms))}
+@keyframes mkin{from{transform:translate(-50%,-48%) scale(.3);opacity:0}}
+.stepper .val{transition:color .25s}
 </style>
 </head>
 <body>
@@ -1860,8 +1869,10 @@ function go(v) {
   }
   rerender(); window.scrollTo(0, 0); if (first || !dir) animateIn(); else slideIn(dir);
 }
-function slideIn(dir) { app.classList.remove("enter", "slr", "sll"); void app.offsetWidth; app.classList.add(dir > 0 ? "slr" : "sll"); }
-function animateIn() { app.classList.remove("enter", "slr", "sll"); void app.offsetWidth; app.classList.add("enter"); }
+// The entrance class comes off once it has played, or every live update would replay it on the whole page.
+function playIn(cls) { app.classList.remove("enter", "slr", "sll"); void app.offsetWidth; app.classList.add(cls); clearTimeout(playIn.t); playIn.t = setTimeout(() => app.classList.remove(cls), 650); }
+function slideIn(dir) { playIn(dir > 0 ? "slr" : "sll"); }
+function animateIn() { playIn("enter"); }
 function rerender() {
   document.body.dataset.screen = ""; // the game view sets its tab again; the big-screen board layout keys off it
   // Live snapshots re-render often; keep what someone is typing in free-text fields.
@@ -2650,10 +2661,12 @@ function scoreRow(G, p, i, h) {
       ${h.challenge ? `<button class="rt ${ch ? "won" : ""}" data-rch="${esc(p.id)}" aria-label="Utfordring klart for ${esc(p.name)}" aria-pressed="${ch}">${ch ? "✓" : "★"}</button>` : ""}
       <button class="rt ${pen ? "on" : ""}" data-rpen="${esc(p.id)}" aria-label="Straff for ${esc(p.name)}${pen ? `, ${pen} nå` : ""}">${pen ? "+" + pen : "⚑"}</button>
       <div class="stepper sm"><button data-rs="${esc(p.id)}" data-d="-1" aria-label="Ett slag mindre for ${esc(p.name)}">−</button>
-        <span class="val ${done ? parClass(t - h.par) : "muted"} ${p.id === view.rpop ? "pop" : ""}" aria-label="${esc(p.name)}: ${done ? s + (s === 1 ? " slurk" : " slurker") : "ikke ført"}"${done ? ` data-m="${Math.max(-2, Math.min(2, t - h.par))}"` : ""}>${done ? s : "–"}</span>
+        <span class="val ${done ? parClass(t - h.par) : "muted"} ${popNow(p.id) ? "pop " + (view.rdir > 0 ? "up" : "dn") : ""}"${popNow(p.id) ? ` style="--el:${Date.now() - view.rpopAt}ms"` : ""} aria-label="${esc(p.name)}: ${done ? s + (s === 1 ? " slurk" : " slurker") : "ikke ført"}"${done ? ` data-m="${Math.max(-2, Math.min(2, t - h.par))}"` : ""}>${done ? s : "–"}</span>
         <button data-rs="${esc(p.id)}" data-d="1" aria-label="Ett slag mer for ${esc(p.name)}">+</button></div>
     </div></div>`;
 }
+// A score tap animates for a moment; redraws in that window (our own write echoing back) carry on from where it was.
+const popNow = id => id === view.rpop && Date.now() - (view.rpopAt || 0) < 400;
 function scoreGroup(G, tm, i, h, bare = false) {
   const all = tm.players.length && tm.players.every(p => p.ch[i]);
   return `<section class="teamcard refteam ${bare ? "bare" : ""}" style="--nc:${tint(tm.k)}">
@@ -2664,9 +2677,8 @@ function scoreGroup(G, tm, i, h, bare = false) {
 }
 function bindScoring(G, i) {
   const h = G.holes[i]; if (!h) return;
-  view.rpop = null;
   const byId = id => G.players.find(p => p.id === id);
-  app.querySelectorAll("[data-rs]").forEach(b => b.onclick = () => { view.rpop = b.dataset.rs; let said = "";
+  app.querySelectorAll("[data-rs]").forEach(b => b.onclick = () => { view.rpop = b.dataset.rs; view.rdir = +b.dataset.d; view.rpopAt = Date.now(); let said = "";
     const ok = savePlayers(G, [b.dataset.rs], np => {
       const cur = np.scores[i], d = +b.dataset.d;
       const v = Number.isFinite(cur) ? cur + d : (d > 0 ? h.par : h.par - 1);

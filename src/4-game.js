@@ -438,10 +438,12 @@ function scoreRow(G, p, i, h) {
       ${h.challenge ? `<button class="rt ${ch ? "won" : ""}" data-rch="${esc(p.id)}" aria-label="Utfordring klart for ${esc(p.name)}" aria-pressed="${ch}">${ch ? "✓" : "★"}</button>` : ""}
       <button class="rt ${pen ? "on" : ""}" data-rpen="${esc(p.id)}" aria-label="Straff for ${esc(p.name)}${pen ? `, ${pen} nå` : ""}">${pen ? "+" + pen : "⚑"}</button>
       <div class="stepper sm"><button data-rs="${esc(p.id)}" data-d="-1" aria-label="Ett slag mindre for ${esc(p.name)}">−</button>
-        <span class="val ${done ? parClass(t - h.par) : "muted"} ${p.id === view.rpop ? "pop" : ""}" aria-label="${esc(p.name)}: ${done ? s + (s === 1 ? " slurk" : " slurker") : "ikke ført"}"${done ? ` data-m="${Math.max(-2, Math.min(2, t - h.par))}"` : ""}>${done ? s : "–"}</span>
+        <span class="val ${done ? parClass(t - h.par) : "muted"} ${popNow(p.id) ? "pop " + (view.rdir > 0 ? "up" : "dn") : ""}"${popNow(p.id) ? ` style="--el:${Date.now() - view.rpopAt}ms"` : ""} aria-label="${esc(p.name)}: ${done ? s + (s === 1 ? " slurk" : " slurker") : "ikke ført"}"${done ? ` data-m="${Math.max(-2, Math.min(2, t - h.par))}"` : ""}>${done ? s : "–"}</span>
         <button data-rs="${esc(p.id)}" data-d="1" aria-label="Ett slag mer for ${esc(p.name)}">+</button></div>
     </div></div>`;
 }
+// A score tap animates for a moment; redraws in that window (our own write echoing back) carry on from where it was.
+const popNow = id => id === view.rpop && Date.now() - (view.rpopAt || 0) < 400;
 function scoreGroup(G, tm, i, h, bare = false) {
   const all = tm.players.length && tm.players.every(p => p.ch[i]);
   return `<section class="teamcard refteam ${bare ? "bare" : ""}" style="--nc:${tint(tm.k)}">
@@ -452,9 +454,8 @@ function scoreGroup(G, tm, i, h, bare = false) {
 }
 function bindScoring(G, i) {
   const h = G.holes[i]; if (!h) return;
-  view.rpop = null;
   const byId = id => G.players.find(p => p.id === id);
-  app.querySelectorAll("[data-rs]").forEach(b => b.onclick = () => { view.rpop = b.dataset.rs; let said = "";
+  app.querySelectorAll("[data-rs]").forEach(b => b.onclick = () => { view.rpop = b.dataset.rs; view.rdir = +b.dataset.d; view.rpopAt = Date.now(); let said = "";
     const ok = savePlayers(G, [b.dataset.rs], np => {
       const cur = np.scores[i], d = +b.dataset.d;
       const v = Number.isFinite(cur) ? cur + d : (d > 0 ? h.par : h.par - 1);

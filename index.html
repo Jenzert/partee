@@ -1236,6 +1236,10 @@ table.grid .mk[data-m]::before{width:1.5em;height:1.5em}
 @keyframes nudge{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){.inputcard.nudge{animation:none}}
 .fieldhint{margin:8px 4px 0;font-weight:700;font-size:14px;color:#b33a24;animation:rise .25s ease}
+/* thumbs after three pints: route tools and lobby helpers get full-size tap targets */
+.tools .ghost,.tools .btn.ghost{min-height:40px;min-width:40px}
+.dicebtn{flex:0 0 48px!important;min-width:48px}
+button.ghost.tiny.rulesbtn{min-height:40px}
 </style>
 </head>
 <body>

@@ -1260,6 +1260,17 @@ button.ghost.tiny#leaveteam{min-height:40px}
 .stand .who strong:has(>.pn){display:flex;align-items:baseline;gap:4px;min-width:0}
 .who .pn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .who strong>.birds{flex:none}
+/* lobby at 320 px: the ink stamp shrinks and long team names get two lines instead of three letters */
+.lteam strong.tnm{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere;hyphens:auto}
+.mycard .teamhead strong{overflow-wrap:anywhere;hyphens:auto}
+@media (max-width:370px){
+  .readytag{width:46px;height:46px;flex-basis:46px;font-size:.5rem}
+  .readytag i{font-size:.9rem}
+  .lteam{gap:9px}
+  .lteam .xbtn{padding:4px 4px;min-width:36px}
+  .mycard .teamhead strong{font-size:1.3rem}
+  .lteam strong.tnm{font-size:1rem}
+}
 </style>
 </head>
 <body>

@@ -1395,6 +1395,7 @@ function toast(msg, emo = "") {
   t.classList.remove("in"); void t.offsetWidth; t.classList.add("in");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 2800);
 }
+function toastHide() { clearTimeout(toastTimer); const t = document.getElementById("toast"); if (t) t.hidden = true; }
 function km(a, b) {
   const R = 6371, r = x => x * Math.PI / 180;
   const dLat = r(b.lat - a.lat), dLon = r(b.lon - a.lon);
@@ -3340,7 +3341,8 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
     x.textAlign = "left"; x.fillStyle = ink;
     if (r.spoon) { x.font = emo(36); x.fillText("🥄", 156, y); } else { x.font = serif(40, 800, true); x.fillText(r.rank + ".", 160, y); }
     x.font = emo(38); x.fillText(r.tm.emoji, 222, y + 2);
-    x.fillText(clip(r.tm.name, 38, 32, 520, px => serif(px, 700)), 282, y);
+    x.fillText(clip(r.tm.name, 38, 32, r.spoon ? 380 : 520, px => serif(px, 700)), 282, y);
+    if (r.spoon) { x.font = body(20, 800); x.fillStyle = "#8a6d1f"; spaced("TRESKJEEN", 770, y - 4, 3); x.fillStyle = ink; }
     x.textAlign = "right"; x.font = serif(46, 800); x.fillStyle = r.total < 0 ? green : r.total > 0 ? "#c03a25" : ink; x.fillText(fmtAvg(r.total).replace("−", "-"), 920, y + 2);
     x.strokeStyle = "rgba(22,41,31,.25)"; x.lineWidth = 2; x.setLineDash([3, 7]); x.beginPath(); x.moveTo(150, y + 28); x.lineTo(930, y + 28); x.stroke(); x.setLineDash([]);
     y += 72;
@@ -3377,6 +3379,7 @@ async function shareResult(G) {
   toast("Lager bildet …", "📸");
   try {
     const c = await resultCanvas(G);
+    toastHide();
     const blob = await new Promise(r => c.toBlob(r, "image/png"));
     const file = new File([blob], "partee-resultat.png", { type: "image/png" });
     if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: G.meta.name, text: "Resultatet fra pubgolfen 🏆" }); return; } catch (e) { if (e?.name === "AbortError") return; } }

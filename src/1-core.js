@@ -153,6 +153,7 @@ function toast(msg, emo = "") {
   t.classList.remove("in"); void t.offsetWidth; t.classList.add("in");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 2800);
 }
+function toastHide() { clearTimeout(toastTimer); const t = document.getElementById("toast"); if (t) t.hidden = true; }
 function km(a, b) {
   const R = 6371, r = x => x * Math.PI / 180;
   const dLat = r(b.lat - a.lat), dLon = r(b.lon - a.lon);

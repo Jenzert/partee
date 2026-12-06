@@ -70,7 +70,7 @@ function renderGame() {
   // Switching tabs: the gold pill slides over from the old tab and the page comes in from that side.
   tabsEl.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { if (view.tab === b.dataset.tab) return;
     const from = tabs.findIndex(t => t[0] === view.tab), to = tabs.findIndex(t => t[0] === b.dataset.tab);
-    view.tab = b.dataset.tab; buzz(); tabsEl.style.setProperty("--d", from < 0 ? 0 : from - to); clearTimeout(tabsEl._d); tabsEl._d = setTimeout(() => tabsEl.style.setProperty("--d", 0), 400);
+    view.tab = b.dataset.tab; buzz(); tabsEl.style.setProperty("--d", from < 0 ? 0 : from - to); tabsEl.classList.add("sliding"); clearTimeout(tabsEl._d); tabsEl._d = setTimeout(() => { tabsEl.style.setProperty("--d", 0); tabsEl.classList.remove("sliding"); }, 400);
     rerender(); window.scrollTo(0, 0); if (from < 0) animateIn(); else slideIn(to - from); });
   gameBar(G);
   setCta("");

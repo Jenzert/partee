@@ -33,7 +33,8 @@ function go(v) {
   rerender(); window.scrollTo(0, 0); if (first || !dir) animateIn(); else slideIn(dir);
 }
 // The entrance class comes off once it has played, or every live update would replay it on the whole page.
-function playIn(cls) { app.classList.remove("enter", "slr", "sll"); void app.offsetWidth; app.classList.add(cls); clearTimeout(playIn.t); playIn.t = setTimeout(() => app.classList.remove(cls), 650); }
+// Once it has played, the page is "calm": live redraws no longer replay one-shot entrances (walk card, news line, code tiles).
+function playIn(cls) { app.classList.remove("enter", "slr", "sll"); delete app.dataset.calm; void app.offsetWidth; app.classList.add(cls); clearTimeout(playIn.t); playIn.t = setTimeout(() => { app.classList.remove(cls); app.dataset.calm = "1"; }, 650); }
 function slideIn(dir) { playIn(dir > 0 ? "slr" : "sll"); }
 function animateIn() { playIn("enter"); }
 function rerender() {

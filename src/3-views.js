@@ -25,7 +25,10 @@ function go(v) {
     try { history.replaceState(null, "", "#g-" + v.gid); } catch {}
     data.since = Date.now();
     // Streams resend the same tree on reconnects and echoes of our own writes: skip those, a full redraw costs on old phones.
-    unsubs.push(backend.watch(v.gid, raw => { let sig = ""; try { sig = JSON.stringify(raw); } catch {} if (data.loaded && sig && sig === data.sig) return; data.sig = sig; data.raw = raw; data.loaded = true; onGameData(); }));
+    unsubs.push(backend.watch(v.gid, raw => { let sig = ""; try { sig = JSON.stringify(raw); } catch {} if (data.loaded && sig && sig === data.sig) return; data.sig = sig; data.raw = raw; data.loaded = true; if (data.fromSnap) { data.fromSnap = false; net(true); } onGameData(); saveSnap(v.gid, raw); }));
+    // No signal in the basement: show the last known state of the round instead of a spinner. Live data replaces it the moment it arrives.
+    const d = data, snap = backend.kind === "rtdb" && ls.get(SNAP, {})[v.gid];
+    if (snap) setTimeout(() => { if (data === d && !d.loaded) { d.raw = snap.raw; d.loaded = true; d.fromSnap = true; net(false); onGameData(); } }, navigator.onLine === false ? 0 : 2500);
   } else {
     try { history.replaceState(null, "", location.pathname + location.search); } catch {}
     if (v.name === "home" && backend.recent) unsubs.push(backend.recent(gs => { data.recent = gs; rerender(); }));
@@ -39,6 +42,20 @@ function slideIn(dir) { playIn(dir > 0 ? "slr" : "sll"); }
 // A new wizard step replaces the button that had focus; land on the step's heading so keyboard and screen reader users hear where they are.
 function stepFocus() { const h = app.querySelector(".hero h1"); if (!h) return; h.tabIndex = -1; h.focus({ preventScroll: true }); }
 function animateIn() { playIn("enter"); }
+// The last state of the rounds this phone has open, without photos, so a reload with no signal still shows something useful.
+const SNAP = "pubgolf.snap";
+let snapTimer = 0;
+function saveSnap(gid, raw) {
+  if (!raw || backend.kind !== "rtdb") return;
+  clearTimeout(snapTimer); snapTimer = setTimeout(() => {
+    try {
+      const teams = Object.fromEntries(Object.entries(raw.teams || {}).map(([k, t]) => [k, { ...t, photo: undefined }]));
+      const feed = Object.fromEntries(Object.entries(raw.feed || {}).sort((a, b) => (b[1]?.at || 0) - (a[1]?.at || 0)).slice(0, 30));
+      const all = ls.get(SNAP, {}); all[gid] = { at: Date.now(), raw: clean({ ...raw, teams, feed, photos: null }) };
+      ls.set(SNAP, Object.fromEntries(Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, 3)));
+    } catch {}
+  }, 2000);
+}
 function rerender() {
   document.body.dataset.screen = ""; // the game view sets its tab again; the big-screen board layout keys off it
   // Live snapshots re-render often; keep what someone is typing in free-text fields.

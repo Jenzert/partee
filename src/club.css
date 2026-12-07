@@ -312,7 +312,7 @@ table.grid td+td,table.grid th+th{border-left:1px solid rgba(22,41,31,.12)}
 :is(button,.btn,a,input,select,[tabindex],[role=button]):focus-visible{outline:3px solid var(--green-d);outline-offset:2px;box-shadow:0 0 0 6px rgba(224,174,53,.55)}
 :is(.tabs,.ceremony,.hero,.ticket,.teecard .holeno,#ctabar) :is(button,.btn,a,input,[tabindex]):focus-visible{outline-color:var(--gold);box-shadow:0 0 0 6px rgba(18,63,41,.55)}
 /* contrast fixes found in the round 8 sweep */
-.hl.lime,.hl.sky{background:none}
+.hl.lime,.hl.sky,.hl.coral{background:none}
 .clock.slow{color:#9a2d1b}
 .challenge .label{color:#b2381f}
 .lbl-row .livechip,.livechip{color:#fff8e8;background:#b3381f}

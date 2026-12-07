@@ -92,6 +92,7 @@ function tabBoard(G) {
   ${(pod = podium(G), "")}${pod.length > 1 && (finished || G.mode === "ref") ? `<div class="lbl-row"><strong>Pallen</strong><span>${finished ? "Sluttresultat" : "Akkurat nå"}</span></div>
   <section class="sheet"><div class="podium">${[1, 0, 2].map(k => pod[k] ? `<div class="pl p${Math.min(pod[k].rank, 3)}">${pod[k].rank === 1 ? `<span class="crown">👑</span>` : ""}<span class="pemo">${esc(pod[k].tm.emoji)}</span><strong>${esc(pod[k].tm.name)}</strong>
     <span class="topar ${parClass(pod[k].total)}">${fmtAvg(pod[k].total)}</span><div class="blk">${pod[k].rank}</div></div>` : "<div></div>").join("")}</div></section>` : ""}
+  ${finished ? awardsBlock(G) : ""}
   ${(trend = teamTrend(G, teamRows), "")}${teamRows.length ? `<div class="lbl-row"><strong>Lagtavla</strong><span>Snitt mot par, minus bonus</span></div>
   <section class="sheet" style="gap:0">${teamRows.map(t => { const on = t.started || t.bonus; return `<div class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}"><span class="rk">${on ? t.rank : "–"}${trend[t.tm.id] ? `<i class="trend ${trend[t.tm.id]}" aria-label="${trend[t.tm.id] === "up" ? "Klatret" : "Falt"} siden forrige hull">${trend[t.tm.id] === "up" ? "▲" : "▼"}</i>` : ""}</span>
       <div class="who"><strong class="tn"><i aria-hidden="true">${esc(t.tm.emoji)}</i><em>${esc(t.tm.name)}</em></strong><span>${t.n} ${t.n === 1 ? "spiller" : "spillere"}${G.mode === "teams" ? ` · ${t.tm.done ? "i mål" : "hull " + (Math.min(t.tm.hole, holes.length - 1) + 1)}` : ""}${t.bonus ? ` · bonus −${t.bonus}` : ""}</span></div>
@@ -108,7 +109,7 @@ function tabBoard(G) {
   ${paceBlock(G)}
   ${titlesBlock(G, rows)}
   ${albumBlock(G)}
-  ${awardsBlock(G)}
+  ${finished ? "" : awardsBlock(G)}
   ${G.mode === "teams" && G.status === "live" && (G.meta.host === DEV || stuckRound(G)) ? `<button class="ghost tiny endbtn" id="endgame">Har noen lag gitt opp? Avslutt runden for alle</button>` : ""}
   ${rows.length && holes.length ? `<div class="lbl-row"><strong>Scorekort</strong><span>○ under par · □ over par</span></div><section class="sheet lazy"><div class="table-wrap"><table class="grid">
     <thead><tr><th>Spiller</th>${holes.map((_, i) => `<th>${i + 1}</th>`).join("")}<th>Tot</th></tr>

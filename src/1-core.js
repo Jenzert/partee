@@ -76,6 +76,8 @@ function withChallenges(holes, reroll = -1) {
   return holes.map((h, i) => {
     const want = i === holes.length - 1 ? "bar" : (i % 2 ? "vei" : "bar");
     let c = h.challenge;
+    // A challenge someone wrote themselves stays put when bars move; only the last bar has to keep it on the bar.
+    if (c?.custom && i !== reroll) { c = i === holes.length - 1 && c.type === "vei" ? { ...c, type: "bar" } : c; used.push(c.text); return { ...h, challenge: c }; }
     if (i === reroll || !c || c.type !== want) c = { type: want, text: pick(CHALLENGES[want], [...used, c?.text]) };
     used.push(c.text);
     return { ...h, challenge: c };

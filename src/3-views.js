@@ -393,6 +393,8 @@ function holeEditor(holes, ns, current = -1) {
         ${view.editing?.has(ns + i) ? `<div class="edit">
           <label class="field small">Drikke<input id="in-${ns}-drink-${i}" data-f="drink" data-i="${i}" value="${esc(h.drink)}"></label>
           <label class="field small">Par<select id="in-${ns}-par-${i}" data-f="par" data-i="${i}">${[1, 2, 3, 4, 5, 6].map(n => `<option ${n === +h.par ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+          <label class="field small chfield">Egen utfordring<textarea id="in-${ns}-chtext-${i}" data-f="chtext" data-i="${i}" rows="2" maxlength="140" placeholder="Skriv deres egen, f.eks. «Skål med bartenderen»">${h.challenge?.custom ? esc(h.challenge.text) : ""}</textarea></label>
+          ${i < holes.length - 1 ? `<label class="field small chfield">Når<select id="in-${ns}-chtype-${i}" data-f="chtype" data-i="${i}"><option value="bar" ${h.challenge?.type !== "vei" ? "selected" : ""}>På baren</option><option value="vei" ${h.challenge?.type === "vei" ? "selected" : ""}>På veien videre</option></select></label>` : ""}
           <button class="ghost wide" data-rm="${i}" style="color:var(--over)">Fjern denne baren</button>
         </div>` : ""}
         <div class="tools">
@@ -400,6 +402,7 @@ function holeEditor(holes, ns, current = -1) {
           <button class="ghost" data-mv="1" data-i="${i}" ${i === holes.length - 1 ? "disabled" : ""} aria-label="Flytt ned">↓</button>
           <button class="ghost" data-edit="${ns + i}">${view.editing?.has(ns + i) ? "Ferdig" : "Endre"}</button>
           <button class="ghost" data-reroll="${i}">Ny utfordring</button>
+          ${view.editing?.has(ns + i) ? "" : `<button class="ghost" data-own="${ns + i}" data-i="${i}">✏️ Skriv egen</button>`}
           <a class="btn ghost" target="_blank" rel="noopener" href="${esc(mapsSearch(h))}">Kart ↗</a>
         </div>
       </div>
@@ -408,7 +411,19 @@ function holeEditor(holes, ns, current = -1) {
 function bindHoleEditor(holes, ns, commit) {
   app.querySelectorAll(`[id^="in-${ns}-"]`).forEach(el => el.onchange = () => {
     const hs = holes.map(h => ({ ...h })); const i = +el.dataset.i;
-    hs[i][el.dataset.f] = el.dataset.f === "par" ? +el.value : el.value.slice(0, 40); commit(hs);
+    const f = el.dataset.f;
+    if (f === "chtext") {
+      const text = el.value.replace(/\s+/g, " ").trim().slice(0, 140);
+      if (text) hs[i].challenge = { type: i === hs.length - 1 ? "bar" : hs[i].challenge?.type || "bar", text, custom: true };
+      else if (hs[i].challenge?.custom) { delete hs[i].challenge; return commit(withChallenges(hs)); }
+      else return;
+    } else if (f === "chtype") hs[i].challenge = { ...(hs[i].challenge || { text: "" }), type: el.value };
+    else hs[i][f] = f === "par" ? +el.value : el.value.slice(0, 40);
+    commit(f === "chtype" && !hs[i].challenge.custom ? withChallenges(hs, i) : hs);
+  });
+  app.querySelectorAll("[data-own]").forEach(b => b.onclick = () => {
+    view.editing ||= new Set(); view.editing.add(b.dataset.own); rerender();
+    const t = document.getElementById(`in-${ns}-chtext-${b.dataset.i}`); if (t) { t.focus(); t.scrollIntoView({ block: "center", behavior: "smooth" }); }
   });
   app.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => {
     const i = +b.dataset.i, j = i + +b.dataset.mv, hs = [...holes];[hs[i], hs[j]] = [hs[j], hs[i]]; commit(withChallenges(hs));

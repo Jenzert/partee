@@ -670,3 +670,4 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .inappnote{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(214,160,40,.16);border:1px dashed rgba(122,86,10,.45);color:var(--ink-2);font-weight:600;line-height:1.35}
 .rules.emo li:nth-child(7)::before{content:"🏳️"}.rules.emo li:nth-child(8)::before{content:"🔁"}
 .cermine{margin:2px auto 0;padding:7px 14px;border-radius:999px;background:rgba(251,243,220,.12);border:1px dashed rgba(224,174,53,.6);color:#fbf3dc;font-weight:700;font-size:.9rem;width:fit-content;max-width:100%}
+.edit .chfield{grid-column:1/-1}.edit textarea{width:100%;font:inherit;font-weight:600;border:2px solid var(--ink);border-radius:12px;padding:9px 11px;background:var(--card);color:var(--ink);resize:vertical;min-height:58px}

@@ -3683,14 +3683,16 @@ function tabRoute(G) {
   ${(left => `${holes.length > 1 ? statRow(holes, !left) : ""}${left}`)(routeLeft(G))}
   ${whereTeams(G)}
   ${levelPath(G)}
-  <button class="soft" id="editroute">${view.editRoute ? "Ferdig med å endre" : "✏️ Endre ruta"}</button>
-  ${view.editRoute ? `${G.mode === "teams" ? `<p class="small muted">Endringer gjelder alle lagene. Ikke flytt hull som noen lag allerede har spilt.</p>` : ""}${holeEditor(holes, "r", G.mode === "ref" ? G.meta.current : -1)}
+  ${canEditRoute(G) ? `<button class="soft" id="editroute">${view.editRoute ? "Ferdig med å endre" : "✏️ Endre ruta"}</button>` : ""}
+  ${view.editRoute && canEditRoute(G) ? `${G.mode === "teams" ? `<p class="small muted">Endringer gjelder alle lagene. Ikke flytt hull som noen lag allerede har spilt.</p>` : ""}${holeEditor(holes, "r", G.mode === "ref" ? G.meta.current : -1)}
   ${G.mode === "ref" ? `<section class="sheet"><label class="field small">Hullet dere er på nå
       <select id="in-cur">${holes.map((h, i) => `<option value="${i}" ${i === G.meta.current ? "selected" : ""}>${i + 1}. ${esc(h.name)}</option>`).join("")}</select></label>
   </section>` : ""}` : ""}`;
 }
+// With teams on their own phones, only the host changes the route for everyone; with a single referee, whoever holds the phone may.
+const canEditRoute = G => G.mode !== "teams" || G.meta.host === DEV;
 function bindRoute(G) {
-  document.getElementById("editroute").onclick = () => { view.editRoute = !view.editRoute; buzz(); rerender(); };
+  const er = document.getElementById("editroute"); if (er) er.onclick = () => { view.editRoute = !view.editRoute; buzz(); rerender(); };
   app.querySelectorAll("[data-lvl]").forEach(b => b.onclick = () => {
     const k = +b.dataset.lvl;
     if (G.mode === "teams") { if (!myTeamId(G.gid)) return; view.thole = k; view.reviewing = true; view.tab = "team"; }
@@ -3698,7 +3700,7 @@ function bindRoute(G) {
     buzz(); rerender(); window.scrollTo(0, 0); animateIn();
   });
   requestAnimationFrame(drawTrail);
-  if (!view.editRoute) return;
+  if (!view.editRoute || !canEditRoute(G)) return;
   bindHoleEditor(G.holes, "r", hs => { put(G.gid, "", { ...G.meta, holes: hs, current: Math.min(G.meta.current || 0, Math.max(0, hs.length - 1)) }); refresh(); });
   document.getElementById("in-cur")?.addEventListener("change", e => { put(G.gid, "", { ...G.meta, current: +e.target.value }); refresh(); });
 }

@@ -742,3 +742,6 @@ body.jul .appbar::after{content:"";position:absolute;left:0;right:0;bottom:-4px;
 .julbtn[aria-pressed="true"] .sw{background:#c8102e;border-color:#fbf3dc}
 .julbtn[aria-pressed="true"] .sw i{transform:translateX(18px);background:#fbf3dc}
 .julbtn[aria-pressed="true"]::after{content:none}
+/* A team that just joined: its card lands with a little stamp instead of simply replacing the form. */
+.mycard.fresh{animation:rise .5s cubic-bezier(.34,1.56,.64,1) both}
+.mycard.fresh .teamhead .badge,.mycard.fresh .teamhead>:first-child{animation:cnt .6s .15s cubic-bezier(.34,1.8,.64,1) both}

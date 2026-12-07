@@ -187,6 +187,7 @@ function bindJoin(G) {
     const late = G.status === "live";
     feedPost(G.gid, late ? `${name} kom inn sent og starter på hull 1` : `${name} er med!`, j.emo);
     view.jd = null; delete view.qr; confetti(60); buzz(30);
+    view.freshTeam = { id: tid, at: Date.now() }; // the new team card unfolds on this phone
     toast(late ? `Velkommen, ${name}! Første stopp: ${G.holes[0]?.name || "hull 1"}` : `Velkommen, ${name}!`, j.emo);
     if (late) view.tab = "team";
     refresh(); window.scrollTo(0, 0);
@@ -355,7 +356,8 @@ function bindTeamRemove(G) {
   });
 }
 function myTeamCard(G, me) {
-  return `<section class="teamcard mycard" style="--nc:${tint(me.k)}">
+  const fresh = view.freshTeam?.id === me.id && Date.now() - view.freshTeam.at < 900;
+  return `<section class="teamcard mycard${fresh ? " fresh" : ""}" style="--nc:${tint(me.k)}">
     <div class="teamhead">${teamBadge(me, "big wob")}<div class="grow"><span class="label">Dere er</span><strong>${esc(me.name)}</strong></div></div>
     <button class="soft photobtn" id="teamphoto">📸 ${me.photo ? "Ta nytt lagbilde" : "Ta lagbilde"}<small>${me.photo ? "" : "Er med i kåringen av beste lagbilde"}</small></button>
     <div class="namechips">${me.players.map(p => `<button class="pen" data-rmp="${esc(p.id)}" aria-label="Fjern ${esc(p.name)}">${esc(p.name)} <span aria-hidden="true">✕</span></button>`).join("")}</div>

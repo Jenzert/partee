@@ -470,7 +470,7 @@ function routeLeft(G) {
   return `<section class="leftbar"><div class="lbtxt"><span class="label">${tm ? "Dere er på" : "Gjengen er på"} hull ${at + 1} av ${n}</span>
       <strong>${left ? `${left} ${left === 1 ? "bar" : "barer"} igjen${d ? ` · ca. ${fmtKm(d)} å gå` : ""}` : "Siste hull!"}</strong></div>
     <div class="lbmeter" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${at}" aria-label="Hull spilt"><i style="width:${Math.round(at / n * 100)}%"></i></div>
-    ${left && rest.length > 1 ? `<a class="btn soft tiny" target="_blank" rel="noopener" href="${esc(mapsRoute(rest))}">Resten av ruta i kart ↗</a>` : ""}</section>`;
+    ${left ? `<p class="lbnext">Neste: <b>${esc(rest[1].name)}</b></p><div class="row lbbtns"><a class="btn soft tiny" target="_blank" rel="noopener" href="${esc(mapsRoute(rest.slice(0, 2)))}">Gå dit ↗</a>${rest.length > 2 ? `<a class="btn ghost tiny" target="_blank" rel="noopener" href="${esc(mapsRoute(rest))}">Hele resten ↗</a>` : ""}</div>` : ""}</section>`;
 }
 // Where everyone is right now, in words: the map nodes only carry small mascots.
 function whereTeams(G) {

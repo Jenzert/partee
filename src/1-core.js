@@ -193,8 +193,9 @@ const fmtPar = n => n === 0 ? "E" : (n > 0 ? "+" + n : "−" + Math.abs(n));
 const fmtAvg = v => Math.abs(v) < .05 ? "E" : (v > 0 ? "+" : "−") + (Math.abs(v) % 1 < .05 ? Math.abs(v).toFixed(0) : Math.abs(v).toFixed(1).replace(".", ","));
 const parClass = n => n < -0.04 ? "under" : n > 0.04 ? "over" : "";
 const ago = t => { const s = (Date.now() - t) / 1000; return s < 45 ? "nå" : s < 3600 ? Math.round(s / 60) + " min" : Math.round(s / 3600) + " t"; };
-const mapsSearch = h => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(hasPos(h) ? `${h.lat},${h.lon}` : `${h.name} ${h.address || ""}`);
-const placeQ = h => hasPos(h) ? `${h.lat},${h.lon}` : `${h.name} ${h.address || ""}`;
+// A bar with no coordinates and no address is searched near the round's area, not anywhere in the world.
+const placeQ = h => hasPos(h) ? `${h.lat},${h.lon}` : [h.name, h.address || (typeof data !== "undefined" && data.G?.meta?.area) || ""].filter(Boolean).join(", ");
+const mapsSearch = h => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(placeQ(h));
 function mapsRoute(holes) {
   if (holes.length < 2) return holes[0] ? mapsSearch(holes[0]) : "#";
   const hs = holes.slice(0, 10); // Google tar maks 8–9 mellomstopp i lenker

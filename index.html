@@ -1344,6 +1344,10 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .toast.in{animation-name:toastdrop}
 @keyframes toastdrop{from{opacity:0;transform:translateY(-12px)}}
 .firstnote{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(31,107,69,.08);color:var(--ink-2);font-weight:600;line-height:1.35}
+.leftbar .lbnext{margin:2px 0 0;color:#fbf3dc;font-weight:600;font-size:.95rem}
+.leftbar .lbnext b{color:var(--gold);font-weight:800}
+.leftbar .lbbtns{gap:8px;flex-wrap:wrap}
+.leftbar .btn.ghost{background:transparent;color:#fbf3dc;box-shadow:inset 0 0 0 1.5px rgba(251,243,220,.55)}
 </style>
 </head>
 <body>
@@ -1549,8 +1553,9 @@ const fmtPar = n => n === 0 ? "E" : (n > 0 ? "+" + n : "−" + Math.abs(n));
 const fmtAvg = v => Math.abs(v) < .05 ? "E" : (v > 0 ? "+" : "−") + (Math.abs(v) % 1 < .05 ? Math.abs(v).toFixed(0) : Math.abs(v).toFixed(1).replace(".", ","));
 const parClass = n => n < -0.04 ? "under" : n > 0.04 ? "over" : "";
 const ago = t => { const s = (Date.now() - t) / 1000; return s < 45 ? "nå" : s < 3600 ? Math.round(s / 60) + " min" : Math.round(s / 3600) + " t"; };
-const mapsSearch = h => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(hasPos(h) ? `${h.lat},${h.lon}` : `${h.name} ${h.address || ""}`);
-const placeQ = h => hasPos(h) ? `${h.lat},${h.lon}` : `${h.name} ${h.address || ""}`;
+// A bar with no coordinates and no address is searched near the round's area, not anywhere in the world.
+const placeQ = h => hasPos(h) ? `${h.lat},${h.lon}` : [h.name, h.address || (typeof data !== "undefined" && data.G?.meta?.area) || ""].filter(Boolean).join(", ");
+const mapsSearch = h => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(placeQ(h));
 function mapsRoute(holes) {
   if (holes.length < 2) return holes[0] ? mapsSearch(holes[0]) : "#";
   const hs = holes.slice(0, 10); // Google tar maks 8–9 mellomstopp i lenker
@@ -3648,7 +3653,7 @@ function routeLeft(G) {
   return `<section class="leftbar"><div class="lbtxt"><span class="label">${tm ? "Dere er på" : "Gjengen er på"} hull ${at + 1} av ${n}</span>
       <strong>${left ? `${left} ${left === 1 ? "bar" : "barer"} igjen${d ? ` · ca. ${fmtKm(d)} å gå` : ""}` : "Siste hull!"}</strong></div>
     <div class="lbmeter" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${at}" aria-label="Hull spilt"><i style="width:${Math.round(at / n * 100)}%"></i></div>
-    ${left && rest.length > 1 ? `<a class="btn soft tiny" target="_blank" rel="noopener" href="${esc(mapsRoute(rest))}">Resten av ruta i kart ↗</a>` : ""}</section>`;
+    ${left ? `<p class="lbnext">Neste: <b>${esc(rest[1].name)}</b></p><div class="row lbbtns"><a class="btn soft tiny" target="_blank" rel="noopener" href="${esc(mapsRoute(rest.slice(0, 2)))}">Gå dit ↗</a>${rest.length > 2 ? `<a class="btn ghost tiny" target="_blank" rel="noopener" href="${esc(mapsRoute(rest))}">Hele resten ↗</a>` : ""}</div>` : ""}</section>`;
 }
 // Where everyone is right now, in words: the map nodes only carry small mascots.
 function whereTeams(G) {

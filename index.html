@@ -3512,7 +3512,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
     const im = new Image(); im.src = win.tm.photo;
     try { await im.decode(); x.save(); x.beginPath(); x.arc(W / 2, cy, R, 0, Math.PI * 2); x.clip(); const s = Math.max(2 * R / im.width, 2 * R / im.height); x.drawImage(im, W / 2 - im.width * s / 2, cy - im.height * s / 2, im.width * s, im.height * s); x.restore(); drawn = true; } catch {}
   }
-  if (!drawn) { x.fillStyle = cream; x.beginPath(); x.arc(W / 2, cy, R, 0, Math.PI * 2); x.fill(); x.font = emo(130); x.fillText(win ? (tie ? top.filter(r => r.rank === 1).slice(0, 2).map(r => r.tm.emoji).join("") : win.tm.emoji) : "🏆", W / 2, cy + 46); }
+  if (!drawn) { x.fillStyle = cream; x.beginPath(); x.arc(W / 2, cy, R, 0, Math.PI * 2); x.fill(); x.font = emo(tie ? 96 : 130); x.fillText(win ? (tie ? top.filter(r => r.rank === 1).slice(0, 2).map(r => r.tm.emoji).join("") : win.tm.emoji) : "🏆", W / 2, cy + (tie ? 34 : 46)); }
   const badge = tie ? "DELT SEIER" : "KVELDENS MESTER"; x.font = body(26, 800);
   const bw = Math.max(300, [...badge].reduce((a, ch) => a + x.measureText(ch).width + 4, -4) + 64); // room for the letters, whatever the font
   rr(W / 2 - bw / 2, cy + R - 6, bw, 58, 8, "#cf4630", ink, 4);
@@ -3547,7 +3547,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   });
   x.textAlign = "center";
   const T = computeTitles(G, rows).slice(0, 2);
-  if (T.length && top.length <= 3) { x.font = body(28, 700); x.fillStyle = ink; T.forEach((t, k) => x.fillText(`${t.e} ${t.t}: ${t.who.map(p => p.name).join(" og ")}`, W / 2, y + 14 + k * 40)); }
+  if (T.length && top.length <= 3) { x.font = body(28, 700); x.fillStyle = ink; T.forEach((t, k) => { const ln = `${t.e} ${t.t}: ${t.who.map(p => p.name).join(" og ")}`; x.fillText(clip(ln, 28, 22, 800, px => body(px, 700)), W / 2, y + 14 + k * 40); }); }
   x.font = body(24, 700); x.fillStyle = "#55604f"; spaced((IN_CLAUDE ? "LAGET MED PARTEE" : (location.host + location.pathname).replace(/\/$/, "").toUpperCase()), W / 2, H - 118, 3);
   return c;
 }
@@ -3584,7 +3584,7 @@ async function shareResult(G) {
     const url = URL.createObjectURL(blob);
     // Inside Claude a plain download link does nothing; the page has to ask the viewer through the downloads capability.
     const dl = IN_CLAUDE ? await window.claude.use("downloads").catch(() => null) : null;
-    openSheet(`<div class="shead"><span class="aemo">📸</span><div><h3>Resultatet</h3><p class="small muted">${IN_CLAUDE && !dl ? "Trykk lenge på bildet for å lagre det" : "Lagre bildet og del det i gruppechatten"}</p></div></div><img class="resultimg" src="${url}" alt="Resultatet som bilde">${dl ? `<button class="primary" id="savepng">Lagre bildet</button>` : IN_CLAUDE ? "" : `<a class="btn soft" href="${url}" download="partee-resultat.png">Last ned bildet</a>`}`, el => {
+    openSheet(`<div class="shead"><span class="aemo">📸</span><div><h3>Resultatet</h3><p class="small muted">${IN_CLAUDE && !dl ? "Trykk lenge på bildet for å lagre det" : "Lagre bildet og del det i gruppechatten"}</p></div></div><img class="resultimg" src="${url}" alt="Resultatet som bilde">${dl ? `<button class="primary" id="savepng">Lagre bildet</button>` : IN_CLAUDE ? "" : `<a class="btn soft" href="${url}" download="${slugName(G.meta.name)}.png">Last ned bildet</a>`}`, el => {
       el.querySelector("#savepng")?.addEventListener("click", async e => {
         const btn = e.currentTarget; btn.disabled = true;
         try { await dl.save({ filename: slugName(G.meta.name) + ".png", data: blob }); btn.textContent = "Lagret ✓"; }

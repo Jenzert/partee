@@ -5,18 +5,18 @@
     "games": {
       "$gid": {
         ".read": "$gid.matches(/^[a-z0-9]{4,12}$/)",
-        ".write": "$gid.matches(/^[a-z0-9]{4,12}$/)",
+        ".write": "$gid.matches(/^[a-z0-9]{4,12}$/) && newData.child('meta/name').exists()",
         "meta": {
-          ".validate": "newData.hasChildren(['name', 'createdAt'])"
+          ".validate": "newData.hasChildren(['name', 'createdAt']) && newData.child('name').isString() && newData.child('name').val().length <= 80 && (!newData.child('status').exists() || newData.child('status').val().matches(/^(lobby|live|done)$/))"
         },
         "teams": {
           "$tid": {
-            ".validate": "newData.hasChildren(['name'])"
+            ".validate": "newData.hasChildren(['name']) && newData.child('name').isString() && newData.child('name').val().length <= 80"
           }
         },
         "players": {
           "$pid": {
-            ".validate": "newData.hasChildren(['name'])"
+            ".validate": "newData.hasChildren(['name']) && newData.child('name').isString() && newData.child('name').val().length <= 80"
           }
         },
         "feed": {

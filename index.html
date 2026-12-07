@@ -2897,6 +2897,7 @@ function tabTeam(G) {
   const last = i >= n - 1, isNow = i === at && !tm.done;
   let cta;
   if (!isNow) cta = `<button class="primary full back2now" id="tonow">Tilbake til hull ${at + 1}</button>`;
+  else if (isNow && i > 0 && doneN === 0 && view.arrived !== `${tm.id}:${i}`) cta = `<button class="primary full" id="arrived">Vi er fremme 🍻</button>`; // on the way: nothing to finish yet
   else cta = `<button class="primary full" id="finish">${last ? "Vi er i mål! 🏁" : doneN < tm.players.length ? `Ferdig med hull ${i + 1} (${doneN}/${tm.players.length})` : `Ferdig, videre til hull ${i + 2}`}</button>`;
   setCta(cta, true);
   const prev = holes[i - 1];
@@ -2949,6 +2950,7 @@ function bindTeam(G) {
   bindScoring(G, i);
   document.getElementById("tonow")?.addEventListener("click", () => { view.thole = at; view.reviewing = false; buzz(); rerender(); window.scrollTo(0, 0); slideIn(at - i); });
   document.getElementById("finish")?.addEventListener("click", () => finishHole(G, tm, i));
+  document.getElementById("arrived")?.addEventListener("click", () => { view.arrived = `${tm.id}:${i}`; buzz(); rerender(); const sl = app.querySelector(".refhead ~ .lbl-row"); if (sl) window.scrollTo({ top: scrollY + sl.getBoundingClientRect().top - 128, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }); // land on the score list, below the sticky header
   document.getElementById("holecam")?.addEventListener("click", () => takePhoto(G, tm, i));
   document.getElementById("gotit")?.addEventListener("click", () => { ls.set("pubgolf.tip", true); buzz(); rerender(); });
   document.getElementById("walkch")?.addEventListener("click", () => {

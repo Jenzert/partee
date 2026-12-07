@@ -2433,9 +2433,11 @@ function bindJoin(G) {
     if (!put(G.gid, "teams/" + tid, { name, emoji: j.emo, joinedAt: now, ready: false, hole: 0, done: false, dev: DEV })) return;
     j.names.forEach((n, k) => put(G.gid, "players/" + uid(8), { name: n, tid, team: name, scores: {}, pen: {}, ch: {}, joinedAt: now + k }));
     ls.set(myTeamKey(G.gid), tid);
-    feedPost(G.gid, `${name} er med!`, j.emo);
+    const late = G.status === "live";
+    feedPost(G.gid, late ? `${name} kom inn sent og starter på hull 1` : `${name} er med!`, j.emo);
     view.jd = null; delete view.qr; confetti(60); buzz(30);
-    toast(`Velkommen, ${name}!`, j.emo);
+    toast(late ? `Velkommen, ${name}! Første stopp: ${G.holes[0]?.name || "hull 1"}` : `Velkommen, ${name}!`, j.emo);
+    if (late) view.tab = "team";
     refresh(); window.scrollTo(0, 0);
   };
 }

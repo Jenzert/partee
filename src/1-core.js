@@ -3,6 +3,8 @@
 const ARTIFACT_URL = "https://claude.ai/artifact/AMnkSoa91Kq831acgToiST";
 const CFG = window.PARTEE_CONFIG || {};
 const IN_CLAUDE = !!window.claude?.use && !CFG.firebaseUrl;
+// Messenger, Instagram, Snapchat and friends open links in their own browser, which forgets the team if the link is later opened in Safari or Chrome.
+const IN_APP = /FBAN|FBAV|FB_IAB|Instagram|Snapchat|Line\/|MicroMessenger|musical_ly|TikTok|LinkedInApp|GSA\//.test(navigator.userAgent);
 
 const PRICE_MODES = {
   billig: { label: "Billig pils", hint: "Bare steder med rimelig pils" },

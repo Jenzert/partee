@@ -667,3 +667,4 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
   body:has(.ctabar.above:not([hidden])){padding-bottom:100px}
 }
 .feed .feedmore{align-self:center;margin-top:4px}
+.inappnote{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(214,160,40,.16);border:1px dashed rgba(122,86,10,.45);color:var(--ink-2);font-weight:600;line-height:1.35}

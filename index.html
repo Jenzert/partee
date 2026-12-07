@@ -1360,6 +1360,7 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
   body:has(.ctabar.above:not([hidden])){padding-bottom:100px}
 }
 .feed .feedmore{align-self:center;margin-top:4px}
+.inappnote{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(214,160,40,.16);border:1px dashed rgba(122,86,10,.45);color:var(--ink-2);font-weight:600;line-height:1.35}
 </style>
 </head>
 <body>
@@ -1375,6 +1376,8 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 const ARTIFACT_URL = "https://claude.ai/artifact/AMnkSoa91Kq831acgToiST";
 const CFG = window.PARTEE_CONFIG || {};
 const IN_CLAUDE = !!window.claude?.use && !CFG.firebaseUrl;
+// Messenger, Instagram, Snapchat and friends open links in their own browser, which forgets the team if the link is later opened in Safari or Chrome.
+const IN_APP = /FBAN|FBAV|FB_IAB|Instagram|Snapchat|Line\/|MicroMessenger|musical_ly|TikTok|LinkedInApp|GSA\//.test(navigator.userAgent);
 
 const PRICE_MODES = {
   billig: { label: "Billig pils", hint: "Bare steder med rimelig pils" },
@@ -2453,7 +2456,7 @@ function joinCard(G) {
   if (j.pre && used.has(j.emo)) j.emo = pick(TEAM_EMOJI.filter(e => !used.has(e)));
   return `<form class="sheet joincard" id="joinform" autocomplete="off">
     ${view.jd.pre ? `<p class="prenote">🔁 Samme lag som sist? Vi har fylt inn navn, maskot og spillere. Endre det dere vil.</p>` : ""}
-    ${G.meta.host === DEV ? `<div><span class="label">Spiller du selv?</span><h2>Lag ditt lag</h2></div>` : `<div><span class="label">Du er invitert til</span><h2>${esc(G.meta.name)}</h2><p class="small invsub">${G.holes.length} hull${G.meta.area ? " på " + esc(G.meta.area) : ""} · ${G.teams.length ? G.teams.length + " lag er med" : "dere er først"}</p>${ls.get(MINE, []).some(x => x.id !== G.gid) ? "" : `<p class="small firstnote">⛳ Pubgolf: én drink på hver bar, færrest slurker vinner. Fyll inn laget under, så er dere i gang på et minutt.</p>`}</div>`}
+    ${G.meta.host === DEV ? `<div><span class="label">Spiller du selv?</span><h2>Lag ditt lag</h2></div>` : `<div><span class="label">Du er invitert til</span><h2>${esc(G.meta.name)}</h2><p class="small invsub">${G.holes.length} hull${G.meta.area ? " på " + esc(G.meta.area) : ""} · ${G.teams.length ? G.teams.length + " lag er med" : "dere er først"}</p>${ls.get(MINE, []).some(x => x.id !== G.gid) ? "" : `<p class="small firstnote">⛳ Pubgolf: én drink på hver bar, færrest slurker vinner. Fyll inn laget under, så er dere i gang på et minutt.</p>`}${IN_APP ? `<p class="small inappnote">📱 Du er i appens egen nettleser. Velg «Åpne i nettleser» i menyen, så husker mobilen laget ditt hele kvelden.</p>` : ""}</div>`}
     <div class="field"><span class="flabel">Lagnavn</span>
       <div class="row nowrap"><input id="in-tname" maxlength="24" placeholder="Lagnavn, eller trykk 🎲" aria-label="Lagnavn" value="${esc(j.name)}">
       <button type="button" class="soft dicebtn" id="dice" aria-label="Foreslå lagnavn">🎲</button></div></div>
@@ -3677,7 +3680,7 @@ async function shareResult(G) {
     const url = URL.createObjectURL(blob);
     // Inside Claude a plain download link does nothing; the page has to ask the viewer through the downloads capability.
     const dl = IN_CLAUDE ? await window.claude.use("downloads").catch(() => null) : null;
-    openSheet(`<div class="shead"><span class="aemo">📸</span><div><h3>Resultatet</h3><p class="small muted">${IN_CLAUDE && !dl ? "Trykk lenge på bildet for å lagre det" : "Lagre bildet og del det i gruppechatten"}</p></div></div><img class="resultimg" src="${url}" alt="Resultatet som bilde">${dl ? `<button class="primary" id="savepng">Lagre bildet</button>` : IN_CLAUDE ? "" : `<a class="btn soft" href="${url}" download="${slugName(G.meta.name)}.png">Last ned bildet</a>`}`, el => {
+    openSheet(`<div class="shead"><span class="aemo">📸</span><div><h3>Resultatet</h3><p class="small muted">${(IN_CLAUDE && !dl) || IN_APP ? "Trykk lenge på bildet for å lagre det" : "Lagre bildet og del det i gruppechatten"}</p></div></div><img class="resultimg" src="${url}" alt="Resultatet som bilde">${dl ? `<button class="primary" id="savepng">Lagre bildet</button>` : IN_CLAUDE || IN_APP ? "" : `<a class="btn soft" href="${url}" download="${slugName(G.meta.name)}.png">Last ned bildet</a>`}`, el => {
       el.querySelector("#savepng")?.addEventListener("click", async e => {
         const btn = e.currentTarget; btn.disabled = true;
         try { await dl.save({ filename: slugName(G.meta.name) + ".png", data: blob }); btn.textContent = "Lagret ✓"; }

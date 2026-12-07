@@ -55,7 +55,15 @@ function rtdbBackend(base) { // Firebase Realtime Database over REST + server-se
       };
       open();
       // Phones kill streams in the background; start a fresh one when the app comes back.
-      const wake = () => { if (document.visibilityState === "visible" && !closed) { es?.close(); open(); } };
+      // A reopen downloads the whole round again, photos included, so short app switches keep the stream they have.
+      let hiddenAt = 0;
+      const wake = () => {
+        if (closed) return;
+        if (document.visibilityState !== "visible") { hiddenAt = hiddenAt || Date.now(); return; }
+        const away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
+        if (es && es.readyState === 1 && away < 60000) return;
+        es?.close(); open();
+      };
       document.addEventListener("visibilitychange", wake);
       addEventListener("online", wake);
       return () => { closed = true; es?.close(); document.removeEventListener("visibilitychange", wake); removeEventListener("online", wake); };

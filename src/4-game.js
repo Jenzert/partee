@@ -211,14 +211,18 @@ function takePhoto(G, tm, hole) { // no hole: the team photo; a hole number: a s
 
 /* ---------- lobby ---------- */
 // The host sees readiness on the button itself, without scrolling past the join form to the team list.
-const startLabel = G => { const n = G.teams.length, r = G.teams.filter(t => t.ready).length; return `Start runden · ${n === 1 ? (r ? "laget er klart" : "1 lag") : r === n ? `alle ${n} lag klare` : `${r} av ${n} klare`}`; };
+const startLabel = G => { const n = G.teams.length, r = G.teams.filter(t => t.ready).length; return n > 1 && r === n ? "Start runden ⛳" : `Start runden · ${n === 1 ? (r ? "laget er klart" : "1 lag") : `${r} av ${n} klare`}`; };
 function renderLobby(G) {
   tabsEl.hidden = true; data.sawLobby = true;
   const me = G.byId[myTeamId(G.gid)], host = G.meta.host === DEV;
   gameBar(G, `Lobby · kode ${G.gid.toUpperCase()} · ${G.holes.length} hull${G.meta.area ? " · " + G.meta.area : ""}`);
   const ready = G.teams.filter(t => t.ready).length;
   const teeTime = +G.meta.startAt && +G.meta.startAt <= Date.now() && G.teams.length;
-  if (host) setCta(`<button class="primary full ${teeTime ? "teenow" : ""}" id="startgame" ${G.teams.length ? "" : "disabled"}>${teeTime ? "Tid for første tee! Start runden" : G.teams.length ? startLabel(G) : "Venter på første lag …"}</button>`);
+  // Every team ready: the lobby turns into a moment of its own, once, with a bit of confetti and a glowing start button.
+  const allReady = G.teams.length > 1 && ready === G.teams.length;
+  const freshAll = allReady && data.allReadyAt !== G.teams.length; data.allReadyAt = allReady ? G.teams.length : 0;
+  if (freshAll) setTimeout(() => { confetti(70); buzz([20, 40, 20]); }, 250);
+  if (host) setCta(`<button class="primary full ${teeTime || allReady ? "teenow" : ""}" id="startgame" ${G.teams.length ? "" : "disabled"}>${teeTime ? "Tid for første tee! Start runden" : G.teams.length ? startLabel(G) : "Venter på første lag …"}</button>`);
   else if (me) setCta(`<button class="primary full ${me.ready ? "isready" : ""}" id="ready">${me.ready ? "Klare ✓ · venter på start" : "Vi er klare!"}</button>`);
   else setCta("");
   const guestFirst = !host && !me;
@@ -226,11 +230,12 @@ function renderLobby(G) {
     ${guestFirst ? "" : ticket(G, { qrOpen: isQrOpen(G) })}
     ${me ? myTeamCard(G, me) : joinCard(G)}
     <div class="lbl-row"><strong>Lagene</strong><span>${G.teams.length ? `${ready} av ${G.teams.length} klare` : ""}</span></div>
-    ${G.teams.length ? `<div class="readymeter" role="progressbar" aria-label="Lag som er klare" aria-valuemin="0" aria-valuemax="${G.teams.length}" aria-valuenow="${ready}">${G.teams.map(t => `<i class="${t.ready ? "on" : ""}" title="${esc(t.name)}">${esc(t.emoji)}</i>`).join("")}</div>` : ""}
+    ${allReady ? `<section class="allready ${freshAll ? "fresh" : ""}" role="status"><span class="arflags" aria-hidden="true">${G.teams.map((t, k) => `<i style="--k:${k}">${esc(t.emoji)}</i>`).join("")}</span><strong>Alle ${G.teams.length} lag er klare!</strong><span>${host ? "Trykk start når dere vil gå til første bar." : "Nå venter vi bare på at verten trykker start."}</span></section>` : ""}
+    ${G.teams.length && !allReady ? `<div class="readymeter" role="progressbar" aria-label="Lag som er klare" aria-valuemin="0" aria-valuemax="${G.teams.length}" aria-valuenow="${ready}">${G.teams.map(t => `<i class="${t.ready ? "on" : ""}" title="${esc(t.name)}">${esc(t.emoji)}</i>`).join("")}</div>` : ""}
     ${hostLine(G, host)}
     ${G.teams.length ? `<div class="lteams">${G.teams.map(t => lobbyTeam(G, t, me, host)).join("")}</div>${(data.lobbyInit = true, "")}`
       : `<section class="emptycard waiting"><span class="big">👀</span><div><h3>Ingen lag ennå</h3><p class="small">Vis koden til de andre, eller del lenken i gruppechatten.</p></div></section>`}
-    ${!host && me ? `<section class="emptycard busycard">${MASCOT}<div><h3>${me.ready ? "Klare! Venter på verten" : "Trykk «Vi er klare!» når laget er samlet"}</h3><p class="small">Runden starter på alle mobilene samtidig.</p>
+    ${!host && me ? `<section class="emptycard busycard">${MASCOT}<div><h3>${allReady ? "Alle er klare! Nå er det opp til verten" : me.ready ? "Klare! Venter på verten" : "Trykk «Vi er klare!» når laget er samlet"}</h3><p class="small">Runden starter på alle mobilene samtidig.</p>
       <button class="ghost tiny" id="forcestart">Verten borte? Start herfra</button></div></section>` : ""}
     ${guestFirst ? `<div class="lbl-row"><strong>Flere som skal være med?</strong><span></span></div>${ticket(G, { qrOpen: isQrOpen(G) })}` : ""}`;
   bindTicket(G); bindJoin(G); bindMyTeam(G, me); bindTeamRemove(G);

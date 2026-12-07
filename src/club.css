@@ -682,3 +682,14 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .teenext{display:flex;gap:8px;align-items:flex-start;margin:8px 0 0;padding:8px 10px;border-radius:10px;background:rgba(178,56,31,.07);font-size:.86rem;font-weight:600;line-height:1.35;color:var(--ink-2)}.teenext b{color:var(--ink);font-weight:700}
 /* Player names on the board are the headline of each row: full size and full ink, not the grey meta style. */
 .stand .who strong .pn{font-size:inherit;color:var(--ink);font-weight:inherit}
+/* Lobby: every team is ready. A green pennant card with the mascots in a row. */
+.allready{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:14px 16px 16px;border-radius:16px;background:var(--green-d);color:#fbf3dc;border:1.5px solid var(--gold);box-shadow:0 10px 24px -14px rgba(0,0,0,.6)}
+.allready strong{font:700 1.5rem/1.1 var(--f-head);color:#fbf3dc}
+.allready>span:last-child{font-size:.88rem;font-weight:600;opacity:.85}
+.arflags{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-size:1.5rem;line-height:1}
+.arflags i{font-style:normal;display:inline-block}
+.allready.fresh{animation:arIn .5s cubic-bezier(.34,1.5,.64,1) both}
+.allready.fresh .arflags i{animation:arHop .6s cubic-bezier(.34,1.8,.64,1) both;animation-delay:calc(var(--k,0) * 80ms + .2s)}
+@keyframes arIn{from{transform:scale(.9);opacity:0}}
+@keyframes arHop{0%{transform:translateY(10px) scale(.6);opacity:0}60%{transform:translateY(-6px) scale(1.1);opacity:1}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.allready.fresh,.allready.fresh .arflags i{animation:none}}

@@ -2657,7 +2657,7 @@ function myTeamCard(G, me) {
     <div class="teamhead">${teamBadge(me, "big wob")}<div class="grow"><span class="label">Dere er</span><strong>${esc(me.name)}</strong></div></div>
     <button class="soft photobtn" id="teamphoto">📸 ${me.photo ? "Ta nytt lagbilde" : "Ta lagbilde"}<small>${me.photo ? "" : "Er med i kåringen av beste lagbilde"}</small></button>
     <div class="namechips">${me.players.map(p => `<button class="pen" data-rmp="${esc(p.id)}" aria-label="Fjern ${esc(p.name)}">${esc(p.name)} <span aria-hidden="true">✕</span></button>`).join("")}</div>
-    <form class="row nowrap" id="addmate"><input id="in-mate" maxlength="30" placeholder="Legg til en til på laget" aria-label="Navn" enterkeyhint="done"><button class="soft" type="submit">Legg til</button></form>
+    <form class="row nowrap" id="addmate"><input id="in-mate" maxlength="30" placeholder="Navn på ny spiller" aria-label="Navn" enterkeyhint="done"><button class="soft" type="submit">Legg til</button></form>
     <button class="ghost tiny" id="leaveteam">Feil lag? Bytt lag på denne mobilen</button>
   </section>`;
 }

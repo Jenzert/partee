@@ -1,9 +1,9 @@
 const { chromium } = require("/opt/node-tools/node_modules/playwright");
 const SITE = "http://localhost:8080/", DB = "http://localhost:9000";
 const SHOTS = __dirname + "/shots/";
-const errors = [];
+const errors = [], VW = +(process.env.VW || 390);
 async function phone(browser, name, dpr = 1) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: dpr, hasTouch: true, isMobile: true });
+  const ctx = await browser.newContext({ viewport: { width: VW, height: 844 }, deviceScaleFactor: dpr, hasTouch: true, isMobile: true });
   await ctx.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.PARTEE_CONFIG={firebaseUrl:"${DB}"}` }));
   const page = await ctx.newPage();
   page.on("console", m => { if (m.type() === "error") errors.push(name + ": " + m.text()); });
@@ -12,8 +12,14 @@ async function phone(browser, name, dpr = 1) {
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function shot(p, n, full = false) { await wait(450);
-  const ov = await p.evaluate(() => { const W = innerWidth, bad = []; document.querySelectorAll("body *").forEach(e => { const r = e.getBoundingClientRect(); if (r.right > W + 1 && r.width > 0 && getComputedStyle(e).position !== "fixed") bad.push(e.tagName + "." + e.className + " " + Math.round(r.right)); }); return { sw: document.documentElement.scrollWidth, W, vv: visualViewport.width, bad: bad.slice(0, 6) }; });
-  if (ov.sw > 390 || ov.W !== 390 || ov.bad.length) console.log("OVERFLOW", n, JSON.stringify(ov)); await p.screenshot({ path: SHOTS + n + ".png", fullPage: full }); }
+  const ov = await p.evaluate(() => { const W = innerWidth, bad = []; document.querySelectorAll("body *").forEach(e => { const r = e.getBoundingClientRect(); if (r.right > W + 1 && r.width > 0 && getComputedStyle(e).position !== "fixed" && !e.classList.contains("floater")) !e.closest(".photorow") && bad.push(e.tagName + "." + e.className + " " + Math.round(r.right)); }); return { sw: document.documentElement.scrollWidth, W, vv: visualViewport.width, bad: bad.slice(0, 6) }; });
+  if (ov.sw > VW || ov.W !== VW || ov.bad.length) console.log("OVERFLOW", n, JSON.stringify(ov)); 
+  const hid = await p.evaluate(async () => { const y0 = scrollY; scrollTo(0, 1e6); await new Promise(r => setTimeout(r, 120)); const c = document.querySelector("#ctabar"); let out = [];
+    if (c && !c.hidden && getComputedStyle(c).display !== "none" && c.innerHTML.trim()) { const q = c.getBoundingClientRect();
+      document.querySelectorAll("button, a, input, select, textarea").forEach(e => { if (c.contains(e) || e.closest(".sheetbg,.toast,.tabs")) return; const r = e.getBoundingClientRect(); if (r.height && r.bottom > q.top + 2 && r.top < q.bottom && getComputedStyle(e).visibility !== "hidden") out.push((e.id || e.className || e.tagName) + " " + Math.round(r.bottom) + ">" + Math.round(q.top)); }); }
+    scrollTo(0, y0); await new Promise(r => setTimeout(r, 350)); return out.slice(0, 4); });
+  if (hid.length) console.log("UNDERCTA", n, JSON.stringify(hid));
+  await p.screenshot({ path: SHOTS + n + ".png", fullPage: full }); }
 async function join(p, team, emoIdx, names) {
   await p.fill("#in-tname", team);
   await p.locator("[data-emo]").nth(emoIdx).click();

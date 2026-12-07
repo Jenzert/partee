@@ -1402,6 +1402,10 @@ svg.trail path.nextleg{stroke:var(--gold-d);stroke-width:4;stroke-dasharray:3 10
 .cap .youtag{display:inline-block;align-self:inherit;font:800 .62rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;font-style:normal;color:#fbf3dc;background:var(--ink);padding:4px 7px;border-radius:6px;margin-bottom:4px;width:fit-content}
 .cheers{grid-template-columns:repeat(3,1fr)}
 .julbtn{margin-top:10px}.julbtn[aria-pressed="true"]{background:linear-gradient(135deg,#0f4d2c,#1f6b45);color:#fbf3dc;border-color:#c8102e;box-shadow:inset 0 0 0 3px #0f4d2c,inset 0 0 0 4.5px #c8102e,0 4px 0 var(--ink)}.julbtn[aria-pressed="true"] small{color:#fbf3dc;opacity:.85}
+
+/* Julemodus: a thin candy-cane ribbon under the top bar, so every phone in the round can see the evening's theme. */
+body.jul .appbar::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;pointer-events:none;
+  background:repeating-linear-gradient(-45deg,#c8312f 0 8px,#fbf6ea 8px 14px,#2f7a46 14px 22px,#fbf6ea 22px 28px);opacity:.9}
 </style>
 </head>
 <body>
@@ -2073,6 +2077,7 @@ function sweepRounds() {
 let swept = false;
 function renderHome() {
   JUL = false;
+  document.body.classList.toggle("jul", JUL);
   if (!swept) { swept = true; sweepRounds(); }
   tabsEl.hidden = true; setBar({}); setCta(`<button class="primary full" id="new">Start en ny runde</button>`);
   const mine = ls.get(MINE, []);
@@ -2163,6 +2168,7 @@ const statRow = (holes, maps = true) => {
 };
 function renderCreate() {
   JUL = !!draft?.jul;
+  document.body.classList.toggle("jul", JUL);
   tabsEl.hidden = true;
   draft ||= { step: 1, name: "", area: "", count: 9, price: "blandet", holes: [], busy: false, note: "", players: [], mode: backend.live ? "teams" : "ref" };
   const d = draft, $ = id => document.getElementById(id);
@@ -2269,7 +2275,7 @@ function renderCreate() {
     app.querySelectorAll("[data-rmp]").forEach(b => b.onclick = () => { d.players = d.players.filter((_, i) => i !== +b.dataset.rmp); rerender(); });
   }
   $("jul")?.addEventListener("click", () => {
-    d.jul = !d.jul; JUL = d.jul; buzz();
+    d.jul = !d.jul; JUL = d.jul; document.body.classList.toggle("jul", JUL); buzz();
     // Redraw the drawn challenges in the new spirit; ones the host wrote stay.
     d.holes = withChallenges(d.holes.map(h => h.challenge?.custom ? h : { ...h, challenge: undefined }));
     if (d.jul) { confetti(60); toast("Julemodus er på. Utfordringene er byttet ut.", "🎄"); }
@@ -2489,6 +2495,7 @@ function gameBar(G, sub) {
 }
 function renderGame() {
   JUL = !!data.G?.meta?.jul;
+  document.body.classList.toggle("jul", JUL);
   if (!data.loaded) { tabsEl.hidden = true; setBar({ title: "Henter runden …", back: () => go({ name: "home" }) }); app.innerHTML = `<section class="emptycard busycard">${MASCOT}<div><h3>Henter runden …</h3><p class="small">Kode ${esc(view.gid.toUpperCase())}</p></div></section>`;
     // Slow bar wifi: after a while, say that we are still trying, so nobody thinks the app froze.
     const d = data; setTimeout(() => { if (data === d && !d.loaded && !app.querySelector(".slowhint")) app.querySelector(".busycard div")?.insertAdjacentHTML("beforeend", `<p class="small muted slowhint">Tregt nett? Vi prøver fortsatt. Det hjelper ofte å gå litt nærmere døra.</p>`); }, 6000);

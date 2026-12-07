@@ -92,6 +92,7 @@ function sweepRounds() {
 let swept = false;
 function renderHome() {
   JUL = false;
+  document.body.classList.toggle("jul", JUL);
   if (!swept) { swept = true; sweepRounds(); }
   tabsEl.hidden = true; setBar({}); setCta(`<button class="primary full" id="new">Start en ny runde</button>`);
   const mine = ls.get(MINE, []);
@@ -182,6 +183,7 @@ const statRow = (holes, maps = true) => {
 };
 function renderCreate() {
   JUL = !!draft?.jul;
+  document.body.classList.toggle("jul", JUL);
   tabsEl.hidden = true;
   draft ||= { step: 1, name: "", area: "", count: 9, price: "blandet", holes: [], busy: false, note: "", players: [], mode: backend.live ? "teams" : "ref" };
   const d = draft, $ = id => document.getElementById(id);
@@ -288,7 +290,7 @@ function renderCreate() {
     app.querySelectorAll("[data-rmp]").forEach(b => b.onclick = () => { d.players = d.players.filter((_, i) => i !== +b.dataset.rmp); rerender(); });
   }
   $("jul")?.addEventListener("click", () => {
-    d.jul = !d.jul; JUL = d.jul; buzz();
+    d.jul = !d.jul; JUL = d.jul; document.body.classList.toggle("jul", JUL); buzz();
     // Redraw the drawn challenges in the new spirit; ones the host wrote stay.
     d.holes = withChallenges(d.holes.map(h => h.challenge?.custom ? h : { ...h, challenge: undefined }));
     if (d.jul) { confetti(60); toast("Julemodus er på. Utfordringene er byttet ut.", "🎄"); }

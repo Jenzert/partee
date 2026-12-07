@@ -652,3 +652,4 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .toast{left:16px;right:16px;margin-inline:auto;width:fit-content;max-width:min(460px,calc(100% - 32px));transform:none;animation-name:toastdrop}
 .toast.in{animation-name:toastdrop}
 @keyframes toastdrop{from{opacity:0;transform:translateY(-12px)}}
+.firstnote{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(31,107,69,.08);color:var(--ink-2);font-weight:600;line-height:1.35}

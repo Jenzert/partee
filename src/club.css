@@ -666,3 +666,4 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
   .ctabar.above>*{max-width:none;margin:0}
   body:has(.ctabar.above:not([hidden])){padding-bottom:100px}
 }
+.feed .feedmore{align-self:center;margin-top:4px}

@@ -15,13 +15,14 @@ function raceTrack(G) {
 function feedBlock(G, max = 8) {
   if (!G.feed.length) return G.status === "live" && !standings(G).finished && !G.teams.filter(t => t.players.length).every(t => t.done) ? `<div class="lbl-row"><strong>Klubbavisa</strong><span class="chip livechip">Live</span></div>
   <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>Første utgave</i></div><p class="fempty">Ingen nyheter ennå. Første birdie havner på forsiden.</p></section>` : "";
-  const [lead, ...rest] = G.feed.slice(0, max);
+  const all = view.feedAll === G.gid, [lead, ...rest] = G.feed.slice(0, all ? 200 : max);
   // Once every team is in, the paper is an archive: no live badge.
   const over = G.status === "done" || standings(G).finished;
   return `<div class="lbl-row"><strong>Klubbavisa</strong>${over ? `<span>${G.feed.length} saker</span>` : `<span class="chip livechip">Live</span>`}</div>
-  <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>${new Date().toLocaleDateString("nb-NO", { weekday: "long", day: "numeric", month: "long" })}</i></div>
+  <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>${new Date(G.meta.startedAt || G.meta.createdAt || Date.now()).toLocaleDateString("nb-NO", { weekday: "long", day: "numeric", month: "long" })}</i></div>
     <div class="fitem flead"><span class="femo">${esc(lead.emo || "•")}</span><span class="grow">${esc(lead.text)}</span><span class="fago">${ago(lead.at)}</span></div>
-    ${rest.map(f => `<div class="fitem"><span class="femo">${esc(f.emo || "•")}</span><span class="grow">${esc(f.text)}</span><span class="fago">${ago(f.at)}</span></div>`).join("")}</section>`;
+    ${rest.map(f => `<div class="fitem"><span class="femo">${esc(f.emo || "•")}</span><span class="grow">${esc(f.text)}</span><span class="fago">${ago(f.at)}</span></div>`).join("")}
+    ${!all && G.feed.length > max ? `<button class="ghost tiny feedmore" id="feedmore">Les alle ${G.feed.length} sakene</button>` : ""}</section>`;
 }
 // Where each team stood before its latest hole, so the board can show who climbed and who slipped.
 function teamTrend(G, teamRows) {
@@ -295,6 +296,7 @@ function bindBoard(G) {
       holes: withChallenges(G.holes.map(({ challenge, ...h }) => ({ ...h }))), busy: false, note: "Samme barer som sist. Nye utfordringer og ny kode.", players: G.mode === "teams" ? [] : G.players.map(p => ({ name: p.name, team: p.team || "" })), mode: G.mode, from: G.gid, jd: lastTeam(G), prev: resultSnap(G) };
     buzz(); go({ name: "create" }); window.scrollTo(0, 0);
   });
+  document.getElementById("feedmore")?.addEventListener("click", () => { view.feedAll = G.gid; buzz(); rerender(); });
   document.getElementById("endgame")?.addEventListener("click", e => {
     if (!e.target.dataset.armed) { e.target.dataset.armed = 1; e.target.textContent = "Sikker? Trykk igjen, så kåres vinneren nå"; return; }
     if (put(G.gid, "", { ...G.meta, status: "done", endedAt: Date.now() })) feedPost(G.gid, "Verten avsluttet runden", "🏁");

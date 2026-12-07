@@ -3362,9 +3362,10 @@ function computeTitles(G, rows) {
   const count = (p, f) => holes.reduce((s, h, i) => s + (Number.isFinite(p.scores[i]) ? f(p, i, h) : 0), 0);
   const T = [
     ["🐦", "Birdiemaskin", "flest hull under par", p => count(p, (p, i, h) => holeTotal(p, i) < h.par ? 1 : 0), x => x + " hull"],
-    ["🎯", "Utfordringsmester", "flest utfordringer klart", p => Object.keys(p.ch).length, x => x + " stk"],
+    ["🎯", "Utfordringsmester", "flest utfordringer klart", p => Object.values(p.ch).filter(Boolean).length, x => x + " stk"],
     ["💦", "Sølekongen", "flest straffer", p => Object.values(p.pen).reduce((s, v) => s + (+v || 0), 0), x => "+" + x],
     ["⚡", "Lynslurken", "færrest slurker totalt", p => { const st = stats(p, holes); return st.thru === holes.length ? 1000 - st.strokes : 0; }, x => (1000 - x) + " slurker"],
+    ["🪨", "Fjellet", "flest hull akkurat på par", p => count(p, (p, i, h) => holeTotal(p, i) === h.par ? 1 : 0), x => x + " hull på par"],
   ].map(([e, t, why, f, fmt]) => {
     if (played.length < 2) return null;
     const vals = played.map(r => ({ p: r.p, v: f(r.p) })), best = Math.max(...vals.map(x => x.v));

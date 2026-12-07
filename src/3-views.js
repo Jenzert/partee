@@ -255,7 +255,7 @@ function renderCreate() {
   </div>
   <div class="lbl-row"><strong>Navn på kvelden</strong><span>Valgfritt</span></div>
   <label class="inputcard"><input id="in-name" value="${esc(d.name)}" placeholder="Fredagsgolf på Løkka" aria-label="Navn på kvelden"></label>
-  <button class="modecard julbtn" id="jul" aria-pressed="${!!d.jul}"><span class="memo">🎄</span><span class="mtxt"><strong>Julemodus</strong><small>Juleutfordringer og konfetti i rødt og grønt. Perfekt for julebordsesongen.</small></span></button>
+  <button class="modecard julbtn" id="jul" aria-pressed="${!!d.jul}"><span class="memo">🎄</span><span class="mtxt"><strong>Julemodus</strong><small>Juleutfordringer og konfetti i rødt og grønt.</small></span><span class="sw" aria-hidden="true"><i></i></span></button>
   ${ref ? `
   <div class="lbl-row"><strong>Spillere og lag</strong><span>${d.players.length ? d.players.length + " med" : "Kan legges til senere"}</span></div>
   ${d.players.length ? `<div class="teams">${teams.concat(d.players.some(p => !p.team) ? [""] : []).map((t, k) => `

@@ -1406,6 +1406,17 @@ svg.trail path.nextleg{stroke:var(--gold-d);stroke-width:4;stroke-dasharray:3 10
 /* Julemodus: a thin candy-cane ribbon under the top bar, so every phone in the round can see the evening's theme. */
 body.jul .appbar::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;pointer-events:none;
   background:repeating-linear-gradient(-45deg,#c8312f 0 8px,#fbf6ea 8px 14px,#2f7a46 14px 22px,#fbf6ea 22px 28px);opacity:.9}
+/* Premieutdelingen: each step comes in instead of popping. The drum drops in, and the winner card unfolds from the top down. */
+.ceremony .drum{animation:rise .4s cubic-bezier(.34,1.56,.64,1) both}
+.ceremony .reveal:not(.place)>*{animation:rise .45s cubic-bezier(.34,1.56,.64,1) both}
+.ceremony .reveal:not(.place)>:nth-child(2){animation-delay:.08s}
+.ceremony .reveal:not(.place)>:nth-child(3){animation-delay:.16s}
+.ceremony .reveal:not(.place)>:nth-child(4){animation-delay:.3s}
+.ceremony .reveal:not(.place)>:nth-child(5){animation-delay:.45s}
+.ceremony .reveal:not(.place)>:nth-child(6){animation-delay:.6s}
+.ceremony .reveal:not(.place)>:nth-child(n+7){animation-delay:.8s}
+.ceremony .reveal:not(.place)>.wemo{animation:cnt .7s cubic-bezier(.34,1.8,.64,1) .08s both,wob 1.6s .8s ease-in-out infinite}
+.ceremony .reveal:not(.place)>.wemo.small{animation:wob 1.6s ease-in-out infinite}
 </style>
 </head>
 <body>

@@ -2534,13 +2534,15 @@ function takePhoto(G, tm, hole) { // no hole: the team photo; a hole number: a s
 }
 
 /* ---------- lobby ---------- */
+// The host sees readiness on the button itself, without scrolling past the join form to the team list.
+const startLabel = G => { const n = G.teams.length, r = G.teams.filter(t => t.ready).length; return `Start runden · ${n === 1 ? (r ? "laget er klart" : "1 lag") : r === n ? `alle ${n} lag klare` : `${r} av ${n} klare`}`; };
 function renderLobby(G) {
   tabsEl.hidden = true; data.sawLobby = true;
   const me = G.byId[myTeamId(G.gid)], host = G.meta.host === DEV;
   gameBar(G, `Lobby · kode ${G.gid.toUpperCase()} · ${G.holes.length} hull${G.meta.area ? " · " + G.meta.area : ""}`);
   const ready = G.teams.filter(t => t.ready).length;
   const teeTime = +G.meta.startAt && +G.meta.startAt <= Date.now() && G.teams.length;
-  if (host) setCta(`<button class="primary full ${teeTime ? "teenow" : ""}" id="startgame" ${G.teams.length ? "" : "disabled"}>${teeTime ? "Tid for første tee! Start runden" : G.teams.length ? `Start runden · ${G.teams.length} lag` : "Venter på første lag …"}</button>`);
+  if (host) setCta(`<button class="primary full ${teeTime ? "teenow" : ""}" id="startgame" ${G.teams.length ? "" : "disabled"}>${teeTime ? "Tid for første tee! Start runden" : G.teams.length ? startLabel(G) : "Venter på første lag …"}</button>`);
   else if (me) setCta(`<button class="primary full ${me.ready ? "isready" : ""}" id="ready">${me.ready ? "Klare ✓ · venter på start" : "Vi er klare!"}</button>`);
   else setCta("");
   const guestFirst = !host && !me;
@@ -2573,7 +2575,7 @@ function renderLobby(G) {
     if (!waiting || btn.dataset.armed) return start();
     btn.dataset.armed = 1; buzz(30);
     btn.textContent = `${waiting} lag er ikke klare. Trykk igjen for å starte`;
-    setTimeout(() => { if (btn.isConnected && btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = `Start runden · ${G.teams.length} lag`; } }, 5000);
+    setTimeout(() => { if (btn.isConnected && btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = startLabel(G); } }, 5000);
   });
   document.getElementById("forcestart")?.addEventListener("click", e => {
     if (e.target.dataset.armed) return start();

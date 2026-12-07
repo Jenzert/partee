@@ -472,7 +472,7 @@ function teamAvgChip(G, tm) {
 function scoreRow(G, p, i, h) {
   const s = p.scores[i], done = Number.isFinite(s), pen = p.pen[i] || 0, ch = !!p.ch[i];
   const t = done ? holeTotal(p, i) : 0;
-  return `<div class="refrow ${done ? "done" : ""}">
+  return `<div class="refrow ${done ? "done" : ""}" data-pid="${esc(p.id)}">
     <div class="rname"><strong>${esc(p.name)}${p.id === G.meta.ref ? ` <span title="Dommer">🧑‍⚖️</span>` : ""}</strong><span class="small ${done ? parClass(t - h.par) : "muted"}">${done ? `${t} · ${esc(golfTerm(t - h.par, s)[0])}` : "ikke ført"}</span></div>
     <div class="rbtns">
       ${h.challenge ? `<button class="rt ${ch ? "won" : ""}" data-rch="${esc(p.id)}" aria-label="Utfordring klart for ${esc(p.name)}" aria-pressed="${ch}">${ch ? "✓" : "★"}</button>` : ""}
@@ -879,7 +879,12 @@ function bindRef(G) {
   document.getElementById("in-ref")?.addEventListener("change", e => { put(G.gid, "", { ...G.meta, ref: e.target.value }); toast(players.find(p => p.id === e.target.value)?.name + " er dommer", "🧑‍⚖️"); refresh(); });
   document.getElementById("refnext")?.addEventListener("click", () => {
     const missing = players.filter(p => !Number.isFinite(p.scores[i]));
-    if (missing.length && view.refArmed !== i) { view.refArmed = i; buzz(30); toast(`${missing.map(p => p.name).slice(0, 3).join(", ")}${missing.length > 3 ? " m.fl." : ""} mangler. Trykk igjen for å gå videre.`, "✋"); return; }
+    if (missing.length && view.refArmed !== i) { view.refArmed = i; buzz(30); toast(missing.length > 3 ? `${missing.length} spillere mangler slurker. De er markert. Trykk igjen for å gå videre.` : `${missing.map(p => p.name).join(", ")} mangler. Trykk igjen for å gå videre.`, "✋");
+      // Show where they are: scroll to the first one and make every missing row blink once.
+      const ids = new Set(missing.map(p => p.id)), rows = [...app.querySelectorAll(".refrow[data-pid]")].filter(r => ids.has(r.dataset.pid));
+      rows[0]?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+      rows.forEach(r => { r.classList.remove("missing"); void r.offsetWidth; r.classList.add("missing"); });
+      return; }
     view.refArmed = null; toastHide();
     // Last hole with everyone scored: the round is over, so the home list, the spectators and the paper stop calling it live.
     if (i >= holes.length - 1) { const over = !missing.length && G.status === "live"; if (G.meta.current !== i || over) put(G.gid, "", { ...G.meta, current: i, ...(over ? { status: "done", endedAt: Date.now() } : {}) }); confetti(); view.tab = "board"; refresh(); window.scrollTo(0, 0); animateIn(); return; }

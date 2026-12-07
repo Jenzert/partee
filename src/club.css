@@ -644,3 +644,7 @@ main[data-calm] :is(.walkcard,.newsline:not(.newnews),.codetiles span,.readymete
 input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-text-fill-color:var(--ink);-webkit-box-shadow:0 0 0 40px var(--card) inset;caret-color:var(--ink);transition:background-color 9999s}
 ::selection{background:rgba(224,174,53,.45);color:var(--ink)}
 .hero h1:focus{outline:none}.hero h1:focus-visible{outline:3px solid var(--gold,#e0ae35);outline-offset:4px;border-radius:6px}
+/* Referee pressed "next" with players unscored: their rows flash so they are easy to find */
+.refrow.missing{animation:missflash 1.4s ease-out}
+@keyframes missflash{0%,40%{box-shadow:0 0 0 3px var(--gold,#e0ae35),0 6px 16px rgba(224,174,53,.35)}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.refrow.missing{animation:none;outline:3px solid var(--gold,#e0ae35)}}

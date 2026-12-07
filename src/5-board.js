@@ -543,7 +543,7 @@ function tabPlayers(G) {
       <div class="teamhead"><span class="badge">${esc(t.emoji)}</span><strong>${esc(t.name)}</strong></div>
       <div class="stack" style="gap:4px">${t.players.map(p => `<div class="spread"><strong>${esc(p.name)}</strong>
         <button class="ghost" data-del="${esc(p.id)}" aria-label="Fjern ${esc(p.name)}">✕</button></div>`).join("")}</div>
-    </section>`).join("")}</div>` : `<section class="emptycard"><span class="big">🙋</span><div><h3>Ingen spillere ennå</h3><p class="small">Legg til alle som er med under.</p></div></section>`}
+    </section>`).join("")}</div>` : `<section class="emptycard"><span class="big">🙋</span><div><h3>Ingen spillere ennå</h3><p class="small">Legg til alle som er med.</p></div></section>`}
   <div class="lbl-row"><strong>Legg til spiller</strong><span></span></div>
   <section class="sheet">
     <form class="stack" id="addp">

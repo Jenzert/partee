@@ -158,7 +158,7 @@ const RULES = `<ol class="rules emo">
     </ol>
     <div class="gloss" aria-label="Golfordene"><span class="label">Golfordene</span>
       <span><b>Birdie</b>1 under par</span><span><b>Eagle</b>2 under</span><span><b>Bogey</b>1 over</span><span><b>Hole in one</b>alt i én slurk</span></div>`;
-function rulesSheet() { openSheet(`<div class="shead"><span class="aemo">📜</span><div><h3>Reglene</h3><p class="small muted">Kort fortalt, så dere kommer i gang</p></div></div>${RULES}`, () => {}); }
+function rulesSheet() { openSheet(`<div class="shead"><span class="aemo">📜</span><div><h3>Reglene</h3><p class="small muted">Reglene på et halvt minutt</p></div></div>${RULES}`, () => {}); }
 function modeBanner() {
   if (backend.kind === "wait") return "";
   if (backend.live) return readOnly ? `<p class="banner">🔒 Du kan se tavla, men ikke føre slurker. Be den som delte lenken om å invitere deg som redigerer.</p>` : "";
@@ -217,7 +217,7 @@ function renderCreate() {
     <section class="hero"><h1>Ruta <span class="hl lime">deres.</span></h1><p class="muted">Bytt drikke, flytt eller fjern barer.</p></section>
     ${d.holes.length > 1 ? statRow(d.holes) : ""}
     ${d.note ? `<p class="small muted">${esc(d.note)}</p>` : ""}
-    ${d.holes.length ? holeEditor(d.holes, "d") : `<section class="emptycard"><span class="big" aria-hidden="true">🍻</span><div><h3>Ingen barer ennå</h3><p class="small">Skriv inn den første baren under.</p></div></section>`}
+    ${d.holes.length ? holeEditor(d.holes, "d") : `<section class="emptycard"><span class="big" aria-hidden="true">🍻</span><div><h3>Ingen barer ennå</h3><p class="small">Skriv inn den første baren nedenfor.</p></div></section>`}
     <form class="inputcard" id="addhole">${ICON.pin}<input id="in-newhole" placeholder="Legg til en bar" aria-label="Navn på bar" enterkeyhint="done"><button type="submit" class="ghost">Legg til</button></form>
     ${d.holes.length > 2 ? `<button class="ghost" id="reorder" style="align-self:center">Sorter for kortest gåtur</button>` : ""}`;
     $("addhole").onsubmit = e => {

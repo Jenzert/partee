@@ -1787,8 +1787,8 @@ function dropPending(key) {
 const isNetErr = e => !e?.code || e.code === "http" || e.code === "unavailable" || e.name === "TypeError";
 function onWriteError(e) {
   if (e?.code === "invalid_argument" || e?.code === "denied" || e?.code === "permission_denied") {
-    readOnly = true; toast(IN_CLAUDE ? "Du har bare lesetilgang. Be eieren invitere deg som redigerer." : "Databasen nektet å lagre.", "🔒"); rerender();
-  } else if (e?.code === "rejected") toast("Databasen avviste endringen. Prøv igjen.", "⚠️");
+    readOnly = true; toast(IN_CLAUDE ? "Du har bare lesetilgang. Be eieren invitere deg som redigerer." : "Fikk ikke lagret. Last siden på nytt og prøv igjen.", "🔒"); rerender();
+  } else if (e?.code === "rejected") toast("Det ble ikke lagret. Prøv igjen.", "⚠️");
   else if (e?.code === "quota_exceeded") toast("Lagringen er full. Slett gamle runder for å lage nye.");
   else { net(false); toast("Kunne ikke lagre. Sjekk nettet, så prøver vi igjen.", "📶"); }
 }
@@ -2052,7 +2052,7 @@ const RULES = `<ol class="rules emo">
     </ol>
     <div class="gloss" aria-label="Golfordene"><span class="label">Golfordene</span>
       <span><b>Birdie</b>1 under par</span><span><b>Eagle</b>2 under</span><span><b>Bogey</b>1 over</span><span><b>Hole in one</b>alt i én slurk</span></div>`;
-function rulesSheet() { openSheet(`<div class="shead"><span class="aemo">📜</span><div><h3>Reglene</h3><p class="small muted">Kort fortalt, så dere kommer i gang</p></div></div>${RULES}`, () => {}); }
+function rulesSheet() { openSheet(`<div class="shead"><span class="aemo">📜</span><div><h3>Reglene</h3><p class="small muted">Reglene på et halvt minutt</p></div></div>${RULES}`, () => {}); }
 function modeBanner() {
   if (backend.kind === "wait") return "";
   if (backend.live) return readOnly ? `<p class="banner">🔒 Du kan se tavla, men ikke føre slurker. Be den som delte lenken om å invitere deg som redigerer.</p>` : "";
@@ -2111,7 +2111,7 @@ function renderCreate() {
     <section class="hero"><h1>Ruta <span class="hl lime">deres.</span></h1><p class="muted">Bytt drikke, flytt eller fjern barer.</p></section>
     ${d.holes.length > 1 ? statRow(d.holes) : ""}
     ${d.note ? `<p class="small muted">${esc(d.note)}</p>` : ""}
-    ${d.holes.length ? holeEditor(d.holes, "d") : `<section class="emptycard"><span class="big" aria-hidden="true">🍻</span><div><h3>Ingen barer ennå</h3><p class="small">Skriv inn den første baren under.</p></div></section>`}
+    ${d.holes.length ? holeEditor(d.holes, "d") : `<section class="emptycard"><span class="big" aria-hidden="true">🍻</span><div><h3>Ingen barer ennå</h3><p class="small">Skriv inn den første baren nedenfor.</p></div></section>`}
     <form class="inputcard" id="addhole">${ICON.pin}<input id="in-newhole" placeholder="Legg til en bar" aria-label="Navn på bar" enterkeyhint="done"><button type="submit" class="ghost">Legg til</button></form>
     ${d.holes.length > 2 ? `<button class="ghost" id="reorder" style="align-self:center">Sorter for kortest gåtur</button>` : ""}`;
     $("addhole").onsubmit = e => {
@@ -2442,7 +2442,7 @@ function joinCard(G) {
   if (j.pre && used.has(j.emo)) j.emo = pick(TEAM_EMOJI.filter(e => !used.has(e)));
   return `<form class="sheet joincard" id="joinform" autocomplete="off">
     ${view.jd.pre ? `<p class="prenote">🔁 Samme lag som sist? Vi har fylt inn navn, maskot og spillere. Endre det dere vil.</p>` : ""}
-    ${G.meta.host === DEV ? `<div><span class="label">Spiller du selv?</span><h2>Lag ditt lag</h2></div>` : `<div><span class="label">Du er invitert til</span><h2>${esc(G.meta.name)}</h2><p class="small invsub">${G.holes.length} hull${G.meta.area ? " på " + esc(G.meta.area) : ""} · ${G.teams.length ? G.teams.length + " lag er med" : "dere er først"}</p>${ls.get(MINE, []).some(x => x.id !== G.gid) ? "" : `<p class="small firstnote">⛳ Pubgolf: én drink på hver bar, færrest mulig slurker. Lag laget deres her, så er dere med på under et minutt.</p>`}</div>`}
+    ${G.meta.host === DEV ? `<div><span class="label">Spiller du selv?</span><h2>Lag ditt lag</h2></div>` : `<div><span class="label">Du er invitert til</span><h2>${esc(G.meta.name)}</h2><p class="small invsub">${G.holes.length} hull${G.meta.area ? " på " + esc(G.meta.area) : ""} · ${G.teams.length ? G.teams.length + " lag er med" : "dere er først"}</p>${ls.get(MINE, []).some(x => x.id !== G.gid) ? "" : `<p class="small firstnote">⛳ Pubgolf: én drink på hver bar, færrest slurker vinner. Fyll inn laget under, så er dere i gang på et minutt.</p>`}</div>`}
     <div class="field"><span class="flabel">Lagnavn</span>
       <div class="row nowrap"><input id="in-tname" maxlength="24" placeholder="Lagnavn, eller trykk 🎲" aria-label="Lagnavn" value="${esc(j.name)}">
       <button type="button" class="soft dicebtn" id="dice" aria-label="Foreslå lagnavn">🎲</button></div></div>
@@ -3111,7 +3111,7 @@ function swapBar(G, i) {
     if (IN_CLAUDE || !hasPos(h)) return;
     nearbyBars(h, (data.G || G).holes.map(x => x.name)).then(list => {
       const box = el.querySelector("#swaplist"); if (!box) return;
-      box.innerHTML = list.length ? list.map((b, k) => `<button class="list-btn" data-nb="${k}"><span><strong>${esc(b.name)}</strong><span class="muted small">${fmtKm(b.d)} unna${b.address ? " · " + esc(b.address) : ""}</span></span><span class="chip">Velg</span></button>`).join("") : `<p class="small muted">Fant ingen flere barer i nærheten. Skriv inn en selv.</p>`;
+      box.innerHTML = list.length ? list.map((b, k) => `<button class="list-btn" data-nb="${k}"><span><strong>${esc(b.name)}</strong><span class="muted small">${fmtKm(b.d)} unna${b.address ? " · " + esc(b.address) : ""}</span></span><span class="chip">Velg</span></button>`).join("") : `<p class="small muted">Fant ingen flere barer i nærheten. Skriv inn en bar selv.</p>`;
       box.querySelectorAll("[data-nb]").forEach(b => b.onclick = () => {
         // The swap changes the route for every team: first tap picks, second tap confirms.
         if (!b.dataset.armed) {
@@ -3120,7 +3120,7 @@ function swapBar(G, i) {
         }
         apply(list[+b.dataset.nb]);
       });
-    }).catch(() => { const box = el.querySelector("#swaplist"); if (box) box.innerHTML = `<p class="small muted">Fikk ikke hentet barer i nærheten. Skriv inn en selv.</p>`; });
+    }).catch(() => { const box = el.querySelector("#swaplist"); if (box) box.innerHTML = `<p class="small muted">Fikk ikke hentet barer i nærheten. Skriv inn en bar selv.</p>`; });
   });
 }
 // The team's night so far, in four numbers.
@@ -3205,7 +3205,7 @@ function bindRef(G) {
   document.getElementById("in-ref")?.addEventListener("change", e => { put(G.gid, "", { ...G.meta, ref: e.target.value }); toast(players.find(p => p.id === e.target.value)?.name + " er dommer", "🧑‍⚖️"); refresh(); });
   document.getElementById("refnext")?.addEventListener("click", () => {
     const missing = players.filter(p => !Number.isFinite(p.scores[i]));
-    if (missing.length && view.refArmed !== i) { view.refArmed = i; buzz(30); toast(missing.length > 3 ? `${missing.length} spillere mangler slurker. De er markert. Trykk igjen for å gå videre.` : `${missing.map(p => p.name).join(", ")} mangler. Trykk igjen for å gå videre.`, "✋");
+    if (missing.length && view.refArmed !== i) { view.refArmed = i; buzz(30); toast(missing.length > 3 ? `${missing.length} spillere mangler slurker. Trykk igjen for å gå videre likevel.` : `${missing.map(p => p.name).join(", ")} mangler. Trykk igjen for å gå videre.`, "✋");
       // Show where they are: scroll to the first one and make every missing row blink once.
       const ids = new Set(missing.map(p => p.id)), rows = [...app.querySelectorAll(".refrow[data-pid]")].filter(r => ids.has(r.dataset.pid));
       rows[0]?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
@@ -3768,7 +3768,7 @@ function tabPlayers(G) {
       <div class="teamhead"><span class="badge">${esc(t.emoji)}</span><strong>${esc(t.name)}</strong></div>
       <div class="stack" style="gap:4px">${t.players.map(p => `<div class="spread"><strong>${esc(p.name)}</strong>
         <button class="ghost" data-del="${esc(p.id)}" aria-label="Fjern ${esc(p.name)}">✕</button></div>`).join("")}</div>
-    </section>`).join("")}</div>` : `<section class="emptycard"><span class="big">🙋</span><div><h3>Ingen spillere ennå</h3><p class="small">Legg til alle som er med under.</p></div></section>`}
+    </section>`).join("")}</div>` : `<section class="emptycard"><span class="big">🙋</span><div><h3>Ingen spillere ennå</h3><p class="small">Legg til alle som er med.</p></div></section>`}
   <div class="lbl-row"><strong>Legg til spiller</strong><span></span></div>
   <section class="sheet">
     <form class="stack" id="addp">

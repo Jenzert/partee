@@ -129,7 +129,7 @@ function joinCard(G) {
   if (j.pre && used.has(j.emo)) j.emo = pick(TEAM_EMOJI.filter(e => !used.has(e)));
   return `<form class="sheet joincard" id="joinform" autocomplete="off">
     ${view.jd.pre ? `<p class="prenote">🔁 Samme lag som sist? Vi har fylt inn navn, maskot og spillere. Endre det dere vil.</p>` : ""}
-    ${G.meta.host === DEV ? `<div><span class="label">Spiller du selv?</span><h2>Lag ditt lag</h2></div>` : `<div><span class="label">Du er invitert til</span><h2>${esc(G.meta.name)}</h2><p class="small invsub">${G.holes.length} hull${G.meta.area ? " på " + esc(G.meta.area) : ""} · ${G.teams.length ? G.teams.length + " lag er med" : "dere er først"}</p>${ls.get(MINE, []).some(x => x.id !== G.gid) ? "" : `<p class="small firstnote">⛳ Pubgolf: én drink på hver bar, færrest mulig slurker. Lag laget deres her, så er dere med på under et minutt.</p>`}</div>`}
+    ${G.meta.host === DEV ? `<div><span class="label">Spiller du selv?</span><h2>Lag ditt lag</h2></div>` : `<div><span class="label">Du er invitert til</span><h2>${esc(G.meta.name)}</h2><p class="small invsub">${G.holes.length} hull${G.meta.area ? " på " + esc(G.meta.area) : ""} · ${G.teams.length ? G.teams.length + " lag er med" : "dere er først"}</p>${ls.get(MINE, []).some(x => x.id !== G.gid) ? "" : `<p class="small firstnote">⛳ Pubgolf: én drink på hver bar, færrest slurker vinner. Fyll inn laget under, så er dere i gang på et minutt.</p>`}</div>`}
     <div class="field"><span class="flabel">Lagnavn</span>
       <div class="row nowrap"><input id="in-tname" maxlength="24" placeholder="Lagnavn, eller trykk 🎲" aria-label="Lagnavn" value="${esc(j.name)}">
       <button type="button" class="soft dicebtn" id="dice" aria-label="Foreslå lagnavn">🎲</button></div></div>
@@ -798,7 +798,7 @@ function swapBar(G, i) {
     if (IN_CLAUDE || !hasPos(h)) return;
     nearbyBars(h, (data.G || G).holes.map(x => x.name)).then(list => {
       const box = el.querySelector("#swaplist"); if (!box) return;
-      box.innerHTML = list.length ? list.map((b, k) => `<button class="list-btn" data-nb="${k}"><span><strong>${esc(b.name)}</strong><span class="muted small">${fmtKm(b.d)} unna${b.address ? " · " + esc(b.address) : ""}</span></span><span class="chip">Velg</span></button>`).join("") : `<p class="small muted">Fant ingen flere barer i nærheten. Skriv inn en selv.</p>`;
+      box.innerHTML = list.length ? list.map((b, k) => `<button class="list-btn" data-nb="${k}"><span><strong>${esc(b.name)}</strong><span class="muted small">${fmtKm(b.d)} unna${b.address ? " · " + esc(b.address) : ""}</span></span><span class="chip">Velg</span></button>`).join("") : `<p class="small muted">Fant ingen flere barer i nærheten. Skriv inn en bar selv.</p>`;
       box.querySelectorAll("[data-nb]").forEach(b => b.onclick = () => {
         // The swap changes the route for every team: first tap picks, second tap confirms.
         if (!b.dataset.armed) {
@@ -807,7 +807,7 @@ function swapBar(G, i) {
         }
         apply(list[+b.dataset.nb]);
       });
-    }).catch(() => { const box = el.querySelector("#swaplist"); if (box) box.innerHTML = `<p class="small muted">Fikk ikke hentet barer i nærheten. Skriv inn en selv.</p>`; });
+    }).catch(() => { const box = el.querySelector("#swaplist"); if (box) box.innerHTML = `<p class="small muted">Fikk ikke hentet barer i nærheten. Skriv inn en bar selv.</p>`; });
   });
 }
 // The team's night so far, in four numbers.
@@ -892,7 +892,7 @@ function bindRef(G) {
   document.getElementById("in-ref")?.addEventListener("change", e => { put(G.gid, "", { ...G.meta, ref: e.target.value }); toast(players.find(p => p.id === e.target.value)?.name + " er dommer", "🧑‍⚖️"); refresh(); });
   document.getElementById("refnext")?.addEventListener("click", () => {
     const missing = players.filter(p => !Number.isFinite(p.scores[i]));
-    if (missing.length && view.refArmed !== i) { view.refArmed = i; buzz(30); toast(missing.length > 3 ? `${missing.length} spillere mangler slurker. De er markert. Trykk igjen for å gå videre.` : `${missing.map(p => p.name).join(", ")} mangler. Trykk igjen for å gå videre.`, "✋");
+    if (missing.length && view.refArmed !== i) { view.refArmed = i; buzz(30); toast(missing.length > 3 ? `${missing.length} spillere mangler slurker. Trykk igjen for å gå videre likevel.` : `${missing.map(p => p.name).join(", ")} mangler. Trykk igjen for å gå videre.`, "✋");
       // Show where they are: scroll to the first one and make every missing row blink once.
       const ids = new Set(missing.map(p => p.id)), rows = [...app.querySelectorAll(".refrow[data-pid]")].filter(r => ids.has(r.dataset.pid));
       rows[0]?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });

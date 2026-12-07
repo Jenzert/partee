@@ -171,8 +171,8 @@ function dropPending(key) {
 const isNetErr = e => !e?.code || e.code === "http" || e.code === "unavailable" || e.name === "TypeError";
 function onWriteError(e) {
   if (e?.code === "invalid_argument" || e?.code === "denied" || e?.code === "permission_denied") {
-    readOnly = true; toast(IN_CLAUDE ? "Du har bare lesetilgang. Be eieren invitere deg som redigerer." : "Databasen nektet å lagre.", "🔒"); rerender();
-  } else if (e?.code === "rejected") toast("Databasen avviste endringen. Prøv igjen.", "⚠️");
+    readOnly = true; toast(IN_CLAUDE ? "Du har bare lesetilgang. Be eieren invitere deg som redigerer." : "Fikk ikke lagret. Last siden på nytt og prøv igjen.", "🔒"); rerender();
+  } else if (e?.code === "rejected") toast("Det ble ikke lagret. Prøv igjen.", "⚠️");
   else if (e?.code === "quota_exceeded") toast("Lagringen er full. Slett gamle runder for å lage nye.");
   else { net(false); toast("Kunne ikke lagre. Sjekk nettet, så prøver vi igjen.", "📶"); }
 }

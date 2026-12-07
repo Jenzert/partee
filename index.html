@@ -1973,7 +1973,17 @@ const myTeamKey = gid => "pubgolf.team." + gid;
 const myTeamId = gid => ls.get(myTeamKey(gid), null);
 
 /* ---------- home ---------- */
+// Rounds that have left the list leave nothing behind on the phone: team choice, ceremony flag and offline copy go too.
+function sweepRounds() {
+  try {
+    const keep = new Set(ls.get(MINE, []).map(g => g.id));
+    Object.keys(localStorage).forEach(k => { const m = k.match(/^pubgolf\.(team|cer)\.(.+)$/); if (m && !keep.has(m[2])) localStorage.removeItem(k); });
+    const snap = ls.get(SNAP, null); if (snap) ls.set(SNAP, Object.fromEntries(Object.entries(snap).filter(([g]) => keep.has(g))));
+  } catch {}
+}
+let swept = false;
 function renderHome() {
+  if (!swept) { swept = true; sweepRounds(); }
   tabsEl.hidden = true; setBar({}); setCta(`<button class="primary full" id="new">Start en ny runde</button>`);
   const mine = ls.get(MINE, []);
   const ids = new Set(mine.map(g => g.id));
@@ -2027,7 +2037,7 @@ function renderHome() {
   document.getElementById("moregames")?.addEventListener("click", () => { view.allGames = true; buzz(); rerender(); });
   document.getElementById("tidy")?.addEventListener("click", () => { view.tidy = !view.tidy; rerender(); });
   app.querySelectorAll("[data-forget]").forEach(b => b.onclick = () => {
-    ls.set(MINE, ls.get(MINE, []).filter(x => x.id !== b.dataset.forget));
+    ls.set(MINE, ls.get(MINE, []).filter(x => x.id !== b.dataset.forget)); sweepRounds();
     data.recent = (data.recent || []).filter(x => x.id !== b.dataset.forget); buzz(); rerender();
   });
 }

@@ -648,7 +648,7 @@ function tabTeam(G) {
   const holes = G.holes, n = holes.length;
   const at = Math.min(tm.hole, n - 1);
   // Another phone on the team moved on: follow along, unless this phone is busy fixing an older hole.
-  if (view.lastAt !== at) { if (view.lastAt === undefined || !view.reviewing || view.thole === view.lastAt) { view.thole = at; view.reviewing = false; } view.lastAt = at; }
+  if (view.lastAt !== at) { if (view.lastAt === undefined || !view.reviewing || view.thole === view.lastAt) { if (view.lastAt !== undefined && Number.isInteger(view.thole) && view.thole !== at) view.followed = at - view.thole; view.thole = at; view.reviewing = false; } view.lastAt = at; }
   if (!Number.isInteger(view.thole) || view.thole >= n) view.thole = at;
   const i = view.thole, h = holes[i];
   if (!h) return `<section class="sheet"><p class="muted">Ruta har ingen hull ennå.</p></section>`;
@@ -714,6 +714,8 @@ function bindTeam(G) {
   }
   document.getElementById("review")?.addEventListener("click", () => { view.reviewing = true; view.thole = G.holes.length - 1; rerender(); });
   const i = view.thole, n = G.holes.length, at = Math.min(tm.hole, n - 1);
+  // A teammate's phone moved the team on: slide over to the new hole instead of swapping it under this phone's thumb.
+  if (view.followed) { const d = view.followed; view.followed = 0; slideIn(d); }
   if (!G.holes[i]) return;
   bindHoleHead(i, k => { view.thole = k; view.reviewing = true; view.armed = null; rerender(); });
   bindScoring(G, i);

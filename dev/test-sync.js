@@ -27,7 +27,10 @@ const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = 
   for (let k = 0; k < 3; k++) await Promise.all([A.locator("[data-rs=p1][data-d='1']").click(), B.locator("[data-rs=p1][data-d='1']").click()]);
   await wait(2500);
   check(await vals(A) === await vals(B), "samtidige trykk på samme spiller ender likt på begge: " + await vals(A) + " / " + await vals(B));
-  await A.click("#finish"); await wait(1500); await tee(A);
+  await B.evaluate(() => { window.__sl = 0; new MutationObserver(() => { if (app.classList.contains("slr")) __sl++; }).observe(app, { attributes: true, attributeFilter: ["class"] }); });
+  await A.click("#finish"); await wait(1500);
+  check(await B.evaluate(() => __sl) > 0, "B glir over til neste hull i stedet for å hoppe");
+  await wait(600); await tee(A);
   check((await B.locator(".refhead .holeno b").textContent()).trim() === "2", "når A går videre, følger B med til hull 2");
   await b.close(); process.exit(fails ? 1 : 0);
 })();

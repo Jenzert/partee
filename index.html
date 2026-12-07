@@ -1372,6 +1372,7 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .chstamp.fresh{animation:chstamp .5s cubic-bezier(.34,1.8,.64,1) both}
 @keyframes chstamp{from{transform:scale(2.4) rotate(-30deg);opacity:0}to{transform:rotate(-14deg);opacity:.9}}
 @media (prefers-reduced-motion:reduce){.chstamp.fresh{animation:none}}
+.teenext{display:flex;gap:8px;align-items:flex-start;margin:8px 0 0;padding:8px 10px;border-radius:10px;background:rgba(178,56,31,.07);font-size:.86rem;font-weight:600;line-height:1.35;color:var(--ink-2)}.teenext b{color:var(--ink);font-weight:700}
 </style>
 </head>
 <body>
@@ -3221,6 +3222,7 @@ function nextTee(gid, tid, k) {
         <div><h2>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span></div></div>
       <p class="teemeta">${dist ? `🚶 ${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : "🚶 Bar " + (k + 1) + " av " + G.holes.length}${mine && (mine.started || mine.bonus) ? ` · dere ligger <b>${mine.rank}.</b> (${fmtAvg(mine.total)})` : ""}${lead ? ` · <b>${esc(lead.p.name)}</b> leder (${fmtPar(lead.toPar)})` : ""}</p>
       ${road ? `<div class="challenge"><span class="label">Utfordring på veien</span><p>${esc(road)}</p><button class="pen" id="teeroad">★ Vi klarte den</button></div>` : ""}
+      ${h.challenge?.type === "bar" ? `<p class="teenext"><span>🎯</span><span>Venter ved baren: <b>${esc(h.challenge.text)}</b></span></p>` : ""}
     </div>
     ${!holeTouched(G, k) ? `<button class="ghost tiny" id="teeswap">Stengt eller fullt der? Bytt bar</button>` : ""}
     <div class="row nowrap"><a class="btn soft grow" target="_blank" rel="noopener" href="${esc(mapsRoute([prev, h]))}">Vis vei ↗</a><button class="primary grow" id="teego">Vi går! 🚶</button></div>

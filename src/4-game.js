@@ -853,6 +853,7 @@ function nextTee(gid, tid, k) {
         <div><h2>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span></div></div>
       <p class="teemeta">${dist ? `🚶 ${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : "🚶 Bar " + (k + 1) + " av " + G.holes.length}${mine && (mine.started || mine.bonus) ? ` · dere ligger <b>${mine.rank}.</b> (${fmtAvg(mine.total)})` : ""}${lead ? ` · <b>${esc(lead.p.name)}</b> leder (${fmtPar(lead.toPar)})` : ""}</p>
       ${road ? `<div class="challenge"><span class="label">Utfordring på veien</span><p>${esc(road)}</p><button class="pen" id="teeroad">★ Vi klarte den</button></div>` : ""}
+      ${h.challenge?.type === "bar" ? `<p class="teenext"><span>🎯</span><span>Venter ved baren: <b>${esc(h.challenge.text)}</b></span></p>` : ""}
     </div>
     ${!holeTouched(G, k) ? `<button class="ghost tiny" id="teeswap">Stengt eller fullt der? Bytt bar</button>` : ""}
     <div class="row nowrap"><a class="btn soft grow" target="_blank" rel="noopener" href="${esc(mapsRoute([prev, h]))}">Vis vei ↗</a><button class="primary grow" id="teego">Vi går! 🚶</button></div>

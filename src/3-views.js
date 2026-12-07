@@ -376,7 +376,7 @@ async function osmSuggest(d) {
 /* ---------- hole list (shared by create + route tab) ---------- */
 const PINT = `<svg class="pint" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 4.5h8l-1 9.5h-6z" fill="#ffcf3a" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 5c-.6-2 1.4-3 2.6-2.2C6.4 1.4 9 1.4 9.8 2.8c1.4-.7 3 .3 2.4 2.2z" fill="#fff" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
 const orderBlock = h => `<div class="order"><span class="label">${PINT}Drikk her</span><strong>${esc(h.drink)} · par ${h.par}</strong>${h.why ? `<span>${esc(h.why)}</span>` : ""}</div>`;
-const challengeBlock = (h, extra = "") => h.challenge ? `<div class="challenge"><span class="label">Utfordring ${h.challenge.type === "vei" ? "på veien videre" : "på baren"}</span><span>${esc(h.challenge.text)}</span>${extra}</div>` : "";
+const challengeBlock = (h, extra = "", cls = "") => h.challenge ? `<div class="challenge ${cls}"><span class="label">Utfordring ${h.challenge.type === "vei" ? "på veien videre" : "på baren"}</span><span>${esc(h.challenge.text)}</span>${extra}</div>` : "";
 function holeEditor(holes, ns, current = -1) {
   return `<div class="notes">${holes.map((h, i) => `
     ${i > 0 && hasPos(h) && hasPos(holes[i - 1]) ? `<div class="walk">${fmtKm(km(holes[i - 1], h))} · ${walkMin(km(holes[i - 1], h))} min å gå</div>` : ""}

@@ -671,3 +671,11 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .rules.emo li:nth-child(7)::before{content:"🏳️"}.rules.emo li:nth-child(8)::before{content:"🔁"}
 .cermine{margin:2px auto 0;padding:7px 14px;border-radius:999px;background:rgba(251,243,220,.12);border:1px dashed rgba(224,174,53,.6);color:#fbf3dc;font-weight:700;font-size:.9rem;width:fit-content;max-width:100%}
 .edit .chfield{grid-column:1/-1}.edit textarea{width:100%;font:inherit;font-weight:600;border:2px solid var(--ink);border-radius:12px;padding:9px 11px;background:var(--card);color:var(--ink);resize:vertical;min-height:58px}
+/* Challenge done by the whole team: the card settles and a red ink stamp lands on it. */
+.challenge.cleared{background:color-mix(in srgb,var(--card) 82%,#e9c46a);border-style:solid;padding-right:78px;min-height:74px}
+.challenge.cleared::after{content:none}
+.chstamp{position:absolute;right:10px;top:50%;margin-top:-30px;width:60px;height:60px;border-radius:50%;color:#b2381f;border:2.5px solid #b2381f;box-shadow:inset 0 0 0 2.5px var(--card),inset 0 0 0 3.5px #b2381f;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 .62rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;transform:rotate(-14deg);opacity:.9;mix-blend-mode:multiply}
+.chstamp i{font-style:normal;font:800 1.1rem/1 var(--f-head);margin-top:2px;letter-spacing:0}
+.chstamp.fresh{animation:chstamp .5s cubic-bezier(.34,1.8,.64,1) both}
+@keyframes chstamp{from{transform:scale(2.4) rotate(-30deg);opacity:0}to{transform:rotate(-14deg);opacity:.9}}
+@media (prefers-reduced-motion:reduce){.chstamp.fresh{animation:none}}

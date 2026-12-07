@@ -420,6 +420,8 @@ function holeEditor(holes, ns, current = -1) {
       </div>
     </div>`).join("")}</div>`;
 }
+// After a reroll or a move, point at the card that changed so the eye can follow it.
+function flashHole(i, cls) { requestAnimationFrame(() => { const el = app.querySelectorAll(".note.hole")[i]; if (!el) return; el.classList.remove("flash", "dealt"); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 700); }); }
 function bindHoleEditor(holes, ns, commit) {
   app.querySelectorAll(`[id^="in-${ns}-"]`).forEach(el => el.onchange = () => {
     const hs = holes.map(h => ({ ...h })); const i = +el.dataset.i;
@@ -438,11 +440,11 @@ function bindHoleEditor(holes, ns, commit) {
     const t = document.getElementById(`in-${ns}-chtext-${b.dataset.i}`); if (t) { t.focus(); t.scrollIntoView({ block: "center", behavior: "smooth" }); }
   });
   app.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => {
-    const i = +b.dataset.i, j = i + +b.dataset.mv, hs = [...holes];[hs[i], hs[j]] = [hs[j], hs[i]]; commit(withChallenges(hs));
+    const i = +b.dataset.i, j = i + +b.dataset.mv, hs = [...holes];[hs[i], hs[j]] = [hs[j], hs[i]]; commit(withChallenges(hs)); flashHole(j, "flash");
   });
   app.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => commit(withChallenges(holes.filter((_, i) => i !== +b.dataset.rm))));
   app.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => { view.editing ||= new Set(); const k = b.dataset.edit; view.editing.has(k) ? view.editing.delete(k) : view.editing.add(k); rerender(); });
-  app.querySelectorAll("[data-reroll]").forEach(b => b.onclick = () => commit(withChallenges(holes, +b.dataset.reroll)));
+  app.querySelectorAll("[data-reroll]").forEach(b => b.onclick = () => { commit(withChallenges(holes, +b.dataset.reroll)); flashHole(+b.dataset.reroll, "dealt"); });
 }
 // The QR library loads after first paint; once it lands, draw the QR button and code on any ticket already on screen.
 document.querySelector('script[src*="qrcode"]')?.addEventListener("load", () => { if (document.getElementById("sharebtn")) rerender(); });

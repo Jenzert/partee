@@ -730,3 +730,8 @@ body.jul .appbar::after{content:"";position:absolute;left:0;right:0;bottom:-4px;
 /* Hull-telleren: − og + tegnet med samme tykke strek, så minus ikke ser ut som en bindestrek. */
 .counter>button{display:grid;place-items:center}
 .counter svg.pm{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round}
+/* Ruta: a moved bar glows briefly where it landed; a new challenge is dealt in like a card. */
+.note.hole.flash{animation:holeflash .7s ease-out}
+@keyframes holeflash{0%{box-shadow:0 0 0 4px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
+.note.hole.dealt .challenge{animation:chdeal .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes chdeal{from{opacity:0;transform:rotateX(70deg) translateY(-6px)}}

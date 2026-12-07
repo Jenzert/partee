@@ -55,6 +55,24 @@ const CHALLENGES = {
     "Lag en kort lagsang og fremfør den utenfor døra.",
   ],
 };
+// Christmas mode: the host can switch it on for a December night. Festive challenges weigh double in the draw.
+let JUL = false;
+const JUL_CHALLENGES = {
+  bar: [
+    "Syng første vers av en julesang før første slurk.",
+    "Skål på trøndersk, bergensk og nordnorsk: «God jul!»",
+    "Lag den beste julestjernen av servietter. De andre lagene kårer.",
+    "Få bartenderen til å ønske dere god jul.",
+    "Alle forteller om sin verste julegave. Laget kårer den verste.",
+    "Ingen får si «jul» før neste hull. Glipper noen, er den røket.",
+  ],
+  vei: [
+    "Finn tre julelys eller juletrær på veien og ta bilde av alle.",
+    "Syng «På låven sitter nissen» i kor på veien.",
+    "Ønsk en fremmed god jul på et annet språk.",
+    "Gå i rekke som reinsdyr. Den første er Rudolf og leder an.",
+  ],
+};
 const DEFAULT_AWARDS = [
   { title: "Beste lagnavn", bonus: 2 },
   { title: "Beste lagbilde", bonus: 2 },
@@ -83,7 +101,7 @@ function withChallenges(holes, reroll = -1) {
     let c = h.challenge;
     // A challenge someone wrote themselves stays put when bars move; only the last bar has to keep it on the bar.
     if (c?.custom && i !== reroll) { c = i === holes.length - 1 && c.type === "vei" ? { ...c, type: "bar" } : c; used.push(c.text); return { ...h, challenge: c }; }
-    if (i === reroll || !c || c.type !== want) c = { type: want, text: pick(CHALLENGES[want], [...used, c?.text]) };
+    if (i === reroll || !c || c.type !== want) c = { type: want, text: pick(JUL ? [...JUL_CHALLENGES[want], ...JUL_CHALLENGES[want], ...CHALLENGES[want]] : CHALLENGES[want], [...used, c?.text]) };
     used.push(c.text);
     return { ...h, challenge: c };
   });
@@ -138,7 +156,7 @@ function stopConfetti() { confetti.gen = (confetti.gen || 0) + 1; const c = docu
 function confetti(n = 90) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const c = document.getElementById("confetti"), ctx = c.getContext("2d"); c.hidden = false;
-  const W = c.width = innerWidth, H = c.height = innerHeight, cols = ["#e0ae35", "#cf4630", "#1f6b45", "#fbf3dc", "#7fb3c8", "#e6a49c", "#b7cb67"];
+  const W = c.width = innerWidth, H = c.height = innerHeight, cols = JUL ? ["#c8102e", "#1f6b45", "#fbf3dc", "#e0ae35", "#c8102e", "#0f4d2c"] : ["#e0ae35", "#cf4630", "#1f6b45", "#fbf3dc", "#7fb3c8", "#e6a49c", "#b7cb67"];
   const ps = Array.from({ length: n }, () => ({ x: W / 2 + (Math.random() - .5) * 80, y: H * .42, vx: (Math.random() - .5) * 11, vy: -Math.random() * 12 - 4, r: Math.random() * 6 + 4, a: Math.random() * 6, va: (Math.random() - .5) * .3, c: cols[Math.floor(Math.random() * cols.length)] }));
   let f = 0; const gen = confetti.gen = (confetti.gen || 0) + 1;
   (function tick() {

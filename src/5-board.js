@@ -295,7 +295,7 @@ function bindBoard(G) {
   document.getElementById("rematch")?.addEventListener("click", () => {
     const base = G.meta.name.replace(/^Revansj: /, "");
     draft = { step: 2, name: ("Revansj: " + base).slice(0, 60), area: G.meta.area || "", count: G.holes.length, price: G.meta.price || "blandet",
-      holes: withChallenges(G.holes.map(({ challenge, ...h }) => ({ ...h }))), busy: false, note: "Samme barer som sist. Nye utfordringer og ny kode.", players: G.mode === "teams" ? [] : G.players.map(p => ({ name: p.name, team: p.team || "" })), mode: G.mode, from: G.gid, jd: lastTeam(G), prev: resultSnap(G) };
+      holes: withChallenges(G.holes.map(({ challenge, ...h }) => ({ ...h }))), busy: false, note: "Samme barer som sist. Nye utfordringer og ny kode.", players: G.mode === "teams" ? [] : G.players.map(p => ({ name: p.name, team: p.team || "" })), mode: G.mode, from: G.gid, jd: lastTeam(G), prev: resultSnap(G), jul: !!G.meta.jul };
     buzz(); go({ name: "create" }); window.scrollTo(0, 0);
   });
   document.getElementById("feedmore")?.addEventListener("click", () => { view.feedAll = G.gid; buzz(); rerender(); });

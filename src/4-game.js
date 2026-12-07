@@ -60,6 +60,7 @@ function gameBar(G, sub) {
   document.getElementById("barshare").onclick = () => shareGame(G.gid, G.meta.name, G.meta);
 }
 function renderGame() {
+  JUL = !!data.G?.meta?.jul;
   if (!data.loaded) { tabsEl.hidden = true; setBar({ title: "Henter runden …", back: () => go({ name: "home" }) }); app.innerHTML = `<section class="emptycard busycard">${MASCOT}<div><h3>Henter runden …</h3><p class="small">Kode ${esc(view.gid.toUpperCase())}</p></div></section>`;
     // Slow bar wifi: after a while, say that we are still trying, so nobody thinks the app froze.
     const d = data; setTimeout(() => { if (data === d && !d.loaded && !app.querySelector(".slowhint")) app.querySelector(".busycard div")?.insertAdjacentHTML("beforeend", `<p class="small muted slowhint">Tregt nett? Vi prøver fortsatt. Det hjelper ofte å gå litt nærmere døra.</p>`); }, 6000);

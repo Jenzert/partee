@@ -1401,6 +1401,7 @@ svg.trail path.nextleg{stroke:var(--gold-d);stroke-width:4;stroke-dasharray:3 10
 @media (prefers-reduced-motion:reduce){svg.trail path.nextleg{animation:none}}
 .cap .youtag{display:inline-block;align-self:inherit;font:800 .62rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;font-style:normal;color:#fbf3dc;background:var(--ink);padding:4px 7px;border-radius:6px;margin-bottom:4px;width:fit-content}
 .cheers{grid-template-columns:repeat(3,1fr)}
+.julbtn{margin-top:10px}.julbtn[aria-pressed="true"]{background:linear-gradient(135deg,#0f4d2c,#1f6b45);color:#fbf3dc;border-color:#c8102e;box-shadow:inset 0 0 0 3px #0f4d2c,inset 0 0 0 4.5px #c8102e,0 4px 0 var(--ink)}.julbtn[aria-pressed="true"] small{color:#fbf3dc;opacity:.85}
 </style>
 </head>
 <body>
@@ -1468,6 +1469,24 @@ const CHALLENGES = {
     "Lag en kort lagsang og fremfør den utenfor døra.",
   ],
 };
+// Christmas mode: the host can switch it on for a December night. Festive challenges weigh double in the draw.
+let JUL = false;
+const JUL_CHALLENGES = {
+  bar: [
+    "Syng første vers av en julesang før første slurk.",
+    "Skål på trøndersk, bergensk og nordnorsk: «God jul!»",
+    "Lag den beste julestjernen av servietter. De andre lagene kårer.",
+    "Få bartenderen til å ønske dere god jul.",
+    "Alle forteller om sin verste julegave. Laget kårer den verste.",
+    "Ingen får si «jul» før neste hull. Glipper noen, er den røket.",
+  ],
+  vei: [
+    "Finn tre julelys eller juletrær på veien og ta bilde av alle.",
+    "Syng «På låven sitter nissen» i kor på veien.",
+    "Ønsk en fremmed god jul på et annet språk.",
+    "Gå i rekke som reinsdyr. Den første er Rudolf og leder an.",
+  ],
+};
 const DEFAULT_AWARDS = [
   { title: "Beste lagnavn", bonus: 2 },
   { title: "Beste lagbilde", bonus: 2 },
@@ -1496,7 +1515,7 @@ function withChallenges(holes, reroll = -1) {
     let c = h.challenge;
     // A challenge someone wrote themselves stays put when bars move; only the last bar has to keep it on the bar.
     if (c?.custom && i !== reroll) { c = i === holes.length - 1 && c.type === "vei" ? { ...c, type: "bar" } : c; used.push(c.text); return { ...h, challenge: c }; }
-    if (i === reroll || !c || c.type !== want) c = { type: want, text: pick(CHALLENGES[want], [...used, c?.text]) };
+    if (i === reroll || !c || c.type !== want) c = { type: want, text: pick(JUL ? [...JUL_CHALLENGES[want], ...JUL_CHALLENGES[want], ...CHALLENGES[want]] : CHALLENGES[want], [...used, c?.text]) };
     used.push(c.text);
     return { ...h, challenge: c };
   });
@@ -1551,7 +1570,7 @@ function stopConfetti() { confetti.gen = (confetti.gen || 0) + 1; const c = docu
 function confetti(n = 90) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const c = document.getElementById("confetti"), ctx = c.getContext("2d"); c.hidden = false;
-  const W = c.width = innerWidth, H = c.height = innerHeight, cols = ["#e0ae35", "#cf4630", "#1f6b45", "#fbf3dc", "#7fb3c8", "#e6a49c", "#b7cb67"];
+  const W = c.width = innerWidth, H = c.height = innerHeight, cols = JUL ? ["#c8102e", "#1f6b45", "#fbf3dc", "#e0ae35", "#c8102e", "#0f4d2c"] : ["#e0ae35", "#cf4630", "#1f6b45", "#fbf3dc", "#7fb3c8", "#e6a49c", "#b7cb67"];
   const ps = Array.from({ length: n }, () => ({ x: W / 2 + (Math.random() - .5) * 80, y: H * .42, vx: (Math.random() - .5) * 11, vy: -Math.random() * 12 - 4, r: Math.random() * 6 + 4, a: Math.random() * 6, va: (Math.random() - .5) * .3, c: cols[Math.floor(Math.random() * cols.length)] }));
   let f = 0; const gen = confetti.gen = (confetti.gen || 0) + 1;
   (function tick() {
@@ -2053,6 +2072,7 @@ function sweepRounds() {
 }
 let swept = false;
 function renderHome() {
+  JUL = false;
   if (!swept) { swept = true; sweepRounds(); }
   tabsEl.hidden = true; setBar({}); setCta(`<button class="primary full" id="new">Start en ny runde</button>`);
   const mine = ls.get(MINE, []);
@@ -2142,6 +2162,7 @@ const statRow = (holes, maps = true) => {
   ${maps ? `<a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute(holes))}">🗺️ Åpne ruta i Google Maps</a>` : ""}`;
 };
 function renderCreate() {
+  JUL = !!draft?.jul;
   tabsEl.hidden = true;
   draft ||= { step: 1, name: "", area: "", count: 9, price: "blandet", holes: [], busy: false, note: "", players: [], mode: backend.live ? "teams" : "ref" };
   const d = draft, $ = id => document.getElementById(id);
@@ -2213,6 +2234,7 @@ function renderCreate() {
   </div>
   <div class="lbl-row"><strong>Navn på kvelden</strong><span>Valgfritt</span></div>
   <label class="inputcard"><input id="in-name" value="${esc(d.name)}" placeholder="Fredagsgolf på Løkka" aria-label="Navn på kvelden"></label>
+  <button class="modecard julbtn" id="jul" aria-pressed="${!!d.jul}"><span class="memo">🎄</span><span class="mtxt"><strong>Julemodus</strong><small>Juleutfordringer og konfetti i rødt og grønt. Perfekt for julebordsesongen.</small></span></button>
   ${ref ? `
   <div class="lbl-row"><strong>Spillere og lag</strong><span>${d.players.length ? d.players.length + " med" : "Kan legges til senere"}</span></div>
   ${d.players.length ? `<div class="teams">${teams.concat(d.players.some(p => !p.team) ? [""] : []).map((t, k) => `
@@ -2246,12 +2268,19 @@ function renderCreate() {
     };
     app.querySelectorAll("[data-rmp]").forEach(b => b.onclick = () => { d.players = d.players.filter((_, i) => i !== +b.dataset.rmp); rerender(); });
   }
+  $("jul")?.addEventListener("click", () => {
+    d.jul = !d.jul; JUL = d.jul; buzz();
+    // Redraw the drawn challenges in the new spirit; ones the host wrote stay.
+    d.holes = withChallenges(d.holes.map(h => h.challenge?.custom ? h : { ...h, challenge: undefined }));
+    if (d.jul) { confetti(60); toast("Julemodus er på. Utfordringene er byttet ut.", "🎄"); }
+    rerender();
+  });
   $("start").onclick = async () => {
     if (readOnly) return toast("Du har bare lesetilgang.", "🔒");
     if (!d.holes.length) { d.step = 2; return rerender(); }
     let gid = gameCode();
     for (let k = 0; k < 3 && backend.exists && await backend.exists(gid); k++) gid = gameCode();
-    const meta = { name: d.name.trim() || "Pubgolf " + new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long" }), area: d.area.trim(), price: d.price, holes: withChallenges(d.holes), current: 0, createdAt: Date.now(), awards: DEFAULT_AWARDS.map(a => ({ ...a, winner: "" })), mode: d.mode, status: d.mode === "teams" ? "lobby" : "live", ...(d.mode === "teams" ? {} : { startedAt: Date.now() }), host: DEV, ...(d.prev ? { prev: d.prev } : {}) };
+    const meta = { name: d.name.trim() || "Pubgolf " + new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long" }), area: d.area.trim(), price: d.price, holes: withChallenges(d.holes), current: 0, createdAt: Date.now(), awards: DEFAULT_AWARDS.map(a => ({ ...a, winner: "" })), mode: d.mode, status: d.mode === "teams" ? "lobby" : "live", ...(d.jul ? { jul: true } : {}), ...(d.mode === "teams" ? {} : { startedAt: Date.now() }), host: DEV, ...(d.prev ? { prev: d.prev } : {}) };
     put(gid, "", meta); remember(gid, meta);
     // A rematch leaves a signpost in the old round, so everyone on the finished board can follow.
     if (d.from) feedPost(d.from, `Revansj! Ny runde med samme barer, kode ${gid.toUpperCase()}`, "🔁", { kind: "rematch", next: gid });
@@ -2459,6 +2488,7 @@ function gameBar(G, sub) {
   document.getElementById("barshare").onclick = () => shareGame(G.gid, G.meta.name, G.meta);
 }
 function renderGame() {
+  JUL = !!data.G?.meta?.jul;
   if (!data.loaded) { tabsEl.hidden = true; setBar({ title: "Henter runden …", back: () => go({ name: "home" }) }); app.innerHTML = `<section class="emptycard busycard">${MASCOT}<div><h3>Henter runden …</h3><p class="small">Kode ${esc(view.gid.toUpperCase())}</p></div></section>`;
     // Slow bar wifi: after a while, say that we are still trying, so nobody thinks the app froze.
     const d = data; setTimeout(() => { if (data === d && !d.loaded && !app.querySelector(".slowhint")) app.querySelector(".busycard div")?.insertAdjacentHTML("beforeend", `<p class="small muted slowhint">Tregt nett? Vi prøver fortsatt. Det hjelper ofte å gå litt nærmere døra.</p>`); }, 6000);
@@ -3650,7 +3680,7 @@ function bindBoard(G) {
   document.getElementById("rematch")?.addEventListener("click", () => {
     const base = G.meta.name.replace(/^Revansj: /, "");
     draft = { step: 2, name: ("Revansj: " + base).slice(0, 60), area: G.meta.area || "", count: G.holes.length, price: G.meta.price || "blandet",
-      holes: withChallenges(G.holes.map(({ challenge, ...h }) => ({ ...h }))), busy: false, note: "Samme barer som sist. Nye utfordringer og ny kode.", players: G.mode === "teams" ? [] : G.players.map(p => ({ name: p.name, team: p.team || "" })), mode: G.mode, from: G.gid, jd: lastTeam(G), prev: resultSnap(G) };
+      holes: withChallenges(G.holes.map(({ challenge, ...h }) => ({ ...h }))), busy: false, note: "Samme barer som sist. Nye utfordringer og ny kode.", players: G.mode === "teams" ? [] : G.players.map(p => ({ name: p.name, team: p.team || "" })), mode: G.mode, from: G.gid, jd: lastTeam(G), prev: resultSnap(G), jul: !!G.meta.jul };
     buzz(); go({ name: "create" }); window.scrollTo(0, 0);
   });
   document.getElementById("feedmore")?.addEventListener("click", () => { view.feedAll = G.gid; buzz(); rerender(); });

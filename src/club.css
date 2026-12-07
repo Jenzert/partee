@@ -708,3 +708,4 @@ svg.trail path.nextleg{stroke:var(--gold-d);stroke-width:4;stroke-dasharray:3 10
 @media (prefers-reduced-motion:reduce){svg.trail path.nextleg{animation:none}}
 .cap .youtag{display:inline-block;align-self:inherit;font:800 .62rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;font-style:normal;color:#fbf3dc;background:var(--ink);padding:4px 7px;border-radius:6px;margin-bottom:4px;width:fit-content}
 .cheers{grid-template-columns:repeat(3,1fr)}
+.julbtn{margin-top:10px}.julbtn[aria-pressed="true"]{background:linear-gradient(135deg,#0f4d2c,#1f6b45);color:#fbf3dc;border-color:#c8102e;box-shadow:inset 0 0 0 3px #0f4d2c,inset 0 0 0 4.5px #c8102e,0 4px 0 var(--ink)}.julbtn[aria-pressed="true"] small{color:#fbf3dc;opacity:.85}

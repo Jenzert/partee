@@ -2306,7 +2306,18 @@ function onGameData() {
     const fresh = G.feed.filter(f => !data.seen.has(f.id));
     fresh.forEach(f => data.seen.add(f.id));
     const news = fresh.filter(f => f.dev !== DEV && (f.at || 0) > data.since - 5000);
-    if (news.length) { toast(news[0].text, news[0].emo); buzz(15); const ch = news.find(f => f.kind === "cheer"); if (ch) floatEmoji(ch.emo, 14); }
+    // Someone passed us on the board: that beats any other news.
+    let passed = null;
+    if (me && G.mode === "teams" && G.status === "live") {
+      const tr = standings(G).teamRows, mr = tr.find(r => r.tm.id === me.id), rk = mr && (mr.started || mr.bonus) ? mr.rank : 0;
+      if (rk && data.myRank && rk > data.myRank) { const by = tr.find(r => r.tm.id !== me.id && r.rank === rk - 1 && (data.ranks?.[r.tm.id] || 99) > (data.myRank)); if (by) passed = by.tm; }
+      data.myRank = rk; data.ranks = Object.fromEntries(tr.map(r => [r.tm.id, r.rank]));
+    }
+    // With many teams the news never stops; keep toasts to cheers, and to one ordinary item every 12 s.
+    const ch = news.find(f => f.kind === "cheer"), quiet = Date.now() - (data.lastNewsToast || 0) < 12000;
+    if (passed) { toast(`${passed.name} gikk forbi dere på tavla!`, passed.emoji); buzz([20, 60, 20]); data.lastNewsToast = Date.now(); }
+    else if (ch || (news.length && !quiet)) { const f = ch || news[0]; toast(f.text, f.emo); buzz(15); data.lastNewsToast = Date.now(); }
+    if (ch) floatEmoji(ch.emo, 14);
     if (data.lastStatus === "lobby" && G.status === "live") { countdown(); anim = true; }
     // Two teams finishing at the same second can both miss the end; whoever sees it first closes the round.
     if (G.mode === "teams" && G.status === "live" && playing(G).length && playing(G).every(t => t.done) && !data.closing) {

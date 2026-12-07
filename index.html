@@ -1393,6 +1393,13 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .slot.won{box-shadow:inset 0 0 0 4px var(--green-d),inset 0 0 0 5.5px var(--gold),0 4px 0 var(--ink),0 0 0 4px rgba(224,174,53,.35),0 0 28px rgba(224,174,53,.45);transition:box-shadow .3s}
 .slotcheer{display:inline-block;margin-top:6px;font-weight:700;color:var(--green)}
 @media (prefers-reduced-motion:reduce){.slot span.reel{animation:none}}
+/* Route map: the trail shows the walk so far, and the leg ahead of you marches toward the next bar. */
+svg.trail path{fill:none;stroke:#16291f;stroke-width:3;stroke-dasharray:2 9;stroke-linecap:round}
+svg.trail path.walked{stroke:var(--green);stroke-width:4;stroke-dasharray:none;opacity:.85}
+svg.trail path.nextleg{stroke:var(--gold-d);stroke-width:4;stroke-dasharray:3 10;animation:march .9s linear infinite}
+@keyframes march{to{stroke-dashoffset:-13}}
+@media (prefers-reduced-motion:reduce){svg.trail path.nextleg{animation:none}}
+.cap .youtag{display:inline-block;align-self:inherit;font:800 .62rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;font-style:normal;color:#fbf3dc;background:var(--ink);padding:4px 7px;border-radius:6px;margin-bottom:4px;width:fit-content}
 </style>
 </head>
 <body>
@@ -3795,10 +3802,10 @@ function levelPath(G) {
   const done = k => teams ? G.teams.length && G.teams.every(t => t.done || t.hole > k) : G.players.length && G.players.every(p => Number.isFinite(p.scores[k]));
   const cur = teams ? Math.min(G.byId[myTeamId(G.gid)]?.hole ?? -1, holes.length - 1) : G.meta.current;
   const at = k => teams ? G.teams.filter(t => !t.done && Math.min(t.hole, holes.length - 1) === k) : [];
-  return `<div class="pathwrap"><div class="path">${holes.map((h, k) => `<div class="lvl ${done(k) ? "done" : k === cur ? "now" : ""}">
-    <button class="node" data-lvl="${k}" aria-label="Hull ${k + 1}: ${esc(h.name)}">${k === cur && !done(k) ? `<span class="bubble" style="left:50%;transform:translate(-50%,-110%)">${teams ? "DERE" : "NÅ"}</span>` : ""}${k + 1}${done(k) ? `<span class="ck">✓</span>` : ""}
+  return `<div class="pathwrap"><div class="path" data-cur="${cur}">${holes.map((h, k) => `<div class="lvl ${done(k) ? "done" : k === cur ? "now" : ""}">
+    <button class="node" data-lvl="${k}" aria-label="Hull ${k + 1}: ${esc(h.name)}">${k + 1}${done(k) ? `<span class="ck">✓</span>` : ""}
       ${at(k).length ? `<span class="here">${at(k).slice(0, 4).map(t => `<i>${esc(t.emoji)}</i>`).join("")}</span>` : ""}</button>
-    <div class="cap"><strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span></div></div>`).join("")}<div class="flagend" aria-hidden="true"><span>⛳</span></div></div></div>`;
+    <div class="cap">${k === cur && !done(k) ? `<em class="youtag">${teams ? "Dere er her" : "Nå"}</em>` : ""}<strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span></div></div>`).join("")}<div class="flagend" aria-hidden="true"><span>⛳</span></div></div></div>`;
 }
 function drawTrail() { // a dotted trail through the level nodes, like a game map
   const path = app.querySelector(".path"); if (!path) return;
@@ -3808,9 +3815,11 @@ function drawTrail() { // a dotted trail through the level nodes, like a game ma
   const fl = path.querySelector(".flagend span");
   if (fl) pts.push([fl.parentElement.offsetLeft + fl.offsetLeft + fl.offsetWidth / 2, fl.parentElement.offsetTop + fl.offsetTop + fl.offsetHeight * .7]);
   if (pts.length < 2) return;
-  let d = `M${pts[0][0]} ${pts[0][1]}`;
-  for (let k = 1; k < pts.length; k++) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], my = (y0 + y1) / 2; d += ` C${x0} ${my} ${x1} ${my} ${x1} ${y1}`; }
-  path.insertAdjacentHTML("afterbegin", `<svg class="trail" width="${box.width}" height="${box.height}" aria-hidden="true"><path d="${d}" fill="none" stroke="#16291f" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/></svg>`);
+  // Walked stretches are a solid green line, the stretch to the next bar marches, the rest stays dotted.
+  const cur = +path.dataset.cur;
+  const seg = k => { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], my = (y0 + y1) / 2; return `M${x0} ${y0} C${x0} ${my} ${x1} ${my} ${x1} ${y1}`; };
+  const segs = []; for (let k = 1; k < pts.length; k++) segs.push(`<path class="${k <= cur ? "walked" : k === cur + 1 ? "nextleg" : ""}" d="${seg(k)}"/>`);
+  path.insertAdjacentHTML("afterbegin", `<svg class="trail" width="${box.width}" height="${box.height}" aria-hidden="true">${segs.join("")}</svg>`);
 }
 // Mid-round: how much is left of the night, and the way there from where you stand.
 function routeLeft(G) {

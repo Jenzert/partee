@@ -700,3 +700,10 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .slot.won{box-shadow:inset 0 0 0 4px var(--green-d),inset 0 0 0 5.5px var(--gold),0 4px 0 var(--ink),0 0 0 4px rgba(224,174,53,.35),0 0 28px rgba(224,174,53,.45);transition:box-shadow .3s}
 .slotcheer{display:inline-block;margin-top:6px;font-weight:700;color:var(--green)}
 @media (prefers-reduced-motion:reduce){.slot span.reel{animation:none}}
+/* Route map: the trail shows the walk so far, and the leg ahead of you marches toward the next bar. */
+svg.trail path{fill:none;stroke:#16291f;stroke-width:3;stroke-dasharray:2 9;stroke-linecap:round}
+svg.trail path.walked{stroke:var(--green);stroke-width:4;stroke-dasharray:none;opacity:.85}
+svg.trail path.nextleg{stroke:var(--gold-d);stroke-width:4;stroke-dasharray:3 10;animation:march .9s linear infinite}
+@keyframes march{to{stroke-dashoffset:-13}}
+@media (prefers-reduced-motion:reduce){svg.trail path.nextleg{animation:none}}
+.cap .youtag{display:inline-block;align-self:inherit;font:800 .62rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;font-style:normal;color:#fbf3dc;background:var(--ink);padding:4px 7px;border-radius:6px;margin-bottom:4px;width:fit-content}

@@ -20,7 +20,7 @@ const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = 
   check(await B.locator(".refrow").count() === 2, "mobil B tok over samme lag");
   await Promise.all([A.locator("[data-rs=p1][data-d='1']").click(), B.locator("[data-rs=p2][data-d='1']").click()]);
   await wait(1500);
-  const vals = async p => (await p.locator(".refrow .val").allTextContents()).map(s => s.trim()).join(",");
+  const vals = async p => (await p.locator(".refrow .val > [aria-hidden]").allTextContents()).map(s => s.trim()).join(",");
   check(await vals(A) === "3,3" && await vals(B) === "3,3", "begge ser begge slurkene: " + await vals(A) + " / " + await vals(B));
   await A.reload(); await wait(1200);
   check(await A.locator(".refrow").count() === 2 && await vals(A) === "3,3", "etter omlasting er A fortsatt på laget med slurkene");

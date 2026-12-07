@@ -86,8 +86,8 @@ const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = 
   for (const p of [host, b, c]) {
     for (let h = 0; h < 4; h++) {
       const n = await p.locator("[data-rs][data-d='1']").count();
-      for (let k = 0; k < n; k++) { const v = await p.locator(".refrow .val").nth(k).textContent(); if (v.trim() === "–") await plus(p, k); }
-      if ((turn++ % 3) === 0 && +(await p.locator(".refrow .val").first().textContent()) > 1) await minus(p, 0);
+      for (let k = 0; k < n; k++) { const v = await p.locator(".refrow .val > [aria-hidden]").nth(k).textContent(); if (v.trim() === "–") await plus(p, k); }
+      if ((turn++ % 3) === 0 && +(await p.locator(".refrow .val > [aria-hidden]").first().textContent()) > 1) await minus(p, 0);
       const fin = p.locator("#finish"); if (!(await fin.count())) break;
       await fin.click(); await wait(500); await tee(p);
     }

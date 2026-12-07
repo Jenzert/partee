@@ -648,3 +648,7 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .refrow.missing{animation:missflash 1.4s ease-out}
 @keyframes missflash{0%,40%{box-shadow:0 0 0 3px var(--gold,#e0ae35),0 6px 16px rgba(224,174,53,.35)}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.refrow.missing{animation:none;outline:3px solid var(--gold,#e0ae35)}}
+/* Toast: centred between both edges, so long messages use the screen width instead of half of it */
+.toast{left:16px;right:16px;margin-inline:auto;width:fit-content;max-width:min(460px,calc(100% - 32px));transform:none;animation-name:toastdrop}
+.toast.in{animation-name:toastdrop}
+@keyframes toastdrop{from{opacity:0;transform:translateY(-12px)}}

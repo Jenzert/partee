@@ -1339,6 +1339,10 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .refrow.missing{animation:missflash 1.4s ease-out}
 @keyframes missflash{0%,40%{box-shadow:0 0 0 3px var(--gold,#e0ae35),0 6px 16px rgba(224,174,53,.35)}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.refrow.missing{animation:none;outline:3px solid var(--gold,#e0ae35)}}
+/* Toast: centred between both edges, so long messages use the screen width instead of half of it */
+.toast{left:16px;right:16px;margin-inline:auto;width:fit-content;max-width:min(460px,calc(100% - 32px));transform:none;animation-name:toastdrop}
+.toast.in{animation-name:toastdrop}
+@keyframes toastdrop{from{opacity:0;transform:translateY(-12px)}}
 </style>
 </head>
 <body>
@@ -1519,7 +1523,7 @@ function toast(msg, emo = "") {
   const t = document.getElementById("toast");
   t.innerHTML = (emo ? `<span class="temo">${esc(emo)}</span>` : "") + `<span>${esc(msg)}</span>`; t.hidden = false;
   t.classList.remove("in"); void t.offsetWidth; t.classList.add("in");
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 2800);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), Math.min(6500, Math.max(2800, 1200 + msg.length * 50))); // long messages stay long enough to read
 }
 function toastHide() { clearTimeout(toastTimer); const t = document.getElementById("toast"); if (t) t.hidden = true; }
 function km(a, b) {

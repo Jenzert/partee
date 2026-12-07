@@ -168,7 +168,7 @@ function toast(msg, emo = "") {
   const t = document.getElementById("toast");
   t.innerHTML = (emo ? `<span class="temo">${esc(emo)}</span>` : "") + `<span>${esc(msg)}</span>`; t.hidden = false;
   t.classList.remove("in"); void t.offsetWidth; t.classList.add("in");
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 2800);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), Math.min(6500, Math.max(2800, 1200 + msg.length * 50))); // long messages stay long enough to read
 }
 function toastHide() { clearTimeout(toastTimer); const t = document.getElementById("toast"); if (t) t.hidden = true; }
 function km(a, b) {

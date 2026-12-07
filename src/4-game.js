@@ -6,7 +6,15 @@ const TAB_ICONS = {
   route: '<path d="M12 21.5s-6.5-6.2-6.5-11.2a6.5 6.5 0 0113 0c0 5-6.5 11.2-6.5 11.2z" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle cx="12" cy="10.3" r="2.4" stroke="currentColor" stroke-width="2.4" fill="none"/>',
   people: '<circle cx="9" cy="8" r="3.5" stroke="currentColor" stroke-width="2.5" fill="none"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c1.8.8 3 2.5 3.5 5.2" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
 };
-const CHEERS = [["🍻", "Skål til alle!"], ["🔥", "Vi er on fire"], ["😈", "Vi tar dere!"], ["🐢", "Venter på dere"]];
+// Button label first, then what actually lands on the other phones: picked at random so the same button never gets stale.
+const CHEERS = [
+  ["🍻", "Skål til alle!", ["Skål til alle!", "Skål for en fin kveld!", "Løft glasset, vi skåler for dere!"]],
+  ["🔥", "Vi er on fire", ["Vi er on fire!", "Ingen kan stoppe oss nå", "Formen er på topp her borte"]],
+  ["😈", "Vi tar dere!", ["Vi tar dere!", "Pass ryggen, vi kommer", "Nyt ledelsen mens den varer"]],
+  ["🐢", "Venter på dere", ["Venter på dere …", "Har dere gått dere vill?", "Vi holder plass til dere"]],
+  ["🎺", "Bra spilt!", ["Bra spilt, respekt!", "Den satt! Godt jobba", "Vi tar av oss hatten"]],
+  ["🙈", "Oi sann", ["Det gikk ikke helt etter planen her", "Ikke spør om forrige hull", "Vi skylder på bartenderen"]],
+];
 const TEAM_TABS = [["team", "Vårt lag", "team"], ["board", "Tavle", "board"], ["route", "Rute", "route"], ["teams", "Lagene", "people"]];
 const REF_TABS = [["ref", "Dommer", "ref"], ["board", "Tavle", "board"], ["route", "Rute", "route"], ["players", "Spillere", "people"]];
 
@@ -728,7 +736,7 @@ function bindTeam(G) {
   app.querySelectorAll("[data-cheer]").forEach(b => b.onclick = () => {
     if (Date.now() - (view.lastCheer || 0) < 4000) return toast("Rolig nå, vent litt før neste rop", "🙊");
     view.lastCheer = Date.now();
-    const [e, t] = CHEERS[+b.dataset.cheer];
+    const [e, , lines] = CHEERS[+b.dataset.cheer], t = lines[Math.floor(Math.random() * lines.length)];
     feedPost(G.gid, `${tm.name}: ${t}`, e, { team: tm.id, kind: "cheer" }); floatEmoji(e, 8);
     b.classList.remove("sent"); void b.offsetWidth; b.classList.add("sent"); buzz(25); toast("Sendt til de andre lagene", e);
   });

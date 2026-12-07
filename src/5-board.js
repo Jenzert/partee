@@ -244,7 +244,14 @@ function openPic(G, k) {
   const a = G.album[k]; if (!a) return;
   openSheet(`<div class="shead"><span class="aemo">${esc(a.tm.emoji)}</span><div><h3>${esc(G.holes[a.hole].name)}</h3><p class="small muted">${esc(a.tm.name)} · hull ${a.hole + 1}${a.at ? " · " + new Date(a.at).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" }) : ""}</p></div></div>
     <img class="resultimg" src="${a.img}" alt="Bilde fra ${esc(G.holes[a.hole].name)}">
-    <div class="row">${k > 0 ? `<button class="soft grow" id="picprev">← Forrige</button>` : ""}${k < G.album.length - 1 ? `<button class="soft grow" id="picnext">Neste →</button>` : ""}</div>`, el => {
+    <div class="row">${k > 0 ? `<button class="soft grow" id="picprev">← Forrige</button>` : ""}${k < G.album.length - 1 ? `<button class="soft grow" id="picnext">Neste →</button>` : ""}</div>
+    ${a.tm.id === myTeamId(G.gid) || G.meta.host === DEV ? `<button class="ghost tiny" id="picdel" style="align-self:center">🗑️ Slett bildet</button>` : ""}`, el => {
+    // Only the team that took it (or the host) can take a bad photo back out; two taps, so a thumb slip does nothing.
+    el.querySelector("#picdel")?.addEventListener("click", e => {
+      const b = e.currentTarget;
+      if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = "Sikker? Trykk igjen for å slette"; return; }
+      if (remove(G.gid, "photos/" + a.id)) { closeSheet(); toast("Bildet er slettet", "🗑️"); refresh(); }
+    });
     el.querySelector("#picprev")?.addEventListener("click", () => openPic(G, k - 1));
     el.querySelector("#picnext")?.addEventListener("click", () => openPic(G, k + 1));
   });

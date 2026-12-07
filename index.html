@@ -2840,6 +2840,8 @@ function bindScoring(G, i) {
   app.querySelectorAll("[data-rch]").forEach(b => b.onclick = () => savePlayers(G, [b.dataset.rch], np => { if (np.ch[i]) delete np.ch[i]; else np.ch[i] = 1; }));
   app.querySelectorAll("[data-rpen]").forEach(b => b.onclick = () => penaltySheet(G, i, byId(b.dataset.rpen)));
   const teamIds = tid => (G.byId[tid]?.players || []).map(p => p.id);
+  // One tap for the whole gang: everyone not yet logged on this hole gets par, the referee then fixes the few who didn't.
+  document.getElementById("allpar")?.addEventListener("click", () => savePlayers(G, G.players.map(p => p.id), np => { if (!Number.isFinite(np.scores[i])) np.scores[i] = h.par; }));
   app.querySelectorAll("[data-rpar]").forEach(b => b.onclick = () => savePlayers(G, teamIds(b.dataset.rpar), np => { if (!Number.isFinite(np.scores[i])) np.scores[i] = h.par; }));
   app.querySelectorAll("[data-rteamch]").forEach(b => b.onclick = () => {
     const tm = G.byId[b.dataset.rteamch], all = tm.players.every(p => p.ch[i]);
@@ -3196,7 +3198,7 @@ function tabRef(G) {
   const since = (i === (G.meta.current || 0)) ? (G.meta.holeAt || G.meta.startedAt || 0) : 0;
   return `${holeHead(G, i, { dotsDone: k => players.every(p => Number.isFinite(p.scores[k])), nowAt: G.meta.current, chips: since ? clockChip(since) + (players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : "") + (!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : "") : "" })}
     ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte de den? Trykk ★ ved navnet for −1.</p>`)}
-    <div class="lbl-row"><strong>Slurker</strong><span>+ starter på par</span></div>
+    <div class="lbl-row"><strong>Slurker</strong>${G.teams.length > 1 && doneN < players.length ? `<button class="pen" id="allpar" title="Sett par for alle som ikke er ført">Par for resten</button>` : `<span>+ starter på par</span>`}</div>
     ${G.teams.map(tm => scoreGroup(G, tm, i, h)).join("")}
     <p class="small muted legend">★ klarte utfordringen (−1) · ⚑ straff (+1)</p>
     <section class="refwho"><span class="aemo" aria-hidden="true">🧑‍⚖️</span>

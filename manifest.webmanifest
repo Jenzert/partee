@@ -1,9 +1,16 @@
 {
+  "id": "./",
   "name": "Partee · pubgolf med gjengen",
   "short_name": "Partee",
+  "description": "Pubgolf med gjengen. Hvert lag fører slurkene på sin egen mobil, tavla er live.",
+  "lang": "nb",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f2e8d0",
-  "theme_color": "#1f6b45",
-  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+  "theme_color": "#f2e8d0",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }

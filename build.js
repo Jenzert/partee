@@ -41,7 +41,7 @@ fs.writeFileSync(p("index.html"), `<!doctype html>
 <title>Partee · pubgolf med gjengen</title>
 <meta name="description" content="Pubgolf med gjengen. Hvert lag fører slurkene på sin egen mobil, tavla er live.">
 <meta property="og:title" content="Partee · pubgolf med gjengen">
-<meta property="og:description" content="Bli med i runden. Hvert lag fører på sin egen mobil, tavla er live.">
+<meta property="og:description" content="Du er invitert til pubgolf. Trykk for å bli med, lagene fører på hver sin mobil og tavla er live.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jenzert.github.io/partee/">
 <meta property="og:image" content="https://jenzert.github.io/partee/og.png">

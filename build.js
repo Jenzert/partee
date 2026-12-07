@@ -10,6 +10,12 @@ const body = `<header class="appbar" id="bar"></header>
 <div class="ctabar" id="ctabar" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <canvas id="confetti" hidden></canvas>`;
+// On the site the font stylesheet must not hold up the first paint on a slow connection: load it async, text swaps in when ready.
+const fontUrl = fonts.match(/href="(https:\/\/fonts\.googleapis\.com\/css2[^"]+)"/)[1].replace(/&amp;/g, "&");
+const siteFonts = `<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="${fontUrl}" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="${fontUrl}"></noscript>`;
 fs.writeFileSync(p("dist/partee.html"), `<title>Partee</title>
 <link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -47,7 +53,7 @@ fs.writeFileSync(p("index.html"), `<!doctype html>
 <link rel="icon" href="${icon}">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-${fonts}
+${siteFonts}
 <script src="qrcode.js" defer></script>
 <script src="config.js"></script>
 <style>

@@ -693,3 +693,4 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 @keyframes arIn{from{transform:scale(.9);opacity:0}}
 @keyframes arHop{0%{transform:translateY(10px) scale(.6);opacity:0}60%{transform:translateY(-6px) scale(1.1);opacity:1}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.allready.fresh,.allready.fresh .arflags i{animation:none}}
+.awideas{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.awideas>span{flex-basis:100%}

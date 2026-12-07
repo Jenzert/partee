@@ -550,6 +550,14 @@ function bindScoring(G, i) {
     }
   });
 }
+// The news feed gets a line with a bit of character for each kind of penalty.
+const PEN_LINES = {
+  "Søl": ["Søl! X trenger en serviett.", "X sølte. Bordet takker.", "Søl! X tester tyngdekraften."],
+  "Do-tur": ["X tok en tur på do.", "X forsvant på do. Laget ventet."],
+  "Regelbrudd": ["X brøt reglene, og laget sladret.", "Regelbrudd av X."],
+  "Mobilen fram": ["X tok fram mobilen. Skam!", "Mobilen fram? X glemte reglene."],
+  "Sa «øl»": ["X sa det forbudte ordet.", "X sa «øl». Selvfølgelig."],
+};
 function penaltySheet(G, i, p) {
   if (!p) return;
   const pen = p.pen[i] || 0;
@@ -560,7 +568,8 @@ function penaltySheet(G, i, p) {
       const [e, t] = PENALTIES[+b.dataset.pk];
       closeSheet();
       if (savePlayers(G, [p.id], np => { np.pen[i] = Math.min((np.pen[i] || 0) + 1, 6); })) {
-        feedPost(G.gid, `${t}! ${p.name} får +1 på hull ${i + 1}`, e);
+        const line = (PEN_LINES[t] || [])[Math.floor(Math.random() * (PEN_LINES[t]?.length || 1))];
+        feedPost(G.gid, line ? line.replace(/X/g, p.name) + ` +1 på hull ${i + 1}` : `${t}! ${p.name} får +1 på hull ${i + 1}`, e);
         buzz(40); toast(`${t}: ${p.name} +1`, e); floatEmoji(e, 6);
       }
     });
@@ -781,13 +790,15 @@ function whoOrders(G, tm, i) {
     let k = 0, delay = 60; const steps = calm ? 0 : ps.length * 3 + win + 1;
     const land = () => {
       nameEl.textContent = ps[win]; nameEl.parentElement.classList.add("won"); buzz(60); confetti(40);
-      sub.innerHTML = `${esc(ps[win])} går i baren og bestiller ${esc(h.drink.toLowerCase())} til ${ps.length} stk.`;
+      sub.innerHTML = `${esc(ps[win])} går i baren og bestiller ${esc(h.drink.toLowerCase())} til ${ps.length} stk.<br><span class="slotcheer">Resten heier når ${esc(ps[win])} kommer tilbake 🍻</span>`;
       feedPost(G.gid, `${ps[win]} bestiller for ${tm.name} på ${h.name}`, "🎲", tm.id ? { team: tm.id } : {});
     };
     const tick = () => {
       if (!document.body.contains(nameEl)) return;
       if (k >= steps) return land();
       nameEl.textContent = ps[k % ps.length]; k++; buzz(5);
+      // Each name drops in like a reel on a fruit machine, slower as it nears the end.
+      nameEl.style.setProperty("--t", Math.round(delay * .85) + "ms"); nameEl.classList.remove("reel"); void nameEl.offsetWidth; nameEl.classList.add("reel");
       delay = Math.min(260, delay * 1.12); setTimeout(tick, delay);
     };
     tick();

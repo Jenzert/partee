@@ -694,3 +694,9 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 @keyframes arHop{0%{transform:translateY(10px) scale(.6);opacity:0}60%{transform:translateY(-6px) scale(1.1);opacity:1}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.allready.fresh,.allready.fresh .arflags i{animation:none}}
 .awideas{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.awideas>span{flex-basis:100%}
+/* «Hvem bestiller?»: names roll in from above like a reel, and the winning name lands with a gold glow. */
+.slot span.reel{animation:reelin var(--t,80ms) cubic-bezier(.2,.8,.3,1)}
+@keyframes reelin{from{transform:translateY(-70%);opacity:.2;filter:blur(1.5px)}to{transform:none;opacity:1;filter:none}}
+.slot.won{box-shadow:inset 0 0 0 4px var(--green-d),inset 0 0 0 5.5px var(--gold),0 4px 0 var(--ink),0 0 0 4px rgba(224,174,53,.35),0 0 28px rgba(224,174,53,.45);transition:box-shadow .3s}
+.slotcheer{display:inline-block;margin-top:6px;font-weight:700;color:var(--green)}
+@media (prefers-reduced-motion:reduce){.slot span.reel{animation:none}}

@@ -1387,6 +1387,12 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 @keyframes arHop{0%{transform:translateY(10px) scale(.6);opacity:0}60%{transform:translateY(-6px) scale(1.1);opacity:1}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.allready.fresh,.allready.fresh .arflags i{animation:none}}
 .awideas{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.awideas>span{flex-basis:100%}
+/* «Hvem bestiller?»: names roll in from above like a reel, and the winning name lands with a gold glow. */
+.slot span.reel{animation:reelin var(--t,80ms) cubic-bezier(.2,.8,.3,1)}
+@keyframes reelin{from{transform:translateY(-70%);opacity:.2;filter:blur(1.5px)}to{transform:none;opacity:1;filter:none}}
+.slot.won{box-shadow:inset 0 0 0 4px var(--green-d),inset 0 0 0 5.5px var(--gold),0 4px 0 var(--ink),0 0 0 4px rgba(224,174,53,.35),0 0 28px rgba(224,174,53,.45);transition:box-shadow .3s}
+.slotcheer{display:inline-block;margin-top:6px;font-weight:700;color:var(--green)}
+@media (prefers-reduced-motion:reduce){.slot span.reel{animation:none}}
 </style>
 </head>
 <body>
@@ -2935,6 +2941,14 @@ function bindScoring(G, i) {
     }
   });
 }
+// The news feed gets a line with a bit of character for each kind of penalty.
+const PEN_LINES = {
+  "Søl": ["Søl! X trenger en serviett.", "X sølte. Bordet takker.", "Søl! X tester tyngdekraften."],
+  "Do-tur": ["X tok en tur på do.", "X forsvant på do. Laget ventet."],
+  "Regelbrudd": ["X brøt reglene, og laget sladret.", "Regelbrudd av X."],
+  "Mobilen fram": ["X tok fram mobilen. Skam!", "Mobilen fram? X glemte reglene."],
+  "Sa «øl»": ["X sa det forbudte ordet.", "X sa «øl». Selvfølgelig."],
+};
 function penaltySheet(G, i, p) {
   if (!p) return;
   const pen = p.pen[i] || 0;
@@ -2945,7 +2959,8 @@ function penaltySheet(G, i, p) {
       const [e, t] = PENALTIES[+b.dataset.pk];
       closeSheet();
       if (savePlayers(G, [p.id], np => { np.pen[i] = Math.min((np.pen[i] || 0) + 1, 6); })) {
-        feedPost(G.gid, `${t}! ${p.name} får +1 på hull ${i + 1}`, e);
+        const line = (PEN_LINES[t] || [])[Math.floor(Math.random() * (PEN_LINES[t]?.length || 1))];
+        feedPost(G.gid, line ? line.replace(/X/g, p.name) + ` +1 på hull ${i + 1}` : `${t}! ${p.name} får +1 på hull ${i + 1}`, e);
         buzz(40); toast(`${t}: ${p.name} +1`, e); floatEmoji(e, 6);
       }
     });
@@ -3166,13 +3181,15 @@ function whoOrders(G, tm, i) {
     let k = 0, delay = 60; const steps = calm ? 0 : ps.length * 3 + win + 1;
     const land = () => {
       nameEl.textContent = ps[win]; nameEl.parentElement.classList.add("won"); buzz(60); confetti(40);
-      sub.innerHTML = `${esc(ps[win])} går i baren og bestiller ${esc(h.drink.toLowerCase())} til ${ps.length} stk.`;
+      sub.innerHTML = `${esc(ps[win])} går i baren og bestiller ${esc(h.drink.toLowerCase())} til ${ps.length} stk.<br><span class="slotcheer">Resten heier når ${esc(ps[win])} kommer tilbake 🍻</span>`;
       feedPost(G.gid, `${ps[win]} bestiller for ${tm.name} på ${h.name}`, "🎲", tm.id ? { team: tm.id } : {});
     };
     const tick = () => {
       if (!document.body.contains(nameEl)) return;
       if (k >= steps) return land();
       nameEl.textContent = ps[k % ps.length]; k++; buzz(5);
+      // Each name drops in like a reel on a fruit machine, slower as it nears the end.
+      nameEl.style.setProperty("--t", Math.round(delay * .85) + "ms"); nameEl.classList.remove("reel"); void nameEl.offsetWidth; nameEl.classList.add("reel");
       delay = Math.min(260, delay * 1.12); setTimeout(tick, delay);
     };
     tick();

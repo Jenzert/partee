@@ -97,7 +97,7 @@ function tabBoard(G) {
   ${(trend = teamTrend(G, teamRows), "")}${teamRows.length ? `<div class="lbl-row"><strong>Lagtavla</strong><span>Snitt mot par, minus bonus</span></div>
   <section class="sheet" style="gap:0">${teamRows.map(t => { const on = t.started || t.bonus; return `<div class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}"><span class="rk">${on ? t.rank : "–"}${trend[t.tm.id] ? `<i class="trend ${trend[t.tm.id]}" aria-label="${trend[t.tm.id] === "up" ? "Klatret" : "Falt"} siden forrige hull">${trend[t.tm.id] === "up" ? "▲" : "▼"}</i>` : ""}</span>
       <div class="who"><strong class="tn"><i aria-hidden="true">${esc(t.tm.emoji)}</i><em>${esc(t.tm.name)}</em></strong><span>${t.n} ${t.n === 1 ? "spiller" : "spillere"}${G.mode === "teams" ? ` · ${t.tm.done ? "i mål" : "hull " + (Math.min(t.tm.hole, holes.length - 1) + 1)}` : ""}${t.bonus ? ` · bonus −${t.bonus}` : ""}</span></div>
-      <div class="sc"><span class="topar ${parClass(t.total)}">${on ? fmtAvg(t.total) : "–"}</span><span>${t.started ? "snitt " + fmtAvg(t.avg) : "ikke startet"}</span></div></div>`; }).join("")}</section>` : ""}
+      <div class="sc"><span class="topar ${parClass(t.total)}">${on ? fmtAvg(t.total) : "–"}</span><span>${!t.started ? "ikke startet" : t.bonus ? "snitt " + fmtAvg(t.avg) : "mot par"}</span></div></div>`; }).join("")}</section>` : ""}
   ${feedBlock(G)}
   <div class="lbl-row"><strong>Spillerne</strong><span>${rows.length} stk</span></div>
   <section class="sheet lazy" style="gap:0">

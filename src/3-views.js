@@ -36,6 +36,8 @@ function go(v) {
 // Once it has played, the page is "calm": live redraws no longer replay one-shot entrances (walk card, news line, code tiles).
 function playIn(cls) { app.classList.remove("enter", "slr", "sll"); delete app.dataset.calm; void app.offsetWidth; app.classList.add(cls); clearTimeout(playIn.t); playIn.t = setTimeout(() => { app.classList.remove(cls); app.dataset.calm = "1"; }, 650); }
 function slideIn(dir) { playIn(dir > 0 ? "slr" : "sll"); }
+// A new wizard step replaces the button that had focus; land on the step's heading so keyboard and screen reader users hear where they are.
+function stepFocus() { const h = app.querySelector(".hero h1"); if (!h) return; h.tabIndex = -1; h.focus({ preventScroll: true }); }
 function animateIn() { playIn("enter"); }
 function rerender() {
   document.body.dataset.screen = ""; // the game view sets its tab again; the big-screen board layout keys off it
@@ -152,7 +154,7 @@ function renderCreate() {
   draft ||= { step: 1, name: "", area: "", count: 9, price: "blandet", holes: [], busy: false, note: "", players: [], mode: backend.live ? "teams" : "ref" };
   const d = draft, $ = id => document.getElementById(id);
   if (!backend.live) d.mode = "ref";
-  setBar({ back: () => { if (d.step > 1 && !d.busy) { d.step--; rerender(); window.scrollTo(0, 0); slideIn(-1); } else { draft = d.busy ? draft : null; go({ name: "home" }); } }, title: ["Ny runde", "Ruta", "Hvordan spiller dere?"][d.step - 1], step: d.step });
+  setBar({ back: () => { if (d.step > 1 && !d.busy) { d.step--; rerender(); window.scrollTo(0, 0); slideIn(-1); stepFocus(); } else { draft = d.busy ? draft : null; go({ name: "home" }); } }, title: ["Ny runde", "Ruta", "Hvordan spiller dere?"][d.step - 1], step: d.step });
 
   if (d.step === 1) {
     setCta(`<button class="primary full" id="suggest" ${d.busy ? "disabled" : ""}>${d.busy ? `Finner barer … <span class="spinner"></span>` : "Finn ruta mi"}</button>`);
@@ -178,7 +180,7 @@ function renderCreate() {
     $("cplus").onclick = () => { d.count = Math.min(18, d.count + 1); d.bump = true; buzz(); rerender(); };
     app.querySelectorAll("[data-price]").forEach(b => b.onclick = () => { d.price = b.dataset.price; buzz(); rerender(); });
     $("suggest").onclick = suggest;
-    $("manual").onclick = () => { d.step = 2; rerender(); slideIn(1); };
+    $("manual").onclick = () => { d.step = 2; rerender(); slideIn(1); stepFocus(); };
     return;
   }
 
@@ -199,7 +201,7 @@ function renderCreate() {
     };
     $("reorder") && ($("reorder").onclick = () => { d.holes = withChallenges(orderRoute(d.holes)); rerender(); });
     bindHoleEditor(d.holes, "d", hs => { d.holes = hs; rerender(); });
-    $("tonext").onclick = () => { d.step = 3; rerender(); window.scrollTo(0, 0); slideIn(1); };
+    $("tonext").onclick = () => { d.step = 3; rerender(); window.scrollTo(0, 0); slideIn(1); stepFocus(); };
     return;
   }
 
@@ -226,7 +228,7 @@ function renderCreate() {
       <div class="teamhead"><span class="badge">${teamEmoji(t)}</span><strong>${t ? esc(t) : "Uten lag"}</strong><span class="muted small">${(c => c + (c === 1 ? " spiller" : " spillere"))(d.players.filter(p => p.team === t).length)}</span></div>
       <div class="row" style="gap:6px">${d.players.map((p, i) => p.team === t ? `<button class="pen" data-rmp="${i}" aria-label="Fjern ${esc(p.name)}">${esc(p.name)} <span aria-hidden="true">✕</span></button>` : "").join("")}</div></section>`).join("")}</div>` : ""}
   <form class="sheet" id="addp" style="gap:10px">
-    <input id="in-pname" placeholder="Navn" aria-label="Navn" enterkeyhint="done">
+    <input id="in-pname" value="${esc(d.pnameDraft || "")}" placeholder="Navn" aria-label="Navn" enterkeyhint="done">
     <div class="row" style="flex-wrap:nowrap;gap:8px"><input id="in-pteam" placeholder="Lagnavn" aria-label="Lagnavn" list="teamlist" value="${esc(d.teamDraft ?? teams[teams.length - 1] ?? "")}">
       <button type="button" class="soft" id="dice" aria-label="Foreslå lagnavn" style="flex:0 0 52px;padding:0;font-size:1.4rem">🎲</button></div>
     <datalist id="teamlist">${teams.map(t => `<option value="${esc(t)}">`).join("")}</datalist>
@@ -242,12 +244,13 @@ function renderCreate() {
   app.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { if (b.disabled) return; d.mode = b.dataset.mode; d.modeTouched = true; buzz(); rerender(); });
   if (ref) {
     $("in-pteam").oninput = e => d.teamDraft = e.target.value;
+    $("in-pname").oninput = e => d.pnameDraft = e.target.value;
     $("dice").onclick = () => { const used = new Set(teams); d.teamDraft = pick(TEAM_NAMES.filter(t => !used.has(t))); $("in-pteam").value = d.teamDraft; buzz(); };
     app.querySelectorAll("[data-team]").forEach(b => b.onclick = () => { d.teamDraft = b.dataset.team; $("in-pteam").value = d.teamDraft; });
     $("addp").onsubmit = e => {
       e.preventDefault(); const name = $("in-pname").value.trim().slice(0, 30); if (!name) return;
       d.players = [...d.players, { name, team: $("in-pteam").value.trim().slice(0, 24) }];
-      $("in-pname").value = ""; rerender(); $("in-pname")?.focus();
+      $("in-pname").value = ""; d.pnameDraft = ""; rerender(); $("in-pname")?.focus();
     };
     app.querySelectorAll("[data-rmp]").forEach(b => b.onclick = () => { d.players = d.players.filter((_, i) => i !== +b.dataset.rmp); rerender(); });
   }
@@ -281,7 +284,7 @@ async function suggest() {
   } catch (e) {
     d.note = e?.code === "rate_limited" ? "For mange forespørsler nå. Vent litt og prøv igjen." : e?.code === "not_granted" ? "Forslag er slått av for denne siden. Legg til barer selv." : e?.code === "noplace" ? "Fant ikke det stedet. Prøv f.eks. «Grünerløkka, Oslo»." : "Fikk ikke hentet barer akkurat nå. Prøv igjen, eller legg dem inn selv.";
   }
-  clearInterval(ticker); d.busy = false; rerender(); if (d.step === 2) slideIn(1);
+  clearInterval(ticker); d.busy = false; rerender(); if (d.step === 2) { slideIn(1); stepFocus(); }
 }
 async function claudeSuggest(sample, d) {
   const priceRule = {

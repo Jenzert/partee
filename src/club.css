@@ -643,3 +643,4 @@ main[data-calm] :is(.walkcard,.newsline:not(.newnews),.codetiles span,.readymete
 /* A phone that remembers names fills them in with its own pale blue/yellow; keep the club's cream card and ink instead. */
 input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-text-fill-color:var(--ink);-webkit-box-shadow:0 0 0 40px var(--card) inset;caret-color:var(--ink);transition:background-color 9999s}
 ::selection{background:rgba(224,174,53,.45);color:var(--ink)}
+.hero h1:focus{outline:none}.hero h1:focus-visible{outline:3px solid var(--gold,#e0ae35);outline-offset:4px;border-radius:6px}

@@ -1350,6 +1350,15 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .leftbar .lbnext b{color:var(--gold);font-weight:800}
 .leftbar .lbbtns{gap:8px;flex-wrap:wrap}
 .leftbar .btn.ghost{background:transparent;color:#fbf3dc;box-shadow:inset 0 0 0 1.5px rgba(251,243,220,.55)}
+/* Phone on its side: only ~390px of height. The top bar scrolls away, and the tab bar and the main button share one row, so the content keeps most of the screen. */
+@media (orientation:landscape) and (max-height:500px){
+  .appbar{position:absolute}
+  nav.tabs{left:max(12px,env(safe-area-inset-left,0px));right:auto;width:min(44vw,400px);max-width:none;margin:0}
+  nav.tabs button{min-height:46px}
+  .ctabar.above{bottom:0;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(min(44vw,400px) + 28px);background:none}
+  .ctabar.above>*{max-width:none;margin:0}
+  body:has(.ctabar.above:not([hidden])){padding-bottom:100px}
+}
 </style>
 </head>
 <body>

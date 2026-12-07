@@ -150,10 +150,11 @@ function renderHome() {
 const RULES = `<ol class="rules emo">
       <li>Hver bar er et hull. Drikken har et par: så mange slurker den skal ta. Færre er bedre, som i golf.</li>
       <li>Hvert lag fører slurkene sine på egen mobil, eller én dommer fører for alle.</li>
-      <li>Søl, do-tur eller brudd på en regel dere har funnet på: +1.</li>
-      <li>Hvert hull har en utfordring. Klarer dere den, blir det −1.</li>
+      <li>Søl, do-tur, mobilen fram eller brudd på en regel dere har funnet på: +1.</li>
+      <li>Hvert hull har en utfordring. Alle som klarer den, får −1.</li>
       <li>Lagene stemmer på beste lagnavn, lagbilde og mer. Vinnerne får bonus.</li>
-      <li>Lavest snitt mot par etter siste hull vinner. Med fire lag eller flere får sistemann Treskjeen 🥄.</li>
+      <li>Lagets snitt per spiller teller, så små og store lag kan spille mot hverandre. Lavest snitt mot par vinner. Med fire lag eller flere får sistemann Treskjeen 🥄.</li>
+      <li>Gir et lag opp, kan verten avslutte runden for alle nederst på tavla.</li>
       <li>Vil dere ha revansj? Trykk «Revansj» på tavla for samme barer med nye utfordringer.</li>
     </ol>
     <div class="gloss" aria-label="Golfordene"><span class="label">Golfordene</span>

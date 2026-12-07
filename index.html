@@ -1417,6 +1417,9 @@ body.jul .appbar::after{content:"";position:absolute;left:0;right:0;bottom:-4px;
 .ceremony .reveal:not(.place)>:nth-child(n+7){animation-delay:.8s}
 .ceremony .reveal:not(.place)>.wemo{animation:cnt .7s cubic-bezier(.34,1.8,.64,1) .08s both,wob 1.6s .8s ease-in-out infinite}
 .ceremony .reveal:not(.place)>.wemo.small{animation:wob 1.6s ease-in-out infinite}
+/* «Vi er fremme»: the walk card settles instead of vanishing under the thumb. */
+.walkcard.here{background:var(--t-sun);border-style:solid;animation:none}
+.walkcard.here .wk{transform:none;animation:cnt .5s cubic-bezier(.34,1.8,.64,1)}
 </style>
 </head>
 <body>
@@ -3119,9 +3122,10 @@ function tabTeam(G) {
   const walking = isNow && prev && doneN === 0;
   const prevAll = prev && tm.players.length && tm.players.every(p => p.ch[i - 1]);
   const dist = prev && hasPos(prev) && hasPos(h) ? km(prev, h) : 0;
-  const walk = walking ? `<section class="walkcard">
-      <span class="wk" aria-hidden="true">🚶</span>
-      <div class="grow"><span class="label">På vei til hull ${i + 1}</span><strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span class="small">${dist ? `${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : esc(h.address && h.address !== G.meta.area ? h.address : `Bar ${i + 1} av ${n}`)}</span></div>
+  const here = view.arrived === `${tm.id}:${i}`; // tapped «Vi er fremme»: the walker sits down with a glass
+  const walk = walking ? `<section class="walkcard${here ? " here" : ""}">
+      <span class="wk" aria-hidden="true">${here ? "🍻" : "🚶"}</span>
+      <div class="grow"><span class="label">${here ? "Fremme på" : "På vei til"} hull ${i + 1}</span><strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span class="small">${dist ? `${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : esc(h.address && h.address !== G.meta.area ? h.address : `Bar ${i + 1} av ${n}`)}</span></div>
       <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute([prev, h]))}">Vis vei</a>
       ${prev.challenge?.type === "vei" ? `<div class="wkch"><span>🎯 På veien: ${esc(prev.challenge.text)}</span><button class="pen ${prevAll ? "won" : ""}" id="walkch">${prevAll ? "✓ Klart! −1 hver" : "★ Vi klarte den"}</button></div>` : ""}
     </section>` : "";

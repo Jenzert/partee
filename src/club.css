@@ -724,3 +724,6 @@ body.jul .appbar::after{content:"";position:absolute;left:0;right:0;bottom:-4px;
 .ceremony .reveal:not(.place)>:nth-child(n+7){animation-delay:.8s}
 .ceremony .reveal:not(.place)>.wemo{animation:cnt .7s cubic-bezier(.34,1.8,.64,1) .08s both,wob 1.6s .8s ease-in-out infinite}
 .ceremony .reveal:not(.place)>.wemo.small{animation:wob 1.6s ease-in-out infinite}
+/* «Vi er fremme»: the walk card settles instead of vanishing under the thumb. */
+.walkcard.here{background:var(--t-sun);border-style:solid;animation:none}
+.walkcard.here .wk{transform:none;animation:cnt .5s cubic-bezier(.34,1.8,.64,1)}

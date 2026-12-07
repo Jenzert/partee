@@ -197,9 +197,9 @@ function renderCreate() {
     <label class="inputcard">${ICON.pin}<input id="in-area" value="${esc(d.area)}" placeholder="Bydel eller startpub, f.eks. Løkka" aria-label="Område" enterkeyhint="search"></label>
     <div class="lbl-row"><strong>Antall hull</strong><span>3 til 18</span></div>
     <section class="sheet counter">
-      <button id="cminus" aria-label="Færre hull" ${d.count <= 3 ? "disabled" : ""}>−</button>
+      <button id="cminus" aria-label="Færre hull" ${d.count <= 3 ? "disabled" : ""}><svg class="pm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
       <div class="mid"><div class="big num ${d.bump ? "pop" : ""}" id="countv">${d.count}</div><div class="label">hull</div></div>
-      <button id="cplus" aria-label="Flere hull" ${d.count >= 18 ? "disabled" : ""}>+</button>
+      <button id="cplus" aria-label="Flere hull" ${d.count >= 18 ? "disabled" : ""}><svg class="pm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
       <div class="dash" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i class="${i < d.count ? "on" : ""}"></i>`).join("")}</div>
     </section>
     <div class="lbl-row"><strong>Hvor dyrt?</strong><span></span></div>

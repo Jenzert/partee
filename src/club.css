@@ -727,3 +727,6 @@ body.jul .appbar::after{content:"";position:absolute;left:0;right:0;bottom:-4px;
 /* «Vi er fremme»: the walk card settles instead of vanishing under the thumb. */
 .walkcard.here{background:var(--t-sun);border-style:solid;animation:none}
 .walkcard.here .wk{transform:none;animation:cnt .5s cubic-bezier(.34,1.8,.64,1)}
+/* Hull-telleren: − og + tegnet med samme tykke strek, så minus ikke ser ut som en bindestrek. */
+.counter>button{display:grid;place-items:center}
+.counter svg.pm{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round}

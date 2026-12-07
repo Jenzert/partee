@@ -1420,6 +1420,9 @@ body.jul .appbar::after{content:"";position:absolute;left:0;right:0;bottom:-4px;
 /* «Vi er fremme»: the walk card settles instead of vanishing under the thumb. */
 .walkcard.here{background:var(--t-sun);border-style:solid;animation:none}
 .walkcard.here .wk{transform:none;animation:cnt .5s cubic-bezier(.34,1.8,.64,1)}
+/* Hull-telleren: − og + tegnet med samme tykke strek, så minus ikke ser ut som en bindestrek. */
+.counter>button{display:grid;place-items:center}
+.counter svg.pm{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round}
 </style>
 </head>
 <body>
@@ -2196,9 +2199,9 @@ function renderCreate() {
     <label class="inputcard">${ICON.pin}<input id="in-area" value="${esc(d.area)}" placeholder="Bydel eller startpub, f.eks. Løkka" aria-label="Område" enterkeyhint="search"></label>
     <div class="lbl-row"><strong>Antall hull</strong><span>3 til 18</span></div>
     <section class="sheet counter">
-      <button id="cminus" aria-label="Færre hull" ${d.count <= 3 ? "disabled" : ""}>−</button>
+      <button id="cminus" aria-label="Færre hull" ${d.count <= 3 ? "disabled" : ""}><svg class="pm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
       <div class="mid"><div class="big num ${d.bump ? "pop" : ""}" id="countv">${d.count}</div><div class="label">hull</div></div>
-      <button id="cplus" aria-label="Flere hull" ${d.count >= 18 ? "disabled" : ""}>+</button>
+      <button id="cplus" aria-label="Flere hull" ${d.count >= 18 ? "disabled" : ""}><svg class="pm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
       <div class="dash" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i class="${i < d.count ? "on" : ""}"></i>`).join("")}</div>
     </section>
     <div class="lbl-row"><strong>Hvor dyrt?</strong><span></span></div>

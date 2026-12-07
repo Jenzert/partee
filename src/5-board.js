@@ -189,7 +189,7 @@ function stuckRound(G) {
   return open.length > 0 && open.every(t => Date.now() - (t.holeAt || G.meta.startedAt || 0) > 30 * 60000);
 }
 // The round as a race: each team's average against par after every hole. Up is better, like a leaderboard.
-const TEAM_INK = ["#15834c", "#c08a06", "#3f4bb0", "#d2452c", "#1e8fc2", "#9a4a8c"];
+const TEAM_INK = ["#1f7a4a", "#c08a06", "#2e5a87", "#b8322a", "#3f8f8a", "#8a4f7d"]; // klubbhusfarger: grønn, gull, marine, vinrød, petrol, plomme
 function paceBlock(G) {
   if (G.mode !== "teams") return "";
   const n = G.holes.length;
@@ -220,7 +220,7 @@ function paceBlock(G) {
   const paths = lines.map(l => `<g class="ln"><path d="${l.pts.map((v, k) => (k ? "L" : "M") + x(k).toFixed(1) + " " + y(v).toFixed(1)).join("")}" stroke="${l.ink}"/>
     ${l.pts.slice(1).map((v, k) => `<circle cx="${x(k + 1)}" cy="${y(v)}" r="3.2" fill="${l.ink}"><title>${esc(l.t.name)} etter hull ${k + 1}: ${fmtAvg(v)}</title></circle>`).join("")}
     <text x="${x(l.pts.length - 1) + 7}" y="${y(l.pts.at(-1)) + 5}" class="em">${esc(l.t.emoji)}</text></g>`).join("");
-  return `<div class="lbl-row"><strong>Løpet hull for hull</strong><span>${few ? few + " · opp er bedre" : "Snitt mot par · opp er bedre"}</span></div>
+  return `<div class="lbl-row"><strong>Hull for hull</strong><span>${few ? few + " · opp er bedre" : "Snitt mot par · opp er bedre"}</span></div>
   <section class="sheet pace"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Lagenes snitt mot par etter hvert hull">${grid}${xs}${paths}</svg>
     <div class="legend">${lines.map(l => `<span><i style="background:${l.ink}"></i>${esc(l.t.emoji)} ${esc(l.t.name)}</span>`).join("")}</div></section>`;
 }

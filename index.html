@@ -1522,6 +1522,14 @@ body:has(.refmini.show) .appbar .bartitle{opacity:0}
 .award .atie{display:block;margin:2px 0 6px;color:var(--ink);opacity:.8;animation:rise .35s ease-out both}
 @media (prefers-reduced-motion:reduce){.award .pen.pop,.award .atie{animation:none}}
 #endgame.endbtn.armed{color:var(--coral);font-weight:800;animation:votepop .35s ease-out}
+
+/* Bildevisning: bla uten at arket glir ned og opp igjen */
+.sheetbg.paging,.sheetbg.paging .bsheet{animation:none}
+.bsheet .resultimg.fromr{animation:picr .28s ease-out both}
+.bsheet .resultimg.froml{animation:picl .28s ease-out both}
+@keyframes picr{from{opacity:0;transform:translateX(40px)}}
+@keyframes picl{from{opacity:0;transform:translateX(-40px)}}
+@media (prefers-reduced-motion:reduce){.bsheet .resultimg.fromr,.bsheet .resultimg.froml{animation:none}}
 </style>
 </head>
 <body>
@@ -3774,9 +3782,9 @@ function albumBlock(G) {
   return `<div class="lbl-row"><strong>Kveldens album</strong><span>${G.album.length} ${G.album.length === 1 ? "bilde" : "bilder"}</span></div>
   <div class="album">${G.album.map((a, k) => `<button class="polaroid" data-pic="${k}" style="--r:${[-3, 2, -1.5, 3, -2.5, 1][k % 6]}deg" aria-label="Bilde fra ${esc(G.holes[a.hole].name)}"><img src="${a.img}" alt="" loading="lazy"><span>${esc(a.tm.emoji)} ${esc(G.holes[a.hole].name)}</span></button>`).join("")}</div>`;
 }
-function openPic(G, k) {
+function openPic(G, k, dir = 0) {
   const a = G.album[k]; if (!a) return;
-  openSheet(`<div class="shead"><span class="aemo">${esc(a.tm.emoji)}</span><div><h3>${esc(G.holes[a.hole].name)}</h3><p class="small muted">${esc(a.tm.name)} · hull ${a.hole + 1}${a.at ? " · " + new Date(a.at).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" }) : ""}</p></div></div>
+  openSheet(`<div class="shead"><span class="aemo">${esc(a.tm.emoji)}</span><div><h3>${esc(G.holes[a.hole].name)}</h3><p class="small muted">${G.album.length > 1 ? `${k + 1} av ${G.album.length} · ` : ""}${esc(a.tm.name)} · hull ${a.hole + 1}${a.at ? " · " + new Date(a.at).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" }) : ""}</p></div></div>
     <img class="resultimg" src="${a.img}" alt="Bilde fra ${esc(G.holes[a.hole].name)}">
     <div class="row">${k > 0 ? `<button class="soft grow" id="picprev">← Forrige</button>` : ""}${k < G.album.length - 1 ? `<button class="soft grow" id="picnext">Neste →</button>` : ""}</div>
     ${a.tm.id === myTeamId(G.gid) || G.meta.host === DEV ? `<button class="ghost tiny" id="picdel" style="align-self:center">🗑️ Slett bildet</button>` : ""}`, el => {
@@ -3786,8 +3794,14 @@ function openPic(G, k) {
       if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = "Sikker? Trykk igjen for å slette"; return; }
       if (remove(G.gid, "photos/" + a.id)) { closeSheet(); toast("Bildet er slettet", "🗑️"); refresh(); }
     });
-    el.querySelector("#picprev")?.addEventListener("click", () => openPic(G, k - 1));
-    el.querySelector("#picnext")?.addEventListener("click", () => openPic(G, k + 1));
+    // Paging keeps the sheet where it is and slides the photo in from the side it came from; a swipe on the photo does the same.
+    if (dir) { el.closest(".sheetbg")?.classList.add("paging"); el.querySelector(".resultimg")?.classList.add(dir > 0 ? "fromr" : "froml"); }
+    el.querySelector("#picprev")?.addEventListener("click", () => openPic(G, k - 1, -1));
+    el.querySelector("#picnext")?.addEventListener("click", () => openPic(G, k + 1, 1));
+    const img = el.querySelector(".resultimg"); let sx = null;
+    img?.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+    img?.addEventListener("touchend", e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null;
+      if (dx < -50 && k < G.album.length - 1) openPic(G, k + 1, 1); else if (dx > 50 && k > 0) openPic(G, k - 1, -1); });
   });
 }
 function awardsBlock(G) {

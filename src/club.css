@@ -829,3 +829,11 @@ body:has(.refmini.show) .appbar .bartitle{opacity:0}
 .award .atie{display:block;margin:2px 0 6px;color:var(--ink);opacity:.8;animation:rise .35s ease-out both}
 @media (prefers-reduced-motion:reduce){.award .pen.pop,.award .atie{animation:none}}
 #endgame.endbtn.armed{color:var(--coral);font-weight:800;animation:votepop .35s ease-out}
+
+/* Bildevisning: bla uten at arket glir ned og opp igjen */
+.sheetbg.paging,.sheetbg.paging .bsheet{animation:none}
+.bsheet .resultimg.fromr{animation:picr .28s ease-out both}
+.bsheet .resultimg.froml{animation:picl .28s ease-out both}
+@keyframes picr{from{opacity:0;transform:translateX(40px)}}
+@keyframes picl{from{opacity:0;transform:translateX(-40px)}}
+@media (prefers-reduced-motion:reduce){.bsheet .resultimg.fromr,.bsheet .resultimg.froml{animation:none}}

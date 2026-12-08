@@ -675,7 +675,11 @@ function tabTeam(G) {
   let cta;
   if (!isNow) cta = `<button class="primary full back2now" id="tonow">Tilbake til hull ${at + 1}</button>`;
   else if (isNow && i > 0 && doneN === 0 && view.arrived !== `${tm.id}:${i}`) cta = `<button class="primary full" id="arrived">Vi er fremme 🍻</button>`; // on the way: nothing to finish yet
-  else cta = `<button class="primary full" id="finish">${last ? "Vi er i mål! 🏁" : doneN < tm.players.length ? `Ferdig med hull ${i + 1} (${doneN}/${tm.players.length})` : `Ferdig, videre til hull ${i + 2}`}</button>`;
+  else { // the moment the last player is in, the button gets one nudge so the team knows it can move on
+    const all = tm.players.length && doneN === tm.players.length, key = `${tm.id}:${i}`, fresh = all && view.allIn !== key && view.allInWas === key;
+    if (fresh) view.allInAt = Date.now(); view.allInWas = all ? null : key; if (all) view.allIn = key;
+    const pop = all && Date.now() - (view.allInAt || 0) < 1000; // a redraw right after (sync echo) keeps the nudge going
+    cta = `<button class="primary full${all ? " allin" : ""}${pop ? ` pop" style="--ap:-${Date.now() - view.allInAt}ms` : ""}" id="finish">${last ? "Vi er i mål! 🏁" : doneN < tm.players.length ? `Ferdig med hull ${i + 1} (${doneN}/${tm.players.length})` : `Ferdig, videre til hull ${i + 2}`}</button>`; }
   setCta(cta, true);
   const prev = holes[i - 1];
   const walking = isNow && prev && doneN === 0;

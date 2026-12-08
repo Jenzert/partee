@@ -279,7 +279,7 @@ function qrSvg(text, cell = 5) {
 async function shareGame(gid, name, meta = {}) {
   const url = shareLink(gid), n = (meta.holes || []).length;
   const when = meta.startAt && meta.startAt > Date.now() ? ` Første tee kl. ${new Date(meta.startAt).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" })}.` : "";
-  const text = `⛳ Bli med på pubgolf: ${name || "Pubgolf"}!${n ? ` ${n} hull${meta.area ? " på " + meta.area : ""}.` : ""}${when} Kode: ${gid.toUpperCase()}`;
+  const text = `${meta.jul ? "🎄 Bli med på julepubgolf" : "⛳ Bli med på pubgolf"}: ${name || "Pubgolf"}!${n ? ` ${n} hull${meta.area ? " på " + meta.area : ""}.` : ""}${when} Kode: ${gid.toUpperCase()}`;
   if (navigator.share && !IN_CLAUDE) { try { await navigator.share({ title: name || "Pubgolf", text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
   try { await navigator.clipboard.writeText(text + "\n" + url); toast("Invitasjonen er kopiert. Lim den inn i gruppechatten.", "🔗"); } catch { toast("Kode: " + gid.toUpperCase()); }
 }

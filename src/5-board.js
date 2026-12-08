@@ -8,18 +8,18 @@ function raceTrack(G) {
     return `<div class="lane" style="--nc:${tint(t.k)}">
       <div class="lname"><strong>${esc(t.name)}</strong><span>${t.done ? "I mål 🏁" : "Hull " + (Math.min(t.hole, n - 1) + 1)}</span></div>
       <div class="track">${G.holes.map((_, k) => `<i style="left:calc(${k / n} * (100% - 40px) + 20px)" class="${k < t.hole || t.done ? "past" : ""}"></i>`).join("")}
-        <span class="goal" aria-hidden="true">⛳</span>
+        <span class="goal" aria-hidden="true">${JUL ? "🎄" : "⛳"}</span>
         <span class="runner ${t.done ? "fin" : ""}" style="left:calc(${p} * (100% - 40px))">${esc(t.emoji)}</span></div>
     </div>`; }).join("")}</section>`;
 }
 function feedBlock(G, max = 8) {
   if (!G.feed.length) return G.status === "live" && !standings(G).finished && !G.teams.filter(t => t.players.length).every(t => t.done) ? `<div class="lbl-row"><strong>Klubbavisa</strong><span class="chip livechip">Live</span></div>
-  <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>Første utgave</i></div><p class="fempty">Ingen nyheter ennå. Første birdie havner på forsiden.</p></section>` : "";
+  <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>${JUL ? "Juleutgave" : "Første utgave"}</i></div><p class="fempty">Ingen nyheter ennå. Første birdie havner på forsiden.</p></section>` : "";
   const all = view.feedAll === G.gid, [lead, ...rest] = G.feed.slice(0, all ? 200 : max);
   // Once every team is in, the paper is an archive: no live badge.
   const over = G.status === "done" || standings(G).finished;
   return `<div class="lbl-row"><strong>Klubbavisa</strong>${over ? `<span>${G.feed.length} saker</span>` : `<span class="chip livechip">Live</span>`}</div>
-  <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>${new Date(G.meta.startedAt || G.meta.createdAt || Date.now()).toLocaleDateString("nb-NO", { weekday: "long", day: "numeric", month: "long" })}</i></div>
+  <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>${JUL ? "Juleutgave" : new Date(G.meta.startedAt || G.meta.createdAt || Date.now()).toLocaleDateString("nb-NO", { weekday: "long", day: "numeric", month: "long" })}</i></div>
     <div class="fitem flead"><span class="femo">${esc(lead.emo || "•")}</span><span class="grow">${esc(lead.text)}</span><span class="fago">${ago(lead.at)}</span></div>
     ${rest.map(f => `<div class="fitem"><span class="femo">${esc(f.emo || "•")}</span><span class="grow">${esc(f.text)}</span><span class="fago">${ago(f.at)}</span></div>`).join("")}
     ${!all && G.feed.length > max ? `<button class="ghost tiny feedmore" id="feedmore">Les alle ${G.feed.length} sakene</button>` : ""}</section>`;
@@ -464,7 +464,7 @@ function levelPath(G) {
   return `<div class="pathwrap"><div class="path" data-cur="${cur}">${holes.map((h, k) => `<div class="lvl ${done(k) ? "done" : k === cur ? "now" : ""}">
     <button class="node" data-lvl="${k}" aria-label="Hull ${k + 1}: ${esc(h.name)}">${k + 1}${done(k) ? `<span class="ck">✓</span>` : ""}
       ${at(k).length ? `<span class="here">${at(k).slice(0, 4).map(t => `<i>${esc(t.emoji)}</i>`).join("")}</span>` : ""}</button>
-    <div class="cap">${k === cur && !done(k) ? `<em class="youtag">${teams ? "Dere er her" : "Nå"}</em>` : ""}<strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span></div></div>`).join("")}<div class="flagend" aria-hidden="true"><span>⛳</span></div></div></div>`;
+    <div class="cap">${k === cur && !done(k) ? `<em class="youtag">${teams ? "Dere er her" : "Nå"}</em>` : ""}<strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span></div></div>`).join("")}<div class="flagend" aria-hidden="true"><span>${JUL ? "🎄" : "⛳"}</span></div></div></div>`;
 }
 function drawTrail() { // a dotted trail through the level nodes, like a game map
   const path = app.querySelector(".path"); if (!path) return;

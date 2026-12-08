@@ -40,7 +40,7 @@ function onGameData() {
     // With many teams the news never stops; keep toasts to cheers, and to one ordinary item every 12 s.
     const ch = news.find(f => f.kind === "cheer"), quiet = Date.now() - (data.lastNewsToast || 0) < 12000;
     if (passed) { toast(`${passed.name} gikk forbi dere på tavla!`, passed.emoji); buzz([20, 60, 20]); data.lastNewsToast = Date.now(); }
-    else if (ch || (news.length && !quiet)) { const f = ch || news[0]; toast(f.text, f.emo); buzz(15); data.lastNewsToast = Date.now(); }
+    else if (ch || (news.length && !quiet)) { const f = ch || news[0]; toast(f.text, f.emo, f === ch ? "cheer" : ""); buzz(15); data.lastNewsToast = Date.now(); }
     if (ch) floatEmoji(ch.emo, 14);
     if (data.lastStatus === "lobby" && G.status === "live") { countdown(); anim = true; }
     // Two teams finishing at the same second can both miss the end; whoever sees it first closes the round.
@@ -733,7 +733,7 @@ function tabTeam(G) {
     <p class="small muted legend">★ klarte utfordringen (−1) · ⚑ straff (+1)</p>
     ${teamNight(G, tm)}
     ${G.teams.length > 1 ? `<div class="lbl-row"><strong>Rop til de andre</strong><span>Til alle lagene</span></div>
-    <div class="cheers">${CHEERS.map(([e, t], k) => `<button data-cheer="${k}"><span>${e}</span>${esc(t)}</button>`).join("")}</div>
+    ${(cd => `<div class="cheers${cd < 4000 ? ` cool" style="--cd:-${cd}ms` : ""}">`)(Date.now() - (view.lastCheer || 0))}${CHEERS.map(([e, t], k) => `<button data-cheer="${k}"><span>${e}</span>${esc(t)}</button>`).join("")}</div>
     ${G.meta.host === DEV ? `<button class="soft hostcall" id="hostcall">⏰ Si fra: 10 min til neste bar</button>` : ""}` : ""}
     ${others(G, tm)}`;
 }
@@ -784,7 +784,9 @@ function bindTeam(G) {
     view.lastCheer = Date.now();
     const [e, , lines] = CHEERS[+b.dataset.cheer], t = lines[Math.floor(Math.random() * lines.length)];
     feedPost(G.gid, `${tm.name}: ${t}`, e, { team: tm.id, kind: "cheer" }); floatEmoji(e, 8);
-    b.classList.remove("sent"); void b.offsetWidth; b.classList.add("sent"); buzz(25); toast("Sendt til de andre lagene", e);
+    b.classList.remove("sent"); void b.offsetWidth; b.classList.add("sent"); buzz(25);
+    const box = b.parentElement; box.classList.remove("cool"); box.style.removeProperty("--cd"); void box.offsetWidth; box.classList.add("cool");
+    setTimeout(() => app.querySelector(".cheers.cool")?.classList.remove("cool"), 4000); toast("Sendt til de andre lagene", e);
   });
 }
 function finishHole(G, tm, i) {

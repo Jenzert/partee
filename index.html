@@ -1677,6 +1677,17 @@ svg.trail path.walked.drawin{stroke-dasharray:1;stroke-dashoffset:1;animation:dr
 .wkch.cleared{background:color-mix(in srgb,var(--green) 9%,var(--card));padding-right:78px}
 .wkch .wkstamp{width:52px;height:52px;margin-top:-26px;font-size:.55rem}
 .wkch .wkstamp i{font-size:.95rem}
+/* v267: rop – en kort pause vises som en lunte under knappene, og rop fra andre lag får en egen gul lapp */
+.cheers{position:relative}
+.cheers.cool button{opacity:.55;filter:saturate(.6);transition:opacity .2s}
+.cheers.cool::after{content:"";position:absolute;left:4px;right:4px;bottom:-9px;height:4px;border-radius:2px;background:var(--gold);transform-origin:left;animation:fuse 4s linear forwards;animation-delay:var(--cd,0ms)}
+@keyframes fuse{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.toast.cheer{background:var(--gold);color:var(--ink);border:2px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
+.toast.cheer.in{animation:toastdrop .35s cubic-bezier(.34,1.56,.64,1),cheerwag .5s ease-in-out .35s 2}
+.toast.cheer .temo{display:inline-block;font-size:1.5rem;animation:cheeremo .6s cubic-bezier(.3,1.7,.5,1) .1s both}
+@keyframes cheerwag{25%{rotate:-2deg}75%{rotate:2deg}}
+@keyframes cheeremo{0%{transform:scale(.2) rotate(-40deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.cheers.cool::after,.toast.cheer.in,.toast.cheer .temo{animation:none}}
 </style>
 </head>
 <body>
@@ -1917,8 +1928,8 @@ function pressEcho() {
   const b = app.querySelector(p.sel) || document.querySelector("#ctabar " + p.sel); if (!b) return;
   b.style.animationDelay = `-${age}ms`; b.classList.add("hit");
 }
-function toast(msg, emo = "") {
-  const t = document.getElementById("toast");
+function toast(msg, emo = "", kind = "") {
+  const t = document.getElementById("toast"); t.classList.toggle("cheer", kind === "cheer");
   t.innerHTML = (emo ? `<span class="temo">${esc(emo)}</span>` : "") + `<span>${esc(msg)}</span>`; t.hidden = false;
   t.classList.remove("in"); void t.offsetWidth; t.classList.add("in");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), Math.min(6500, Math.max(2800, 1200 + msg.length * 50))); // long messages stay long enough to read
@@ -2812,7 +2823,7 @@ function onGameData() {
     // With many teams the news never stops; keep toasts to cheers, and to one ordinary item every 12 s.
     const ch = news.find(f => f.kind === "cheer"), quiet = Date.now() - (data.lastNewsToast || 0) < 12000;
     if (passed) { toast(`${passed.name} gikk forbi dere på tavla!`, passed.emoji); buzz([20, 60, 20]); data.lastNewsToast = Date.now(); }
-    else if (ch || (news.length && !quiet)) { const f = ch || news[0]; toast(f.text, f.emo); buzz(15); data.lastNewsToast = Date.now(); }
+    else if (ch || (news.length && !quiet)) { const f = ch || news[0]; toast(f.text, f.emo, f === ch ? "cheer" : ""); buzz(15); data.lastNewsToast = Date.now(); }
     if (ch) floatEmoji(ch.emo, 14);
     if (data.lastStatus === "lobby" && G.status === "live") { countdown(); anim = true; }
     // Two teams finishing at the same second can both miss the end; whoever sees it first closes the round.
@@ -3505,7 +3516,7 @@ function tabTeam(G) {
     <p class="small muted legend">★ klarte utfordringen (−1) · ⚑ straff (+1)</p>
     ${teamNight(G, tm)}
     ${G.teams.length > 1 ? `<div class="lbl-row"><strong>Rop til de andre</strong><span>Til alle lagene</span></div>
-    <div class="cheers">${CHEERS.map(([e, t], k) => `<button data-cheer="${k}"><span>${e}</span>${esc(t)}</button>`).join("")}</div>
+    ${(cd => `<div class="cheers${cd < 4000 ? ` cool" style="--cd:-${cd}ms` : ""}">`)(Date.now() - (view.lastCheer || 0))}${CHEERS.map(([e, t], k) => `<button data-cheer="${k}"><span>${e}</span>${esc(t)}</button>`).join("")}</div>
     ${G.meta.host === DEV ? `<button class="soft hostcall" id="hostcall">⏰ Si fra: 10 min til neste bar</button>` : ""}` : ""}
     ${others(G, tm)}`;
 }
@@ -3556,7 +3567,9 @@ function bindTeam(G) {
     view.lastCheer = Date.now();
     const [e, , lines] = CHEERS[+b.dataset.cheer], t = lines[Math.floor(Math.random() * lines.length)];
     feedPost(G.gid, `${tm.name}: ${t}`, e, { team: tm.id, kind: "cheer" }); floatEmoji(e, 8);
-    b.classList.remove("sent"); void b.offsetWidth; b.classList.add("sent"); buzz(25); toast("Sendt til de andre lagene", e);
+    b.classList.remove("sent"); void b.offsetWidth; b.classList.add("sent"); buzz(25);
+    const box = b.parentElement; box.classList.remove("cool"); box.style.removeProperty("--cd"); void box.offsetWidth; box.classList.add("cool");
+    setTimeout(() => app.querySelector(".cheers.cool")?.classList.remove("cool"), 4000); toast("Sendt til de andre lagene", e);
   });
 }
 function finishHole(G, tm, i) {

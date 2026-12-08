@@ -228,8 +228,8 @@ function pressEcho() {
   const b = app.querySelector(p.sel) || document.querySelector("#ctabar " + p.sel); if (!b) return;
   b.style.animationDelay = `-${age}ms`; b.classList.add("hit");
 }
-function toast(msg, emo = "") {
-  const t = document.getElementById("toast");
+function toast(msg, emo = "", kind = "") {
+  const t = document.getElementById("toast"); t.classList.toggle("cheer", kind === "cheer");
   t.innerHTML = (emo ? `<span class="temo">${esc(emo)}</span>` : "") + `<span>${esc(msg)}</span>`; t.hidden = false;
   t.classList.remove("in"); void t.offsetWidth; t.classList.add("in");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), Math.min(6500, Math.max(2800, 1200 + msg.length * 50))); // long messages stay long enough to read

@@ -1821,6 +1821,18 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .picbig .ppol{animation:ppolin .45s cubic-bezier(.3,1.5,.5,1) both}
 .picbig .ppol img{animation:none;max-height:52vh}
 @media (prefers-reduced-motion:reduce){.photorow figure.pop .myribbon{animation:none}}
+/* v287: verten ser kveldens kåringer før runden opprettes */
+.awprev{gap:8px}
+.awpchips{display:grid;grid-template-columns:1fr;gap:5px}
+.awp{display:flex;align-items:center;gap:5px;min-width:0;padding:6px 5px 6px 8px;border-radius:99px;border:1.5px solid var(--ink);background:var(--card);font:700 .82rem/1 var(--f-body)}
+.awp b{font-size:1rem;flex:0 0 auto}
+.awp{white-space:nowrap;font-size:.84rem;border-radius:12px;padding:7px 7px 7px 10px}
+.awp span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.awp>i{margin-left:auto;flex:0 0 auto}
+.awp i{font-style:normal;font:800 .7rem/1 var(--f-body);padding:4px 6px;border-radius:99px;background:var(--ink);color:#fff8e6}
+.awp.pic{background:var(--gold)}
+.awprev.in .awp{animation:vcchip .4s cubic-bezier(.34,1.6,.64,1) both;animation-delay:calc(.2s + var(--k,0) * 80ms)}
+@media (prefers-reduced-motion:reduce){.awprev.in .awp{animation:none}}
 </style>
 </head>
 <body>
@@ -2699,7 +2711,7 @@ function renderCreate() {
     };
     $("reorder") && ($("reorder").onclick = () => { d.holes = withChallenges(orderRoute(d.holes)); rerender(); });
     bindHoleEditor(d.holes, "d", hs => { d.holes = hs; rerender(); });
-    $("tonext").onclick = () => { d.step = 3; rerender(); window.scrollTo(0, 0); slideIn(1); stepFocus(); };
+    $("tonext").onclick = () => { d.step = 3; d.awSeen = false; rerender(); window.scrollTo(0, 0); slideIn(1); stepFocus(); };
     return;
   }
 
@@ -2720,6 +2732,9 @@ function renderCreate() {
   <div class="lbl-row"><strong>Navn på kvelden</strong><span>Valgfritt</span></div>
   <label class="inputcard"><input id="in-name" value="${esc(d.name)}" placeholder="Fredagsgolf på Løkka" aria-label="Navn på kvelden"></label>
   <button class="modecard julbtn" id="jul" aria-pressed="${!!d.jul}"><span class="memo">🎄</span><span class="mtxt"><strong>Julemodus</strong><small>Juleutfordringer og konfetti i rødt og grønt.</small></span><span class="sw" aria-hidden="true"><i></i></span></button>
+  ${(aws => `<div class="lbl-row"><strong>Kveldens kåringer</strong><span>${ref ? "Dommeren kårer" : "Lagene stemmer"}</span></div>
+  <section class="sheet awprev${d.awSeen ? "" : " in"}"><div class="awpchips">${aws.map((a, k) => `<span class="awp${/bilde/i.test(a.title) ? " pic" : ""}" style="--k:${k}"><b aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</b><span>${esc(a.title)}</span><i>−${a.bonus}</i></span>`).join("")}</div>
+    <p class="small muted">${ref ? "Vinnerne får slag i trekk." : "Lagbildet tar lagene i appen. Eget lag teller ikke, og vinneren får slag i trekk."} Flere kåringer kan legges til fra tavla.</p></section>`)(d.jul ? DEFAULT_AWARDS.map(a => a.title === "Beste antrekk" ? { ...a, title: "Beste julegenser" } : a) : DEFAULT_AWARDS)}
   ${ref ? `
   <div class="lbl-row"><strong>Spillere og lag</strong><span>${d.players.length ? d.players.length + " med" : "Kan legges til senere"}</span></div>
   ${d.players.length ? `<div class="teams">${(tl => (emos => tl.map((t, k) => `
@@ -2739,6 +2754,7 @@ function renderCreate() {
     <div class="hstep"><b>2</b><span>Hvert lag blir med på sin mobil, velger navn og maskot.</span></div>
     <div class="hstep"><b>3</b><span>Du trykker start. Lagene fører selv, tavla er live.</span></div>
   </section>`}`;
+  d.awSeen = true;
   $("in-name").oninput = e => d.name = e.target.value;
   app.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { if (b.disabled) return; d.mode = b.dataset.mode; d.modeTouched = true; buzz(); rerender(); });
   if (ref) {

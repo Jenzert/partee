@@ -244,7 +244,7 @@ function renderCreate() {
     };
     $("reorder") && ($("reorder").onclick = () => { d.holes = withChallenges(orderRoute(d.holes)); rerender(); });
     bindHoleEditor(d.holes, "d", hs => { d.holes = hs; rerender(); });
-    $("tonext").onclick = () => { d.step = 3; rerender(); window.scrollTo(0, 0); slideIn(1); stepFocus(); };
+    $("tonext").onclick = () => { d.step = 3; d.awSeen = false; rerender(); window.scrollTo(0, 0); slideIn(1); stepFocus(); };
     return;
   }
 
@@ -265,6 +265,9 @@ function renderCreate() {
   <div class="lbl-row"><strong>Navn på kvelden</strong><span>Valgfritt</span></div>
   <label class="inputcard"><input id="in-name" value="${esc(d.name)}" placeholder="Fredagsgolf på Løkka" aria-label="Navn på kvelden"></label>
   <button class="modecard julbtn" id="jul" aria-pressed="${!!d.jul}"><span class="memo">🎄</span><span class="mtxt"><strong>Julemodus</strong><small>Juleutfordringer og konfetti i rødt og grønt.</small></span><span class="sw" aria-hidden="true"><i></i></span></button>
+  ${(aws => `<div class="lbl-row"><strong>Kveldens kåringer</strong><span>${ref ? "Dommeren kårer" : "Lagene stemmer"}</span></div>
+  <section class="sheet awprev${d.awSeen ? "" : " in"}"><div class="awpchips">${aws.map((a, k) => `<span class="awp${/bilde/i.test(a.title) ? " pic" : ""}" style="--k:${k}"><b aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</b><span>${esc(a.title)}</span><i>−${a.bonus}</i></span>`).join("")}</div>
+    <p class="small muted">${ref ? "Vinnerne får slag i trekk." : "Lagbildet tar lagene i appen. Eget lag teller ikke, og vinneren får slag i trekk."} Flere kåringer kan legges til fra tavla.</p></section>`)(d.jul ? DEFAULT_AWARDS.map(a => a.title === "Beste antrekk" ? { ...a, title: "Beste julegenser" } : a) : DEFAULT_AWARDS)}
   ${ref ? `
   <div class="lbl-row"><strong>Spillere og lag</strong><span>${d.players.length ? d.players.length + " med" : "Kan legges til senere"}</span></div>
   ${d.players.length ? `<div class="teams">${(tl => (emos => tl.map((t, k) => `
@@ -284,6 +287,7 @@ function renderCreate() {
     <div class="hstep"><b>2</b><span>Hvert lag blir med på sin mobil, velger navn og maskot.</span></div>
     <div class="hstep"><b>3</b><span>Du trykker start. Lagene fører selv, tavla er live.</span></div>
   </section>`}`;
+  d.awSeen = true;
   $("in-name").oninput = e => d.name = e.target.value;
   app.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { if (b.disabled) return; d.mode = b.dataset.mode; d.modeTouched = true; buzz(); rerender(); });
   if (ref) {

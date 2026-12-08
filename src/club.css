@@ -1128,3 +1128,15 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .picbig .ppol{animation:ppolin .45s cubic-bezier(.3,1.5,.5,1) both}
 .picbig .ppol img{animation:none;max-height:52vh}
 @media (prefers-reduced-motion:reduce){.photorow figure.pop .myribbon{animation:none}}
+/* v287: verten ser kveldens kåringer før runden opprettes */
+.awprev{gap:8px}
+.awpchips{display:grid;grid-template-columns:1fr;gap:5px}
+.awp{display:flex;align-items:center;gap:5px;min-width:0;padding:6px 5px 6px 8px;border-radius:99px;border:1.5px solid var(--ink);background:var(--card);font:700 .82rem/1 var(--f-body)}
+.awp b{font-size:1rem;flex:0 0 auto}
+.awp{white-space:nowrap;font-size:.84rem;border-radius:12px;padding:7px 7px 7px 10px}
+.awp span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.awp>i{margin-left:auto;flex:0 0 auto}
+.awp i{font-style:normal;font:800 .7rem/1 var(--f-body);padding:4px 6px;border-radius:99px;background:var(--ink);color:#fff8e6}
+.awp.pic{background:var(--gold)}
+.awprev.in .awp{animation:vcchip .4s cubic-bezier(.34,1.6,.64,1) both;animation-delay:calc(.2s + var(--k,0) * 80ms)}
+@media (prefers-reduced-motion:reduce){.awprev.in .awp{animation:none}}

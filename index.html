@@ -3965,7 +3965,9 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   x.strokeStyle = ink; x.lineWidth = 3; x.beginPath(); x.moveTo(150, y - 52); x.lineTo(930, y - 52); x.stroke();
   // Four teams or more: the podium, then the wooden spoon for whoever came last.
   const lr = top.length >= 4 ? top[top.length - 1].rank : 0, spoonOn = lr > 3 && !tie;
-  const list = spoonOn ? [...top.slice(0, 3), { ...top.find(r => r.rank === lr), spoon: true }] : top.slice(0, 4);
+  // A shared place is one line («Kari og Mia»), so nobody falls off the card when two tie for bronze.
+  const groups = []; top.forEach(r => { const g = groups.find(x => x.rank === r.rank); if (g) g.tm = { ...g.tm, name: g.tm.name + " og " + r.tm.name }; else groups.push({ ...r, tm: { ...r.tm } }); });
+  const list = spoonOn ? [...groups.filter(g => g.rank <= 3).slice(0, 3), { ...top.find(r => r.rank === lr), spoon: true }] : groups.slice(0, 4);
   list.forEach((r, k) => {
     x.textAlign = "left"; x.fillStyle = ink;
     if (r.spoon) { x.font = emo(36); x.fillText("🥄", 156, y); } else { x.font = serif(40, 800, true); x.fillText(r.rank + ".", 160, y); }

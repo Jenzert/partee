@@ -714,7 +714,7 @@ function tabTeam(G) {
       <span class="wk" aria-hidden="true">${here ? "🍻" : "🚶"}</span>
       <div class="grow"><span class="label">${here ? "Fremme på" : "På vei til"} hull ${i + 1}</span><strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span class="small">${dist ? `${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : esc(h.address && h.address !== G.meta.area ? h.address : `Bar ${i + 1} av ${n}`)}</span></div>
       <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute([prev, h]))}">Vis vei</a>
-      ${prev.challenge?.type === "vei" ? `<div class="wkch"><span>🎯 På veien: ${esc(prev.challenge.text)}</span><button class="pen ${prevAll ? "won" : ""}" id="walkch">${prevAll ? "✓ Klart! −1 hver" : "★ Vi klarte den"}</button></div>` : ""}
+      ${prev.challenge?.type === "vei" ? `<div class="wkch${prevAll ? " cleared" : ""}">${prevAll ? (() => { const wa = view.wkAt?.k === tm.id + ":" + i ? Date.now() - view.wkAt.at : 1e9; return `<span class="chstamp wkstamp${wa < 600 ? " fresh" : ""}"${wa < 600 ? ` style="animation-delay:-${wa}ms"` : ""} aria-hidden="true">Klart<i>−1</i></span>`; })() : ""}<span>🎯 På veien: ${esc(prev.challenge.text)}</span><button class="pen ${prevAll ? "won" : ""}" id="walkch">${prevAll ? "✓ Klart! −1 hver" : "★ Vi klarte den"}</button></div>` : ""}
     </section>` : "";
   // Early in the evening, a team without a photo is reminded once per hole that it is out of the photo award.
   const picAward = (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title));
@@ -768,7 +768,7 @@ function bindTeam(G) {
   document.getElementById("picoff")?.addEventListener("click", () => { view.picNudgeOff = tm.id; rerender(); });
   document.getElementById("gotit")?.addEventListener("click", () => { ls.set("pubgolf.tip", true); buzz(); rerender(); });
   document.getElementById("walkch")?.addEventListener("click", () => {
-    const k = i - 1, all = tm.players.every(p => p.ch[k]);
+    const k = i - 1, all = tm.players.every(p => p.ch[k]); if (!all) view.wkAt = { k: tm.id + ":" + i, at: Date.now() };
     if (savePlayers(G, tm.players.map(p => p.id), np => { if (all) delete np.ch[k]; else np.ch[k] = 1; }) && !all) { confetti(70); feedPost(G.gid, oneOf([`${tm.name} klarte utfordringen på veien`, `${tm.name} fikk til veiutfordringen`, `${tm.name} tok veiutfordringen på strak arm`]), "🎯", { team: tm.id }); }
   });
   document.getElementById("whoorders")?.addEventListener("click", () => whoOrders(G, tm, i));

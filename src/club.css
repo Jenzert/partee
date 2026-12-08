@@ -979,3 +979,8 @@ svg.trail path.walked.drawin{stroke-dasharray:1;stroke-dashoffset:1;animation:dr
 .teecard.in{animation:teein .55s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--ti,0ms) + .25s)}
 @keyframes teein{0%{transform:translateY(14px) rotate(-2deg);opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.teecard.in{animation:none}}
+/* v266: veiutfordringen får samme blekkstempel som utfordringen på baren når laget klarer den */
+.wkch{position:relative;transition:background .3s}
+.wkch.cleared{background:color-mix(in srgb,var(--green) 9%,var(--card));padding-right:78px}
+.wkch .wkstamp{width:52px;height:52px;margin-top:-26px;font-size:.55rem}
+.wkch .wkstamp i{font-size:.95rem}

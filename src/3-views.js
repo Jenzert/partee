@@ -189,7 +189,7 @@ function renderCreate() {
   draft ||= { step: 1, name: "", area: "", count: 9, price: "blandet", holes: [], busy: false, note: "", players: [], mode: backend.live ? "teams" : "ref" };
   const d = draft, $ = id => document.getElementById(id);
   if (!backend.live) d.mode = "ref";
-  setBar({ back: () => { if (d.step > 1 && !d.busy) { d.step--; rerender(); window.scrollTo(0, 0); slideIn(-1); stepFocus(); } else { draft = d.busy ? draft : null; go({ name: "home" }); } }, title: ["Ny runde", "Ruta", "Hvordan spiller dere?"][d.step - 1], step: d.step });
+  setBar({ back: () => { if (d.step > 1 && !d.busy) { d.step--; rerender(); window.scrollTo(0, 0); slideIn(-1); stepFocus(); } else { draft = d.busy ? draft : null; go({ name: "home" }); } }, title: ["Ny runde", "Ruta", "Spillemåte"][d.step - 1], step: d.step });
 
   if (d.step === 1) {
     setCta(`<button class="primary full" id="suggest" ${d.busy ? "disabled" : ""}>${d.busy ? `Finner barer … <span class="spinner"></span>` : "Finn ruta mi"}</button>`);

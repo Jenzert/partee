@@ -451,13 +451,14 @@ function ceremony(G) {
       ${one && r.tm.photo ? `<img class="pphoto" src="${r.tm.photo}" alt="">` : `<span class="pemo">${rs.map(x => esc(x.tm.emoji)).join(" ")}</span>`}<h2>${rs.map(x => esc(x.tm.name)).join(" og ")}</h2><p class="wsub">${vsPar(r)}</p></div>`;
     buzz(40); confetti(30);
   };
+  let awSeen = false;
   const showWinner = () => {
     if (final) return; final = true; timers.forEach(clearTimeout);
     const rest = win && !tie ? top.filter(r => r.rank > 1 && r.rank <= 3).slice(0, 4) : []; // shared bronze: both get their chip
     // Everyone below the podium still hears where they ended up.
     // The best-photo winner's picture gets its moment too, unless it already fills the top as the overall winner's.
     const picI = (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title)), pw = picI >= 0 ? awardResult(G, picI).winner : "";
-    const picWin = pw && G.byId[pw]?.photo && !(win && !tie && win.tm.id === pw) ? G.byId[pw] : null;
+    const picWin = pw && G.byId[pw]?.photo && !(win && !tie && win.tm.id === pw) && !awSeen ? G.byId[pw] : null;
     const mine = !solo && top.find(r => r.tm.id === myTeamId(G.gid));
     const mineLine = mine && mine.rank > 3 ? `<p class="cermine">${esc(mine.tm.emoji)} Dere ble nr. ${mine.rank} av ${top.length}${spoon.includes(mine) ? " og tar med Treskjeen hjem 🥄" : ` · ${esc(vsPar(mine).replace("Akkurat", "akkurat"))}`}</p>` : "";
     el.innerHTML = `<div class="reveal"><span class="tag">${G.meta.jul ? "JULEMESTER" : "VINNER"}</span>${win && !tie && win.tm.photo ? `<img class="wphoto" src="${win.tm.photo}" alt="Lagbildet til ${esc(win.tm.name)}">` : ""}<span class="wemo ${win && !tie && win.tm.photo ? "small" : ""}">${esc(who)}</span><h1>${esc(name)}</h1>
@@ -475,6 +476,14 @@ function ceremony(G) {
   if (spoon.length) {
     later(at, () => { el.innerHTML = `<div class="reveal place spoon"><span class="pmed">🥄</span><span class="tag">TRESKJEEN</span><span class="pemo">${spoon.map(x => esc(x.tm.emoji)).join(" ")}</span><h2>${spoon.map(x => esc(x.tm.name)).join(" og ")}</h2><p class="wsub">Sist, men ikke glemt. ${solo && spoon.length === 1 ? "Du spanderer" : "Dere spanderer"} neste runde?</p></div>`; buzz(30); });
     at += 2300;
+  }
+  // The awards get their own moment before the medals: they decide strokes, and the best photo deserves to be seen big.
+  const awWins = solo ? [] : (G.meta.awards || []).map((a, i) => ({ a, t: G.byId[awardResult(G, i).winner] })).filter(x => x.t);
+  if (awWins.length) {
+    later(at, () => { awSeen = true; el.innerHTML = `<div class="reveal place awstep"><span class="tag">KÅRINGENE</span><div class="awlist">${awWins.map(({ a, t }, k) => {
+      const pic = /bilde/i.test(a.title) && t.photo;
+      return `<div class="awrow${pic ? " pic" : ""}" style="--k:${k}">${pic ? `<img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}">` : `<span class="awe">${AWARD_EMO[a.title] || "⭐"}</span>`}<span><small>${pic ? "📸 " : ""}${esc(a.title)} · −${a.bonus} slag</small><b>${esc(t.emoji)} ${esc(t.name)}</b></span></div>`; }).join("")}</div></div>`; buzz(30); confetti(40); });
+    at += 1600 + awWins.length * 700;
   }
   pre.forEach(r => { later(at, () => showPlace(r)); at += 1900; });
   if (pre.length) later(at, () => { el.innerHTML = `<div class="drum"><span class="drumemo">🥁</span><h2>Og vinneren er …</h2></div>`; buzz(20); }), at += 1500;

@@ -1095,3 +1095,16 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 @keyframes vcin{0%{transform:translateY(16px) scale(.97);opacity:0}100%{transform:none;opacity:1}}
 @keyframes vcchip{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.votecall.in,.votecall.in .vchip{animation:none}}
+/* v284: kåringene får eget steg i premieutdelingen, lagbildet stort */
+.awstep{width:min(100%,340px)}
+.awlist{display:flex;flex-direction:column;gap:10px;width:100%;margin-top:12px}
+.awrow{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border-radius:16px;background:rgba(255,248,230,.08);border:1.5px solid rgba(212,167,44,.45);animation:awrow .5s cubic-bezier(.34,1.5,.64,1) both;animation-delay:calc(.2s + var(--k,0) * .7s)}
+.awrow .awe{font-size:1.9rem;flex:0 0 auto}
+.awrow span{display:flex;flex-direction:column;min-width:0}
+.awrow small{font:700 .66rem/1.2 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.awrow b{font:800 1.15rem/1.2 var(--f-head);color:#fff8e6;overflow-wrap:anywhere}
+.awrow.pic{flex-direction:column;align-items:stretch;text-align:center;padding:10px}
+.awrow.pic img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;border:6px solid #fff8e6;border-bottom-width:22px;transform:rotate(-2deg);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.awrow.pic span{align-items:center;margin-top:6px}
+@keyframes awrow{0%{transform:translateY(18px) scale(.94);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.awrow{animation:none}}

@@ -1649,6 +1649,12 @@ svg.trail path.walked.drawin{stroke-dasharray:1;stroke-dashoffset:1;animation:dr
 @keyframes chipflip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg) scale(1.2)}100%{transform:none}}
 @keyframes aemojump{0%,100%{transform:none}40%{transform:translateY(-10px) rotate(-12deg) scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.award.crown .awin,.award.crown .abon,.award.crown .aemo{animation:none}}
+/* v263: antall hull ruller opp eller ned, og prikken som kom til eller forsvant spretter */
+.counter .big.num{display:inline-block}
+.counter .dash i{transition:background .2s}
+.counter .dash i.dpop{animation:dpop .4s cubic-bezier(.3,1.7,.5,1)}
+@keyframes dpop{0%{transform:scale(.3)}60%{transform:scale(1.35)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.counter .dash i.dpop,.counter .big.num{animation:none}}
 </style>
 </head>
 <body>
@@ -2482,9 +2488,9 @@ function renderCreate() {
     <div class="lbl-row"><strong>Antall hull</strong><span>3 til 18</span></div>
     <section class="sheet counter">
       <button id="cminus" aria-label="Færre hull" ${d.count <= 3 ? "disabled" : ""}><svg class="pm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-      <div class="mid"><div class="big num ${d.bump ? "pop" : ""}" id="countv">${d.count}</div><div class="label">hull</div></div>
+      <div class="mid"><div class="big num ${d.bump ? (d.bump === "dn" ? "tickdn" : "tickup") : ""}" id="countv">${d.count}</div><div class="label">hull</div></div>
       <button id="cplus" aria-label="Flere hull" ${d.count >= 18 ? "disabled" : ""}><svg class="pm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
-      <div class="dash" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i class="${i < d.count ? "on" : ""}"></i>`).join("")}</div>
+      <div class="dash" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i class="${i < d.count ? "on" : ""}${d.bump && i === (d.bump === "dn" ? d.count : d.count - 1) ? " dpop" : ""}"></i>`).join("")}</div>
     </section>
     <div class="lbl-row"><strong>Hvor dyrt?</strong><span></span></div>
     <div class="prices">${Object.entries(PRICE_CARDS).map(([k, [e, t, sub]]) => `<button class="price" data-price="${k}" aria-pressed="${d.price === k}"><span class="emo">${e}</span><strong>${t}</strong><small>${sub}</small></button>`).join("")}</div>
@@ -2494,8 +2500,8 @@ function renderCreate() {
     $("in-area").oninput = e => { d.area = e.target.value; const lc = e.target.closest(".inputcard"); lc.classList.remove("nudge"); if (lc.nextElementSibling?.classList.contains("fieldhint")) lc.nextElementSibling.remove(); };
     $("in-area").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); suggest(); } };
     d.bump = false;
-    $("cminus").onclick = () => { d.count = Math.max(3, d.count - 1); d.bump = true; buzz(); rerender(); };
-    $("cplus").onclick = () => { d.count = Math.min(18, d.count + 1); d.bump = true; buzz(); rerender(); };
+    $("cminus").onclick = () => { d.count = Math.max(3, d.count - 1); d.bump = "dn"; buzz(); rerender(); };
+    $("cplus").onclick = () => { d.count = Math.min(18, d.count + 1); d.bump = "up"; buzz(); rerender(); };
     app.querySelectorAll("[data-price]").forEach(b => b.onclick = () => { d.price = b.dataset.price; buzz(); rerender(); });
     $("suggest").onclick = suggest;
     $("manual").onclick = () => { d.step = 2; rerender(); slideIn(1); stepFocus(); };

@@ -956,3 +956,9 @@ svg.trail path.walked.drawin{stroke-dasharray:1;stroke-dashoffset:1;animation:dr
 @keyframes chipflip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg) scale(1.2)}100%{transform:none}}
 @keyframes aemojump{0%,100%{transform:none}40%{transform:translateY(-10px) rotate(-12deg) scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.award.crown .awin,.award.crown .abon,.award.crown .aemo{animation:none}}
+/* v263: antall hull ruller opp eller ned, og prikken som kom til eller forsvant spretter */
+.counter .big.num{display:inline-block}
+.counter .dash i{transition:background .2s}
+.counter .dash i.dpop{animation:dpop .4s cubic-bezier(.3,1.7,.5,1)}
+@keyframes dpop{0%{transform:scale(.3)}60%{transform:scale(1.35)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.counter .dash i.dpop,.counter .big.num{animation:none}}

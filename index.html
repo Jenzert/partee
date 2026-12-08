@@ -3481,8 +3481,9 @@ function bindRef(G) {
     view.refArmed = null; toastHide();
     // Last hole with everyone scored: the round is over, so the home list, the spectators and the paper stop calling it live.
     if (i >= holes.length - 1) { const over = !missing.length && G.status === "live"; if (G.meta.current !== i || over) put(G.gid, "", { ...G.meta, current: i, ...(over ? { status: "done", endedAt: Date.now() } : {}) }); confetti(); view.tab = "board"; refresh(); window.scrollTo(0, 0); animateIn(); return; }
-    const best = players.filter(p => Number.isFinite(p.scores[i])).map(p => ({ p, d: holeTotal(p, i) - h.par })).sort((a, b) => a.d - b.d)[0];
-    if (best) showTerm(best.d, best.p.scores[i], "Beste: " + best.p.name);
+    const res = players.filter(p => Number.isFinite(p.scores[i])).map(p => ({ p, d: holeTotal(p, i) - h.par })).sort((a, b) => a.d - b.d), best = res[0];
+    if (best) { const tied = res.filter(r => r.d === best.d); // a shared best names everyone, not whoever sorted first
+      showTerm(best.d, best.p.scores[i], res.length === 1 ? best.p.name : tied.length === res.length ? "Alle sammen" : tied.length === 2 ? tied.map(r => r.p.name).join(" og ") : tied.length > 2 ? `${tied.length} spillere` : "Beste: " + best.p.name); }
     if (best && best.d < 0) feedPost(G.gid, `${best.p.name} fikk ${golfTerm(best.d, best.p.scores[i])[0].replace("!", "").toLowerCase()} på hull ${i + 1}!`, "🐦");
     if (i >= (G.meta.current || 0)) put(G.gid, "", { ...G.meta, current: i + 1, holeAt: Date.now() });
     view.rhole = i + 1; buzz(); refresh(); window.scrollTo(0, 0); slideIn(1);

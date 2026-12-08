@@ -611,15 +611,15 @@ function bindTeams(G) {
 }
 
 /* ---------- players (referee games) ---------- */
+const mateAge = id => view.mateIn?.id === id ? Date.now() - view.mateIn.at : 1e9;
 function tabPlayers(G) {
   const teams = G.teams.filter(t => t.id !== "").map(t => t.name);
   return `<section class="hero"><h1>Lag og <span class="hl coral">spillere</span></h1>
     <p class="muted">Dommeren fører for alle. Samme lagnavn betyr samme lag.</p></section>
   ${G.players.length ? `<div class="teams">${G.teams.map(t => `
     <section class="teamcard" style="--nc:${tint(t.k)}">
-      <div class="teamhead"><span class="badge">${esc(t.emoji)}</span><strong>${esc(t.name)}</strong></div>
-      <div class="stack" style="gap:4px">${t.players.map(p => `<div class="spread"><strong>${esc(p.name)}</strong>
-        <button class="ghost" data-del="${esc(p.id)}" aria-label="Fjern ${esc(p.name)}">✕</button></div>`).join("")}</div>
+      <div class="teamhead"><span class="badge">${esc(t.emoji)}</span><strong>${esc(t.name)}</strong><span class="chip pcount">${t.players.length} ${t.players.length === 1 ? "spiller" : "spillere"}</span></div>
+      <div class="namechips">${t.players.map(p => `<button class="pen${mateAge(p.id) < 600 ? ` matein" style="--mi:-${mateAge(p.id)}ms` : ""}" data-del="${esc(p.id)}" aria-label="Fjern ${esc(p.name)}">${esc(p.name)} <span aria-hidden="true">✕</span></button>`).join("")}</div>
     </section>`).join("")}</div>` : `<section class="emptycard"><span class="big">🙋</span><div><h3>Ingen spillere ennå</h3><p class="small">Legg til alle som er med.</p></div></section>`}
   <div class="lbl-row"><strong>Legg til spiller</strong><span></span></div>
   <section class="sheet">
@@ -640,14 +640,15 @@ function bindPlayers(G) {
     b.onclick = () => {
       const pl = G.players.find(p => p.id === b.dataset.del);
       if (!b.dataset.armed && pl && scoredCount(pl)) toast(`${pl.name} har slurker på ${scoredCount(pl)} hull. De teller ikke lenger om ${pl.name} fjernes.`, "⚠️");
-      if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = "Fjern?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "✕"; } }, 3000); return; }
+      if (!b.dataset.armed) { const was = b.innerHTML; b.dataset.armed = 1; b.classList.add("on"); b.textContent = `Fjerne ${pl?.name || ""}?`; setTimeout(() => { if (b.isConnected && b.dataset.armed) { delete b.dataset.armed; b.classList.remove("on"); b.innerHTML = was; } }, 3000); return; }
       remove(G.gid, "players/" + b.dataset.del); refresh();
     };
   });
   document.getElementById("addp").onsubmit = e => {
     e.preventDefault();
     const name = document.getElementById("in-pname").value.trim().slice(0, 30); if (!name) return;
-    if (put(G.gid, "players/" + uid(8), { name, team: document.getElementById("in-pteam").value.trim().slice(0, 24), scores: {}, pen: {}, ch: {}, joinedAt: Date.now() })) toast(name + " er med", "🙋");
+    const pid = uid(8); view.mateIn = { id: pid, at: Date.now() };
+    if (put(G.gid, "players/" + pid, { name, team: document.getElementById("in-pteam").value.trim().slice(0, 24), scores: {}, pen: {}, ch: {}, joinedAt: Date.now() })) toast(name + " er med", "🙋");
     document.getElementById("in-pname").value = ""; refresh(); document.getElementById("in-pname")?.focus();
   };
 }

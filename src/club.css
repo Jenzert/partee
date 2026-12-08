@@ -1053,3 +1053,6 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .challenge.inked::after{content:"✍️ Lagt inn";position:absolute;right:8px;bottom:-9px;font:800 .6rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--green);border:1.5px solid var(--green);border-radius:6px;padding:3px 5px;background:var(--card);transform:rotate(-6deg);animation:inkstamp 1.4s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes inkwrite{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes inkstamp{0%{transform:scale(2) rotate(-14deg);opacity:0}20%{transform:rotate(-6deg);opacity:1}80%{opacity:1}100%{opacity:0;transform:rotate(-6deg)}}
+/* v278: dommerens spillerliste bruker de samme navnelappene som lagkortet, og nye spillere spretter inn */
+.teamcard .teamhead .pcount{margin-left:auto;flex:none;font-size:.62rem}
+.teams .teamcard .namechips{margin-top:8px}

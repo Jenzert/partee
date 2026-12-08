@@ -839,3 +839,4 @@ body:has(.refmini.show) .appbar .bartitle{opacity:0}
 @media (prefers-reduced-motion:reduce){.bsheet .resultimg.fromr,.bsheet .resultimg.froml{animation:none}}
 .netpill:not([hidden]){animation:netin .3s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes netin{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+.note.hole [data-reroll].armed{color:var(--coral);font-weight:800}

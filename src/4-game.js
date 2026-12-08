@@ -256,6 +256,8 @@ function renderLobby(G) {
     ${G.teams.length ? `<div class="lteams">${G.teams.map(t => lobbyTeam(G, t, me, host)).join("")}</div>${(data.lobbyInit = true, "")}`
       : `<section class="emptycard waiting"><span class="big">👀</span><div><h3>Ingen lag ennå</h3><p class="small">Vis koden til de andre, eller del lenken i gruppechatten.</p></div></section>`}
     ${!host && me ? `<section class="emptycard busycard">${MASCOT}<div><h3>${allReady ? "Alle er klare! Nå er det opp til verten" : me.ready ? "Klare! Venter på verten" : "Trykk «Vi er klare!» når laget er samlet"}</h3><p class="small">Runden starter på alle mobilene samtidig.</p>
+      ${me.ready && G.holes[0] ? (h0 => { const ra = view.readyAt?.id === me.id ? Date.now() - view.readyAt.at : 1e9;
+        return `<div class="teecard${ra < 900 ? " in" : ""}"${ra < 900 ? ` style="--ti:-${ra}ms"` : ""}><span class="label">Første hull</span><strong>${esc(h0.name)}</strong><span class="small">${esc(h0.drink)} · par ${h0.par}</span><a class="btn soft tiny" target="_blank" rel="noopener" href="${esc(mapsSearch(h0))}">Finn veien ↗</a></div>`; })(G.holes[0]) : ""}
       <button class="ghost tiny" id="forcestart">Verten borte? Start herfra</button></div></section>` : ""}
     ${guestFirst ? `<div class="lbl-row"><strong>Flere som skal være med?</strong><span></span></div>${ticket(G, { qrOpen: isQrOpen(G) })}` : ""}`;
   bindTicket(G); bindJoin(G); bindMyTeam(G, me); bindTeamRemove(G);
@@ -282,7 +284,7 @@ function renderLobby(G) {
     if (e.target.dataset.armed) return start();
     e.target.dataset.armed = 1; e.target.textContent = "Sikker? Trykk igjen for å starte for alle";
   });
-  document.getElementById("ready")?.addEventListener("click", () => { put(G.gid, "teams/" + me.id, { ...teamDoc(me), ready: !me.ready }); if (!me.ready) { feedPost(G.gid, `${me.name} er klare!`, me.emoji); confetti(40); } buzz(20); refresh(); });
+  document.getElementById("ready")?.addEventListener("click", () => { put(G.gid, "teams/" + me.id, { ...teamDoc(me), ready: !me.ready }); if (!me.ready) { view.readyAt = { id: me.id, at: Date.now() }; feedPost(G.gid, `${me.name} er klare!`, me.emoji); confetti(40); } buzz(20); refresh(); });
 }
 // Who runs the round: the host's own team if they play, otherwise just "the host".
 function hostLine(G, host) {

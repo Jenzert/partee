@@ -2252,18 +2252,18 @@ function renderHome() {
   });
 }
 const RULES = `<ol class="rules emo">
-      <li>Hver bar er et hull. Drikken har et par: så mange slurker den skal ta. Færre er bedre, som i golf.</li>
+      <li>Hver bar er et hull, og drikken har et par: antall slurker den skal drikkes på. Færre slurker er bedre, akkurat som i golf.</li>
       <li>Hvert lag fører slurkene sine på egen mobil, eller én dommer fører for alle.</li>
-      <li>Søl, do-tur, mobilen fram eller brudd på en regel dere har funnet på: +1.</li>
+      <li>Søl, do-tur, mobilen fram eller brudd på en husregel dere har funnet på: +1.</li>
       <li>Hvert hull har en utfordring. Alle som klarer den, får −1.</li>
       <li>Lagene stemmer på beste lagnavn, lagbilde og mer. Vinnerne får bonus.</li>
-      <li>Lagets snitt per spiller teller, så små og store lag kan spille mot hverandre. Lavest snitt mot par vinner. Med fire lag eller flere får sistemann Treskjeen 🥄.</li>
-      <li>Gir et lag opp, kan verten avslutte runden med knappen nederst på tavla.</li>
-      <li>Vil dere ha revansj? Trykk «Revansj» på tavla for samme barer med nye utfordringer.</li>
+      <li>Laget teller snittet per spiller, så små og store lag kan spille mot hverandre. Lavest snitt mot par vinner. Er dere fire lag eller flere, får sistemann Treskjeen 🥄.</li>
+      <li>Vil noen gi seg tidlig, kan verten avslutte runden nederst på tavla.</li>
+      <li>Revansj? Trykk «Revansj» på tavla: samme barer, nye utfordringer.</li>
     </ol>
     <div class="gloss" aria-label="Golfordene"><span class="label">Golfordene</span>
       <span><b>Birdie</b>1 under par</span><span><b>Eagle</b>2 under</span><span><b>Bogey</b>1 over</span><span><b>Hole in one</b>alt i én slurk</span></div>`;
-function rulesSheet() { openSheet(`<div class="shead"><span class="aemo">📜</span><div><h3>Reglene</h3><p class="small muted">Reglene på et halvt minutt</p></div></div>${RULES}`, () => {}); }
+function rulesSheet() { openSheet(`<div class="shead"><span class="aemo">📜</span><div><h3>Reglene</h3><p class="small muted">Lest på et halvt minutt</p></div></div>${RULES}`, () => {}); }
 function modeBanner() {
   if (backend.kind === "wait") return "";
   if (backend.live) return readOnly ? `<p class="banner">🔒 Du kan se tavla, men ikke føre slurker. Be den som delte lenken om å invitere deg som redigerer.</p>` : "";

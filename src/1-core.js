@@ -101,6 +101,8 @@ const TEAM_NAMES = ["Bogeybanden", "Tørste Tees", "Ølbirdiene", "Hole in Wine"
 // Without teams each player stands on the podium alone: give everyone their own mascot, in join order, so two never share one.
 const soloEmoji = (G, name) => { const i = G.players.findIndex(p => p.name === name); return i < 0 ? teamEmoji(name) : TEAM_EMOJI[i % TEAM_EMOJI.length]; };
 const teamEmoji = t => { if (!t) return "🙋"; let h = 0; for (const c of t) h = (h * 31 + c.codePointAt(0)) >>> 0; return TEAM_EMOJI[h % TEAM_EMOJI.length]; };
+// One referee, teams typed as names: the hash alone can give two teams the same mascot. Walk on to the next free one.
+const teamEmojis = names => { const used = new Set(); return names.map(n => { let e = teamEmoji(n); if (n) for (let k = TEAM_EMOJI.indexOf(e), i = 0; used.has(e) && i < TEAM_EMOJI.length; i++) e = TEAM_EMOJI[(k + i + 1) % TEAM_EMOJI.length]; used.add(e); return e; }); };
 const pick = (arr, avoid = []) => { const pool = arr.filter(x => !avoid.includes(x)); return (pool.length ? pool : arr)[Math.floor(Math.random() * (pool.length || arr.length))]; };
 // Every hole gets one challenge: alternating at the bar and on the way, the last hole always at the bar.
 function withChallenges(holes, reroll = -1) {

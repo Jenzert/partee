@@ -242,7 +242,8 @@ function model(gid, raw) {
   } else { // one-referee games: teams are just names typed on players
     players.forEach(p => { p.tkey = p.team || ""; });
     const names = [...new Set(players.map(p => p.tkey))].sort((a, b) => (a === "") - (b === ""));
-    teams = names.map(n => ({ id: n, name: n || "Uten lag", emoji: teamEmoji(n), hole: meta.current || 0 }));
+    const emos = teamEmojis(names);
+    teams = names.map((n, k) => ({ id: n, name: n || "Uten lag", emoji: emos[k], hole: meta.current || 0 }));
   }
   teams.forEach((tm, k) => { tm.k = k; tm.emoji ||= teamEmoji(tm.name); tm.players = players.filter(p => p.tkey === tm.id); });
   const byId = Object.fromEntries(teams.map(tm => [tm.id, tm]));

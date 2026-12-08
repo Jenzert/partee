@@ -1674,6 +1674,8 @@ const TEAM_NAMES = ["Bogeybanden", "Tørste Tees", "Ølbirdiene", "Hole in Wine"
 // Without teams each player stands on the podium alone: give everyone their own mascot, in join order, so two never share one.
 const soloEmoji = (G, name) => { const i = G.players.findIndex(p => p.name === name); return i < 0 ? teamEmoji(name) : TEAM_EMOJI[i % TEAM_EMOJI.length]; };
 const teamEmoji = t => { if (!t) return "🙋"; let h = 0; for (const c of t) h = (h * 31 + c.codePointAt(0)) >>> 0; return TEAM_EMOJI[h % TEAM_EMOJI.length]; };
+// One referee, teams typed as names: the hash alone can give two teams the same mascot. Walk on to the next free one.
+const teamEmojis = names => { const used = new Set(); return names.map(n => { let e = teamEmoji(n); if (n) for (let k = TEAM_EMOJI.indexOf(e), i = 0; used.has(e) && i < TEAM_EMOJI.length; i++) e = TEAM_EMOJI[(k + i + 1) % TEAM_EMOJI.length]; used.add(e); return e; }); };
 const pick = (arr, avoid = []) => { const pool = arr.filter(x => !avoid.includes(x)); return (pool.length ? pool : arr)[Math.floor(Math.random() * (pool.length || arr.length))]; };
 // Every hole gets one challenge: alternating at the bar and on the way, the last hole always at the bar.
 function withChallenges(holes, reroll = -1) {
@@ -2107,7 +2109,8 @@ function model(gid, raw) {
   } else { // one-referee games: teams are just names typed on players
     players.forEach(p => { p.tkey = p.team || ""; });
     const names = [...new Set(players.map(p => p.tkey))].sort((a, b) => (a === "") - (b === ""));
-    teams = names.map(n => ({ id: n, name: n || "Uten lag", emoji: teamEmoji(n), hole: meta.current || 0 }));
+    const emos = teamEmojis(names);
+    teams = names.map((n, k) => ({ id: n, name: n || "Uten lag", emoji: emos[k], hole: meta.current || 0 }));
   }
   teams.forEach((tm, k) => { tm.k = k; tm.emoji ||= teamEmoji(tm.name); tm.players = players.filter(p => p.tkey === tm.id); });
   const byId = Object.fromEntries(teams.map(tm => [tm.id, tm]));
@@ -2427,10 +2430,10 @@ function renderCreate() {
   <button class="modecard julbtn" id="jul" aria-pressed="${!!d.jul}"><span class="memo">🎄</span><span class="mtxt"><strong>Julemodus</strong><small>Juleutfordringer og konfetti i rødt og grønt.</small></span><span class="sw" aria-hidden="true"><i></i></span></button>
   ${ref ? `
   <div class="lbl-row"><strong>Spillere og lag</strong><span>${d.players.length ? d.players.length + " med" : "Kan legges til senere"}</span></div>
-  ${d.players.length ? `<div class="teams">${teams.concat(d.players.some(p => !p.team) ? [""] : []).map((t, k) => `
+  ${d.players.length ? `<div class="teams">${(tl => (emos => tl.map((t, k) => `
     <section class="teamcard" style="--nc:${tint(k)}">
-      <div class="teamhead"><span class="badge">${teamEmoji(t)}</span><strong>${t ? esc(t) : "Uten lag"}</strong><span class="muted small">${(c => c + (c === 1 ? " spiller" : " spillere"))(d.players.filter(p => p.team === t).length)}</span></div>
-      <div class="row" style="gap:6px">${d.players.map((p, i) => p.team === t ? `<button class="pen" data-rmp="${i}" aria-label="Fjern ${esc(p.name)}">${esc(p.name)} <span aria-hidden="true">✕</span></button>` : "").join("")}</div></section>`).join("")}</div>` : ""}
+      <div class="teamhead"><span class="badge">${emos[k]}</span><strong>${t ? esc(t) : "Uten lag"}</strong><span class="muted small">${(c => c + (c === 1 ? " spiller" : " spillere"))(d.players.filter(p => p.team === t).length)}</span></div>
+      <div class="row" style="gap:6px">${d.players.map((p, i) => p.team === t ? `<button class="pen" data-rmp="${i}" aria-label="Fjern ${esc(p.name)}">${esc(p.name)} <span aria-hidden="true">✕</span></button>` : "").join("")}</div></section>`).join(""))(teamEmojis(tl)))(teams.concat(d.players.some(p => !p.team) ? [""] : []))}</div>` : ""}
   <form class="sheet" id="addp" style="gap:10px">
     <input id="in-pname" value="${esc(d.pnameDraft || "")}" placeholder="Navn" aria-label="Navn" enterkeyhint="done">
     <div class="row" style="flex-wrap:nowrap;gap:8px"><input id="in-pteam" placeholder="Lagnavn" aria-label="Lagnavn" list="teamlist" value="${esc(d.teamDraft ?? teams[teams.length - 1] ?? "")}">

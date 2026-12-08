@@ -259,10 +259,10 @@ function renderCreate() {
   <button class="modecard julbtn" id="jul" aria-pressed="${!!d.jul}"><span class="memo">🎄</span><span class="mtxt"><strong>Julemodus</strong><small>Juleutfordringer og konfetti i rødt og grønt.</small></span><span class="sw" aria-hidden="true"><i></i></span></button>
   ${ref ? `
   <div class="lbl-row"><strong>Spillere og lag</strong><span>${d.players.length ? d.players.length + " med" : "Kan legges til senere"}</span></div>
-  ${d.players.length ? `<div class="teams">${teams.concat(d.players.some(p => !p.team) ? [""] : []).map((t, k) => `
+  ${d.players.length ? `<div class="teams">${(tl => (emos => tl.map((t, k) => `
     <section class="teamcard" style="--nc:${tint(k)}">
-      <div class="teamhead"><span class="badge">${teamEmoji(t)}</span><strong>${t ? esc(t) : "Uten lag"}</strong><span class="muted small">${(c => c + (c === 1 ? " spiller" : " spillere"))(d.players.filter(p => p.team === t).length)}</span></div>
-      <div class="row" style="gap:6px">${d.players.map((p, i) => p.team === t ? `<button class="pen" data-rmp="${i}" aria-label="Fjern ${esc(p.name)}">${esc(p.name)} <span aria-hidden="true">✕</span></button>` : "").join("")}</div></section>`).join("")}</div>` : ""}
+      <div class="teamhead"><span class="badge">${emos[k]}</span><strong>${t ? esc(t) : "Uten lag"}</strong><span class="muted small">${(c => c + (c === 1 ? " spiller" : " spillere"))(d.players.filter(p => p.team === t).length)}</span></div>
+      <div class="row" style="gap:6px">${d.players.map((p, i) => p.team === t ? `<button class="pen" data-rmp="${i}" aria-label="Fjern ${esc(p.name)}">${esc(p.name)} <span aria-hidden="true">✕</span></button>` : "").join("")}</div></section>`).join(""))(teamEmojis(tl)))(teams.concat(d.players.some(p => !p.team) ? [""] : []))}</div>` : ""}
   <form class="sheet" id="addp" style="gap:10px">
     <input id="in-pname" value="${esc(d.pnameDraft || "")}" placeholder="Navn" aria-label="Navn" enterkeyhint="done">
     <div class="row" style="flex-wrap:nowrap;gap:8px"><input id="in-pteam" placeholder="Lagnavn" aria-label="Lagnavn" list="teamlist" value="${esc(d.teamDraft ?? teams[teams.length - 1] ?? "")}">

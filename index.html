@@ -4049,7 +4049,9 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   });
   x.textAlign = "center";
   const T = computeTitles(G, rows).slice(0, 2);
-  if (T.length && top.length <= 3) { x.font = body(28, 700); x.fillStyle = ink; T.forEach((t, k) => { const ln = `${t.e} ${t.t}: ${t.who.map(p => p.name).join(" og ")}`; x.fillText(clip(ln, 28, 22, 800, px => body(px, 700)), W / 2, y + 14 + k * 40); }); }
+  // Titles go under the scorecard as long as they clear the footer, also below a full four-line card.
+  const fitT = Math.max(0, Math.min(T.length, Math.floor((H - 160 - (y + 14)) / 40) + 1));
+  if (fitT) { x.font = body(28, 700); x.fillStyle = ink; T.slice(0, fitT).forEach((t, k) => { const ln = `${t.e} ${t.t}: ${t.who.map(p => p.name).join(" og ")}`; x.fillText(clip(ln, 28, 22, 800, px => body(px, 700)), W / 2, y + 14 + k * 40); }); }
   x.font = body(24, 700); x.fillStyle = "#55604f"; spaced((IN_CLAUDE ? "LAGET MED PARTEE" : (location.host + location.pathname).replace(/\/$/, "").toUpperCase()), W / 2, H - 108, 3);
   return c;
 }

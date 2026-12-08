@@ -3272,7 +3272,7 @@ function tabTeam(G) {
     ${teamNight(G, tm)}
     ${G.teams.length > 1 ? `<div class="lbl-row"><strong>Rop til de andre</strong><span>Til alle lagene</span></div>
     <div class="cheers">${CHEERS.map(([e, t], k) => `<button data-cheer="${k}"><span>${e}</span>${esc(t)}</button>`).join("")}</div>
-    ${G.meta.host === DEV ? `<button class="soft hostcall" id="hostcall">⏰ Si fra til alle: 10 min til neste bar</button>` : ""}` : ""}
+    ${G.meta.host === DEV ? `<button class="soft hostcall" id="hostcall">⏰ Si fra: 10 min til neste bar</button>` : ""}` : ""}
     ${others(G, tm)}`;
 }
 function others(G, tm) {

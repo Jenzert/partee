@@ -47,7 +47,7 @@ const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = 
   await host.evaluate(() => window.scrollTo(0, 400)); await shot(host, "05b-lobby-join");
   await host.evaluate(() => window.scrollTo(0, 0));
   await join(host, "Bogeybanden", 1, ["Jens", "Ola"]);
-  const photo = async (p, f) => { const [fc] = await Promise.all([p.waitForEvent("filechooser"), p.click("#teamphoto")]); await fc.setFiles(__dirname + "/" + f); await wait(700); };
+  const photo = async (p, f) => { const [fc] = await Promise.all([p.waitForEvent("filechooser"), p.click("#teamphoto")]); await fc.setFiles(__dirname + "/" + f); await p.waitForSelector("#picuse"); await p.click("#picuse"); await wait(700); };
   await photo(host, "team1.jpg");
   await b.goto(SITE + "#g-" + code); await wait(500); await shot(b, "06-guest-lobby");
   await join(b, "Skumtoppene", 2, ["Kari", "Per", "Lise"]);

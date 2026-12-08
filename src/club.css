@@ -1108,3 +1108,12 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .awrow.pic span{align-items:center;margin-top:6px}
 @keyframes awrow{0%{transform:translateY(18px) scale(.94);opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.awrow{animation:none}}
+/* v285: lagbildet vises før det legges ut, og lagkortet sier at det er med i kåringen */
+.picprev{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.picprev .label{align-self:flex-start;color:var(--green)}
+.ppol{margin:4px 0 6px;padding:8px 8px 0;background:#fffdf6;border:1.5px solid var(--ink);border-radius:4px;box-shadow:0 8px 20px rgba(22,41,31,.25);transform:rotate(-2deg);animation:ppolin .5s cubic-bezier(.3,1.5,.5,1) both;max-width:84%}
+.ppol img{display:block;width:100%;max-height:44vh;object-fit:cover;border-radius:2px;animation:develop 1.4s ease-out both}
+.ppol figcaption{font:800 1rem/1 var(--f-head);padding:10px 4px 12px}
+.picin{display:block;margin-top:6px;font:700 .78rem/1.2 var(--f-body);color:var(--green)}
+@keyframes ppolin{0%{transform:translateY(24px) rotate(6deg) scale(.92);opacity:0}100%{transform:rotate(-2deg);opacity:1}}
+@media (prefers-reduced-motion:reduce){.ppol,.ppol img{animation:none}}

@@ -226,7 +226,7 @@ function takePhoto(G, tm, hole) { // no hole: the team photo; a hole number: a s
       if (album) {
         const bar = G.holes[hole]?.name || "baren";
         if (put(G.gid, "photos/" + tm.id + "~" + hole, { img: url, at: Date.now(), tid: tm.id, hole })) { feedPost(G.gid, `${tm.name} la ut et bilde fra ${bar}`, "📸", { team: tm.id }); confetti(30); toast("Bildet er med i kveldens album", "📸"); }
-      } else if (put(G.gid, "photos/" + tm.id, { img: url, at: Date.now() })) { view.picIn = { tid: tm.id, at: Date.now() }; feedPost(G.gid, `${tm.name} tok lagbilde!`, "📸", { team: tm.id }); confetti(50); toast("Lagbildet er lagt ut", "📸"); }
+      } else return previewPhoto(G, tm, url);
       refresh();
     } catch { toast("Fikk ikke lest bildet", "📸"); }
   };
@@ -370,12 +370,31 @@ function bindTeamRemove(G) {
     };
   });
 }
+// The team photo is shown once before it goes out: it replaces the old one and is what the others vote on.
+function previewPhoto(G, tm, url) {
+  const aw = (G.meta.awards || []).find(a => /bilde/i.test(a.title));
+  openSheet(`<div class="picprev"><span class="label">${tm.photo ? "Nytt lagbilde" : "Lagbildet"}</span>
+      <figure class="ppol"><img src="${url}" alt="Forhåndsvisning av lagbildet"><figcaption>${esc(tm.emoji)} ${esc(tm.name)}</figcaption></figure>
+      ${aw ? `<p class="small">Er med i «${esc(aw.title)}». De andre lagene stemmer, og vinneren får −${aw.bonus} slag.</p>` : ""}
+      ${tm.photo ? `<p class="small muted">Det gamle bildet blir byttet ut.</p>` : ""}
+    </div>
+    <div class="row nowrap"><button class="soft grow" id="picagain">Ta et nytt</button><button class="primary grow" id="picuse">Bruk bildet ✓</button></div>`, el => {
+    el.querySelector("#picagain").onclick = () => { closeSheet(); takePhoto(data.G || G, tm); };
+    el.querySelector("#picuse").onclick = () => {
+      const g = data.G || G, t = g.byId?.[tm.id] || tm;
+      if (!put(g.gid, "photos/" + t.id, { img: url, at: Date.now() })) return;
+      closeSheet(); view.picIn = { tid: t.id, at: Date.now() }; buzz(30);
+      feedPost(g.gid, `${t.name} tok lagbilde!`, "📸", { team: t.id }); confetti(50); toast(aw ? "Lagbildet er med i kåringen" : "Lagbildet er lagt ut", "📸"); refresh();
+    };
+  });
+}
 function myTeamCard(G, me) {
   const fresh = view.freshTeam?.id === me.id && Date.now() - view.freshTeam.at < 900;
   const since = o => o ? Date.now() - o.at : 1e9, dv = me.photo && view.picIn?.tid === me.id ? since(view.picIn) : 1e9, mi = since(view.mateIn);
   return `<section class="teamcard mycard${fresh ? " fresh" : ""}" style="--nc:${tint(me.k)}${dv < 1400 ? `;--dv:-${dv}ms` : ""}${mi < 600 ? `;--mi:-${mi}ms` : ""}">
     <div class="teamhead">${teamBadge(me, "big wob" + (dv < 1400 ? " develop" : ""))}<div class="grow"><span class="label">Dere er</span><strong>${esc(me.name)}</strong></div></div>
     <button class="soft photobtn" id="teamphoto">📸 ${me.photo ? "Ta nytt lagbilde" : "Ta lagbilde"}<small>${me.photo ? "" : "Er med i kåringen av beste lagbilde"}</small></button>
+    ${me.photo && (G.meta.awards || []).some(a => /bilde/i.test(a.title)) ? `<span class="picin">✓ Med i kåringen av beste lagbilde</span>` : ""}
     <div class="namechips">${me.players.map(p => `<button class="pen${mi < 600 && view.mateIn.id === p.id ? " matein" : ""}" data-rmp="${esc(p.id)}" aria-label="Fjern ${esc(p.name)}">${esc(p.name)} <span aria-hidden="true">✕</span></button>`).join("")}</div>
     <form class="row nowrap" id="addmate"><input id="in-mate" maxlength="30" placeholder="Navn på ny spiller" aria-label="Navn" enterkeyhint="done"><button class="soft" type="submit">Legg til</button></form>
     <button class="ghost tiny" id="leaveteam">Feil lag? Bytt lag på denne mobilen</button>

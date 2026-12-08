@@ -282,11 +282,14 @@ function awardsBlock(G) {
       const opts = teams.filter(t => !voting || t.id !== myT);
       const isPic = /bilde/i.test(a.title), photos = isPic ? teams.filter(t => t.photo) : [];
       const picVote = voting && isPic; // photo awards are voted on the photos themselves, not by team name
-      return `<div class="award">
+      // A new leader in an award gets crowned on screen: the trophy line stamps in and the bonus chip turns gold.
+      const wk = G.gid + ":" + i, ww = (view.awWin ||= {}); if (wk in ww && ww[wk] !== winner && winner) (view.awAt ||= {})[wk] = Date.now(); ww[wk] = winner;
+      const ce = winner && view.awAt?.[wk] ? Date.now() - view.awAt[wk] : 1e9, crown = ce < 1400;
+      return `<div class="award${winner ? " haswin" : ""}${crown ? " crown" : ""}"${crown ? ` style="--cr:-${ce}ms"` : ""}>
       <span class="aemo" aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</span>
-      <div class="ab"><div class="spread"><strong>${esc(a.title)}</strong><span class="chip">−${a.bonus}</span></div>
+      <div class="ab"><div class="spread"><strong>${esc(a.title)}</strong><span class="chip abon" title="Vinneren får ${a.bonus} slag i trekk">−${a.bonus}</span></div>
         ${photos.length ? `<div class="photorow">${photos.map(t => `<figure class="${winner === t.id ? "won" : ""} ${voting && mine && t.id !== myT ? "votable" : ""} ${voting && myVote === t.id ? "myvote" : ""}${view.voteAt && view.voteAt.k === i + ":" + t.id && Date.now() - view.voteAt.at < 900 ? " pop" : ""}" ${voting && mine && t.id !== myT ? `data-vote="${i}" data-t="${esc(t.id)}" role="button" tabindex="0" aria-label="Stem på lagbildet til ${esc(t.name)}"` : ""}><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}" loading="lazy">${counts[t.id] ? `<b class="pvc">${counts[t.id]}</b>` : ""}<figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>`).join("")}</div>` : ""}
-        ${winner ? `<span class="small awin">🏆 ${esc(G.byId[winner].emoji)} ${esc(G.byId[winner].name)}</span>` : (() => { // a shared top: say so, and that one more vote settles it
+        ${winner ? `<span class="small awin">🏆 ${esc(G.byId[winner].emoji)} ${esc(G.byId[winner].name)} <em>${G.status === "done" || !voting ? "vant" : "leder"} · −${a.bonus} slag</em></span>` : (() => { // a shared top: say so, and that one more vote settles it
           const best = Math.max(0, ...Object.values(counts)), tied = Object.keys(counts).filter(k => counts[k] === best);
           return voting && best && tied.length > 1 ? `<span class="small atie">⚖️ Likt mellom ${tied.map(k => esc(G.byId[k].name)).join(" og ")}. Én stemme til avgjør.</span>` : ""; })()}
         ${picVote ? (photos.length ? (mine && photos.some(t => t.id !== myT) ? `<span class="small muted phint">Trykk på bildet dere liker best. Eget lag teller ikke.</span>` : "") : `<span class="small muted">Ingen lagbilder ennå. Det første laget som tar et, leder kåringen.</span>`) + (mine && !mine.photo ? `<button class="soft picnudge" id="picnudge">📸 Dere er ikke med ennå. Ta lagbilde nå</button>` : "") : `<div class="row" style="gap:6px">${opts.length ? opts.map(t => voting

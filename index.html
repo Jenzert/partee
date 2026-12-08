@@ -1639,6 +1639,16 @@ svg.trail path.walked.drawin{stroke-dasharray:1;stroke-dashoffset:1;animation:dr
 .lvl.arrive .node{animation:arrive .7s cubic-bezier(.3,1.6,.5,1) both,bob 1.6s ease-in-out .7s infinite;animation-delay:calc(var(--ar,0ms) + .9s),calc(var(--ar,0ms) + 1.6s)}
 @keyframes arrive{0%{transform:scale(.6);box-shadow:0 0 0 var(--ink)}60%{transform:scale(1.12)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){svg.trail path.walked.drawin{animation:none;stroke-dashoffset:0}.lvl.arrive .node{animation:none}}
+/* v262: kåringer – en ny leder krones, bonusbrikken blir gull */
+.awin em{font-style:normal;font-weight:700;opacity:.75;white-space:nowrap}
+.award.haswin .abon{background:var(--gold);color:var(--ink);border-color:var(--ink)}
+.award.crown .awin{animation:crownin .6s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--cr,0ms)}
+.award.crown .abon{animation:chipflip .7s ease-out both;animation-delay:calc(var(--cr,0ms) + .15s)}
+.award.crown .aemo{animation:aemojump .8s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--cr,0ms)}
+@keyframes crownin{0%{transform:scale(1.6) rotate(-4deg);opacity:0}55%{opacity:1}100%{transform:none}}
+@keyframes chipflip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg) scale(1.2)}100%{transform:none}}
+@keyframes aemojump{0%,100%{transform:none}40%{transform:translateY(-10px) rotate(-12deg) scale(1.25)}}
+@media (prefers-reduced-motion:reduce){.award.crown .awin,.award.crown .abon,.award.crown .aemo{animation:none}}
 </style>
 </head>
 <body>
@@ -4026,11 +4036,14 @@ function awardsBlock(G) {
       const opts = teams.filter(t => !voting || t.id !== myT);
       const isPic = /bilde/i.test(a.title), photos = isPic ? teams.filter(t => t.photo) : [];
       const picVote = voting && isPic; // photo awards are voted on the photos themselves, not by team name
-      return `<div class="award">
+      // A new leader in an award gets crowned on screen: the trophy line stamps in and the bonus chip turns gold.
+      const wk = G.gid + ":" + i, ww = (view.awWin ||= {}); if (wk in ww && ww[wk] !== winner && winner) (view.awAt ||= {})[wk] = Date.now(); ww[wk] = winner;
+      const ce = winner && view.awAt?.[wk] ? Date.now() - view.awAt[wk] : 1e9, crown = ce < 1400;
+      return `<div class="award${winner ? " haswin" : ""}${crown ? " crown" : ""}"${crown ? ` style="--cr:-${ce}ms"` : ""}>
       <span class="aemo" aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</span>
-      <div class="ab"><div class="spread"><strong>${esc(a.title)}</strong><span class="chip">−${a.bonus}</span></div>
+      <div class="ab"><div class="spread"><strong>${esc(a.title)}</strong><span class="chip abon" title="Vinneren får ${a.bonus} slag i trekk">−${a.bonus}</span></div>
         ${photos.length ? `<div class="photorow">${photos.map(t => `<figure class="${winner === t.id ? "won" : ""} ${voting && mine && t.id !== myT ? "votable" : ""} ${voting && myVote === t.id ? "myvote" : ""}${view.voteAt && view.voteAt.k === i + ":" + t.id && Date.now() - view.voteAt.at < 900 ? " pop" : ""}" ${voting && mine && t.id !== myT ? `data-vote="${i}" data-t="${esc(t.id)}" role="button" tabindex="0" aria-label="Stem på lagbildet til ${esc(t.name)}"` : ""}><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}" loading="lazy">${counts[t.id] ? `<b class="pvc">${counts[t.id]}</b>` : ""}<figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>`).join("")}</div>` : ""}
-        ${winner ? `<span class="small awin">🏆 ${esc(G.byId[winner].emoji)} ${esc(G.byId[winner].name)}</span>` : (() => { // a shared top: say so, and that one more vote settles it
+        ${winner ? `<span class="small awin">🏆 ${esc(G.byId[winner].emoji)} ${esc(G.byId[winner].name)} <em>${G.status === "done" || !voting ? "vant" : "leder"} · −${a.bonus} slag</em></span>` : (() => { // a shared top: say so, and that one more vote settles it
           const best = Math.max(0, ...Object.values(counts)), tied = Object.keys(counts).filter(k => counts[k] === best);
           return voting && best && tied.length > 1 ? `<span class="small atie">⚖️ Likt mellom ${tied.map(k => esc(G.byId[k].name)).join(" og ")}. Én stemme til avgjør.</span>` : ""; })()}
         ${picVote ? (photos.length ? (mine && photos.some(t => t.id !== myT) ? `<span class="small muted phint">Trykk på bildet dere liker best. Eget lag teller ikke.</span>` : "") : `<span class="small muted">Ingen lagbilder ennå. Det første laget som tar et, leder kåringen.</span>`) + (mine && !mine.photo ? `<button class="soft picnudge" id="picnudge">📸 Dere er ikke med ennå. Ta lagbilde nå</button>` : "") : `<div class="row" style="gap:6px">${opts.length ? opts.map(t => voting

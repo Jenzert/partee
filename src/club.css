@@ -946,3 +946,13 @@ svg.trail path.walked.drawin{stroke-dasharray:1;stroke-dashoffset:1;animation:dr
 .lvl.arrive .node{animation:arrive .7s cubic-bezier(.3,1.6,.5,1) both,bob 1.6s ease-in-out .7s infinite;animation-delay:calc(var(--ar,0ms) + .9s),calc(var(--ar,0ms) + 1.6s)}
 @keyframes arrive{0%{transform:scale(.6);box-shadow:0 0 0 var(--ink)}60%{transform:scale(1.12)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){svg.trail path.walked.drawin{animation:none;stroke-dashoffset:0}.lvl.arrive .node{animation:none}}
+/* v262: kåringer – en ny leder krones, bonusbrikken blir gull */
+.awin em{font-style:normal;font-weight:700;opacity:.75;white-space:nowrap}
+.award.haswin .abon{background:var(--gold);color:var(--ink);border-color:var(--ink)}
+.award.crown .awin{animation:crownin .6s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--cr,0ms)}
+.award.crown .abon{animation:chipflip .7s ease-out both;animation-delay:calc(var(--cr,0ms) + .15s)}
+.award.crown .aemo{animation:aemojump .8s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--cr,0ms)}
+@keyframes crownin{0%{transform:scale(1.6) rotate(-4deg);opacity:0}55%{opacity:1}100%{transform:none}}
+@keyframes chipflip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg) scale(1.2)}100%{transform:none}}
+@keyframes aemojump{0%,100%{transform:none}40%{transform:translateY(-10px) rotate(-12deg) scale(1.25)}}
+@media (prefers-reduced-motion:reduce){.award.crown .awin,.award.crown .abon,.award.crown .aemo{animation:none}}

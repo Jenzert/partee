@@ -777,3 +777,11 @@ body.jul .appbar::after{content:"";position:absolute;left:0;right:0;bottom:-4px;
 .stand{display:flex;flex-wrap:wrap;column-gap:12px}
 .stand>.who{flex:1 1 6rem}
 .stand>.sc{margin-left:auto}
+
+/* Stor tekst: forsiden og «Lag runde» */
+.homehero h1{font-size:min(3rem,12.5vw)}
+@media (max-width:370px){.homehero h1{font-size:min(2.55rem,11.3vw)}}
+.modecard .memo{width:max(54px,1.5em);height:max(54px,1.5em);flex:none}
+.prices{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(92px,5.5rem)),1fr))}
+.joinrow{flex-wrap:wrap}
+.joinrow input{min-width:0;flex:1 1 8rem;letter-spacing:min(.22em,.9vw)}

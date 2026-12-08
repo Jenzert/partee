@@ -696,7 +696,7 @@ function tabTeam(G) {
     ${chCard(tm, i, h)}
     <p class="small muted legend">★ klarte utfordringen (−1) · ⚑ straff (+1)</p>
     ${teamNight(G, tm)}
-    ${G.teams.length > 1 ? `<div class="lbl-row"><strong>Rop til de andre</strong><span>Vises hos de andre lagene</span></div>
+    ${G.teams.length > 1 ? `<div class="lbl-row"><strong>Rop til de andre</strong><span>Til alle lagene</span></div>
     <div class="cheers">${CHEERS.map(([e, t], k) => `<button data-cheer="${k}"><span>${e}</span>${esc(t)}</button>`).join("")}</div>
     ${G.meta.host === DEV ? `<button class="soft hostcall" id="hostcall">⏰ Si fra til alle: 10 min til neste bar</button>` : ""}` : ""}
     ${others(G, tm)}`;

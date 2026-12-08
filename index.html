@@ -1456,6 +1456,8 @@ body.jul .appbar::after{content:"";position:absolute;left:0;right:0;bottom:-4px;
 .refrow{flex-wrap:wrap;row-gap:6px}
 .refrow .rname{flex:1 1 4rem}
 .refrow .rbtns{margin-left:auto}
+/* The target icon grows with the text size, so the padding beside it does too (at 200 % the label used to slide under it). */
+.challenge{padding-left:calc(1.35rem + 20px)}
 </style>
 </head>
 <body>
@@ -3185,7 +3187,7 @@ function tabTeam(G) {
     ${chCard(tm, i, h)}
     <p class="small muted legend">★ klarte utfordringen (−1) · ⚑ straff (+1)</p>
     ${teamNight(G, tm)}
-    ${G.teams.length > 1 ? `<div class="lbl-row"><strong>Rop til de andre</strong><span>Vises hos de andre lagene</span></div>
+    ${G.teams.length > 1 ? `<div class="lbl-row"><strong>Rop til de andre</strong><span>Til alle lagene</span></div>
     <div class="cheers">${CHEERS.map(([e, t], k) => `<button data-cheer="${k}"><span>${e}</span>${esc(t)}</button>`).join("")}</div>
     ${G.meta.host === DEV ? `<button class="soft hostcall" id="hostcall">⏰ Si fra til alle: 10 min til neste bar</button>` : ""}` : ""}
     ${others(G, tm)}`;

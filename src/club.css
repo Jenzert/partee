@@ -1011,3 +1011,9 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
   animation:snowcap .5s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--d,0s) + .45s)}
 @keyframes snowcap{0%{transform:translateY(-14px);opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){body.jul .codetiles span::before{animation:none}}
+/* v271: «Er laget ditt allerede med?» – hvor laget er nå, og valget lyser opp før hullkortet tar over */
+.claimwhere{font-weight:800;color:var(--green);white-space:nowrap}
+.list-btn.claimed{background:color-mix(in srgb,var(--gold) 30%,var(--card));animation:claimpop .32s cubic-bezier(.3,1.6,.5,1)}
+.list-btn.claimed .chip{background:var(--green);color:#fff;border-color:var(--ink)}
+@keyframes claimpop{40%{transform:scale(1.03)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.list-btn.claimed{animation:none}}

@@ -675,7 +675,7 @@ function tabTeam(G) {
     const lost = myTeamId(G.gid);
     return `${lost ? `<div class="lostteam" role="status"><span aria-hidden="true">🤷</span><p><b>Laget deres er ikke med lenger.</b> Kanskje verten fjernet det. Velg laget under hvis det er der, eller lag det på nytt.</p></div>` : ""}${joinCard(G)}
       ${G.teams.length ? `<div class="lbl-row" id="claimlist"><strong>Er laget ditt allerede med?</strong><span></span></div>
-      <div class="stack">${G.teams.map(t => `<button class="list-btn" data-claim="${esc(t.id)}" style="--nc:${tint(t.k)}"><span><strong>${esc(t.emoji)} ${esc(t.name)}</strong><span class="muted small">${nameList(t.players)}</span></span><span class="chip">Det er oss</span></button>`).join("")}</div>` : ""}
+      <div class="stack">${G.teams.map(t => `<button class="list-btn" data-claim="${esc(t.id)}" style="--nc:${tint(t.k)}"><span><strong>${esc(t.emoji)} ${esc(t.name)}</strong><span class="muted small">${nameList(t.players)}${G.status === "live" ? ` · <b class="claimwhere">${t.done ? "i mål" : "hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</b>` : ""}</span></span><span class="chip">Det er oss</span></button>`).join("")}</div>` : ""}
       <button class="ghost" data-go="board" style="align-self:center">Bare se på tavla</button>`;
   }
   const holes = G.holes, n = holes.length;
@@ -764,7 +764,10 @@ function bindTeam(G) {
   const tm = G.byId[myTeamId(G.gid)];
   if (!tm) {
     bindJoin(G);
-    app.querySelectorAll("[data-claim]").forEach(b => b.onclick = () => { ls.set(myTeamKey(G.gid), b.dataset.claim); buzz(); toast("Denne mobilen fører nå for laget", G.byId[b.dataset.claim]?.emoji); refresh(); scrollTo({ top: 0 }); });
+    // The picked team lights up for a beat before the hole card takes over, so the tap clearly landed on the right one.
+    app.querySelectorAll("[data-claim]").forEach(b => b.onclick = () => { if (b.classList.contains("claimed")) return;
+      b.classList.add("claimed"); const c = b.querySelector(".chip"); if (c) c.textContent = "✓ Velkommen"; buzz();
+      setTimeout(() => { ls.set(myTeamKey(G.gid), b.dataset.claim); toast("Denne mobilen fører nå for laget", G.byId[b.dataset.claim]?.emoji); refresh(); scrollTo({ top: 0 }); animateIn(); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 320); });
     return;
   }
   document.getElementById("review")?.addEventListener("click", () => { view.reviewing = true; view.thole = G.holes.length - 1; rerender(); });

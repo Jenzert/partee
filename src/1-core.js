@@ -60,17 +60,20 @@ let JUL = false;
 const JUL_CHALLENGES = {
   bar: [
     "Syng første vers av en julesang før første slurk.",
-    "Skål på trøndersk, bergensk og nordnorsk: «God jul!»",
-    "Lag den beste julestjernen av servietter. De andre lagene kårer.",
+    "Mim hva du ønsker deg til jul. Resten av laget gjetter.",
+    "Ta et lagbilde som kunne vært julekortet deres i år.",
+    "Gjenfortell «Tre nøtter til Askepott» på 30 sekunder, med én setning hver.",
     "Få bartenderen til å ønske dere god jul.",
     "Alle forteller om sin verste julegave. Laget kårer den verste.",
     "Ingen får si «jul» før neste hull. Glipper noen, er den røket.",
   ],
   vei: [
-    "Finn tre julelys eller juletrær på veien og ta bilde av alle.",
+    "Finn noe som glitrer på veien og ta lagbilde med det.",
+    "Si «god jul!» til fem fremmede før dere er fremme.",
     "Syng «På låven sitter nissen» i kor på veien.",
     "Ønsk en fremmed god jul på et annet språk.",
     "Gå i rekke som reinsdyr. Den første er Rudolf og leder an.",
+    "Bær et usynlig juletre sammen de siste 20 meterne.",
   ],
 };
 const DEFAULT_AWARDS = [

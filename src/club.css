@@ -794,3 +794,8 @@ body.jul .appbar::after{content:"";position:absolute;left:0;right:0;bottom:-4px;
 @keyframes stampdown{0%{opacity:0;transform:scale(2.4) rotate(-14deg)}70%{opacity:1;transform:scale(.92) rotate(-3deg)}100%{transform:none}}
 @keyframes hopjoy{0%{transform:translateY(0)}35%{transform:translateY(-18px) rotate(-6deg)}60%{transform:translateY(0)}80%{transform:translateY(-6px)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.done-card.fresh *{animation:none!important}}
+
+/* Dommer: hull-pillen legger seg i toppfeltet over kveldens navn, ikke over knappene på første rad */
+.refmini{top:calc(13px + env(safe-area-inset-top,0px));max-width:calc(100% - 136px);z-index:31}
+.appbar .bartitle{transition:opacity .2s}
+body:has(.refmini.show) .appbar .bartitle{opacity:0}

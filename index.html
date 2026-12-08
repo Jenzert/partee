@@ -1621,6 +1621,10 @@ html:has(#sheetbg){overflow:hidden}
 @keyframes pressin{0%{opacity:0;transform:translateY(-10px) scale(1.04) rotate(-1deg)}60%{opacity:1}100%{transform:none}}
 @keyframes stepdown{from{opacity:.4;transform:translateY(-14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.feed .flead.fresh,.feed .flead.fresh+.fitem{animation:none}}
+/* The button you just tapped, redrawn: a quick squeeze and release */
+.hit{animation:hit .22s ease-out both}
+@keyframes hit{0%{transform:translateY(2px) scale(.94);filter:brightness(.92)}100%{transform:none;filter:none}}
+@media (prefers-reduced-motion:reduce){.hit{animation:none}}
 </style>
 </head>
 <body>
@@ -1850,6 +1854,17 @@ function tickNums() {
 }
 // The club paper shouldn't read like a log: the same event gets a few ways of saying it.
 const oneOf = a => a[Math.floor(Math.random() * a.length)];
+// A tap redraws the row at once, which threw away the button's :active press before it showed. Remember what was
+// pressed and give the redrawn button the same squeeze, carried on from where it was.
+const PRESS_SEL = "[data-rs],[data-rch],[data-rpen],[data-rpar],[data-rteamch],#finish,#arrived";
+document.addEventListener("pointerdown", e => { const b = e.target.closest?.(PRESS_SEL); if (!b) return;
+  const a = [...b.attributes].filter(x => x.name.startsWith("data-") || x.name === "id").map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join("");
+  view.press = { sel: a, at: Date.now() }; }, true);
+function pressEcho() {
+  const p = view.press; if (!p) return; const age = Date.now() - p.at; if (age > 260) return;
+  const b = app.querySelector(p.sel) || document.querySelector("#ctabar " + p.sel); if (!b) return;
+  b.style.animationDelay = `-${age}ms`; b.classList.add("hit");
+}
 function toast(msg, emo = "") {
   const t = document.getElementById("toast");
   t.innerHTML = (emo ? `<span class="temo">${esc(emo)}</span>` : "") + `<span>${esc(msg)}</span>`; t.hidden = false;
@@ -3441,7 +3456,7 @@ function others(G, tm) {
     <section class="sheet otherlist">${rest.map(t => `<div class="other"><span class="pemo">${esc(t.emoji)}</span><span class="grow"><strong>${esc(t.name)}</strong><span class="small muted">${t.done ? "I mål 🏁" : `På hull ${Math.min(t.hole, G.holes.length - 1) + 1}: ${esc(G.holes[Math.min(t.hole, G.holes.length - 1)]?.name || "")}`}</span></span>${teamAvgChip(G, t)}</div>`).join("")}</section>`;
 }
 function bindTeam(G) {
-  tickNums();
+  tickNums(); pressEcho();
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; buzz(); rerender(); window.scrollTo(0, 0); animateIn(); });
   ctaEl.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; buzz(); rerender(); window.scrollTo(0, 0); animateIn(); });
   const tm = G.byId[myTeamId(G.gid)];
@@ -3680,6 +3695,7 @@ function tabRef(G) {
       <select id="in-ref" aria-label="Hvem er dommer">${G.meta.ref ? "" : `<option value="">Velg hvem som teller …</option>`}${players.map(p => `<option value="${esc(p.id)}" ${p.id === G.meta.ref ? "selected" : ""}>${esc(p.name)}${p.team ? " · " + esc(p.team) : ""}</option>`).join("")}</select></label></section>`;
 }
 function bindRef(G) {
+  pressEcho();
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; buzz(); rerender(); window.scrollTo(0, 0); animateIn(); });
   const holes = G.holes, players = G.players, i = view.rhole, h = holes[i];
   if (!h || !players.length) return;

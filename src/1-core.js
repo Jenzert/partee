@@ -217,6 +217,17 @@ function tickNums() {
 }
 // The club paper shouldn't read like a log: the same event gets a few ways of saying it.
 const oneOf = a => a[Math.floor(Math.random() * a.length)];
+// A tap redraws the row at once, which threw away the button's :active press before it showed. Remember what was
+// pressed and give the redrawn button the same squeeze, carried on from where it was.
+const PRESS_SEL = "[data-rs],[data-rch],[data-rpen],[data-rpar],[data-rteamch],#finish,#arrived";
+document.addEventListener("pointerdown", e => { const b = e.target.closest?.(PRESS_SEL); if (!b) return;
+  const a = [...b.attributes].filter(x => x.name.startsWith("data-") || x.name === "id").map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join("");
+  view.press = { sel: a, at: Date.now() }; }, true);
+function pressEcho() {
+  const p = view.press; if (!p) return; const age = Date.now() - p.at; if (age > 260) return;
+  const b = app.querySelector(p.sel) || document.querySelector("#ctabar " + p.sel); if (!b) return;
+  b.style.animationDelay = `-${age}ms`; b.classList.add("hit");
+}
 function toast(msg, emo = "") {
   const t = document.getElementById("toast");
   t.innerHTML = (emo ? `<span class="temo">${esc(emo)}</span>` : "") + `<span>${esc(msg)}</span>`; t.hidden = false;

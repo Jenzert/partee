@@ -736,7 +736,7 @@ function others(G, tm) {
     <section class="sheet otherlist">${rest.map(t => `<div class="other"><span class="pemo">${esc(t.emoji)}</span><span class="grow"><strong>${esc(t.name)}</strong><span class="small muted">${t.done ? "I mål 🏁" : `På hull ${Math.min(t.hole, G.holes.length - 1) + 1}: ${esc(G.holes[Math.min(t.hole, G.holes.length - 1)]?.name || "")}`}</span></span>${teamAvgChip(G, t)}</div>`).join("")}</section>`;
 }
 function bindTeam(G) {
-  tickNums();
+  tickNums(); pressEcho();
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; buzz(); rerender(); window.scrollTo(0, 0); animateIn(); });
   ctaEl.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; buzz(); rerender(); window.scrollTo(0, 0); animateIn(); });
   const tm = G.byId[myTeamId(G.gid)];
@@ -975,6 +975,7 @@ function tabRef(G) {
       <select id="in-ref" aria-label="Hvem er dommer">${G.meta.ref ? "" : `<option value="">Velg hvem som teller …</option>`}${players.map(p => `<option value="${esc(p.id)}" ${p.id === G.meta.ref ? "selected" : ""}>${esc(p.name)}${p.team ? " · " + esc(p.team) : ""}</option>`).join("")}</select></label></section>`;
 }
 function bindRef(G) {
+  pressEcho();
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; buzz(); rerender(); window.scrollTo(0, 0); animateIn(); });
   const holes = G.holes, players = G.players, i = view.rhole, h = holes[i];
   if (!h || !players.length) return;

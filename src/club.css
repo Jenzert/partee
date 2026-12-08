@@ -750,3 +750,7 @@ body.jul .appbar::after{content:"";position:absolute;left:0;right:0;bottom:-4px;
 .walkcard.go .wk{animation:wkstride .3s ease-in-out 4 alternate}
 @keyframes wkgo{0%{transform:translateX(-10px);box-shadow:0 0 0 0 var(--gold)}40%{box-shadow:0 0 0 5px var(--gold)}100%{transform:none;box-shadow:0 0 0 0 transparent}}
 @keyframes wkstride{from{transform:scaleX(-1) translateX(0) rotate(0)}to{transform:scaleX(-1) translateX(-6px) rotate(-8deg)}}
+/* Big system text: the walk card wraps instead of squeezing the bar name to one letter per line. The name keeps at least 8 characters' room; the map button drops below when it can't fit beside it. */
+.walkcard{display:flex;flex-wrap:wrap;align-items:center}
+.walkcard>.grow{flex:1 1 8rem}
+.walkcard>.wkch{flex:1 0 100%}

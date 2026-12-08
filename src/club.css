@@ -1056,3 +1056,11 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 /* v278: dommerens spillerliste bruker de samme navnelappene som lagkortet, og nye spillere spretter inn */
 .teamcard .teamhead .pcount{margin-left:auto;flex:none;font-size:.62rem}
 .teams .teamcard .namechips{margin-top:8px}
+/* v279: reglene – kveldens kåringer står nederst, med hva hver er verdt */
+.tonightaw{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-top:12px;border-top:1.5px dashed rgba(22,41,31,.25)}
+.tonightaw .label{flex:1 0 100%;color:var(--green)}
+.taw{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 9px;border:1.5px solid var(--ink);border-radius:999px;background:var(--card);font-weight:700;font-size:.82rem;animation:tawin .4s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--k,0) * 70ms + .15s)}
+.taw i{font-style:normal}
+.taw b{font:800 .72rem/1 var(--f-body);background:var(--gold);border:1.5px solid var(--ink);border-radius:999px;padding:3px 6px}
+@keyframes tawin{0%{transform:translateY(8px) scale(.9);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.taw{animation:none}}

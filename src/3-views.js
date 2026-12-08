@@ -161,14 +161,18 @@ const RULES = `<ol class="rules emo">
       <li>Hvert lag fører slurkene sine på egen mobil, eller én dommer fører for alle.</li>
       <li>Søl, do-tur, mobilen fram eller brudd på en husregel dere har funnet på: +1.</li>
       <li>Hvert hull har en utfordring. Alle som klarer den, får −1.</li>
-      <li>Lagene stemmer på beste lagnavn, lagbilde og mer. Vinnerne får bonus.</li>
+      <li>Lagene stemmer på kåringer, som beste lagnavn og beste lagbilde. Lagbildet tar dere i appen. Eget lag teller ikke, og vinneren får slag i trekk.</li>
       <li>Laget teller snittet per spiller, så små og store lag kan spille mot hverandre. Lavest snitt mot par vinner. Er dere fire lag eller flere, får sistemann Treskjeen 🥄.</li>
       <li>Vil noen gi seg tidlig, kan verten avslutte runden nederst på tavla.</li>
       <li>Revansj? Trykk «Revansj» på tavla: samme barer, nye utfordringer.</li>
     </ol>
     <div class="gloss" aria-label="Golfordene"><span class="label">Golfordene</span>
       <span><b>Birdie</b>1 under par</span><span><b>Eagle</b>2 under</span><span><b>Bogey</b>1 over</span><span><b>Hole in one</b>alt i én slurk</span></div>`;
-function rulesSheet() { openSheet(`<div class="shead"><span class="aemo">📜</span><div><h3>Reglene</h3><p class="small muted">Lest på et halvt minutt</p></div></div>${RULES}`, () => {}); }
+// Inside a round the sheet also lists tonight's awards and what each is worth, so nobody has to guess what they vote on.
+function rulesSheet() {
+  const aw = view.name === "game" && data.G?.meta?.awards?.length ? data.G.meta.awards : [];
+  openSheet(`<div class="shead"><span class="aemo">📜</span><div><h3>Reglene</h3><p class="small muted">Lest på et halvt minutt</p></div></div>${RULES}${aw.length ? `<div class="tonightaw"><span class="label">Kåringer i kveld</span>${aw.map((a, k) => `<span class="taw" style="--k:${k}"><i aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</i>${esc(a.title)}<b>−${+a.bonus || 0}</b></span>`).join("")}</div>` : ""}`, () => {});
+}
 function modeBanner() {
   if (backend.kind === "wait") return "";
   if (backend.live) return readOnly ? `<p class="banner">🔒 Du kan se tavla, men ikke føre slurker. Be den som delte lenken om å invitere deg som redigerer.</p>` : "";

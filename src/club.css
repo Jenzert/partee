@@ -772,3 +772,8 @@ body.jul .appbar::after{content:"";position:absolute;left:0;right:0;bottom:-4px;
 .ceremony .reveal .wemo{font-size:min(6.5rem,30vw)}
 .ceremony .reveal.place h2{font-size:min(2.6rem,11vw);overflow-wrap:break-word}
 .ceremony .reveal.place .pmed{font-size:min(6rem,26vw)}
+/* Big system text: mascot picker drops to fewer columns instead of running off the screen, and board rows wrap the score under the name instead of cutting the name to «Sku…». */
+.emopick{grid-template-columns:repeat(auto-fill,minmax(max(40px,2.2rem),1fr))}
+.stand{display:flex;flex-wrap:wrap;column-gap:12px}
+.stand>.who{flex:1 1 6rem}
+.stand>.sc{margin-left:auto}

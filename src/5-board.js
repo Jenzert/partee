@@ -294,7 +294,7 @@ function awardsBlock(G) {
       return `<div class="award${winner ? " haswin" : ""}${crown ? " crown" : ""}"${crown ? ` style="--cr:-${ce}ms"` : ""}>
       <span class="aemo" aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</span>
       <div class="ab"><div class="spread"><strong>${esc(a.title)}</strong><span class="chip abon" title="Vinneren får ${a.bonus} slag i trekk">−${a.bonus}</span></div>
-        ${photos.length ? `<div class="photorow">${photos.map(t => `<figure class="${winner === t.id ? "won" : ""} ${voting && mine && t.id !== myT ? "votable" : ""} ${voting && myVote === t.id ? "myvote" : ""}${view.voteAt && view.voteAt.k === i + ":" + t.id && Date.now() - view.voteAt.at < 900 ? " pop" : ""}" ${voting && mine && t.id !== myT ? `data-vote="${i}" data-t="${esc(t.id)}" role="button" tabindex="0" aria-label="Stem på lagbildet til ${esc(t.name)}"` : ""}><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}" loading="lazy">${counts[t.id] ? `<b class="pvc">${counts[t.id]}</b>` : ""}<figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>`).join("")}</div>` : ""}
+        ${photos.length ? `<div class="photorow">${photos.map(t => `<figure class="${winner === t.id ? "won" : ""} ${voting && mine && t.id !== myT ? "votable" : ""} ${voting && myVote === t.id ? "myvote" : ""}${view.voteAt && view.voteAt.k === i + ":" + t.id && Date.now() - view.voteAt.at < 900 ? " pop" : ""}" data-picview="${i}" data-t="${esc(t.id)}" role="button" tabindex="0" aria-label="Se lagbildet til ${esc(t.name)}${voting && mine && t.id !== myT ? " og stem" : ""}">${voting && myVote === t.id ? `<span class="myribbon">Deres stemme</span>` : ""}<img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}" loading="lazy">${counts[t.id] ? `<b class="pvc">${counts[t.id]}</b>` : ""}<figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>`).join("")}</div>` : ""}
         ${winner ? `<span class="small awin">🏆 ${esc(G.byId[winner].emoji)} ${esc(G.byId[winner].name)} <em>${G.status === "done" || !voting ? "vant" : "leder"} · −${a.bonus} slag</em></span>` : (() => { // a shared top: say so, and that one more vote settles it
           const best = Math.max(0, ...Object.values(counts)), tied = Object.keys(counts).filter(k => counts[k] === best);
           return voting && best && tied.length > 1 ? `<span class="small atie">⚖️ Likt mellom ${tied.map(k => esc(G.byId[k].name)).join(" og ")}. Én stemme til avgjør.</span>` : ""; })()}
@@ -354,6 +354,24 @@ function bindBoard(G) {
     const awards = G.meta.awards.map(a => ({ ...a })), a = awards[+el.dataset.award];
     a.winner = a.winner === el.dataset.t ? "" : el.dataset.t; if (a.winner) { confetti(); buzz(); }
     put(G.gid, "", { ...G.meta, awards }); refresh();
+  });
+  // A photo opens big first: you vote on what you can actually see.
+  app.querySelectorAll("[data-picview]").forEach(el => {
+    const open = () => {
+      const g = data.G || G, i = +el.dataset.picview, t = g.byId[el.dataset.t], a = g.meta.awards[i]; if (!t?.photo || !a) return;
+      const myT = g.mode === "teams" ? myTeamId(g.gid) : null, can = myT && g.byId[myT] && t.id !== myT, mv = g.votes[myT]?.[i] === t.id;
+      openSheet(`<div class="picbig"><span class="label">${AWARD_EMO[a.title] || "📸"} ${esc(a.title)}</span>
+        <figure class="ppol"><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}"><figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>
+        ${!can && myT === t.id ? `<p class="small muted">Dette er deres eget bilde. Dere kan ikke stemme på det.</p>` : ""}</div>
+        ${can ? `<button class="${mv ? "soft" : "primary"} full" id="picvote">${mv ? "✓ Dere har stemt på dette · angre" : "Stem på dette bildet 🗳️"}</button>` : ""}`, sh => {
+        sh.querySelector("#picvote")?.addEventListener("click", () => {
+          const gg = data.G || g, v = { ...(gg.votes[myT] || {}) };
+          if (v[i] === t.id) delete v[i]; else { v[i] = t.id; buzz(20); view.voteAt = { k: i + ":" + t.id, at: Date.now() }; }
+          put(gg.gid, "votes/" + myT, v); closeSheet(); if (v[i]) toast(`Stemme lagt på ${t.name}`, "🗳️"); refresh();
+        });
+      });
+    };
+    el.onclick = open; el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
   });
   app.querySelectorAll("[data-vote]").forEach(el => el.onclick = () => {
     const myT = myTeamId(G.gid); if (!myT) return;

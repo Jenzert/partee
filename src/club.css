@@ -1117,3 +1117,14 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .picin{display:block;margin-top:6px;font:700 .78rem/1.2 var(--f-body);color:var(--green)}
 @keyframes ppolin{0%{transform:translateY(24px) rotate(6deg) scale(.92);opacity:0}100%{transform:rotate(-2deg);opacity:1}}
 @media (prefers-reduced-motion:reduce){.ppol,.ppol img{animation:none}}
+/* v286: lagbildene åpnes stort før man stemmer, og eget valg får et bånd */
+.photorow figure[data-picview]{cursor:zoom-in}
+.photorow figure.myvote{outline:3px solid var(--green);outline-offset:3px}
+.myribbon{position:absolute;left:50%;bottom:30px;transform:translateX(-50%) rotate(-3deg);z-index:2;white-space:nowrap;padding:4px 9px;border-radius:6px;background:var(--green);color:#fff8e6;font:800 .6rem/1 var(--f-body);letter-spacing:.12em;text-transform:uppercase;box-shadow:0 2px 0 var(--ink)}
+.photorow figure.pop .myribbon{animation:ribin .45s cubic-bezier(.34,1.8,.64,1) both}
+@keyframes ribin{0%{transform:translateX(-50%) rotate(-12deg) scale(.4);opacity:0}100%{transform:translateX(-50%) rotate(-3deg);opacity:1}}
+.picbig{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.picbig .label{align-self:flex-start;color:var(--green)}
+.picbig .ppol{animation:ppolin .45s cubic-bezier(.3,1.5,.5,1) both}
+.picbig .ppol img{animation:none;max-height:52vh}
+@media (prefers-reduced-motion:reduce){.photorow figure.pop .myribbon{animation:none}}

@@ -3788,7 +3788,12 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   x.fillStyle = green; x.font = body(26, 800); spaced("PARTEE GOLF- & PILSKLUBB", W / 2, 168, 7);
   x.fillStyle = ink; fit(G.meta.name, 64, 820, px => serif(px, 800)); x.fillText(G.meta.name, W / 2, 246);
   x.font = body(28, 600); x.fillStyle = "#55604f"; x.fillText([G.meta.area, G.holes.length + " hull", new Date(G.meta.startedAt || G.meta.createdAt || Date.now()).toLocaleDateString("nb-NO", { day: "numeric", month: "long", year: "numeric" })].filter(Boolean).join(" · "), W / 2, 292);
-  x.strokeStyle = gold; x.lineWidth = 3; x.beginPath(); x.moveTo(300, 330); x.lineTo(780, 330); x.stroke();
+  if (G.meta.jul) { // julemodus: a candy-cane ribbon in place of the brass rule, and a tree on each side of the club name
+    x.save(); x.beginPath(); x.roundRect(300, 324, 480, 12, 6); x.clip();
+    for (let k = 0; k < 40; k++) { x.fillStyle = ["#c8312f", cream, "#2f7a46", cream][k % 4]; x.beginPath(); x.moveTo(280 + k * 14, 336); x.lineTo(294 + k * 14, 336); x.lineTo(308 + k * 14, 324); x.lineTo(294 + k * 14, 324); x.closePath(); x.fill(); }
+    x.restore(); x.lineWidth = 2; x.strokeStyle = ink; x.beginPath(); x.roundRect(300, 324, 480, 12, 6); x.stroke();
+    x.font = emo(40); x.fillText("🎄", 170, 176); x.fillText("🎄", W - 170, 176);
+  } else { x.strokeStyle = gold; x.lineWidth = 3; x.beginPath(); x.moveTo(300, 330); x.lineTo(780, 330); x.stroke(); }
   // winner medallion
   const win = top[0], tie = top[1] && Math.abs(top[1].total - top[0].total) < 1e-9;
   const cy = 500, R = 128;
@@ -3800,7 +3805,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
     try { await im.decode(); x.save(); x.beginPath(); x.arc(W / 2, cy, R, 0, Math.PI * 2); x.clip(); const s = Math.max(2 * R / im.width, 2 * R / im.height); x.drawImage(im, W / 2 - im.width * s / 2, cy - im.height * s / 2, im.width * s, im.height * s); x.restore(); drawn = true; } catch {}
   }
   if (!drawn) { x.fillStyle = cream; x.beginPath(); x.arc(W / 2, cy, R, 0, Math.PI * 2); x.fill(); x.font = emo(tie ? 96 : 130); x.fillText(win ? (tie ? top.filter(r => r.rank === 1).slice(0, 2).map(r => r.tm.emoji).join("") : win.tm.emoji) : "🏆", W / 2, cy + (tie ? 34 : 46)); }
-  const badge = tie ? "DELT SEIER" : "KVELDENS MESTER"; x.font = body(26, 800);
+  const badge = tie ? "DELT SEIER" : G.meta.jul ? "KVELDENS JULEMESTER" : "KVELDENS MESTER"; x.font = body(26, 800);
   const bw = Math.max(300, [...badge].reduce((a, ch) => a + x.measureText(ch).width + 4, -4) + 64); // room for the letters, whatever the font
   rr(W / 2 - bw / 2, cy + R - 6, bw, 58, 8, "#cf4630", ink, 4);
   x.fillStyle = cream; spaced(badge, W / 2, cy + R + 32, 4);

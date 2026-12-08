@@ -639,7 +639,8 @@ function bindHoleHead(i, onGoto) {
     refIO.observe(headEl);
   }
   const dots = document.getElementById("rdots"), on = dots?.children[i];
-  if (on) dots.scrollTo({ left: on.offsetLeft - dots.clientWidth / 2 + on.clientWidth / 2 });
+  // Centre the current hole after the frame's own layout, not by forcing an extra one in the middle of a score tap.
+  if (on) requestAnimationFrame(() => { if (on.isConnected) dots.scrollLeft = on.offsetLeft - dots.clientWidth / 2 + on.clientWidth / 2; });
   dots?.querySelectorAll("[data-rgoto]").forEach(b => b.onclick = () => { const k = +b.dataset.rgoto; if (k === i) return; buzz(); onGoto(k); slideIn(k - i); });
 }
 

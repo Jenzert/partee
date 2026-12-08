@@ -995,3 +995,5 @@ svg.trail path.walked.drawin{stroke-dasharray:1;stroke-dashoffset:1;animation:dr
 @keyframes cheerwag{25%{rotate:-2deg}75%{rotate:2deg}}
 @keyframes cheeremo{0%{transform:scale(.2) rotate(-40deg)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.cheers.cool::after,.toast.cheer.in,.toast.cheer .temo{animation:none}}
+/* v268: dommervisningen med mange lag – lag utenfor skjermen legges ikke ut på nytt ved hvert trykk */
+.refteam{content-visibility:auto;contain-intrinsic-size:auto 420px}

@@ -434,7 +434,7 @@ function ceremony(G) {
     // Everyone below the podium still hears where they ended up.
     const mine = !solo && top.find(r => r.tm.id === myTeamId(G.gid));
     const mineLine = mine && mine.rank > 3 ? `<p class="cermine">${esc(mine.tm.emoji)} Dere ble nr. ${mine.rank} av ${top.length}${spoon.includes(mine) ? " og tar med Treskjeen hjem 🥄" : ` · ${esc(vsPar(mine).replace("Akkurat", "akkurat"))}`}</p>` : "";
-    el.innerHTML = `<div class="reveal"><span class="tag">VINNER</span>${win && !tie && win.tm.photo ? `<img class="wphoto" src="${win.tm.photo}" alt="Lagbildet til ${esc(win.tm.name)}">` : ""}<span class="wemo ${win && !tie && win.tm.photo ? "small" : ""}">${esc(who)}</span><h1>${esc(name)}</h1>
+    el.innerHTML = `<div class="reveal"><span class="tag">${G.meta.jul ? "JULEMESTER" : "VINNER"}</span>${win && !tie && win.tm.photo ? `<img class="wphoto" src="${win.tm.photo}" alt="Lagbildet til ${esc(win.tm.name)}">` : ""}<span class="wemo ${win && !tie && win.tm.photo ? "small" : ""}">${esc(who)}</span><h1>${esc(name)}</h1>
       ${win ? `<p class="wsub">${vsPar(win)}${win.won.length ? " · " + esc(win.won.join(", ")) : ""}</p>` : ""}
       ${rest.length ? `<div class="cerpod">${rest.map(r => `<span><b>${medal(r)}</b>${esc(r.tm.emoji)} ${esc(r.tm.name)}<i>${esc(fmtAvg(r.total))}</i></span>`).join("")}</div>` : ""}
       ${mineLine}

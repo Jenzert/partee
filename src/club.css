@@ -799,3 +799,5 @@ body.jul .appbar::after{content:"";position:absolute;left:0;right:0;bottom:-4px;
 .refmini{top:calc(13px + env(safe-area-inset-top,0px));max-width:calc(100% - 136px);z-index:31}
 .appbar .bartitle{transition:opacity .2s}
 body:has(.refmini.show) .appbar .bartitle{opacity:0}
+.refmini strong{flex:0 0 auto;max-width:10em}
+.refmini span:last-child{flex:0 2 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}

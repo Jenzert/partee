@@ -222,7 +222,7 @@ function takePhoto(G, tm, hole) { // no hole: the team photo; a hole number: a s
       if (album) {
         const bar = G.holes[hole]?.name || "baren";
         if (put(G.gid, "photos/" + tm.id + "~" + hole, { img: url, at: Date.now(), tid: tm.id, hole })) { feedPost(G.gid, `${tm.name} la ut et bilde fra ${bar}`, "📸", { team: tm.id }); confetti(30); toast("Bildet er med i kveldens album", "📸"); }
-      } else if (put(G.gid, "photos/" + tm.id, { img: url, at: Date.now() })) { feedPost(G.gid, `${tm.name} tok lagbilde!`, "📸", { team: tm.id }); confetti(50); toast("Lagbildet er lagt ut", "📸"); }
+      } else if (put(G.gid, "photos/" + tm.id, { img: url, at: Date.now() })) { view.picIn = { tid: tm.id, at: Date.now() }; feedPost(G.gid, `${tm.name} tok lagbilde!`, "📸", { team: tm.id }); confetti(50); toast("Lagbildet er lagt ut", "📸"); }
       refresh();
     } catch { toast("Fikk ikke lest bildet", "📸"); }
   };
@@ -366,10 +366,11 @@ function bindTeamRemove(G) {
 }
 function myTeamCard(G, me) {
   const fresh = view.freshTeam?.id === me.id && Date.now() - view.freshTeam.at < 900;
-  return `<section class="teamcard mycard${fresh ? " fresh" : ""}" style="--nc:${tint(me.k)}">
-    <div class="teamhead">${teamBadge(me, "big wob")}<div class="grow"><span class="label">Dere er</span><strong>${esc(me.name)}</strong></div></div>
+  const since = o => o ? Date.now() - o.at : 1e9, dv = me.photo && view.picIn?.tid === me.id ? since(view.picIn) : 1e9, mi = since(view.mateIn);
+  return `<section class="teamcard mycard${fresh ? " fresh" : ""}" style="--nc:${tint(me.k)}${dv < 1400 ? `;--dv:-${dv}ms` : ""}${mi < 600 ? `;--mi:-${mi}ms` : ""}">
+    <div class="teamhead">${teamBadge(me, "big wob" + (dv < 1400 ? " develop" : ""))}<div class="grow"><span class="label">Dere er</span><strong>${esc(me.name)}</strong></div></div>
     <button class="soft photobtn" id="teamphoto">📸 ${me.photo ? "Ta nytt lagbilde" : "Ta lagbilde"}<small>${me.photo ? "" : "Er med i kåringen av beste lagbilde"}</small></button>
-    <div class="namechips">${me.players.map(p => `<button class="pen" data-rmp="${esc(p.id)}" aria-label="Fjern ${esc(p.name)}">${esc(p.name)} <span aria-hidden="true">✕</span></button>`).join("")}</div>
+    <div class="namechips">${me.players.map(p => `<button class="pen${mi < 600 && view.mateIn.id === p.id ? " matein" : ""}" data-rmp="${esc(p.id)}" aria-label="Fjern ${esc(p.name)}">${esc(p.name)} <span aria-hidden="true">✕</span></button>`).join("")}</div>
     <form class="row nowrap" id="addmate"><input id="in-mate" maxlength="30" placeholder="Navn på ny spiller" aria-label="Navn" enterkeyhint="done"><button class="soft" type="submit">Legg til</button></form>
     <button class="ghost tiny" id="leaveteam">Feil lag? Bytt lag på denne mobilen</button>
   </section>`;
@@ -378,7 +379,8 @@ function bindMyTeam(G, me) {
   if (!me) return;
   document.getElementById("addmate")?.addEventListener("submit", e => {
     e.preventDefault(); const inp = document.getElementById("in-mate"), n = inp.value.trim().slice(0, 30); if (!n) return;
-    put(G.gid, "players/" + uid(8), { name: n, tid: me.id, team: me.name, scores: {}, pen: {}, ch: {}, joinedAt: Date.now() });
+    const pid = uid(8); view.mateIn = { id: pid, at: Date.now() };
+    put(G.gid, "players/" + pid, { name: n, tid: me.id, team: me.name, scores: {}, pen: {}, ch: {}, joinedAt: Date.now() });
     inp.value = ""; buzz(); refresh(); document.getElementById("in-mate")?.focus();
   });
   app.querySelectorAll(".mycard [data-rmp]").forEach(b => b.onclick = () => {

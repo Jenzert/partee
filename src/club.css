@@ -932,3 +932,11 @@ html:has(#sheetbg){overflow:hidden}
 .hit{animation:hit .22s ease-out both}
 @keyframes hit{0%{transform:translateY(2px) scale(.94);filter:brightness(.92)}100%{transform:none;filter:none}}
 @media (prefers-reduced-motion:reduce){.hit{animation:none}}
+/* v260: ny spiller spretter inn, ferskt lagbilde fremkalles som en polaroid */
+.namechips .pen.matein{animation:matein .55s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--mi,0ms)}
+@keyframes matein{0%{transform:scale(.4) translateY(6px);opacity:0}60%{opacity:1}100%{transform:none}}
+.badge.photo.develop img{animation:develop 1.4s ease-out both;animation-delay:var(--dv,0ms)}
+.badge.photo.develop{animation:devpop .6s cubic-bezier(.3,1.5,.5,1) both,wob 2.4s ease-in-out .6s infinite;animation-delay:var(--dv,0ms),calc(var(--dv,0ms) + .6s)}
+@keyframes develop{0%{filter:brightness(2.2) sepia(.8) blur(3px)}60%{filter:brightness(1.2) sepia(.3) blur(0)}100%{filter:none}}
+@keyframes devpop{0%{transform:scale(.7) rotate(-8deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.namechips .pen.matein,.badge.photo.develop,.badge.photo.develop img{animation:none}}

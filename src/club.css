@@ -889,3 +889,20 @@ body:has(.refmini.show) .appbar .bartitle{opacity:0}
 .phint{display:block;margin-top:2px}
 .picnudge{width:100%;margin-top:8px;border-style:dashed}
 .photorow{padding:16px 12px 8px;margin:0 -10px}
+/* Reminder on the first holes: the team photo is missing */
+.picremind{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border:1.5px dashed var(--ink);border-radius:14px;background:var(--card);animation:rise .35s ease-out both}
+.picremind .prico{font-size:1.6rem;flex:none}
+.picremind .grow{min-width:0;display:flex;flex-direction:column;gap:2px}
+.picremind .small{color:var(--ink-2);line-height:1.3}
+.picremind .soft{flex:none;padding:8px 12px;min-height:40px}
+.picremind .xbtn{flex:none;min-width:32px;padding:4px}
+/* Ceremony: the best-photo winner as a tilted polaroid */
+.cerpic{display:flex;align-items:center;gap:12px;margin:12px auto 0;padding:8px 14px 8px 8px;background:#fbf3dc;color:var(--ink);border:2px solid var(--ink);border-radius:12px;transform:rotate(-2deg);max-width:300px;animation:votepop .5s cubic-bezier(.34,1.8,.64,1) .5s both}
+.cerpic img{width:72px;height:72px;object-fit:cover;border-radius:8px;flex:none}
+.cerpic span{display:flex;flex-direction:column;text-align:left;min-width:0}
+.cerpic small{font:800 .66rem/1.2 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--green)}
+.cerpic b{font:700 1.05rem/1.2 var(--f-head);overflow-wrap:anywhere}
+.picremind{position:relative;padding-right:34px}
+.picremind .xbtn{position:absolute;top:2px;right:2px;min-height:32px}
+.picremind strong{font-family:var(--f-head);font-size:1.02rem;line-height:1.15}
+.picremind strong{white-space:nowrap;font-size:.98rem}.picremind{gap:8px}.picremind .prico{font-size:1.4rem}

@@ -443,12 +443,16 @@ function ceremony(G) {
     if (final) return; final = true; timers.forEach(clearTimeout);
     const rest = win && !tie ? top.filter(r => r.rank > 1 && r.rank <= 3).slice(0, 4) : []; // shared bronze: both get their chip
     // Everyone below the podium still hears where they ended up.
+    // The best-photo winner's picture gets its moment too, unless it already fills the top as the overall winner's.
+    const picI = (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title)), pw = picI >= 0 ? awardResult(G, picI).winner : "";
+    const picWin = pw && G.byId[pw]?.photo && !(win && !tie && win.tm.id === pw) ? G.byId[pw] : null;
     const mine = !solo && top.find(r => r.tm.id === myTeamId(G.gid));
     const mineLine = mine && mine.rank > 3 ? `<p class="cermine">${esc(mine.tm.emoji)} Dere ble nr. ${mine.rank} av ${top.length}${spoon.includes(mine) ? " og tar med Treskjeen hjem 🥄" : ` · ${esc(vsPar(mine).replace("Akkurat", "akkurat"))}`}</p>` : "";
     el.innerHTML = `<div class="reveal"><span class="tag">${G.meta.jul ? "JULEMESTER" : "VINNER"}</span>${win && !tie && win.tm.photo ? `<img class="wphoto" src="${win.tm.photo}" alt="Lagbildet til ${esc(win.tm.name)}">` : ""}<span class="wemo ${win && !tie && win.tm.photo ? "small" : ""}">${esc(who)}</span><h1>${esc(name)}</h1>
       ${win ? `<p class="wsub">${vsPar(win)}${win.won.length ? " · " + esc(win.won.join(", ")) : ""}</p>` : ""}
       ${rest.length ? `<div class="cerpod">${rest.map(r => `<span><b>${medal(r)}</b>${esc(r.tm.emoji)} ${esc(r.tm.name)}<i>${esc(fmtAvg(r.total))}</i></span>`).join("")}</div>` : ""}
       ${mineLine}
+      ${picWin ? `<div class="cerpic"><img src="${picWin.photo}" alt="Lagbildet til ${esc(picWin.name)}"><span><small>${esc(G.meta.awards[picI].title)}</small><b>${esc(picWin.emoji)} ${esc(picWin.name)}</b></span></div>` : ""}
       ${titles.length ? `<div class="certitles"><span class="ctl">Kveldens titler</span>${titles.map(x => `<span class="ct"><b>${x.e}</b><strong>${esc(x.t)}</strong>${x.who.map(p => esc(p.name)).join(" og ")}</span>`).join("")}</div>` : ""}
       <button class="primary" id="cerclose">Se hele tavla</button><button class="ghost cershare" id="cershare">📸 Del resultatet som bilde</button></div>`;
     confetti(200); buzz(120); setTimeout(() => confetti(140), 900);
@@ -698,12 +702,15 @@ function tabTeam(G) {
       <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute([prev, h]))}">Vis vei</a>
       ${prev.challenge?.type === "vei" ? `<div class="wkch"><span>🎯 På veien: ${esc(prev.challenge.text)}</span><button class="pen ${prevAll ? "won" : ""}" id="walkch">${prevAll ? "✓ Klart! −1 hver" : "★ Vi klarte den"}</button></div>` : ""}
     </section>` : "";
+  // Early in the evening, a team without a photo is reminded once per hole that it is out of the photo award.
+  const picAward = (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title));
+  const picNudge = picAward >= 0 && !tm.photo && isNow && i <= 1 && view.picNudgeOff !== tm.id ? `<section class="picremind"><span class="prico" aria-hidden="true">📸</span><div class="grow"><strong>Lagbildet mangler</strong><span class="small">Kan gi −${G.meta.awards[picAward].bonus} i «${esc(G.meta.awards[picAward].title)}»</span></div><button class="soft" id="picnow">Ta bilde</button><button class="ghost xbtn" id="picoff" aria-label="Skjul">✕</button></section>` : "";
   const tip = !ls.get("pubgolf.tip", false) && !(tm.hole > 0) ? /* after the first bar they know how it works */ `<section class="tipcard">
       <div class="spread"><strong>Slik fører dere</strong><button class="soft" id="gotit">Skjønner!</button></div>
       <div class="tips"><span><b>+</b>Én slurk mer. Første trykk gir par</span><span><b>★</b>Klarte utfordringen: −1</span><span><b>⚑</b>Straff: søl, do-tur og mer</span></div>
     </section>` : "";
   return `${rivalLine(G, tm)}
-    ${tip}
+    ${tip}${picNudge}
     ${walk}
     ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
@@ -742,6 +749,8 @@ function bindTeam(G) {
   document.getElementById("finish")?.addEventListener("click", () => finishHole(G, tm, i));
   document.getElementById("arrived")?.addEventListener("click", () => { view.arrived = `${tm.id}:${i}`; buzz(); rerender(); const sl = app.querySelector(".refhead ~ .lbl-row"); if (sl) window.scrollTo({ top: scrollY + sl.getBoundingClientRect().top - 128, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }); // land on the score list, below the sticky header
   document.getElementById("holecam")?.addEventListener("click", () => takePhoto(G, tm, i));
+  document.getElementById("picnow")?.addEventListener("click", () => takePhoto(G, tm));
+  document.getElementById("picoff")?.addEventListener("click", () => { view.picNudgeOff = tm.id; rerender(); });
   document.getElementById("gotit")?.addEventListener("click", () => { ls.set("pubgolf.tip", true); buzz(); rerender(); });
   document.getElementById("walkch")?.addEventListener("click", () => {
     const k = i - 1, all = tm.players.every(p => p.ch[k]);

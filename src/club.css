@@ -1064,3 +1064,8 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .taw b{font:800 .72rem/1 var(--f-body);background:var(--gold);border:1.5px solid var(--ink);border-radius:999px;padding:3px 6px}
 @keyframes tawin{0%{transform:translateY(8px) scale(.9);opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.taw{animation:none}}
+/* v280: albumet – et bilde som kommer inn mens du ser på, kastes ned på bunken */
+.album .polaroid.dropin{animation:picdrop .7s cubic-bezier(.25,1.35,.45,1) both;animation-delay:var(--da,0ms)}
+.album .polaroid.dropin img{animation:develop 1.4s ease-out both;animation-delay:var(--da,0ms)}
+@keyframes picdrop{0%{transform:translateY(-60px) rotate(calc(var(--r,0deg) * -4)) scale(1.15);opacity:0}55%{opacity:1}100%{transform:rotate(var(--r,0deg))}}
+@media (prefers-reduced-motion:reduce){.album .polaroid.dropin,.album .polaroid.dropin img{animation:none}}

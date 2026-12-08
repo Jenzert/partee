@@ -239,10 +239,15 @@ function playerSheet(G, pid) {
         <span class="pv">${done ? `<span class="mk ${parClass(t - h.par)}" data-m="${Math.max(-2, Math.min(2, t - h.par))}">${t}</span><small>${esc(golfTerm(t - h.par, s)[0])}</small>` : "<small>–</small>"}</span></div>`; }).join("")}</div>`, () => {});
 }
 function albumBlock(G) {
+  if (!G.album?.length) { if (data.picSeen?.gid !== G.gid) data.picSeen = { gid: G.gid, init: true, at: {} }; }
   if (!G.album?.length) return G.status === "live" && G.mode === "teams" ? `<div class="lbl-row"><strong>Kveldens album</strong><span>tomt ennå</span></div>
   <div class="album"><div class="polaroid empty" style="--r:-2deg"><span class="ph" aria-hidden="true">📸</span><span>Trykk «Ta bilde» på hullet, så havner bildet her</span></div></div>` : "";
-  return `<div class="lbl-row"><strong>Kveldens album</strong><span>${G.album.length} ${G.album.length === 1 ? "bilde" : "bilder"}</span></div>
-  <div class="album">${G.album.map((a, k) => `<button class="polaroid" data-pic="${k}" style="--r:${[-3, 2, -1.5, 3, -2.5, 1][k % 6]}deg" aria-label="Bilde fra ${esc(G.holes[a.hole].name)}"><img src="${a.img}" alt="" loading="lazy"><span>${esc(a.tm.emoji)} ${esc(G.holes[a.hole].name)}</span></button>`).join("")}</div>`;
+  // A photo that turns up while this phone is watching drops onto the pile like a print tossed on the table.
+  const seen = data.picSeen?.gid === G.gid ? data.picSeen : (data.picSeen = { gid: G.gid, init: false, at: {} }), now = Date.now();
+  const age = a => { const key = a.tm.id + "~" + a.hole + "~" + (a.at || 0); if (!(key in seen.at)) seen.at[key] = seen.init ? now : 0; return now - seen.at[key]; };
+  const html = `<div class="lbl-row"><strong>Kveldens album</strong><span>${G.album.length} ${G.album.length === 1 ? "bilde" : "bilder"}</span></div>
+  <div class="album">${G.album.map((a, k) => `<button class="polaroid${age(a) < 900 ? " dropin" : ""}" data-pic="${k}" style="--r:${[-3, 2, -1.5, 3, -2.5, 1][k % 6]}deg${age(a) < 900 ? `;--da:-${age(a)}ms` : ""}" aria-label="Bilde fra ${esc(G.holes[a.hole].name)}"><img src="${a.img}" alt="" loading="lazy"><span>${esc(a.tm.emoji)} ${esc(G.holes[a.hole].name)}</span></button>`).join("")}</div>`;
+  seen.init = true; return html;
 }
 function openPic(G, k, dir = 0) {
   const a = G.album[k]; if (!a) return;

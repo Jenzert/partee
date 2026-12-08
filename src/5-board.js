@@ -309,9 +309,15 @@ function bindBoard(G) {
   });
   document.getElementById("feedmore")?.addEventListener("click", () => { view.feedAll = G.gid; buzz(); rerender(); });
   document.getElementById("endgame")?.addEventListener("click", e => {
-    if (!e.target.dataset.armed) { e.target.dataset.armed = 1; e.target.textContent = "Sikker? Trykk igjen, så kåres vinneren nå"; return; }
+    const btn = e.currentTarget, out = playing(G).filter(t => !t.done).length;
+    if (!btn.dataset.armed) { // first tap arms it and says what ending now means; it calms down again if nobody follows up
+      btn.dataset.armed = 1; btn.classList.add("armed"); buzz(20);
+      btn.textContent = `${out ? `${out} lag er ikke i mål. ` : ""}Trykk igjen for å kåre vinneren nå`;
+      setTimeout(() => { if (btn.isConnected && btn.dataset.armed) { delete btn.dataset.armed; btn.classList.remove("armed"); btn.textContent = "Har noen lag gitt opp? Avslutt runden for alle"; } }, 5000);
+      return;
+    }
     if (put(G.gid, "", { ...G.meta, status: "done", endedAt: Date.now() })) feedPost(G.gid, "Verten avsluttet runden", "🏁");
-    refresh();
+    buzz(60); refresh(); window.scrollTo(0, 0);
   });
   app.querySelectorAll("[data-award]").forEach(el => el.onclick = () => {
     const awards = G.meta.awards.map(a => ({ ...a })), a = awards[+el.dataset.award];

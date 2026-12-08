@@ -95,13 +95,13 @@ function tabBoard(G) {
     <span class="topar ${parClass(pod[k].total)}">${fmtAvg(pod[k].total)}</span><div class="blk">${pod[k].rank}</div></div>` : "<div></div>").join("")}</div></section>` : ""}
   ${finished ? awardsBlock(G) : ""}
   ${(trend = teamTrend(G, teamRows), "")}${teamRows.length ? `<div class="lbl-row"><strong>Lagtavla</strong><span>Snitt mot par, minus bonus</span></div>
-  <section class="sheet" style="gap:0">${teamRows.map(t => { const on = t.started || t.bonus; return `<div class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}"><span class="rk">${on ? t.rank : "–"}${trend[t.tm.id] ? `<i class="trend ${trend[t.tm.id]}" aria-label="${trend[t.tm.id] === "up" ? "Klatret" : "Falt"} siden forrige hull">${trend[t.tm.id] === "up" ? "▲" : "▼"}</i>` : ""}</span>
+  <section class="sheet" style="gap:0">${teamRows.map(t => { const on = t.started || t.bonus; return `<div data-fk="t:${esc(t.tm.id)}" class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}"><span class="rk">${on ? t.rank : "–"}${trend[t.tm.id] ? `<i class="trend ${trend[t.tm.id]}" aria-label="${trend[t.tm.id] === "up" ? "Klatret" : "Falt"} siden forrige hull">${trend[t.tm.id] === "up" ? "▲" : "▼"}</i>` : ""}</span>
       <div class="who"><strong class="tn"><i aria-hidden="true">${esc(t.tm.emoji)}</i><em>${esc(t.tm.name)}</em></strong><span>${t.n} ${t.n === 1 ? "spiller" : "spillere"}${G.mode === "teams" ? ` · ${t.tm.done ? "i mål" : "hull " + (Math.min(t.tm.hole, holes.length - 1) + 1)}` : ""}${t.bonus ? ` · bonus −${t.bonus}` : ""}</span></div>
       <div class="sc"><span class="topar ${parClass(t.total)}">${on ? fmtAvg(t.total) : "–"}</span><span>${!t.started ? "ikke startet" : t.bonus ? "snitt " + fmtAvg(t.avg) : "mot par"}</span></div></div>`; }).join("")}</section>` : ""}
   ${feedBlock(G)}
   <div class="lbl-row"><strong>Spillerne</strong><span>${rows.length} stk</span></div>
   <section class="sheet lazy" style="gap:0">
-    ${rows.length ? rows.map(r => { const rk = 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length; const b = holes.filter((h, i) => Number.isFinite(r.p.scores[i]) && holeTotal(r.p, i) < h.par).length; return `<div class="stand tappable ${r.thru ? "m" + Math.min(rk, 4) : "ns"} ${rk === 1 && r.thru ? "lead" : ""}" data-pl="${esc(r.p.id)}" role="button" tabindex="0" aria-label="Scorekortet til ${esc(r.p.name)}"><span class="rk">${r.thru ? rk : "–"}</span>
+    ${rows.length ? rows.map(r => { const rk = 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length; const b = holes.filter((h, i) => Number.isFinite(r.p.scores[i]) && holeTotal(r.p, i) < h.par).length; return `<div data-fk="p:${esc(r.p.id)}" class="stand tappable ${r.thru ? "m" + Math.min(rk, 4) : "ns"} ${rk === 1 && r.thru ? "lead" : ""}" data-pl="${esc(r.p.id)}" role="button" tabindex="0" aria-label="Scorekortet til ${esc(r.p.name)}"><span class="rk">${r.thru ? rk : "–"}</span>
       <div class="who"><strong><span class="pn">${esc(r.p.name)}</span>${b ? ` <span class="birds" title="Hull under par">🐦×${b}</span>` : ""}</strong><span class="pmeta">${r.thru}/${holes.length} hull${r.p.teamObj && r.p.tkey !== "" ? " · " + esc(r.p.teamObj.emoji) + " " + esc(r.p.teamObj.name) : ""}</span></div>
       <div class="sc"><span class="topar ${parClass(r.toPar)}">${r.thru ? fmtPar(r.toPar) : "–"}</span><span>${r.thru ? r.strokes + " slurker" : "ikke startet"}</span></div></div>`; }).join("")
       : `<p class="muted">Ingen spillere ennå.</p>`}
@@ -294,7 +294,19 @@ function awardsBlock(G) {
     ${canAdd ? `<form class="row" id="addaward" style="flex-wrap:nowrap"><input id="in-awardname" placeholder="Egen kåring" aria-label="Ny kåring" maxlength="40"><button type="submit" class="soft">Legg til</button></form>${ideas.length ? `<div class="awideas"><span class="small muted">Eller ta en av disse:</span>${ideas.map(x => `<button class="camchip" data-awidea="${esc(x)}">${AWARD_EMO[x] || "⭐"} ${esc(x)}</button>`).join("")}</div>` : ""}` : ""}
   </section>`;
 }
+// Live reordering: a row that changes place slides from where it was (FLIP), and one that climbed flashes gold.
+function flipRows() {
+  const els = [...app.querySelectorAll("[data-fk]")], prev = view.flipPos, now = {};
+  els.forEach(el => { now[el.dataset.fk] = { y: el.offsetTop, i: [...el.parentElement.children].indexOf(el) }; });
+  view.flipPos = now;
+  if (!prev || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  els.forEach(el => { const a = prev[el.dataset.fk], b = now[el.dataset.fk]; if (!a || a.i === b.i) return;
+    const dy = a.y - b.y; if (!dy) return;
+    el.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 520, easing: "cubic-bezier(.2,.8,.3,1)" });
+    if (b.i < a.i) { el.classList.remove("climb"); void el.offsetWidth; el.classList.add("climb"); } });
+}
 function bindBoard(G) {
+  flipRows();
   // The podium builds itself the first time it scrolls into view: bronze, silver, then gold.
   const pod = app.querySelector(".podium");
   if (pod && view.podSeen !== G.gid && "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {

@@ -104,7 +104,7 @@ function renderGame() {
   // Switching tabs: the gold pill slides over from the old tab and the page comes in from that side.
   // Each tab keeps its scroll position (the board is long); tapping the tab you're on goes back to the top.
   tabsEl.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { if (view.tab === b.dataset.tab) { window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); return; }
-    (view.tabY ||= {})[view.tab] = scrollY;
+    (view.tabY ||= {})[view.tab] = scrollY; view.flipPos = null; // rows don't slide in from a stale visit
     const from = tabs.findIndex(t => t[0] === view.tab), to = tabs.findIndex(t => t[0] === b.dataset.tab);
     view.tab = b.dataset.tab; buzz(); tabsEl.style.setProperty("--d", from < 0 ? 0 : from - to); tabsEl.classList.add("sliding"); clearTimeout(tabsEl._d); tabsEl._d = setTimeout(() => { tabsEl.style.setProperty("--d", 0); tabsEl.classList.remove("sliding"); }, 400);
     rerender(); window.scrollTo(0, view.tab === "team" ? 0 : Math.min(view.tabY?.[view.tab] || 0, document.documentElement.scrollHeight - innerHeight)); if (from < 0) animateIn(); else slideIn(to - from); });

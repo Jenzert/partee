@@ -906,3 +906,7 @@ body:has(.refmini.show) .appbar .bartitle{opacity:0}
 .picremind .xbtn{position:absolute;top:2px;right:2px;min-height:32px}
 .picremind strong{font-family:var(--f-head);font-size:1.02rem;line-height:1.15}
 .picremind strong{white-space:nowrap;font-size:.98rem}.picremind{gap:8px}.picremind .prico{font-size:1.4rem}
+/* A row that just climbed on the board */
+.stand.climb{animation:climbflash 1.4s ease-out}
+@keyframes climbflash{0%,30%{background-color:rgba(224,174,53,.45)}100%{background-color:transparent}}
+@media (prefers-reduced-motion:reduce){.stand.climb{animation:none}}

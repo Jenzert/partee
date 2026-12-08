@@ -921,3 +921,4 @@ body:has(.refmini.show) .appbar .bartitle{opacity:0}
 html:has(#sheetbg){overflow:hidden}
 .bsheet{overscroll-behavior:contain}
 .sheetbg{background:rgba(34,24,59,calc(.45 * var(--dim,1)));transition:background-color .2s}
+.countdown{cursor:pointer}

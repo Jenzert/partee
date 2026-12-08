@@ -398,12 +398,14 @@ function bindMyTeam(G, me) {
 function countdown() {
   document.querySelector(".countdown")?.remove();
   const el = document.createElement("div"); el.className = "countdown"; el.setAttribute("role", "status"); document.body.appendChild(el);
-  const steps = ["3", "2", "1", "TEE OFF!"]; let k = 0;
+  const steps = ["3", "2", "1", "TEE OFF!"]; let k = 0, timer;
+  // A tap skips straight to «TEE OFF!» and the round, for those already standing at the bar.
+  el.addEventListener("click", () => { if (k < 3) { clearTimeout(timer); k = 3; tick(); } else if (k === 4) { clearTimeout(timer); k = 5; tick(); } });
   const tick = () => {
     if (k >= steps.length) { el.classList.add("out"); setTimeout(() => el.remove(), 380); return; }
     el.innerHTML = `<span class="${k === 3 ? "go" : ""}">${steps[k]}</span>${k === 3 ? MASCOT : ""}`;
     buzz(k === 3 ? 80 : 25); if (k === 3) confetti(150);
-    k++; setTimeout(tick, k === 4 ? 1300 : 800);
+    k++; timer = setTimeout(tick, k === 4 ? 1300 : 800);
   };
   tick();
 }
@@ -708,7 +710,7 @@ function tabTeam(G) {
     </section>` : "";
   // Early in the evening, a team without a photo is reminded once per hole that it is out of the photo award.
   const picAward = (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title));
-  const picNudge = picAward >= 0 && !tm.photo && isNow && i <= 1 && view.picNudgeOff !== tm.id ? `<section class="picremind"><span class="prico" aria-hidden="true">📸</span><div class="grow"><strong>Lagbildet mangler</strong><span class="small">Kan gi −${G.meta.awards[picAward].bonus} i «${esc(G.meta.awards[picAward].title)}»</span></div><button class="soft" id="picnow">Ta bilde</button><button class="ghost xbtn" id="picoff" aria-label="Skjul">✕</button></section>` : "";
+  const picNudge = picAward >= 0 && !tm.photo && isNow && i <= 1 && view.picNudgeOff !== tm.id && (ls.get("pubgolf.tip", false) || tm.hole > 0) /* one card at a time: «Slik fører dere» first */ ? `<section class="picremind"><span class="prico" aria-hidden="true">📸</span><div class="grow"><strong>Lagbildet mangler</strong><span class="small">Kan gi −${G.meta.awards[picAward].bonus} i «${esc(G.meta.awards[picAward].title)}»</span></div><button class="soft" id="picnow">Ta bilde</button><button class="ghost xbtn" id="picoff" aria-label="Skjul">✕</button></section>` : "";
   const tip = !ls.get("pubgolf.tip", false) && !(tm.hole > 0) ? /* after the first bar they know how it works */ `<section class="tipcard">
       <div class="spread"><strong>Slik fører dere</strong><button class="soft" id="gotit">Skjønner!</button></div>
       <div class="tips"><span><b>+</b>Én slurk mer. Første trykk gir par</span><span><b>★</b>Klarte utfordringen: −1</span><span><b>⚑</b>Straff: søl, do-tur og mer</span></div>

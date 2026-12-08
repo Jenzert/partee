@@ -467,11 +467,12 @@ function levelPath(G) {
   const holes = G.holes, teams = G.mode === "teams";
   const done = k => teams ? G.teams.length && G.teams.every(t => t.done || t.hole > k) : G.players.length && G.players.every(p => Number.isFinite(p.scores[k]));
   const cur = teams ? Math.min(G.byId[myTeamId(G.gid)]?.hole ?? -1, holes.length - 1) : G.meta.current;
+  const myTm = teams ? G.byId[myTeamId(G.gid)] : null, onWay = !!myTm && cur > 0 && myTm.players.every(p => !Number.isFinite(p.scores[cur]));
   const at = k => teams ? G.teams.filter(t => !t.done && Math.min(t.hole, holes.length - 1) === k) : [];
   return `<div class="pathwrap"><div class="path" data-cur="${cur}">${holes.map((h, k) => `<div class="lvl ${done(k) ? "done" : k === cur ? "now" : ""}">
     <button class="node" data-lvl="${k}" aria-label="Hull ${k + 1}: ${esc(h.name)}">${k + 1}${done(k) ? `<span class="ck">✓</span>` : ""}
       ${at(k).length ? `<span class="here">${at(k).slice(0, 4).map(t => `<i>${esc(t.emoji)}</i>`).join("")}</span>` : ""}</button>
-    <div class="cap">${k === cur && !done(k) ? `<em class="youtag">${teams ? "Dere er her" : "Nå"}</em>` : ""}<strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span></div></div>`).join("")}<div class="flagend" aria-hidden="true"><span>${JUL ? "🎄" : "⛳"}</span></div></div></div>`;
+    <div class="cap">${k === cur && !done(k) ? `<em class="youtag">${teams ? (onWay ? "På vei hit" : "Dere er her") : "Nå"}</em>` : ""}<strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span></div></div>`).join("")}<div class="flagend" aria-hidden="true"><span>${JUL ? "🎄" : "⛳"}</span></div></div></div>`;
 }
 function drawTrail() { // a dotted trail through the level nodes, like a game map
   const path = app.querySelector(".path"); if (!path) return;
@@ -492,9 +493,12 @@ function routeLeft(G) {
   if (G.status !== "live") return "";
   const n = G.holes.length, tm = G.mode === "teams" ? G.byId[myTeamId(G.gid)] : null;
   if (G.mode === "teams" && (!tm || tm.done)) return "";
-  const at = Math.min(tm ? tm.hole : G.meta.current || 0, n - 1), rest = G.holes.slice(at), left = n - at - 1;
+  const at = Math.min(tm ? tm.hole : G.meta.current || 0, n - 1);
+  // A team between bars hasn't reached hole «at» yet: the walk starts at the last bar, and that walk is what «Gå dit» is for.
+  const walking = !!tm && at > 0 && tm.players.every(p => !Number.isFinite(p.scores[at]));
+  const rest = G.holes.slice(walking ? at - 1 : at), left = walking ? n - at : n - at - 1;
   const d = rest.filter(hasPos).length >= 2 ? routeKm(rest) : 0;
-  return `<section class="leftbar"><div class="lbtxt"><span class="label">${tm ? "Dere er på" : "Gjengen er på"} hull ${at + 1} av ${n}</span>
+  return `<section class="leftbar"><div class="lbtxt"><span class="label">${tm ? (walking ? "Dere er på vei til" : "Dere er på") : "Gjengen er på"} hull ${at + 1} av ${n}</span>
       <strong>${left ? `${left} ${left === 1 ? "bar" : "barer"} igjen${d ? ` · ca. ${fmtKm(d)} å gå` : ""}` : "Siste hull!"}</strong></div>
     <div class="lbmeter" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${at}" aria-label="Hull spilt"><i style="width:${Math.round(at / n * 100)}%"></i></div>
     ${left ? `<p class="lbnext">Neste: <b>${esc(rest[1].name)}</b></p><div class="row lbbtns"><a class="btn soft tiny" target="_blank" rel="noopener" href="${esc(mapsRoute(rest.slice(0, 2)))}">Gå dit ↗</a>${rest.length > 2 ? `<a class="btn ghost tiny" target="_blank" rel="noopener" href="${esc(mapsRoute(rest))}">Hele resten ↗</a>` : ""}</div>` : ""}</section>`;

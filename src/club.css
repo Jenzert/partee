@@ -1069,3 +1069,11 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .album .polaroid.dropin img{animation:develop 1.4s ease-out both;animation-delay:var(--da,0ms)}
 @keyframes picdrop{0%{transform:translateY(-60px) rotate(calc(var(--r,0deg) * -4)) scale(1.15);opacity:0}55%{opacity:1}100%{transform:rotate(var(--r,0deg))}}
 @media (prefers-reduced-motion:reduce){.album .polaroid.dropin,.album .polaroid.dropin img{animation:none}}
+/* v281: tilskuere på tavla får en tydelig vei inn i runden */
+.specjoin{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border:1.5px solid var(--ink);border-radius:18px;background:var(--gold);color:var(--ink);box-shadow:0 4px 0 var(--ink);animation:specin .5s cubic-bezier(.3,1.4,.5,1) .4s both}
+.specjoin .sjemo{font-size:1.7rem;flex:none;animation:hop .9s ease-in-out infinite alternate}
+.specjoin b{display:block;font:800 1.05rem/1.15 var(--f-head)}
+.specjoin small{display:block;font-size:.8rem;line-height:1.3;margin-top:2px;opacity:.85}
+.specjoin .sjgo{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#fff;font-weight:800;border:1.5px solid var(--ink)}
+@keyframes specin{0%{transform:translateY(16px);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.specjoin,.specjoin .sjemo{animation:none}}

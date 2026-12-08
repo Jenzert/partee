@@ -92,6 +92,7 @@ function tabBoard(G) {
     <div><span class="label">Nå · hull ${(G.meta.current || 0) + 1} av ${holes.length}</span><h3>${esc(cur.name)}</h3><p class="small muted">${PINT}${esc(cur.drink)} · par ${cur.par}</p></div>
     <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsSearch(cur))}">Kart</a></section>` : ""}
   ${G.mode === "teams" && !finished ? raceTrack(G) : ""}
+  ${G.mode === "teams" && G.status === "live" && !myT && !readOnly ? `<button class="specjoin" data-go="team"><span class="sjemo" aria-hidden="true">🏌️</span><span class="grow"><b>Lyst til å bli med?</b><small>Lag et nytt lag, eller velg laget ditt hvis det allerede er med.</small></span><span class="sjgo" aria-hidden="true">→</span></button>` : ""}
   ${(pod = podium(G), "")}${pod.length > 1 && (finished || G.mode === "ref") ? `<div class="lbl-row"><strong>Pallen</strong><span>${finished ? "Sluttresultat" : "Akkurat nå"}</span></div>
   <section class="sheet"><div class="podium">${[1, 0, 2].map(k => pod[k] ? `<div class="pl p${Math.min(pod[k].rank, 3)}">${pod[k].rank === 1 ? `<span class="crown">👑</span>` : ""}<span class="pemo">${esc(pod[k].tm.emoji)}</span><strong>${esc(pod[k].tm.name)}</strong>
     <span class="topar ${parClass(pod[k].total)}">${fmtAvg(pod[k].total)}</span><div class="blk">${pod[k].rank}</div></div>` : "<div></div>").join("")}</div></section>` : ""}
@@ -317,6 +318,7 @@ function flipRows() {
 }
 function bindBoard(G) {
   flipRows(); tickNums();
+  app.querySelector(".specjoin")?.addEventListener("click", () => { view.tab = "team"; buzz(); rerender(); window.scrollTo(0, 0); slideIn(-1); });
   // The podium builds itself the first time it scrolls into view: bronze, silver, then gold.
   const pod = app.querySelector(".podium");
   if (pod && view.podSeen !== G.gid && "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {

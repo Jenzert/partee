@@ -115,7 +115,10 @@ let backend = CFG.firebaseUrl ? rtdbBackend(CFG.firebaseUrl) : IN_CLAUDE ? waiti
 let online = true;
 function net(ok) {
   if (ok === online) return; online = ok;
-  const el = document.getElementById("netpill"); if (el) el.hidden = ok;
+  const el = document.getElementById("netpill"); if (!el) return;
+  const outFor = el.hidden ? 0 : Date.now() - (net.since || Date.now()); el.hidden = ok; if (!ok) net.since = Date.now();
+  // Back after a real outage (not a reconnect blip): say so once, so nobody wonders whether the scores made it.
+  if (ok && outFor > 4000 && typeof toast === "function") toast("Tilbake på nett. Det dere førte, sendes nå.", "📶");
 }
 
 // Writes: one at a time per doc, latest wins, shown at once through a pending overlay.

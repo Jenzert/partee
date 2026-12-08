@@ -455,7 +455,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
       x.lineWidth = 2; x.strokeStyle = ink; x.beginPath(); x.roundRect(-92, -104, 184, 222, 6); x.stroke();
       x.save(); x.beginPath(); x.rect(-80, -92, 160, 160); x.clip(); const s2 = Math.max(160 / im.width, 160 / im.height); x.drawImage(im, -im.width * s2 / 2, -12 - im.height * s2 / 2, im.width * s2, im.height * s2); x.restore();
       x.fillStyle = ink; x.textAlign = "center"; x.font = body(17, 800); x.fillText("📸 " + clip(G.meta.awards[pI].title.toUpperCase(), 17, 13, 150, px => body(px, 800)), 0, 98);
-      rr(-26, -118, 52, 22, 3, "rgba(224,174,53,.85)"); // a strip of tape
+      rr(-26, -118, 52, 22, 3, G.meta.jul ? "rgba(200,49,47,.85)" : "rgba(224,174,53,.85)"); // a strip of tape
       x.restore();
     } catch {}
     x.textAlign = "center";
@@ -516,7 +516,7 @@ function resultText(G) {
   if (!solo && on.length) lines.push("(snitt mot par per spiller)");
   const T = computeTitles(G, rows);
   const won = (G.meta.awards || []).map((a, i) => ({ a, w: awardResult(G, i).winner })).filter(x => x.w && G.byId[x.w]);
-  if (won.length) { lines.push("", "Kåringer:"); won.forEach(({ a, w }) => lines.push(`${AWARD_EMO[a.title] || "⭐"} ${a.title}: ${G.byId[w].emoji} ${G.byId[w].name}`)); }
+  if (won.length) { lines.push("", "Kåringer:"); won.forEach(({ a, w }) => lines.push(`${AWARD_EMO[a.title] || "⭐"} ${a.title}: ${G.byId[w].emoji} ${G.byId[w].name}${a.bonus ? ` (−${a.bonus} slag)` : ""}`)); }
   if (T.length) { lines.push("", "Kveldens titler:"); T.forEach(x => lines.push(`${x.e} ${x.t}: ${x.who.map(p => p.name).join(" og ")}`)); }
   const vs = vsItems(G);
   if (vs.length) { lines.push("", "Mot forrige runde:"); vs.forEach(x => lines.push(`${x.label}: ${vsWord(x).replace(/^[▲▼] /, "")}`)); }

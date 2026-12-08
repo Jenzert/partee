@@ -386,11 +386,11 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
     for (let k = 1; k < ws.length; k++) { const d = Math.abs(ws.slice(0, k).join(" ").length - ws.slice(k).join(" ").length); if (d < bd) { bd = d; best = k; } }
     const l1 = ws.slice(0, best).join(" "), l2 = ws.slice(best).join(" ");
     const sz = Math.min(fit(l1, 52, 820, px => serif(px, 800, true)), fit(l2, 52, 820, px => serif(px, 800, true)));
-    x.font = serif(sz, 800, true); x.fillText(l1, W / 2, cy + R + 104); x.fillText(l2, W / 2, cy + R + 104 + sz + 2); twoLine = true;
+    x.font = serif(sz, 800, true); x.fillText(l1, W / 2, cy + R + 108); x.fillText(l2, W / 2, cy + R + 108 + sz + 4); twoLine = true;
   } else x.fillText(wname, W / 2, cy + R + 140);
-  x.font = body(34, 700); x.fillStyle = green; x.fillText(win ? (fmtAvg(win.total) === "E" ? "Akkurat på par" : fmtAvg(win.total).replace("−", "-") + " mot par") : "", W / 2, cy + R + (twoLine ? 200 : 192));
+  x.font = body(34, 700); x.fillStyle = green; x.fillText(win ? (fmtAvg(win.total) === "E" ? "Akkurat på par" : fmtAvg(win.total).replace("−", "-") + " mot par") : "", W / 2, cy + R + (twoLine ? 216 : 192));
   // standings as a scorecard
-  let y = 910;
+  let y = twoLine ? 928 : 910; // a two-line winner pushes the scorecard down a touch
   x.strokeStyle = ink; x.lineWidth = 3; x.beginPath(); x.moveTo(150, y - 52); x.lineTo(930, y - 52); x.stroke();
   // Four teams or more: the podium, then the wooden spoon for whoever came last.
   const lr = top.length >= 4 ? top[top.length - 1].rank : 0, spoonOn = lr > 3 && !tie;
@@ -404,12 +404,12 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
     if (r.spoon) { x.font = body(20, 800); x.fillStyle = "#8a6d1f"; spaced("TRESKJEEN", 770, y - 4, 3); x.fillStyle = ink; }
     x.textAlign = "right"; x.font = serif(46, 800); x.fillStyle = r.total < 0 ? green : r.total > 0 ? "#c03a25" : ink; x.fillText(fmtAvg(r.total).replace("−", "-"), 920, y + 2);
     x.strokeStyle = "rgba(22,41,31,.25)"; x.lineWidth = 2; x.setLineDash([3, 7]); x.beginPath(); x.moveTo(150, y + 28); x.lineTo(930, y + 28); x.stroke(); x.setLineDash([]);
-    y += 72;
+    y += twoLine ? 66 : 72;
   });
   x.textAlign = "center";
   const T = computeTitles(G, rows).slice(0, 2);
   if (T.length && top.length <= 3) { x.font = body(28, 700); x.fillStyle = ink; T.forEach((t, k) => { const ln = `${t.e} ${t.t}: ${t.who.map(p => p.name).join(" og ")}`; x.fillText(clip(ln, 28, 22, 800, px => body(px, 700)), W / 2, y + 14 + k * 40); }); }
-  x.font = body(24, 700); x.fillStyle = "#55604f"; spaced((IN_CLAUDE ? "LAGET MED PARTEE" : (location.host + location.pathname).replace(/\/$/, "").toUpperCase()), W / 2, H - 118, 3);
+  x.font = body(24, 700); x.fillStyle = "#55604f"; spaced((IN_CLAUDE ? "LAGET MED PARTEE" : (location.host + location.pathname).replace(/\/$/, "").toUpperCase()), W / 2, H - 108, 3);
   return c;
 }
 const slugName = n => ("partee-" + String(n || "resultat").toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "o").replace(/å/g, "a").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).slice(0, 60);

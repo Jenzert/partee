@@ -1603,6 +1603,13 @@ body:has(.refmini.show) .appbar .bartitle{opacity:0}
 .stand.climb{animation:climbflash 1.4s ease-out}
 @keyframes climbflash{0%,30%{background-color:rgba(224,174,53,.45)}100%{background-color:transparent}}
 @media (prefers-reduced-motion:reduce){.stand.climb{animation:none}}
+/* Numbers that change roll in: up from below when they grow, down from above when they shrink */
+[data-nk]{display:inline-block}
+.tickup{animation:tickup .45s cubic-bezier(.2,.9,.3,1.2)}
+.tickdn{animation:tickdn .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes tickup{0%{transform:translateY(.55em);opacity:0}100%{transform:none;opacity:1}}
+@keyframes tickdn{0%{transform:translateY(-.55em);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.tickup,.tickdn{animation:none}}
 </style>
 </head>
 <body>
@@ -1819,6 +1826,17 @@ const ls = {
 };
 const DEV = ls.get("pubgolf.dev", null) || (() => { const d = uid(8); ls.set("pubgolf.dev", d); return d; })();
 let toastTimer;
+// A number that changed since the last render rolls in from the side it moved toward instead of just swapping.
+function tickNums() {
+  const prev = view.nums, now = {}, val = t => t === "E" ? 0 : parseFloat(t.replace("−", "-").replace(",", "."));
+  const at = view.numAt ||= {}, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  app.querySelectorAll("[data-nk]").forEach(el => { const k = el.dataset.nk, t = el.textContent.trim(); now[k] = t;
+    if (still) return;
+    if (prev && prev[k] !== undefined && prev[k] !== t) { const a = val(prev[k]), b = val(t); at[k] = { c: Number.isFinite(a) && Number.isFinite(b) && b < a ? "tickdn" : "tickup", t: Date.now() }; }
+    const r = at[k], age = r ? Date.now() - r.t : 1e9; // a redraw right after (sync echo) carries the roll on instead of restarting it
+    if (age < 450) { el.style.animationDelay = `-${age}ms`; el.classList.add(r.c); } });
+  view.nums = now;
+}
 function toast(msg, emo = "") {
   const t = document.getElementById("toast");
   t.innerHTML = (emo ? `<span class="temo">${esc(emo)}</span>` : "") + `<span>${esc(msg)}</span>`; t.hidden = false;
@@ -3328,7 +3346,7 @@ function rivalLine(G, tm) {
     const eta = Date.now() + Math.max(0, (n - tm.hole) * avg - inHole);
     if (avg >= 60000) pace = `Ca. ${Math.round(avg / 60000)} min per hull · i mål rundt ${hhmm(eta)}`;
   }
-  return `<button class="rival" data-go="board"><span class="medal">${medal}</span><span class="grow">${esc(txt)}${where ? `<small class="rwhere">${esc(where)}</small>` : ""}${pace ? `<small class="rwhere rpace">${esc(pace)}</small>` : ""}</span><span class="tscore ${parClass(mine.total)}">${fmtAvg(mine.total)}</span></button>`;
+  return `<button class="rival" data-go="board"><span class="medal">${medal}</span><span class="grow">${esc(txt)}${where ? `<small class="rwhere">${esc(where)}</small>` : ""}${pace ? `<small class="rwhere rpace">${esc(pace)}</small>` : ""}</span><span class="tscore ${parClass(mine.total)}" data-nk="n:rival">${fmtAvg(mine.total)}</span></button>`;
 }
 function tabTeam(G) {
   const tm = G.byId[myTeamId(G.gid)];
@@ -3406,6 +3424,7 @@ function others(G, tm) {
     <section class="sheet otherlist">${rest.map(t => `<div class="other"><span class="pemo">${esc(t.emoji)}</span><span class="grow"><strong>${esc(t.name)}</strong><span class="small muted">${t.done ? "I mål 🏁" : `På hull ${Math.min(t.hole, G.holes.length - 1) + 1}: ${esc(G.holes[Math.min(t.hole, G.holes.length - 1)]?.name || "")}`}</span></span>${teamAvgChip(G, t)}</div>`).join("")}</section>`;
 }
 function bindTeam(G) {
+  tickNums();
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; buzz(); rerender(); window.scrollTo(0, 0); animateIn(); });
   ctaEl.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; buzz(); rerender(); window.scrollTo(0, 0); animateIn(); });
   const tm = G.byId[myTeamId(G.gid)];
@@ -3575,7 +3594,7 @@ function teamNight(G, tm) {
   tm.players.forEach(p => G.holes.forEach((h, i) => { if (!Number.isFinite(p.scores[i])) return; any = true; sips += p.scores[i]; if (holeTotal(p, i) < h.par) birdies++; }));
   tm.players.forEach(p => { pens += Object.values(p.pen).reduce((a, v) => a + (+v || 0), 0); chs += Object.keys(p.ch).length; });
   if (!any) return "";
-  return `<div class="tnight" aria-label="Lagets kveld så langt"><span><b>${sips}</b>slurker</span><span><b>${birdies}</b>${birdies === 1 ? "birdie" : "birdies"}</span><span><b>${chs}</b>utfordr.</span><span><b>${pens}</b>${pens === 1 ? "straff" : "straffer"}</span></div>`;
+  return `<div class="tnight" aria-label="Lagets kveld så langt"><span><b data-nk="n:sips">${sips}</b>slurker</span><span><b data-nk="n:bird">${birdies}</b>${birdies === 1 ? "birdie" : "birdies"}</span><span><b>${chs}</b>utfordr.</span><span><b>${pens}</b>${pens === 1 ? "straff" : "straffer"}</span></div>`;
 }
 // A team that tapped «Ferdig» too early can step back, as long as nobody has scored the new hole yet.
 const canUndo = (tm, k) => !!tm && !tm.done && tm.hole === k && k > 0 && tm.players.every(p => !Number.isFinite(p.scores[k]));
@@ -3773,7 +3792,7 @@ function tabBoard(G) {
   ${(trend = teamTrend(G, teamRows), "")}${teamRows.length ? `<div class="lbl-row"><strong>Lagtavla</strong><span>Snitt mot par, minus bonus</span></div>
   <section class="sheet" style="gap:0">${teamRows.map(t => { const on = t.started || t.bonus; return `<div data-fk="t:${esc(t.tm.id)}" class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}"><span class="rk">${on ? t.rank : "–"}${trend[t.tm.id] ? `<i class="trend ${trend[t.tm.id]}" aria-label="${trend[t.tm.id] === "up" ? "Klatret" : "Falt"} siden forrige hull">${trend[t.tm.id] === "up" ? "▲" : "▼"}</i>` : ""}</span>
       <div class="who"><strong class="tn"><i aria-hidden="true">${esc(t.tm.emoji)}</i><em>${esc(t.tm.name)}</em></strong><span>${t.n} ${t.n === 1 ? "spiller" : "spillere"}${G.mode === "teams" ? ` · ${t.tm.done ? "i mål" : "hull " + (Math.min(t.tm.hole, holes.length - 1) + 1)}` : ""}${t.bonus ? ` · bonus −${t.bonus}` : ""}</span></div>
-      <div class="sc"><span class="topar ${parClass(t.total)}">${on ? fmtAvg(t.total) : "–"}</span><span>${!t.started ? "ikke startet" : t.bonus ? "snitt " + fmtAvg(t.avg) : "mot par"}</span></div></div>`; }).join("")}</section>` : ""}
+      <div class="sc"><span class="topar ${parClass(t.total)}" data-nk="t:${esc(t.tm.id)}">${on ? fmtAvg(t.total) : "–"}</span><span>${!t.started ? "ikke startet" : t.bonus ? "snitt " + fmtAvg(t.avg) : "mot par"}</span></div></div>`; }).join("")}</section>` : ""}
   ${feedBlock(G)}
   <div class="lbl-row"><strong>Spillerne</strong><span>${rows.length} stk</span></div>
   <section class="sheet lazy" style="gap:0">
@@ -3982,7 +4001,7 @@ function flipRows() {
     if (b.i < a.i) { el.classList.remove("climb"); void el.offsetWidth; el.classList.add("climb"); } });
 }
 function bindBoard(G) {
-  flipRows();
+  flipRows(); tickNums();
   // The podium builds itself the first time it scrolls into view: bronze, silver, then gold.
   const pod = app.querySelector(".podium");
   if (pod && view.podSeen !== G.gid && "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {

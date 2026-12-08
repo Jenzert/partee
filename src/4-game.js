@@ -654,7 +654,7 @@ function rivalLine(G, tm) {
     const eta = Date.now() + Math.max(0, (n - tm.hole) * avg - inHole);
     if (avg >= 60000) pace = `Ca. ${Math.round(avg / 60000)} min per hull · i mål rundt ${hhmm(eta)}`;
   }
-  return `<button class="rival" data-go="board"><span class="medal">${medal}</span><span class="grow">${esc(txt)}${where ? `<small class="rwhere">${esc(where)}</small>` : ""}${pace ? `<small class="rwhere rpace">${esc(pace)}</small>` : ""}</span><span class="tscore ${parClass(mine.total)}">${fmtAvg(mine.total)}</span></button>`;
+  return `<button class="rival" data-go="board"><span class="medal">${medal}</span><span class="grow">${esc(txt)}${where ? `<small class="rwhere">${esc(where)}</small>` : ""}${pace ? `<small class="rwhere rpace">${esc(pace)}</small>` : ""}</span><span class="tscore ${parClass(mine.total)}" data-nk="n:rival">${fmtAvg(mine.total)}</span></button>`;
 }
 function tabTeam(G) {
   const tm = G.byId[myTeamId(G.gid)];
@@ -732,6 +732,7 @@ function others(G, tm) {
     <section class="sheet otherlist">${rest.map(t => `<div class="other"><span class="pemo">${esc(t.emoji)}</span><span class="grow"><strong>${esc(t.name)}</strong><span class="small muted">${t.done ? "I mål 🏁" : `På hull ${Math.min(t.hole, G.holes.length - 1) + 1}: ${esc(G.holes[Math.min(t.hole, G.holes.length - 1)]?.name || "")}`}</span></span>${teamAvgChip(G, t)}</div>`).join("")}</section>`;
 }
 function bindTeam(G) {
+  tickNums();
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; buzz(); rerender(); window.scrollTo(0, 0); animateIn(); });
   ctaEl.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; buzz(); rerender(); window.scrollTo(0, 0); animateIn(); });
   const tm = G.byId[myTeamId(G.gid)];
@@ -901,7 +902,7 @@ function teamNight(G, tm) {
   tm.players.forEach(p => G.holes.forEach((h, i) => { if (!Number.isFinite(p.scores[i])) return; any = true; sips += p.scores[i]; if (holeTotal(p, i) < h.par) birdies++; }));
   tm.players.forEach(p => { pens += Object.values(p.pen).reduce((a, v) => a + (+v || 0), 0); chs += Object.keys(p.ch).length; });
   if (!any) return "";
-  return `<div class="tnight" aria-label="Lagets kveld så langt"><span><b>${sips}</b>slurker</span><span><b>${birdies}</b>${birdies === 1 ? "birdie" : "birdies"}</span><span><b>${chs}</b>utfordr.</span><span><b>${pens}</b>${pens === 1 ? "straff" : "straffer"}</span></div>`;
+  return `<div class="tnight" aria-label="Lagets kveld så langt"><span><b data-nk="n:sips">${sips}</b>slurker</span><span><b data-nk="n:bird">${birdies}</b>${birdies === 1 ? "birdie" : "birdies"}</span><span><b>${chs}</b>utfordr.</span><span><b>${pens}</b>${pens === 1 ? "straff" : "straffer"}</span></div>`;
 }
 // A team that tapped «Ferdig» too early can step back, as long as nobody has scored the new hole yet.
 const canUndo = (tm, k) => !!tm && !tm.done && tm.hole === k && k > 0 && tm.players.every(p => !Number.isFinite(p.scores[k]));

@@ -204,6 +204,17 @@ const ls = {
 };
 const DEV = ls.get("pubgolf.dev", null) || (() => { const d = uid(8); ls.set("pubgolf.dev", d); return d; })();
 let toastTimer;
+// A number that changed since the last render rolls in from the side it moved toward instead of just swapping.
+function tickNums() {
+  const prev = view.nums, now = {}, val = t => t === "E" ? 0 : parseFloat(t.replace("−", "-").replace(",", "."));
+  const at = view.numAt ||= {}, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  app.querySelectorAll("[data-nk]").forEach(el => { const k = el.dataset.nk, t = el.textContent.trim(); now[k] = t;
+    if (still) return;
+    if (prev && prev[k] !== undefined && prev[k] !== t) { const a = val(prev[k]), b = val(t); at[k] = { c: Number.isFinite(a) && Number.isFinite(b) && b < a ? "tickdn" : "tickup", t: Date.now() }; }
+    const r = at[k], age = r ? Date.now() - r.t : 1e9; // a redraw right after (sync echo) carries the roll on instead of restarting it
+    if (age < 450) { el.style.animationDelay = `-${age}ms`; el.classList.add(r.c); } });
+  view.nums = now;
+}
 function toast(msg, emo = "") {
   const t = document.getElementById("toast");
   t.innerHTML = (emo ? `<span class="temo">${esc(emo)}</span>` : "") + `<span>${esc(msg)}</span>`; t.hidden = false;

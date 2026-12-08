@@ -910,3 +910,10 @@ body:has(.refmini.show) .appbar .bartitle{opacity:0}
 .stand.climb{animation:climbflash 1.4s ease-out}
 @keyframes climbflash{0%,30%{background-color:rgba(224,174,53,.45)}100%{background-color:transparent}}
 @media (prefers-reduced-motion:reduce){.stand.climb{animation:none}}
+/* Numbers that change roll in: up from below when they grow, down from above when they shrink */
+[data-nk]{display:inline-block}
+.tickup{animation:tickup .45s cubic-bezier(.2,.9,.3,1.2)}
+.tickdn{animation:tickdn .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes tickup{0%{transform:translateY(.55em);opacity:0}100%{transform:none;opacity:1}}
+@keyframes tickdn{0%{transform:translateY(-.55em);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.tickup,.tickdn{animation:none}}

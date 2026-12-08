@@ -26,6 +26,10 @@ function onGameData() {
     if (b.st === "live") b.hole = G.mode === "teams" ? (me ? (me.done ? "mål" : me.hole + 1) : "") : (G.meta.current || 0) + 1;
     const rk = b.st + ":" + (b.hole || "");
     if (data.remembered !== rk) { remember(view.gid, G.meta, b); data.remembered = rk; }
+    // Another phone swapped a bar: flip its sign here too, on the hole card and on the map.
+    const names = G.holes.map(h => h.name);
+    if (data.holeNames?.length === names.length && G.gid === data.holeGid) { const k = names.findIndex((n, j) => n !== data.holeNames[j]); if (k >= 0 && !(view.swapAt?.i === k && Date.now() - view.swapAt.at < 2000)) view.swapAt = { i: k, at: Date.now() }; }
+    data.holeNames = names; data.holeGid = G.gid;
     if (!data.seen) data.seen = new Set(G.feed.map(f => f.id));
     const fresh = G.feed.filter(f => !data.seen.has(f.id));
     fresh.forEach(f => data.seen.add(f.id));
@@ -619,10 +623,11 @@ function penaltySheet(G, i, p) {
 }
 // One long word (Schouskjelleren) cannot wrap, so it shrinks to fit beside the map button instead of running under it.
 const longWord = n => Math.max(0, ...String(n || "").split(/\s+/).map(w => w.length));
+const swapAge = i => view.swapAt?.i === i ? Date.now() - view.swapAt.at : 1e9;
 function holeHead(G, i, { dotsDone, nowAt, extra = "", chips = "" }) {
   const h = G.holes[i];
   return `<div class="refmini" id="refmini" aria-hidden="true"><span class="no">${i + 1}</span><strong>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span></div>
-    <section class="refhead${view.swapAt?.i === i && Date.now() - view.swapAt.at < 1200 ? " swapped" : ""}" id="refhead" style="--nc:${tint(i)}">
+    <section class="refhead${swapAge(i) < 1200 ? " swapped" : ""}" id="refhead" style="--nc:${tint(i)}${swapAge(i) < 1200 ? `;--sw:-${swapAge(i)}ms` : ""}">
       <div class="holeno" aria-label="Hull ${i + 1} av ${G.holes.length}"><small>Hull</small><b>${i + 1}</b><small>av ${G.holes.length}</small></div>
       <div class="hinfo"><h2${longWord(h.name) >= 11 ? ` class="longname" style="--hl:${longWord(h.name)}"` : ""}>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span>${extra}</div>
       <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsSearch(h))}">Kart ↗</a>

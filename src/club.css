@@ -1026,3 +1026,8 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .orderslip .osfor{font-size:.72rem;opacity:.8;overflow-wrap:anywhere}
 @keyframes slipprint{from{clip-path:inset(0 0 100% 0)}}
 @media (prefers-reduced-motion:reduce){.orderslip{animation:none}}
+/* v273: når en bar byttes, snur skiltet seg på alle mobilene – også på rutekartet */
+.refhead.swapped h2,.refhead.swapped .holeno{animation-delay:var(--sw,0ms)}
+.lvl.swapped .cap strong{display:inline-block;animation:signflip .6s cubic-bezier(.3,1.4,.5,1) both;animation-delay:var(--sw,0ms);transform-origin:50% 60%}
+.lvl.swapped .node{animation:wkgo .5s ease-out both;animation-delay:var(--sw,0ms)}
+@media (prefers-reduced-motion:reduce){.lvl.swapped .cap strong,.lvl.swapped .node{animation:none}}

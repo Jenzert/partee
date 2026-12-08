@@ -1031,3 +1031,8 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .lvl.swapped .cap strong{display:inline-block;animation:signflip .6s cubic-bezier(.3,1.4,.5,1) both;animation-delay:var(--sw,0ms);transform-origin:50% 60%}
 .lvl.swapped .node{animation:wkgo .5s ease-out both;animation-delay:var(--sw,0ms)}
 @media (prefers-reduced-motion:reduce){.lvl.swapped .cap strong,.lvl.swapped .node{animation:none}}
+/* v274: «Rundene deres» – kortet løfter seg når det åpnes, og en fjernet runde brettes vekk */
+.gamerow .list-btn.opening{transform:translateY(-3px) scale(1.015);box-shadow:0 8px 0 var(--ink);transition:transform .14s ease-out,box-shadow .14s ease-out}
+.gamerow.gone{overflow:hidden;animation:rowfold .28s cubic-bezier(.5,0,.3,1) forwards}
+@keyframes rowfold{0%{max-height:var(--h);opacity:1}40%{opacity:0;transform:translateX(30px)}100%{max-height:0;opacity:0;margin-top:-10px;transform:translateX(30px)}}
+@media (prefers-reduced-motion:reduce){.gamerow .list-btn.opening{transform:none;transition:none}.gamerow.gone{animation:none}}

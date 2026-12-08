@@ -144,12 +144,16 @@ function renderHome() {
     buzz();
     document.getElementById("join").requestSubmit();
   });
-  app.querySelectorAll("[data-open]").forEach(b => b.onclick = () => go({ name: "game", gid: b.dataset.open }));
+  // Opening a round: the card lifts for a beat so the tap reads before the screen changes.
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  app.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { if (b.classList.contains("opening")) return; b.classList.add("opening"); buzz(); setTimeout(() => go({ name: "game", gid: b.dataset.open }), calm ? 0 : 160); });
   document.getElementById("moregames")?.addEventListener("click", () => { view.allGames = true; buzz(); rerender(); });
   document.getElementById("tidy")?.addEventListener("click", () => { view.tidy = !view.tidy; rerender(); });
+  // A forgotten round folds away instead of vanishing, so the list below doesn't jump.
   app.querySelectorAll("[data-forget]").forEach(b => b.onclick = () => {
-    ls.set(MINE, ls.get(MINE, []).filter(x => x.id !== b.dataset.forget)); sweepRounds();
-    data.recent = (data.recent || []).filter(x => x.id !== b.dataset.forget); buzz(); rerender();
+    const row = b.closest(".gamerow"), id = b.dataset.forget; if (row.classList.contains("gone")) return;
+    row.style.setProperty("--h", row.offsetHeight + "px"); row.classList.add("gone"); buzz();
+    setTimeout(() => { ls.set(MINE, ls.get(MINE, []).filter(x => x.id !== id)); sweepRounds(); data.recent = (data.recent || []).filter(x => x.id !== id); rerender(); }, calm ? 0 : 280);
   });
 }
 const RULES = `<ol class="rules emo">

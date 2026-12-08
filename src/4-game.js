@@ -694,6 +694,8 @@ function tabTeam(G) {
     return `<section class="winner done-card${Date.now() - (view.justDone || 0) < 1500 ? " fresh" : ""}">${MASCOT}<span class="tag">I MÅL</span><h1>${esc(tm.emoji)} ${esc(tm.name)}</h1>
         <p><span>${mine ? `${mine.rank}. plass akkurat nå · ${fmtAvg(mine.total)} mot par` : ""}</span><span>${finished ? "Alle lag er ferdige!" : `Venter på ${playing(G).filter(t => !t.done).length} lag til`}</span></p></section>
       ${rivalLine(G, tm)}
+      ${finished ? "" : waitingFor(G, tm)}
+      ${finished ? "" : cheersBlock(G)}
       <button class="soft" id="review">✏️ Rett opp et hull</button>`;
   }
   const last = i >= n - 1, isNow = i === at && !tm.done;
@@ -733,10 +735,21 @@ function tabTeam(G) {
     ${chCard(tm, i, h)}
     <p class="small muted legend">★ klarte utfordringen (−1) · ⚑ straff (+1)</p>
     ${teamNight(G, tm)}
-    ${G.teams.length > 1 ? `<div class="lbl-row"><strong>Rop til de andre</strong><span>Til alle lagene</span></div>
-    ${(cd => `<div class="cheers${cd < 4000 ? ` cool" style="--cd:-${cd}ms` : ""}">`)(Date.now() - (view.lastCheer || 0))}${CHEERS.map(([e, t], k) => `<button data-cheer="${k}"><span>${e}</span>${esc(t)}</button>`).join("")}</div>
-    ${G.meta.host === DEV ? `<button class="soft hostcall" id="hostcall">⏰ Si fra: 10 min til neste bar</button>` : ""}` : ""}
+    ${cheersBlock(G)}
     ${others(G, tm)}`;
+}
+// The shout buttons: on the hole card, and for a team that finished first and has time to rub it in.
+const cheersBlock = G => G.teams.length > 1 ? `<div class="lbl-row"><strong>Rop til de andre</strong><span>Til alle lagene</span></div>
+    ${(cd => `<div class="cheers${cd < 4000 ? ` cool" style="--cd:-${cd}ms` : ""}">`)(Date.now() - (view.lastCheer || 0))}${CHEERS.map(([e, t], k) => `<button data-cheer="${k}"><span>${e}</span>${esc(t)}</button>`).join("")}</div>
+    ${G.meta.host === DEV ? `<button class="soft hostcall" id="hostcall">⏰ Si fra: 10 min til neste bar</button>` : ""}` : "";
+// A team in the clubhouse early: who is still out on the course, and where, plus the photo vote while there is time.
+function waitingFor(G, tm) {
+  const out = playing(G).filter(t => !t.done && t.id !== tm.id); if (!out.length) return "";
+  const n = G.holes.length, pic = G.meta.awards.some(a => /bilde/i.test(a.title));
+  return `<div class="lbl-row"><strong>Mens dere venter</strong><span>${out.length} lag på banen</span></div>
+    <section class="sheet waitlist">${out.map((t, k) => { const at = Math.min(t.hole, n - 1);
+      return `<div class="wrow" style="--nc:${tint(t.k)};--k:${k}"><span class="wemo" aria-hidden="true">${esc(t.emoji)}</span><span class="wname"><strong>${esc(t.name)}</strong><span>${whereLine(G, t, at)}</span></span><span class="wleft">${n - at === 1 ? "Siste hull" : `${n - at} hull igjen`}</span></div>`; }).join("")}
+    ${pic ? `<button class="soft tiny" data-go="board">📸 Stem på beste lagbilde</button>` : ""}</section>`;
 }
 function others(G, tm) {
   const rest = G.teams.filter(t => t.id !== tm.id && t.players.length);

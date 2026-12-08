@@ -997,3 +997,10 @@ svg.trail path.walked.drawin{stroke-dasharray:1;stroke-dashoffset:1;animation:dr
 @media (prefers-reduced-motion:reduce){.cheers.cool::after,.toast.cheer.in,.toast.cheer .temo{animation:none}}
 /* v268: dommervisningen med mange lag – lag utenfor skjermen legges ikke ut på nytt ved hvert trykk */
 .refteam{content-visibility:auto;contain-intrinsic-size:auto 420px}
+/* v269: laget som er først i mål ser hvem som fortsatt er ute, kan rope til dem og stemme på lagbilder */
+.waitlist{display:flex;flex-direction:column}
+.waitlist .wrow{animation:waitin .45s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--k,0) * 90ms + .2s)}
+.waitlist .wleft{flex:none;font:800 .62rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;background:var(--nc);border:1.5px solid var(--ink);border-radius:8px;padding:5px 7px;white-space:nowrap}
+.waitlist>.btn,.waitlist>button{margin-top:10px;align-self:flex-start}
+@keyframes waitin{0%{transform:translateX(-14px);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.waitlist .wrow{animation:none}}

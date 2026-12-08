@@ -3245,7 +3245,11 @@ function finishHole(G, tm, i) {
     refresh(); window.scrollTo(0, 0); animateIn();
     return;
   }
-  if (best) showTerm(best.d, best.p.scores[i], res.length > 1 ? "Beste: " + best.p.name : best.p.name);
+  if (best) { // a shared best score names everyone who got it, not just whoever sorted first
+    const tied = res.filter(r => r.d === best.d);
+    const who = res.length === 1 ? best.p.name : tied.length === res.length ? "Hele laget" : tied.length === 2 ? tied.map(r => r.p.name).join(" og ") : tied.length > 2 ? `${tied.length} på laget` : "Beste: " + best.p.name;
+    showTerm(best.d, best.p.scores[i], who);
+  }
   view.thole = i + 1; view.reviewing = false;
   refresh(); window.scrollTo(0, 0); slideIn(1);
   setTimeout(() => { if (view.name === "game" && view.gid === G.gid && view.thole === i + 1 && !document.getElementById("sheetbg")) nextTee(G.gid, tm.id, i + 1); }, best ? 1500 : 250);

@@ -445,6 +445,21 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
     try { await im.decode(); x.save(); x.beginPath(); x.arc(W / 2, cy, R, 0, Math.PI * 2); x.clip(); const s = Math.max(2 * R / im.width, 2 * R / im.height); x.drawImage(im, W / 2 - im.width * s / 2, cy - im.height * s / 2, im.width * s, im.height * s); x.restore(); drawn = true; } catch {}
   }
   if (!drawn) { x.fillStyle = cream; x.beginPath(); x.arc(W / 2, cy, R, 0, Math.PI * 2); x.fill(); x.font = emo(tie ? 96 : 130); x.fillText(win ? (tie ? top.filter(r => r.rank === 1).slice(0, 2).map(r => r.tm.emoji).join("") : win.tm.emoji) : "🏆", W / 2, cy + (tie ? 34 : 46)); }
+  // The best team photo gets pinned to the certificate like a print, on the right of the medallion.
+  const pI = G.mode === "teams" ? (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title)) : -1, pT = pI >= 0 ? G.byId[awardResult(G, pI).winner] : null;
+  if (pT?.photo && !(drawn && win.tm.id === pT.id)) { // not twice: the overall winner's photo already fills the medallion
+    const im = new Image(); im.src = pT.photo;
+    try { await im.decode();
+      x.save(); x.translate(850, 470); x.rotate(.1);
+      x.shadowColor = "rgba(0,0,0,.28)"; x.shadowBlur = 18; x.shadowOffsetY = 8; rr(-92, -104, 184, 222, 6, "#fffdf6"); x.shadowColor = "transparent";
+      x.lineWidth = 2; x.strokeStyle = ink; x.beginPath(); x.roundRect(-92, -104, 184, 222, 6); x.stroke();
+      x.save(); x.beginPath(); x.rect(-80, -92, 160, 160); x.clip(); const s2 = Math.max(160 / im.width, 160 / im.height); x.drawImage(im, -im.width * s2 / 2, -12 - im.height * s2 / 2, im.width * s2, im.height * s2); x.restore();
+      x.fillStyle = ink; x.textAlign = "center"; x.font = body(17, 800); x.fillText("📸 " + clip(G.meta.awards[pI].title.toUpperCase(), 17, 13, 150, px => body(px, 800)), 0, 98);
+      rr(-26, -118, 52, 22, 3, "rgba(224,174,53,.85)"); // a strip of tape
+      x.restore();
+    } catch {}
+    x.textAlign = "center";
+  }
   const badge = tie ? "DELT SEIER" : G.meta.jul ? "KVELDENS JULEMESTER" : "KVELDENS MESTER"; x.font = body(26, 800);
   const bw = Math.max(300, [...badge].reduce((a, ch) => a + x.measureText(ch).width + 4, -4) + 64); // room for the letters, whatever the font
   rr(W / 2 - bw / 2, cy + R - 6, bw, 58, 8, "#cf4630", ink, 4);
@@ -480,7 +495,9 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
     y += twoLine ? 66 : 72;
   });
   x.textAlign = "center";
-  const T = computeTitles(G, rows).slice(0, 2);
+  // Award winners first (the voted ones count for strokes), then the evening's titles.
+  const awT = G.mode === "teams" ? (G.meta.awards || []).map((a, i) => ({ a, t: G.byId[awardResult(G, i).winner] })).filter(o => o.t) : [];
+  const T = [...awT.map(({ a, t }) => ({ e: AWARD_EMO[a.title] || "⭐", t: a.title, who: [{ name: t.name }] })), ...computeTitles(G, rows)].slice(0, 3);
   // Titles go under the scorecard as long as they clear the footer, also below a full four-line card.
   const fitT = Math.max(0, Math.min(T.length, Math.floor((H - 160 - (y + 14)) / 40) + 1));
   if (fitT) { x.font = body(28, 700); x.fillStyle = ink; T.slice(0, fitT).forEach((t, k) => { const ln = `${t.e} ${t.t}: ${t.who.map(p => p.name).join(" og ")}`; x.fillText(clip(ln, 28, 22, 800, px => body(px, 700)), W / 2, y + 14 + k * 40); }); }

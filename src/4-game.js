@@ -872,7 +872,9 @@ function whoOrders(G, tm, i) {
     let k = 0, delay = 60; const steps = calm ? 0 : ps.length * 3 + win + 1;
     const land = () => {
       nameEl.textContent = ps[win]; nameEl.parentElement.classList.add("won"); buzz(60); confetti(40);
-      sub.innerHTML = `${esc(ps[win])} går i baren og bestiller ${esc(h.drink.toLowerCase())} til ${ps.length} stk.<br><span class="slotcheer">Resten heier når ${esc(ps[win])} kommer tilbake 🍻</span>${skipped ? `<br><span class="slotskip">${esc(skipped)} bestilte sist og slapp unna denne gangen.</span>` : ""}`;
+      // The order prints out like a bar slip: what to ask for, and who it is for.
+      sub.insertAdjacentHTML("beforebegin", `<div class="orderslip" aria-label="Bestilling"><span class="osh">Bestilling · ${esc(h.name)}</span><b>${ps.length} × ${esc(h.drink)}</b><span class="osfor">Til ${esc(ps.filter((_, k) => k !== win).join(", "))} og ${esc(ps[win])} selv</span></div>`);
+      sub.innerHTML = `${esc(ps[win])} går i baren og bestiller.<br><span class="slotcheer">Resten heier når ${esc(ps[win])} kommer&nbsp;tilbake&nbsp;🍻</span>${skipped ? `<br><span class="slotskip">${esc(skipped)} bestilte sist og slapp unna denne gangen.</span>` : ""}`;
       feedPost(G.gid, `${ps[win]} bestiller for ${tm.name} på ${h.name}`, "🎲", tm.id ? { team: tm.id } : {});
     };
     const tick = () => {

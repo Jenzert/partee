@@ -785,3 +785,12 @@ body.jul .appbar::after{content:"";position:absolute;left:0;right:0;bottom:-4px;
 .prices{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(92px,5.5rem)),1fr))}
 .joinrow{flex-wrap:wrap}
 .joinrow input{min-width:0;flex:1 1 8rem;letter-spacing:min(.22em,.9vw)}
+
+/* I mål: stempelet slår ned, maskoten hopper og tallene glir inn */
+.done-card.fresh .tag{display:inline-block;animation:stampdown .55s cubic-bezier(.2,1.6,.4,1) .15s both}
+.done-card.fresh h1{animation:rise .5s ease-out .35s both}
+.done-card.fresh p{animation:rise .5s ease-out .5s both}
+.done-card.fresh .mascot{animation:hopjoy .7s ease-out .2s both}
+@keyframes stampdown{0%{opacity:0;transform:scale(2.4) rotate(-14deg)}70%{opacity:1;transform:scale(.92) rotate(-3deg)}100%{transform:none}}
+@keyframes hopjoy{0%{transform:translateY(0)}35%{transform:translateY(-18px) rotate(-6deg)}60%{transform:translateY(0)}80%{transform:translateY(-6px)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.done-card.fresh *{animation:none!important}}

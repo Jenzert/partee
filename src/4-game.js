@@ -661,7 +661,7 @@ function tabTeam(G) {
     const { teamRows, finished } = standings(G);
     const mine = teamRows.find(r => r.tm.id === tm.id);
     setCta(`<button class="primary full" data-go="board">${finished ? "Se hvem som vant" : "Følg tavla"}</button>`, true);
-    return `<section class="winner done-card">${MASCOT}<span class="tag">I MÅL</span><h1>${esc(tm.emoji)} ${esc(tm.name)}</h1>
+    return `<section class="winner done-card${Date.now() - (view.justDone || 0) < 1500 ? " fresh" : ""}">${MASCOT}<span class="tag">I MÅL</span><h1>${esc(tm.emoji)} ${esc(tm.name)}</h1>
         <p><span>${mine ? `${mine.rank}. plass akkurat nå · ${fmtAvg(mine.total)} mot par` : ""}</span><span>${finished ? "Alle lag er ferdige!" : `Venter på ${playing(G).filter(t => !t.done).length} lag til`}</span></p></section>
       ${rivalLine(G, tm)}
       <button class="soft" id="review">✏️ Rett opp et hull</button>`;
@@ -770,7 +770,7 @@ function finishHole(G, tm, i) {
     feedPost(G.gid, `${tm.name} er i mål!`, "🏁", { team: tm.id });
     const allDone = playing(G).every(t => t.id === tm.id || t.done);
     if (allDone) put(G.gid, "", { ...G.meta, status: "done", endedAt: Date.now() });
-    confetti(160); buzz(80);
+    confetti(160); buzz(80); view.justDone = Date.now();
     view.thole = null; view.reviewing = false;
     refresh(); window.scrollTo(0, 0); animateIn();
     return;

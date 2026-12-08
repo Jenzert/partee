@@ -1478,6 +1478,15 @@ body.jul .appbar::after{content:"";position:absolute;left:0;right:0;bottom:-4px;
 .prices{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(92px,5.5rem)),1fr))}
 .joinrow{flex-wrap:wrap}
 .joinrow input{min-width:0;flex:1 1 8rem;letter-spacing:min(.22em,.9vw)}
+
+/* I mål: stempelet slår ned, maskoten hopper og tallene glir inn */
+.done-card.fresh .tag{display:inline-block;animation:stampdown .55s cubic-bezier(.2,1.6,.4,1) .15s both}
+.done-card.fresh h1{animation:rise .5s ease-out .35s both}
+.done-card.fresh p{animation:rise .5s ease-out .5s both}
+.done-card.fresh .mascot{animation:hopjoy .7s ease-out .2s both}
+@keyframes stampdown{0%{opacity:0;transform:scale(2.4) rotate(-14deg)}70%{opacity:1;transform:scale(.92) rotate(-3deg)}100%{transform:none}}
+@keyframes hopjoy{0%{transform:translateY(0)}35%{transform:translateY(-18px) rotate(-6deg)}60%{transform:translateY(0)}80%{transform:translateY(-6px)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.done-card.fresh *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1518,7 +1527,7 @@ const CHALLENGES = {
     "Poser som et albumcover, ta bildet og gi albumet et navn.",
     "Fortell én vits hver uten at noen på laget ler.",
     "Gjett hva bartenderen selv ville bestilt. Har dere rett, har dere klart den.",
-    "Gi bartenderen et kompliment når dere bestiller.",
+    "Alle bytter navn med den til venstre til neste hull. Bruker noen feil navn, er den røket.",
     "Finn opp et lagrop og rop det før dere går.",
     "Finn ut hva bartenderen heter, og skål for vedkommende.",
     "Lag et dikt på fire linjer om baren og les det høyt.",
@@ -1534,13 +1543,13 @@ const CHALLENGES = {
     "Lys hverandre opp med mobillykta og ta et dramatisk lagbilde i mørket.",
     "Finn en ting som starter på hver av de fem første bokstavene i lagnavnet.",
     "Finn det best pyntede vinduet på veien og ta lagbilde foran det.",
-    "Alle sier et golfuttrykk før dere går inn døra.",
+    "Gjenskap en kjent filmplakat med hele laget og ta bildet.",
     "Ta en selfie der hele laget er i lufta samtidig.",
     "Finn en bil i samme farge som maskoten.",
     "Snakk på en annen dialekt hele veien.",
     "Få en forbipasserende til å rope «fore!».",
     "Gå baklengs de siste 20 skrittene før døra.",
-    "Spør en fremmed om veien, selv om dere vet den.",
+    "Finn noe som kan være en golfball, og putt den med foten inn i et «hull» på veien.",
     "Få high five av tre fremmede på veien.",
     "Lag en kort lagsang og fremfør den utenfor døra.",
   ],
@@ -3175,7 +3184,7 @@ function tabTeam(G) {
     const { teamRows, finished } = standings(G);
     const mine = teamRows.find(r => r.tm.id === tm.id);
     setCta(`<button class="primary full" data-go="board">${finished ? "Se hvem som vant" : "Følg tavla"}</button>`, true);
-    return `<section class="winner done-card">${MASCOT}<span class="tag">I MÅL</span><h1>${esc(tm.emoji)} ${esc(tm.name)}</h1>
+    return `<section class="winner done-card${Date.now() - (view.justDone || 0) < 1500 ? " fresh" : ""}">${MASCOT}<span class="tag">I MÅL</span><h1>${esc(tm.emoji)} ${esc(tm.name)}</h1>
         <p><span>${mine ? `${mine.rank}. plass akkurat nå · ${fmtAvg(mine.total)} mot par` : ""}</span><span>${finished ? "Alle lag er ferdige!" : `Venter på ${playing(G).filter(t => !t.done).length} lag til`}</span></p></section>
       ${rivalLine(G, tm)}
       <button class="soft" id="review">✏️ Rett opp et hull</button>`;
@@ -3284,7 +3293,7 @@ function finishHole(G, tm, i) {
     feedPost(G.gid, `${tm.name} er i mål!`, "🏁", { team: tm.id });
     const allDone = playing(G).every(t => t.id === tm.id || t.done);
     if (allDone) put(G.gid, "", { ...G.meta, status: "done", endedAt: Date.now() });
-    confetti(160); buzz(80);
+    confetti(160); buzz(80); view.justDone = Date.now();
     view.thole = null; view.reviewing = false;
     refresh(); window.scrollTo(0, 0); animateIn();
     return;

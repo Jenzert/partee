@@ -1154,3 +1154,6 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 @keyframes penthump{0%{transform:scale(1)}45%{transform:scale(.9)}100%{transform:scale(1.04)}}
 @keyframes penfly{100%{transform:translateY(-12px) scale(1.4);opacity:.2}}
 @media (prefers-reduced-motion:reduce){.pengrid button.hit,.pengrid button.hit .penplus{animation:none}}
+/* v292: lagbildet i merket kan trykkes på */
+.badge.photo[data-tpic]{cursor:zoom-in}
+.badge.photo[data-tpic]:active{transform:scale(.94)}

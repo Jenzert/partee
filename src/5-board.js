@@ -273,6 +273,21 @@ function openPic(G, k, dir = 0) {
       if (dx < -50 && k < G.album.length - 1) openPic(G, k + 1, 1); else if (dx > 50 && k > 0) openPic(G, k - 1, -1); });
   });
 }
+// A team photo, big, wherever it was tapped. With a photo award running it doubles as the ballot.
+function teamPicSheet(G, tid, i = (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title))) {
+  const t = G.byId[tid], a = G.meta.awards?.[i]; if (!t?.photo) return;
+  const myT = G.mode === "teams" ? myTeamId(G.gid) : null, can = !!a && G.mode === "teams" && myT && G.byId[myT] && t.id !== myT, mv = a && G.votes[myT]?.[i] === t.id;
+  openSheet(`<div class="picbig"><span class="label">${a ? `${AWARD_EMO[a.title] || "📸"} ${esc(a.title)}` : "📸 Lagbilde"}</span>
+    <figure class="ppol"><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}"><figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>
+    ${a && myT === t.id ? `<p class="small muted">Dette er deres eget bilde. Dere kan ikke stemme på det.</p>` : ""}</div>
+    ${can ? `<button class="${mv ? "soft" : "primary"} full" id="picvote">${mv ? "✓ Dere har stemt på dette · angre" : "Stem på dette bildet 🗳️"}</button>` : ""}`, sh => {
+    sh.querySelector("#picvote")?.addEventListener("click", () => {
+      const gg = data.G || G, v = { ...(gg.votes[myT] || {}) };
+      if (v[i] === t.id) delete v[i]; else { v[i] = t.id; buzz(20); view.voteAt = { k: i + ":" + t.id, at: Date.now() }; }
+      put(gg.gid, "votes/" + myT, v); closeSheet(); if (v[i]) toast(`Stemme lagt på ${t.name}`, "🗳️"); refresh();
+    });
+  });
+}
 function awardsBlock(G) {
   const awards = G.meta.awards;
   if (!awards.length) return "";
@@ -363,20 +378,7 @@ function bindBoard(G) {
   });
   // A photo opens big first: you vote on what you can actually see.
   app.querySelectorAll("[data-picview]").forEach(el => {
-    const open = () => {
-      const g = data.G || G, i = +el.dataset.picview, t = g.byId[el.dataset.t], a = g.meta.awards[i]; if (!t?.photo || !a) return;
-      const myT = g.mode === "teams" ? myTeamId(g.gid) : null, can = myT && g.byId[myT] && t.id !== myT, mv = g.votes[myT]?.[i] === t.id;
-      openSheet(`<div class="picbig"><span class="label">${AWARD_EMO[a.title] || "📸"} ${esc(a.title)}</span>
-        <figure class="ppol"><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}"><figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>
-        ${!can && myT === t.id ? `<p class="small muted">Dette er deres eget bilde. Dere kan ikke stemme på det.</p>` : ""}</div>
-        ${can ? `<button class="${mv ? "soft" : "primary"} full" id="picvote">${mv ? "✓ Dere har stemt på dette · angre" : "Stem på dette bildet 🗳️"}</button>` : ""}`, sh => {
-        sh.querySelector("#picvote")?.addEventListener("click", () => {
-          const gg = data.G || g, v = { ...(gg.votes[myT] || {}) };
-          if (v[i] === t.id) delete v[i]; else { v[i] = t.id; buzz(20); view.voteAt = { k: i + ":" + t.id, at: Date.now() }; }
-          put(gg.gid, "votes/" + myT, v); closeSheet(); if (v[i]) toast(`Stemme lagt på ${t.name}`, "🗳️"); refresh();
-        });
-      });
-    };
+    const open = () => teamPicSheet(data.G || G, el.dataset.t, +el.dataset.picview);
     el.onclick = open; el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
   });
   app.querySelectorAll("[data-vote]").forEach(el => el.onclick = () => {
@@ -718,3 +720,6 @@ if (IN_CLAUDE) window.claude.use("db").then(async db => {
   if (draft && !draft.modeTouched) draft.mode = "teams";
   go(view.name === "create" ? view : { ...view });
 }).catch(fallBack);
+// Any team photo badge opens the photo big, on every tab.
+app.addEventListener("click", e => { const b = e.target.closest("[data-tpic]"); if (!b || !data.G) return; e.stopPropagation(); buzz(8); teamPicSheet(data.G, b.dataset.tpic); });
+app.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const b = e.target.closest?.("[data-tpic]"); if (!b || !data.G) return; e.preventDefault(); teamPicSheet(data.G, b.dataset.tpic); });

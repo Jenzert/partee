@@ -1157,3 +1157,8 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 /* v292: lagbildet i merket kan trykkes på */
 .badge.photo[data-tpic]{cursor:zoom-in}
 .badge.photo[data-tpic]:active{transform:scale(.94)}
+/* v293: bildenyheter i klubbavisa har et lite bilde som åpnes stort */
+.fthumb{flex:0 0 auto;width:40px;height:40px;padding:2px 2px 6px;margin:-4px 0;background:#fffdf6;border:1.5px solid var(--ink);border-radius:3px;box-shadow:0 2px 0 rgba(22,41,31,.25);transform:rotate(4deg);cursor:zoom-in;display:block;transition:transform .15s}
+.fthumb img{width:100%;height:100%;object-fit:cover;display:block;border-radius:1px}
+.fthumb:active{transform:rotate(0) scale(.94)}
+.fitem .fago{white-space:nowrap}

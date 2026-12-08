@@ -612,6 +612,8 @@ function bindPlayers(G) {
   app.querySelector("[data-rules]")?.addEventListener("click", rulesSheet);
   app.querySelectorAll("[data-del]").forEach(b => {
     b.onclick = () => {
+      const pl = G.players.find(p => p.id === b.dataset.del);
+      if (!b.dataset.armed && pl && scoredCount(pl)) toast(`${pl.name} har slurker på ${scoredCount(pl)} hull. De teller ikke lenger om ${pl.name} fjernes.`, "⚠️");
       if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = "Fjern?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "✕"; } }, 3000); return; }
       remove(G.gid, "players/" + b.dataset.del); refresh();
     };

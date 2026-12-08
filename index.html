@@ -2790,6 +2790,8 @@ function joinCard(G) {
     <button type="button" class="ghost tiny rulesbtn" data-rules>Første gang? Se reglene</button>
   </form>`;
 }
+// How many holes a player has a score on; removing someone with scores changes the team's average.
+const scoredCount = p => Object.values(p.scores || {}).filter(Number.isFinite).length;
 function bindJoin(G) {
   // With teams pouring in, a host who only runs the evening shouldn't scroll past a whole form to see them; it folds away.
   document.getElementById("hostjoin")?.addEventListener("click", () => { view.hostJoin = true; rerender(); const f = document.getElementById("joinform"); f?.classList.add("unfold"); document.getElementById("in-tname")?.focus({ preventScroll: true }); });
@@ -3015,8 +3017,11 @@ function bindMyTeam(G, me) {
   });
   app.querySelectorAll(".mycard [data-rmp]").forEach(b => b.onclick = () => {
     if (me.players.length <= 1) return toast("Laget trenger minst én spiller", "🙃");
-    if (!b.dataset.armed) { b.dataset.armed = 1; b.classList.add("on"); b.firstChild.textContent = "Fjerne? "; return; }
-    remove(G.gid, "players/" + b.dataset.rmp); refresh();
+    const pl = me.players.find(p => p.id === b.dataset.rmp);
+    if (!b.dataset.armed) { const was = b.firstChild.textContent; b.dataset.armed = 1; b.classList.add("on"); b.firstChild.textContent = "Fjerne? ";
+      if (pl && scoredCount(pl)) toast(`${pl.name} har slurker på ${scoredCount(pl)} hull. De teller ikke lenger om ${pl.name} fjernes.`, "⚠️");
+      setTimeout(() => { if (b.isConnected && b.dataset.armed) { delete b.dataset.armed; b.classList.remove("on"); b.firstChild.textContent = was; } }, 4000); return; }
+    remove(G.gid, "players/" + b.dataset.rmp); if (pl) toast(`${pl.name} er tatt av laget`, "👋"); refresh();
   });
   document.getElementById("teamphoto")?.addEventListener("click", () => takePhoto(G, me));
   document.getElementById("leaveteam")?.addEventListener("click", e => {
@@ -4233,6 +4238,8 @@ function bindPlayers(G) {
   app.querySelector("[data-rules]")?.addEventListener("click", rulesSheet);
   app.querySelectorAll("[data-del]").forEach(b => {
     b.onclick = () => {
+      const pl = G.players.find(p => p.id === b.dataset.del);
+      if (!b.dataset.armed && pl && scoredCount(pl)) toast(`${pl.name} har slurker på ${scoredCount(pl)} hull. De teller ikke lenger om ${pl.name} fjernes.`, "⚠️");
       if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = "Fjern?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "✕"; } }, 3000); return; }
       remove(G.gid, "players/" + b.dataset.del); refresh();
     };

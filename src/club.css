@@ -962,3 +962,11 @@ svg.trail path.walked.drawin{stroke-dasharray:1;stroke-dashoffset:1;animation:dr
 .counter .dash i.dpop{animation:dpop .4s cubic-bezier(.3,1.7,.5,1)}
 @keyframes dpop{0%{transform:scale(.3)}60%{transform:scale(1.35)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.counter .dash i.dpop,.counter .big.num{animation:none}}
+/* v264: dommeren ser når et lag er ferdig ført – stempelet lander og kortet får en grønn kant */
+.refteam .teamhead strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gstamp{flex:none;margin-left:auto;font:800 .7rem/1 var(--f-body,inherit);letter-spacing:.06em;text-transform:uppercase;color:var(--green);border:2px solid var(--green);border-radius:6px;padding:4px 6px;transform:rotate(-6deg);background:var(--card)}
+.gstamp + .chip,.gstamp + *{margin-left:6px}
+.gstamp.land{animation:gland .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--gl,0ms)}
+@keyframes gland{0%{transform:scale(2.2) rotate(-14deg);opacity:0}60%{opacity:1}100%{transform:rotate(-6deg)}}
+.refteam.allscored{box-shadow:inset 0 0 0 2px var(--green)}
+@media (prefers-reduced-motion:reduce){.gstamp.land{animation:none}}

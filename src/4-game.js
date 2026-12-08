@@ -554,8 +554,12 @@ function scoreRow(G, p, i, h) {
 const popNow = id => id === view.rpop && Date.now() - (view.rpopAt || 0) < 400;
 function scoreGroup(G, tm, i, h, bare = false) {
   const all = tm.players.length && tm.players.every(p => p.ch[i]);
-  return `<section class="teamcard refteam ${bare ? "bare" : ""}" style="--nc:${tint(tm.k)}">
-    ${bare ? "" : `<div class="teamhead"><span class="badge">${esc(tm.emoji)}</span><strong>${esc(tm.name)}</strong>${teamAvgChip(G, tm)}</div>`}
+  // When the last player on a team is scored, the team gets a «Ført» stamp; it lands once, and a sync echo carries the landing on.
+  const full = tm.players.length > 0 && tm.players.every(p => Number.isFinite(p.scores[i])), gk = G.gid + ":" + i + ":" + tm.id, gd = (view.grpDone ||= {});
+  if (gk in gd && !gd[gk] && full) (view.grpAt ||= {})[gk] = Date.now(); gd[gk] = full;
+  const ga = full && view.grpAt?.[gk] ? Date.now() - view.grpAt[gk] : 1e9, land = ga < 900;
+  return `<section class="teamcard refteam ${bare ? "bare" : ""}${full ? " allscored" : ""}" style="--nc:${tint(tm.k)}${land ? `;--gl:-${ga}ms` : ""}">
+    ${bare ? "" : `<div class="teamhead"><span class="badge">${esc(tm.emoji)}</span><strong>${esc(tm.name)}</strong>${full ? `<span class="gstamp${land ? " land" : ""}" aria-label="Alle på laget er ført">✓ Ført</span>` : ""}${teamAvgChip(G, tm)}</div>`}
     ${tm.players.length > 1 || h.challenge ? `<span class="row" style="gap:6px">${tm.players.length > 1 ? `<button class="pen" data-rpar="${esc(tm.id)}" title="Sett par for dem som mangler">Alle par</button>` : ""}${h.challenge && tm.players.length ? `<button class="pen ${all ? "won" : ""}" data-rteamch="${esc(tm.id)}">${all ? "✓ Hele laget klarte den" : "★ Hele laget klarte den"}</button>` : ""}</span>` : ""}
     ${tm.players.map(p => scoreRow(G, p, i, h)).join("") || `<p class="small muted">Ingen spillere på laget.</p>`}
   </section>`;

@@ -1697,6 +1697,13 @@ svg.trail path.walked.drawin{stroke-dasharray:1;stroke-dashoffset:1;animation:dr
 .waitlist>.btn,.waitlist>button{margin-top:10px;align-self:flex-start}
 @keyframes waitin{0%{transform:translateX(-14px);opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.waitlist .wrow{animation:none}}
+/* v270: jul – snøhetter lander på kodebrikkene */
+body.jul .codetiles span{position:relative}
+body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2px;top:-5px;height:11px;border-radius:9px 9px 6px 6px/9px 9px 8px 8px;background:#fff;border:1.5px solid var(--ink);border-bottom:0;
+  clip-path:polygon(0 0,100% 0,100% 60%,88% 100%,74% 62%,58% 100%,42% 66%,26% 100%,12% 62%,0 90%);
+  animation:snowcap .5s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--d,0s) + .45s)}
+@keyframes snowcap{0%{transform:translateY(-14px);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){body.jul .codetiles span::before{animation:none}}
 </style>
 </head>
 <body>

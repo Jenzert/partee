@@ -206,6 +206,21 @@ const asObj = v => Array.isArray(v) ? Object.fromEntries(v.map((x, i) => [i, x])
 const asArr = v => Array.isArray(v) ? v.filter(x => x != null) : (v && typeof v === "object" ? Object.keys(v).sort((a, b) => a - b).map(k => v[k]) : []);
 
 // Build the model every view renders from: raw tree + pending writes, normalised.
+// Photos come down as ~100 kB data URLs on every sync. Pasted into the markup on each render, eight teams with an album
+// meant several megabytes of HTML per update. Each photo is turned into a short blob: URL once and reused. Until a
+// probe shows blob: images load here (a strict page policy could block them), the data URL is used as before.
+const PICS = new Map(); let blobPics = null;
+try { const u = URL.createObjectURL(new Blob([Uint8Array.from(atob("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"), c => c.charCodeAt(0))], { type: "image/gif" })), im = new Image();
+  im.onload = () => { blobPics = true; }; im.onerror = () => { blobPics = false; }; im.src = u; } catch { blobPics = false; }
+function picUrl(s) {
+  let u = PICS.get(s); if (u !== undefined) return u;
+  if (typeof s !== "string" || !/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(s)) return "";
+  u = s;
+  if (blobPics) try { const bin = atob(s.slice(s.indexOf(",") + 1)), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    u = URL.createObjectURL(new Blob([a], { type: s.slice(5, s.indexOf(";")) })); } catch { u = s; }
+  if (blobPics !== null) PICS.set(s, u);
+  return u;
+}
 function model(gid, raw) {
   if (!raw) return null;
   const t = { meta: raw.meta, ...Object.fromEntries(COLLS.map(c => [c, { ...(raw[c] || {}) }])) };
@@ -234,11 +249,10 @@ function model(gid, raw) {
   players.forEach(p => { p.teamObj = byId[p.tkey]; });
   const feed = Object.entries(t.feed).map(([id, f]) => ({ ...f, id })).sort((a, b) => (a.id < b.id ? 1 : -1));
   const votes = Object.fromEntries(Object.entries(t.votes).map(([tid, v]) => [tid, asObj(v)]));
-  const okImg = ph => typeof ph === "string" && /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(ph);
-  teams.forEach(tm => { const ph = t.photos[tm.id]?.img; if (okImg(ph)) tm.photo = ph; });
+  teams.forEach(tm => { const ph = picUrl(t.photos[tm.id]?.img); if (ph) tm.photo = ph; });
   // Snapshots from the bars live next to the team photos, keyed "<team>~<hole>".
-  const album = Object.entries(t.photos).filter(([k, v]) => k.includes("~") && okImg(v?.img) && byId[v.tid] && meta.holes[+v.hole])
-    .map(([k, v]) => ({ id: k, img: v.img, at: +v.at || 0, tid: v.tid, hole: +v.hole, tm: byId[v.tid] })).sort((a, b) => a.hole - b.hole || a.at - b.at);
+  const album = Object.entries(t.photos).filter(([k, v]) => k.includes("~") && picUrl(v?.img) && byId[v.tid] && meta.holes[+v.hole])
+    .map(([k, v]) => ({ id: k, img: picUrl(v.img), at: +v.at || 0, tid: v.tid, hole: +v.hole, tm: byId[v.tid] })).sort((a, b) => a.hole - b.hole || a.at - b.at);
   return { gid, meta, mode, status: meta.status || "live", holes: meta.holes, players, teams, byId, feed, votes, album };
 }
 function feedPost(gid, text, emo = "", extra = {}) {

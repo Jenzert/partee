@@ -579,7 +579,7 @@ function bindScoring(G, i) {
   app.querySelectorAll("[data-rteamch]").forEach(b => b.onclick = () => {
     const tm = G.byId[b.dataset.rteamch], all = tm.players.every(p => p.ch[i]);
     if (savePlayers(G, teamIds(tm.id), np => { if (all) delete np.ch[i]; else np.ch[i] = 1; }) && !all) {
-      confetti(70); feedPost(G.gid, `${tm.name} klarte utfordringen på hull ${i + 1}`, "🎯");
+      confetti(70); feedPost(G.gid, oneOf([`${tm.name} klarte utfordringen på ${G.holes[i].name}`, `${tm.name} fikk til utfordringen på hull ${i + 1}`]), "🎯");
     }
   });
 }
@@ -761,7 +761,7 @@ function bindTeam(G) {
   document.getElementById("gotit")?.addEventListener("click", () => { ls.set("pubgolf.tip", true); buzz(); rerender(); });
   document.getElementById("walkch")?.addEventListener("click", () => {
     const k = i - 1, all = tm.players.every(p => p.ch[k]);
-    if (savePlayers(G, tm.players.map(p => p.id), np => { if (all) delete np.ch[k]; else np.ch[k] = 1; }) && !all) { confetti(70); feedPost(G.gid, `${tm.name} klarte utfordringen på veien`, "🎯", { team: tm.id }); }
+    if (savePlayers(G, tm.players.map(p => p.id), np => { if (all) delete np.ch[k]; else np.ch[k] = 1; }) && !all) { confetti(70); feedPost(G.gid, oneOf([`${tm.name} klarte utfordringen på veien`, `${tm.name} fikk til veiutfordringen`, `${tm.name} tok veiutfordringen på strak arm`]), "🎯", { team: tm.id }); }
   });
   document.getElementById("whoorders")?.addEventListener("click", () => whoOrders(G, tm, i));
   document.getElementById("swapbar")?.addEventListener("click", () => swapBar(G, i));
@@ -795,10 +795,10 @@ function finishHole(G, tm, i) {
   if (!put(G.gid, "teams/" + tm.id, { ...teamDoc(tm), hole: last ? i : i + 1, done: last, holeAt: now, times })) return;
   toastHide(); // the "… mangler, trykk igjen" warning has been answered; don't let it sit over the next tee
   const word = best ? golfTerm(best.d, best.p.scores[i])[0] : "";
-  if (best && best.d < 0) feedPost(G.gid, `${best.p.name} fikk ${word.replace("!", "").toLowerCase()} på hull ${i + 1}!`, best.d <= -2 ? "🦅" : "🐦", { team: tm.id });
-  else if (!last) feedPost(G.gid, `${tm.name} er ferdig med hull ${i + 1}`, tm.emoji, { team: tm.id });
+  if (best && best.d < 0) feedPost(G.gid, oneOf([`${best.p.name} fikk ${word.replace("!", "").toLowerCase()} på ${h.name}!`, `${word.replace("!", "")} til ${best.p.name} på hull ${i + 1}`, `${best.p.name} slo til med ${word.replace("!", "").toLowerCase()} på ${h.name}`]), best.d <= -2 ? "🦅" : "🐦", { team: tm.id });
+  else if (!last) feedPost(G.gid, oneOf([`${tm.name} er ferdige på ${h.name}`, `${tm.name} tømte glassene på ${h.name}`, `${tm.name} forlater ${h.name}`, `${tm.name} har spilt hull ${i + 1}`]), tm.emoji, { team: tm.id });
   if (last) {
-    feedPost(G.gid, `${tm.name} er i mål!`, "🏁", { team: tm.id });
+    feedPost(G.gid, oneOf([`${tm.name} er i mål!`, `${tm.name} er i mål og venter på applaus`, `${tm.name} spilte siste hull og er i mål`]), "🏁", { team: tm.id });
     const allDone = playing(G).every(t => t.id === tm.id || t.done);
     if (allDone) put(G.gid, "", { ...G.meta, status: "done", endedAt: Date.now() });
     confetti(160); buzz(80); view.justDone = Date.now();

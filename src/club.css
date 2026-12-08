@@ -922,3 +922,9 @@ html:has(#sheetbg){overflow:hidden}
 .bsheet{overscroll-behavior:contain}
 .sheetbg{background:rgba(34,24,59,calc(.45 * var(--dim,1)));transition:background-color .2s}
 .countdown{cursor:pointer}
+/* A new lead story in the club paper: it lands with a little stamp and the old lead steps down */
+.feed .flead.fresh{animation:pressin .55s cubic-bezier(.34,1.5,.64,1) both;transform-origin:left center}
+.feed .flead.fresh+.fitem{animation:stepdown .45s ease-out both}
+@keyframes pressin{0%{opacity:0;transform:translateY(-10px) scale(1.04) rotate(-1deg)}60%{opacity:1}100%{transform:none}}
+@keyframes stepdown{from{opacity:.4;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.feed .flead.fresh,.feed .flead.fresh+.fitem{animation:none}}

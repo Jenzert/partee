@@ -215,6 +215,8 @@ function tickNums() {
     if (age < 450) { el.style.animationDelay = `-${age}ms`; el.classList.add(r.c); } });
   view.nums = now;
 }
+// The club paper shouldn't read like a log: the same event gets a few ways of saying it.
+const oneOf = a => a[Math.floor(Math.random() * a.length)];
 function toast(msg, emo = "") {
   const t = document.getElementById("toast");
   t.innerHTML = (emo ? `<span class="temo">${esc(emo)}</span>` : "") + `<span>${esc(msg)}</span>`; t.hidden = false;

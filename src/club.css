@@ -917,3 +917,7 @@ body:has(.refmini.show) .appbar .bartitle{opacity:0}
 @keyframes tickup{0%{transform:translateY(.55em);opacity:0}100%{transform:none;opacity:1}}
 @keyframes tickdn{0%{transform:translateY(-.55em);opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.tickup,.tickdn{animation:none}}
+/* Sheets: the page underneath stays put, and the backdrop follows a pull-down */
+html:has(#sheetbg){overflow:hidden}
+.bsheet{overscroll-behavior:contain}
+.sheetbg{background:rgba(34,24,59,calc(.45 * var(--dim,1)));transition:background-color .2s}

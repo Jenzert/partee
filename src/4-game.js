@@ -494,10 +494,12 @@ function openSheet(html, bind) {
     else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
   });
   // Touch: pull the sheet down to put it away.
-  let y0 = null, dy = 0;
-  sh.addEventListener("touchstart", e => { y0 = sh.scrollTop <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
-  sh.addEventListener("touchmove", e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); if (dy > 8) { sh.style.transition = "none"; sh.style.transform = `translateY(${dy}px)`; } }, { passive: true });
-  sh.addEventListener("touchend", () => { if (y0 === null) return; y0 = null; sh.style.transition = ""; if (dy > 110) closeSheet(); else sh.style.transform = ""; });
+  // The backdrop lightens as it goes, and a quick flick is enough even when it's short.
+  let y0 = null, dy = 0, t0 = 0;
+  sh.addEventListener("touchstart", e => { y0 = sh.scrollTop <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null; dy = 0; t0 = Date.now(); }, { passive: true });
+  sh.addEventListener("touchmove", e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); if (dy > 8) { sh.style.transition = "none"; sh.style.transform = `translateY(${dy}px)`; bg.style.setProperty("--dim", Math.max(0, 1 - dy / (sh.offsetHeight || 400)).toFixed(3)); } }, { passive: true });
+  sh.addEventListener("touchend", () => { if (y0 === null) return; y0 = null; sh.style.transition = ""; const flick = dy > 40 && dy / Math.max(1, Date.now() - t0) > .6;
+    if (dy > 110 || flick) closeSheet(); else { sh.style.transform = ""; bg.style.removeProperty("--dim"); } });
   bind(bg);
   if (!sh.contains(document.activeElement)) sh.focus({ preventScroll: true });
 }

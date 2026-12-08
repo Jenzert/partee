@@ -286,6 +286,13 @@ function awardsBlock(G) {
   </section>`;
 }
 function bindBoard(G) {
+  // The podium builds itself the first time it scrolls into view: bronze, silver, then gold.
+  const pod = app.querySelector(".podium");
+  if (pod && view.podSeen !== G.gid && "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    pod.classList.add("wait");
+    const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); view.podSeen = G.gid; pod.classList.replace("wait", "rise"); }, { threshold: .6 });
+    io.observe(pod);
+  }
   app.querySelectorAll("[data-pl]").forEach(el => el.onclick = () => playerSheet(G, el.dataset.pl));
   app.querySelectorAll("[data-pic]").forEach(b => b.onclick = () => openPic(G, +b.dataset.pic));
   document.getElementById("shareresult")?.addEventListener("click", () => shareResult(G));

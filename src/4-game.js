@@ -550,7 +550,7 @@ function scoreRow(G, p, i, h) {
     <div class="rname"><strong>${esc(p.name)}${p.id === G.meta.ref ? ` <span title="Dommer">🧑‍⚖️</span>` : ""}</strong><span class="small ${done ? parClass(t - h.par) : "muted"}">${done ? `${t} · ${esc(golfTerm(t - h.par, s)[0])}` : "ikke ført"}</span></div>
     <div class="rbtns">
       ${h.challenge ? `<button class="rt ${ch ? "won" : ""}" data-rch="${esc(p.id)}" aria-label="Utfordring klart for ${esc(p.name)}" aria-pressed="${ch}">${ch ? "✓" : "★"}</button>` : ""}
-      <button class="rt ${pen ? "on" : ""}" data-rpen="${esc(p.id)}" aria-label="Straff for ${esc(p.name)}${pen ? ` (har +${pen} på dette hullet)` : ""}">${pen ? "+" + pen : "⚑"}</button>
+      <button class="rt ${pen ? "on" : ""}${(a => a < 700 ? ` ${view.penAt.up ? "penhit" : "penoff"}" style="animation-delay:-${a}ms` : "")(view.penAt?.id === p.id && view.penAt.i === i ? Date.now() - view.penAt.at : 1e9)}" data-rpen="${esc(p.id)}" aria-label="Straff for ${esc(p.name)}${pen ? ` (har +${pen} på dette hullet)` : ""}">${pen ? "+" + pen : "⚑"}</button>
       <div class="stepper sm"><button data-rs="${esc(p.id)}" data-d="-1" aria-label="Én slurk mindre for ${esc(p.name)}">−</button>
         <span class="val ${done ? parClass(t - h.par) : "muted"} ${popNow(p.id) ? "pop " + (view.rdir > 0 ? "up" : "dn") : ""}"${popNow(p.id) ? ` style="--el:${Date.now() - view.rpopAt}ms"` : ""}${done ? ` data-m="${Math.max(-2, Math.min(2, t - h.par))}"` : ""}><span aria-hidden="true">${done ? s : "–"}</span><span class="sr-only">${esc(p.name)}: ${done ? s + (s === 1 ? " slurk" : " slurker") : "ikke ført"}</span></span>
         <button data-rs="${esc(p.id)}" data-d="1" aria-label="Én slurk mer for ${esc(p.name)}">+</button></div>
@@ -611,14 +611,14 @@ function penaltySheet(G, i, p) {
     ${pen ? `<button class="soft" id="penundo">Angre én straff</button>` : ""}`, el => {
     el.querySelectorAll("[data-pk]").forEach(b => b.onclick = () => {
       const [e, t] = PENALTIES[+b.dataset.pk];
-      closeSheet();
+      closeSheet(); view.penAt = { id: p.id, i, at: Date.now(), up: true };
       if (savePlayers(G, [p.id], np => { np.pen[i] = Math.min((np.pen[i] || 0) + 1, 6); })) {
         const line = (PEN_LINES[t] || [])[Math.floor(Math.random() * (PEN_LINES[t]?.length || 1))];
         feedPost(G.gid, line ? line.replace(/X/g, p.name) + ` +1 på hull ${i + 1}` : `${t}! ${p.name} får +1 på hull ${i + 1}`, e);
         buzz(40); toast(`${t}: ${p.name} +1`, e); floatEmoji(e, 6);
       }
     });
-    el.querySelector("#penundo")?.addEventListener("click", () => { closeSheet(); savePlayers(G, [p.id], np => { np.pen[i] = (np.pen[i] || 0) - 1; if (np.pen[i] <= 0) delete np.pen[i]; }); });
+    el.querySelector("#penundo")?.addEventListener("click", () => { closeSheet(); view.penAt = { id: p.id, i, at: Date.now(), up: false }; savePlayers(G, [p.id], np => { np.pen[i] = (np.pen[i] || 0) - 1; if (np.pen[i] <= 0) delete np.pen[i]; }); });
   });
 }
 // One long word (Schouskjelleren) cannot wrap, so it shrinks to fit beside the map button instead of running under it.

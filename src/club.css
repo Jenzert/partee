@@ -1036,3 +1036,9 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .gamerow.gone{overflow:hidden;animation:rowfold .28s cubic-bezier(.5,0,.3,1) forwards}
 @keyframes rowfold{0%{max-height:var(--h);opacity:1}40%{opacity:0;transform:translateX(30px)}100%{max-height:0;opacity:0;margin-top:-10px;transform:translateX(30px)}}
 @media (prefers-reduced-motion:reduce){.gamerow .list-btn.opening{transform:none;transition:none}.gamerow.gone{animation:none}}
+/* v275: straff – flagget slås ned på raden når straffen kommer, og vipper bort når den angres */
+.rt.penhit{animation:penhit .7s cubic-bezier(.3,1.6,.5,1) both}
+.rt.penoff{animation:penoff .5s ease-out both}
+@keyframes penhit{0%{transform:translateY(-22px) rotate(-25deg) scale(1.4);box-shadow:0 0 0 0 var(--over)}55%{transform:none;box-shadow:0 0 0 6px color-mix(in srgb,var(--over) 35%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes penoff{0%{transform:rotate(0)}35%{transform:rotate(18deg) scale(.85)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.rt.penhit,.rt.penoff{animation:none}}

@@ -699,7 +699,7 @@ function tabTeam(G) {
     return `<section class="winner done-card${Date.now() - (view.justDone || 0) < 1500 ? " fresh" : ""}">${MASCOT}<span class="tag">I MÅL</span><h1>${esc(tm.emoji)} ${esc(tm.name)}</h1>
         <p><span>${mine ? `${mine.rank}. plass akkurat nå · ${fmtAvg(mine.total)} mot par` : ""}</span><span>${finished ? "Alle lag er ferdige!" : `Venter på ${playing(G).filter(t => !t.done).length} lag til`}</span></p></section>
       ${rivalLine(G, tm)}
-      ${finished ? "" : waitingFor(G, tm)}
+      ${finished ? voteCall(G, tm) : waitingFor(G, tm)}
       ${finished ? "" : cheersBlock(G)}
       <button class="soft" id="review">✏️ Rett opp et hull</button>`;
   }
@@ -748,6 +748,19 @@ const cheersBlock = G => G.teams.length > 1 ? `<div class="lbl-row"><strong>Rop 
     ${(cd => `<div class="cheers${cd < 4000 ? ` cool" style="--cd:-${cd}ms` : ""}">`)(Date.now() - (view.lastCheer || 0))}${CHEERS.map(([e, t], k) => `<button data-cheer="${k}"><span>${e}</span>${esc(t)}</button>`).join("")}</div>
     ${G.meta.host === DEV ? `<button class="soft hostcall" id="hostcall">⏰ Si fra: 10 min til neste bar</button>` : ""}` : "";
 // A team in the clubhouse early: who is still out on the course, and where, plus the photo vote while there is time.
+// Everyone is in, the host has not ended it yet: the gap where teams should vote, so say it loud.
+function voteCall(G, tm) {
+  const aw = G.meta.awards || [], rivals = playing(G).filter(t => t.id !== tm.id);
+  if (!aw.length || !rivals.length || G.status === "done") return "";
+  const mv = G.votes?.[tm.id] || {}, left = aw.filter((a, i) => mv[i] == null).length;
+  const vk = G.gid + ":" + tm.id, va = Date.now() - ((view.vcAt ||= {})[vk] ??= Date.now()), fresh = va < 1200;
+  return `<section class="sheet votecall${left ? "" : " allin"}${fresh ? " in" : ""}"${fresh ? ` style="--va:-${va}ms"` : ""}>
+    <span class="label">${left ? "Før premieutdelingen" : "Stemmene er inne"}</span>
+    <h3>${left ? `Dere har ${left === 1 ? "én kåring" : left + " kåringer"} igjen å stemme på` : "Dere har stemt på alt ✓"}</h3>
+    <div class="vchips">${aw.map((a, i) => `<span class="vchip${mv[i] != null ? " done" : ""}${/bilde/i.test(a.title) ? " pic" : ""}" style="--k:${i}">${AWARD_EMO[a.title] || "⭐"} ${esc(a.title)}${mv[i] != null ? " ✓" : ""}</span>`).join("")}</div>
+    ${left ? `<button class="primary tiny" data-go="board">🗳️ Stem nå</button>` : `<p class="small">Nå venter vi bare på at dommeren deler ut premiene.</p>`}
+  </section>`;
+}
 function waitingFor(G, tm) {
   const out = playing(G).filter(t => !t.done && t.id !== tm.id); if (!out.length) return "";
   const n = G.holes.length, pic = G.meta.awards.some(a => /bilde/i.test(a.title));

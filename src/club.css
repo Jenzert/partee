@@ -1081,3 +1081,17 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .teeroadch{position:relative;padding-right:78px}
 .teeroadch .chstamp{right:12px}
 .teeroadch.cleared p{opacity:.75}
+/* v283: alle er i mål men premiene er ikke delt ut – lagene får beskjed om å stemme */
+.votecall{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;border-color:var(--gold);box-shadow:0 3px 0 var(--ink),inset 0 0 0 3px rgba(212,167,44,.25)}
+.votecall.in{animation:vcin .5s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--va,0ms)}
+.votecall .label{color:#9a6b00}
+.votecall h3{margin:0;font:800 1.15rem/1.2 var(--f-head)}
+.vchips{display:flex;flex-wrap:wrap;gap:6px}
+.vchip{font:700 .78rem/1 var(--f-body);padding:6px 9px;border-radius:99px;border:1.5px solid var(--ink);background:var(--card)}
+.votecall.in .vchip{animation:vcchip .4s cubic-bezier(.34,1.6,.64,1) both;animation-delay:calc(var(--va,0ms) + .15s + var(--k,0) * 70ms)}
+.vchip.pic{background:var(--gold);}
+.vchip.done{background:var(--green);color:#fff8e6;border-color:var(--green)}
+.votecall.allin{border-color:var(--green)}
+@keyframes vcin{0%{transform:translateY(16px) scale(.97);opacity:0}100%{transform:none;opacity:1}}
+@keyframes vcchip{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.votecall.in,.votecall.in .vchip{animation:none}}

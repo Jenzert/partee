@@ -765,3 +765,10 @@ body.jul .appbar::after{content:"";position:absolute;left:0;right:0;bottom:-4px;
 .refrow .rbtns{margin-left:auto}
 /* The target icon grows with the text size, so the padding beside it does too (at 200 % the label used to slide under it). */
 .challenge{padding-left:calc(1.35rem + 20px)}
+/* Award ceremony with big system text: scroll instead of cutting off the buttons, and keep the winner's name and mascot inside the screen. */
+.ceremony{overflow-y:auto;align-items:safe center;place-items:safe center}
+.ceremony .reveal{max-width:min(340px,100%)}
+.ceremony .reveal h1{font-size:min(3rem,13vw);overflow-wrap:break-word}
+.ceremony .reveal .wemo{font-size:min(6.5rem,30vw)}
+.ceremony .reveal.place h2{font-size:min(2.6rem,11vw);overflow-wrap:break-word}
+.ceremony .reveal.place .pmed{font-size:min(6rem,26vw)}

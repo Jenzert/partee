@@ -745,3 +745,8 @@ body.jul .appbar::after{content:"";position:absolute;left:0;right:0;bottom:-4px;
 /* A team that just joined: its card lands with a little stamp instead of simply replacing the form. */
 .mycard.fresh{animation:rise .5s cubic-bezier(.34,1.56,.64,1) both}
 .mycard.fresh .teamhead .badge,.mycard.fresh .teamhead>:first-child{animation:cnt .6s .15s cubic-bezier(.34,1.8,.64,1) both}
+/* «Vi går!»: the walk card takes over with a short stride, so the eye lands on where to go next. */
+.walkcard.go{animation:wkgo .6s cubic-bezier(.34,1.56,.64,1)}
+.walkcard.go .wk{animation:wkstride .3s ease-in-out 4 alternate}
+@keyframes wkgo{0%{transform:translateX(-10px);box-shadow:0 0 0 0 var(--gold)}40%{box-shadow:0 0 0 5px var(--gold)}100%{transform:none;box-shadow:0 0 0 0 transparent}}
+@keyframes wkstride{from{transform:scaleX(-1) translateX(0) rotate(0)}to{transform:scaleX(-1) translateX(-6px) rotate(-8deg)}}

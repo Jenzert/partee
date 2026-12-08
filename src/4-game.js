@@ -893,7 +893,9 @@ function nextTee(gid, tid, k) {
     ${!holeTouched(G, k) ? `<button class="ghost tiny" id="teeswap">Stengt eller fullt der? Bytt bar</button>` : ""}
     <div class="row nowrap"><a class="btn soft grow" target="_blank" rel="noopener" href="${esc(mapsRoute([prev, h]))}">Vis vei ↗</a><button class="primary grow" id="teego">Vi går! 🚶</button></div>
     ${canUndo(tm, k) ? `<button class="linkbtn undo" id="teeundo">↩ Trykket for tidlig? Tilbake til hull ${k}</button>` : ""}`, el => {
-    el.querySelector("#teego").onclick = () => { closeSheet(); buzz(15); };
+    el.querySelector("#teego").onclick = () => { closeSheet(); buzz(15);
+      // Hand over to the walk card: it is where the next bar and the walk challenge live now.
+      const wk = app.querySelector(".walkcard"); if (wk) { window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); wk.classList.remove("go"); void wk.offsetWidth; wk.classList.add("go"); setTimeout(() => wk.classList.remove("go"), 1200); } };
     el.querySelector("#teeundo")?.addEventListener("click", () => {
       const g = data.G, t = g?.byId[tid]; if (!t || !canUndo(t, k)) { closeSheet(); return; }
       const times = { ...t.times }, spent = times[k - 1]; delete times[k - 1];

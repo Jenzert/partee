@@ -158,7 +158,8 @@ function showTerm(diff, strokes, who = "") {
   document.querySelectorAll(".golfterm").forEach(e => e.remove());
   const [t, sub] = golfTerm(diff, strokes), el = document.createElement("div");
   el.className = "golfterm"; el.innerHTML = `${esc(t)}<small>${esc(who ? who + " · " + sub : sub)}</small>`;
-  document.body.appendChild(el); setTimeout(() => el.remove(), 1400);
+  el.setAttribute("aria-hidden", "true"); document.body.appendChild(el); setTimeout(() => el.remove(), 1400);
+  if (typeof announce === "function") announce(`${t.replace("!", "")}. ${who ? who + ", " : ""}${sub}.`); // the stamp is gone in a second; a screen reader hears it instead
   if (diff < 0) confetti();
 }
 // Leaving a screen sweeps its confetti away with it.

@@ -782,6 +782,7 @@ function finishHole(G, tm, i) {
   }
   view.thole = i + 1; view.reviewing = false;
   refresh(); window.scrollTo(0, 0); slideIn(1);
+  { const nx = G.holes[i + 1]; if (nx) setTimeout(() => announce(`Videre til hull ${i + 2}: ${nx.name}. ${nx.drink}, par ${nx.par}.`), best ? 1600 : 300); }
   setTimeout(() => { if (view.name === "game" && view.gid === G.gid && view.thole === i + 1 && !document.getElementById("sheetbg")) nextTee(G.gid, tm.id, i + 1); }, best ? 1500 : 250);
 }
 // The walk to the next bar is its own little moment: where, what to drink, and the challenge on the way.
@@ -968,6 +969,7 @@ function bindRef(G) {
     if (best && best.d < 0) feedPost(G.gid, `${best.p.name} fikk ${golfTerm(best.d, best.p.scores[i])[0].replace("!", "").toLowerCase()} på hull ${i + 1}!`, "🐦");
     if (i >= (G.meta.current || 0)) put(G.gid, "", { ...G.meta, current: i + 1, holeAt: Date.now() });
     view.rhole = i + 1; buzz(); refresh(); window.scrollTo(0, 0); slideIn(1);
+    { const nx = holes[i + 1]; if (nx) setTimeout(() => announce(`Videre til hull ${i + 2}: ${nx.name}. ${nx.drink}, par ${nx.par}.`), best ? 1600 : 300); }
     setTimeout(() => { if (view.name === "game" && view.gid === G.gid && view.rhole === i + 1 && !document.getElementById("sheetbg")) nextTee(G.gid, null, i + 1); }, best ? 1500 : 250);
   });
 }

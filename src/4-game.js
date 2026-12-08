@@ -800,7 +800,11 @@ function holeRecap(G, tm, i) {
 // Someone has to go to the bar. Let the phone pick, slot-machine style, and tell the paper.
 function whoOrders(G, tm, i) {
   const ps = tm.players.map(p => p.name); if (ps.length < 2) return;
-  const h = G.holes[i], win = Math.floor(Math.random() * ps.length);
+  // Whoever went to the bar last time sits this one out, so the same person isn't stuck with every round.
+  const okey = "pubgolf.ord." + G.gid + "." + (tm.id || "ref"), prev = ls.get(okey, null);
+  const pool = ps.map((_, k) => k).filter(k => ps.length < 3 || ps[k] !== prev);
+  const h = G.holes[i], win = pool[Math.floor(Math.random() * pool.length)]; ls.set(okey, ps[win]);
+  const skipped = ps.length >= 3 && prev && ps.includes(prev) ? prev : "";
   openSheet(`<div class="orderbox"><span class="label">Hvem bestiller på ${esc(h.name)}?</span>
       <div class="slot" aria-live="polite"><span id="slotname">${esc(ps[0])}</span></div>
       <p class="small muted" id="slotsub">${esc(h.drink)} til ${ps.length} stk</p></div>`, el => {
@@ -809,7 +813,7 @@ function whoOrders(G, tm, i) {
     let k = 0, delay = 60; const steps = calm ? 0 : ps.length * 3 + win + 1;
     const land = () => {
       nameEl.textContent = ps[win]; nameEl.parentElement.classList.add("won"); buzz(60); confetti(40);
-      sub.innerHTML = `${esc(ps[win])} går i baren og bestiller ${esc(h.drink.toLowerCase())} til ${ps.length} stk.<br><span class="slotcheer">Resten heier når ${esc(ps[win])} kommer tilbake 🍻</span>`;
+      sub.innerHTML = `${esc(ps[win])} går i baren og bestiller ${esc(h.drink.toLowerCase())} til ${ps.length} stk.<br><span class="slotcheer">Resten heier når ${esc(ps[win])} kommer tilbake 🍻</span>${skipped ? `<br><span class="slotskip">${esc(skipped)} bestilte sist og slapp unna denne gangen.</span>` : ""}`;
       feedPost(G.gid, `${ps[win]} bestiller for ${tm.name} på ${h.name}`, "🎲", tm.id ? { team: tm.id } : {});
     };
     const tick = () => {

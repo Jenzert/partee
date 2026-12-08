@@ -812,3 +812,4 @@ body:has(.refmini.show) .appbar .bartitle{opacity:0}
 .podium.rise .p1 .blk{animation-delay:.6s}.podium.rise .p1>:not(.blk){animation-delay:.95s}
 @keyframes podgrow{from{opacity:0;transform:scaleY(.05)}to{opacity:1;transform:none}}
 .podium.rise .p1 .crown{animation:rise .4s ease-out .95s both,bob 1.8s ease-in-out 1.4s infinite}
+.orderbox .slotskip{display:inline-block;margin-top:6px;font-size:.78rem;opacity:.7;animation:rise .4s ease-out .3s both}

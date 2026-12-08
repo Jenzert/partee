@@ -840,3 +840,14 @@ body:has(.refmini.show) .appbar .bartitle{opacity:0}
 .netpill:not([hidden]){animation:netin .3s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes netin{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
 .note.hole [data-reroll].armed{color:var(--coral);font-weight:800}
+/* Shortcut from the invite card down to teams already in the game */
+.toclaim{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:9px 12px;border:1.5px dashed var(--ink);border-radius:12px;background:var(--paper,#fffaf0);color:var(--ink);font:inherit;font-size:.92rem;font-weight:600;text-align:left;cursor:pointer;box-shadow:none;min-height:44px}
+.toclaim .temos{flex:none;letter-spacing:-.15em;font-size:1.1rem}
+.toclaim span:nth-child(2){flex:1;min-width:0}
+.toclaim b{color:var(--green,#1f6b45);text-decoration:underline;text-underline-offset:2px}
+.toclaim:active{transform:translateY(1px)}
+#claimlist{scroll-margin-top:calc(76px + env(safe-area-inset-top,0px))}
+.stack.nudge>.list-btn{animation:claimnudge .9s ease-out both}
+.stack.nudge>.list-btn:nth-child(2){animation-delay:.08s}.stack.nudge>.list-btn:nth-child(3){animation-delay:.16s}.stack.nudge>.list-btn:nth-child(n+4){animation-delay:.24s}
+@keyframes claimnudge{0%{transform:none}30%{transform:translateX(6px);box-shadow:0 0 0 3px var(--gold,#e0ae35)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.stack.nudge>.list-btn{animation:none}}

@@ -139,7 +139,7 @@ function joinCard(G) {
   if (j.pre && used.has(j.emo)) j.emo = pick(TEAM_EMOJI.filter(e => !used.has(e)));
   return `<form class="sheet joincard" id="joinform" autocomplete="off">
     ${view.jd.pre ? `<p class="prenote">🔁 Samme lag som sist? Vi har fylt inn navn, maskot og spillere. Endre det dere vil.</p>` : ""}
-    ${G.meta.host === DEV ? `<div><span class="label">Spiller du selv?</span><h2>Lag ditt lag</h2></div>` : `<div><span class="label">Du er invitert til</span><h2>${esc(G.meta.name)}</h2><p class="small invsub">${G.holes.length} hull${G.meta.area ? " på " + esc(G.meta.area) : ""} · ${G.teams.length ? G.teams.length + " lag er med" : "dere er først"}</p>${ls.get(MINE, []).some(x => x.id !== G.gid) ? "" : `<p class="small firstnote">⛳ Pubgolf: én drink på hver bar, færrest slurker vinner. Fyll inn laget under, så er dere i gang på et minutt.</p>`}${IN_APP ? `<p class="small inappnote">📱 Du er i appens egen nettleser. Velg «Åpne i nettleser» i menyen, så husker mobilen laget ditt hele kvelden.</p>` : ""}</div>`}
+    ${G.meta.host === DEV ? `<div><span class="label">Spiller du selv?</span><h2>Lag ditt lag</h2></div>` : `<div><span class="label">Du er invitert til</span><h2>${esc(G.meta.name)}</h2><p class="small invsub">${G.holes.length} hull${G.meta.area ? " på " + esc(G.meta.area) : ""} · ${G.teams.length ? G.teams.length + " lag er med" : "dere er først"}</p>${G.teams.length ? `<button type="button" class="toclaim" id="toclaim"><span class="temos" aria-hidden="true">${G.teams.slice(0, 4).map(t => esc(t.emoji)).join("")}</span><span>Har laget ditt meldt seg på? <b>Velg det</b></span><span aria-hidden="true">↓</span></button>` : ""}${ls.get(MINE, []).some(x => x.id !== G.gid) ? "" : `<p class="small firstnote">⛳ Pubgolf: én drink på hver bar, færrest slurker vinner. Fyll inn laget under, så er dere i gang på et minutt.</p>`}${IN_APP ? `<p class="small inappnote">📱 Du er i appens egen nettleser. Velg «Åpne i nettleser» i menyen, så husker mobilen laget ditt hele kvelden.</p>` : ""}</div>`}
     <div class="field"><span class="flabel">Lagnavn</span>
       <div class="row nowrap"><input id="in-tname" maxlength="24" placeholder="Lagnavn, eller trykk 🎲" aria-label="Lagnavn" value="${esc(j.name)}">
       <button type="button" class="soft dicebtn" id="dice" aria-label="Foreslå lagnavn">🎲</button></div></div>
@@ -157,6 +157,9 @@ function joinCard(G) {
 function bindJoin(G) {
   const f = document.getElementById("joinform"); if (!f) return;
   f.querySelector("[data-rules]")?.addEventListener("click", rulesSheet);
+  // Most people who open the link mid-evening belong to a team a friend already made; the list sits below the form.
+  document.getElementById("toclaim")?.addEventListener("click", () => { const el = document.getElementById("claimlist"); if (!el) return; el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    const st = el.nextElementSibling; st?.classList.remove("nudge"); void st?.offsetWidth; st?.classList.add("nudge"); });
   const j = view.jd, $ = id => document.getElementById(id);
   $("in-tname").oninput = e => j.name = e.target.value;
   $("dice").onclick = () => { const used = new Set(G.teams.map(t => t.name.toLowerCase())); j.name = pick(TEAM_NAMES.filter(t => !used.has(t.toLowerCase()))); $("in-tname").value = j.name; buzz(); $("dice").classList.remove("roll"); void $("dice").offsetWidth; $("dice").classList.add("roll"); };
@@ -644,7 +647,7 @@ function tabTeam(G) {
   if (!tm) {
     const lost = myTeamId(G.gid);
     return `${lost ? `<div class="lostteam" role="status"><span aria-hidden="true">🤷</span><p><b>Laget deres er ikke med lenger.</b> Kanskje verten fjernet det. Velg laget under hvis det er der, eller lag det på nytt.</p></div>` : ""}${joinCard(G)}
-      ${G.teams.length ? `<div class="lbl-row"><strong>Er laget ditt allerede med?</strong><span></span></div>
+      ${G.teams.length ? `<div class="lbl-row" id="claimlist"><strong>Er laget ditt allerede med?</strong><span></span></div>
       <div class="stack">${G.teams.map(t => `<button class="list-btn" data-claim="${esc(t.id)}" style="--nc:${tint(t.k)}"><span><strong>${esc(t.emoji)} ${esc(t.name)}</strong><span class="muted small">${nameList(t.players)}</span></span><span class="chip">Det er oss</span></button>`).join("")}</div>` : ""}
       <button class="ghost" data-go="board" style="align-self:center">Bare se på tavla</button>`;
   }
@@ -713,7 +716,7 @@ function bindTeam(G) {
   const tm = G.byId[myTeamId(G.gid)];
   if (!tm) {
     bindJoin(G);
-    app.querySelectorAll("[data-claim]").forEach(b => b.onclick = () => { ls.set(myTeamKey(G.gid), b.dataset.claim); buzz(); toast("Denne mobilen fører nå for laget", G.byId[b.dataset.claim]?.emoji); refresh(); });
+    app.querySelectorAll("[data-claim]").forEach(b => b.onclick = () => { ls.set(myTeamKey(G.gid), b.dataset.claim); buzz(); toast("Denne mobilen fører nå for laget", G.byId[b.dataset.claim]?.emoji); refresh(); scrollTo({ top: 0 }); });
     return;
   }
   document.getElementById("review")?.addEventListener("click", () => { view.reviewing = true; view.thole = G.holes.length - 1; rerender(); });

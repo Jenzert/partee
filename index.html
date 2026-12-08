@@ -1572,6 +1572,16 @@ body:has(.refmini.show) .appbar .bartitle{opacity:0}
 .ceremony.jul>*{position:relative;z-index:1}
 @keyframes snowfall{to{background-position:30px 110px,5px 101px}}
 @media (prefers-reduced-motion:reduce){.ceremony.jul::before{animation:none}}
+/* Best team photo: the photos are the ballot */
+.photorow figure{position:relative}
+.photorow .pvc{position:absolute;top:-8px;right:-8px;min-width:28px;height:28px;padding:0 6px;border-radius:14px;background:var(--green);color:#fff;border:2px solid var(--ink);display:grid;place-items:center;font:800 .85rem/1 var(--f-body);z-index:1}
+.photorow figure.won .pvc{background:var(--coral,#cf4630)}
+.photorow figure.won::before{content:"🏆";position:absolute;top:-14px;left:-10px;font-size:1.6rem;z-index:1;animation:votepop .5s cubic-bezier(.34,1.8,.64,1) both}
+.photorow figure.pop{animation:votepop .45s cubic-bezier(.34,1.8,.64,1)}
+.photorow:has(figure:nth-child(2):last-child) figure,.photorow:has(figure:only-child) figure{flex:1 1 0;max-width:180px}
+.phint{display:block;margin-top:2px}
+.picnudge{width:100%;margin-top:8px;border-style:dashed}
+.photorow{padding:16px 12px 8px;margin:0 -10px}
 </style>
 </head>
 <body>
@@ -3912,18 +3922,19 @@ function awardsBlock(G) {
       const { winner, counts } = awardResult(G, i);
       const myVote = mine ? G.votes[myT]?.[i] : null;
       const opts = teams.filter(t => !voting || t.id !== myT);
-      const photos = /bilde/i.test(a.title) ? teams.filter(t => t.photo) : [];
+      const isPic = /bilde/i.test(a.title), photos = isPic ? teams.filter(t => t.photo) : [];
+      const picVote = voting && isPic; // photo awards are voted on the photos themselves, not by team name
       return `<div class="award">
       <span class="aemo" aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</span>
       <div class="ab"><div class="spread"><strong>${esc(a.title)}</strong><span class="chip">−${a.bonus}</span></div>
-        ${photos.length ? `<div class="photorow">${photos.map(t => `<figure class="${winner === t.id ? "won" : ""} ${voting && mine && t.id !== myT ? "votable" : ""} ${voting && myVote === t.id ? "myvote" : ""}" ${voting && mine && t.id !== myT ? `data-vote="${i}" data-t="${esc(t.id)}" role="button" tabindex="0" aria-label="Stem på lagbildet til ${esc(t.name)}"` : ""}><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}" loading="lazy"><figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>`).join("")}</div>` : ""}
+        ${photos.length ? `<div class="photorow">${photos.map(t => `<figure class="${winner === t.id ? "won" : ""} ${voting && mine && t.id !== myT ? "votable" : ""} ${voting && myVote === t.id ? "myvote" : ""}${view.voteAt && view.voteAt.k === i + ":" + t.id && Date.now() - view.voteAt.at < 900 ? " pop" : ""}" ${voting && mine && t.id !== myT ? `data-vote="${i}" data-t="${esc(t.id)}" role="button" tabindex="0" aria-label="Stem på lagbildet til ${esc(t.name)}"` : ""}><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}" loading="lazy">${counts[t.id] ? `<b class="pvc">${counts[t.id]}</b>` : ""}<figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>`).join("")}</div>` : ""}
         ${winner ? `<span class="small awin">🏆 ${esc(G.byId[winner].emoji)} ${esc(G.byId[winner].name)}</span>` : (() => { // a shared top: say so, and that one more vote settles it
           const best = Math.max(0, ...Object.values(counts)), tied = Object.keys(counts).filter(k => counts[k] === best);
           return voting && best && tied.length > 1 ? `<span class="small atie">⚖️ Likt mellom ${tied.map(k => esc(G.byId[k].name)).join(" og ")}. Én stemme til avgjør.</span>` : ""; })()}
-        <div class="row" style="gap:6px">${opts.length ? opts.map(t => voting
+        ${picVote ? (photos.length ? (mine && photos.some(t => t.id !== myT) ? `<span class="small muted phint">Trykk på bildet dere liker best. Eget lag teller ikke.</span>` : "") : `<span class="small muted">Ingen lagbilder ennå. Det første laget som tar et, leder kåringen.</span>`) + (mine && !mine.photo ? `<button class="soft picnudge" id="picnudge">📸 Dere er ikke med ennå. Ta lagbilde nå</button>` : "") : `<div class="row" style="gap:6px">${opts.length ? opts.map(t => voting
           ? `<button class="pen ${myVote === t.id ? "won" : ""}${view.voteAt && view.voteAt.k === i + ":" + t.id && Date.now() - view.voteAt.at < 900 ? " pop" : ""}" data-vote="${i}" data-t="${esc(t.id)}" ${mine ? "" : "disabled"}>${esc(t.emoji)} ${esc(t.name)}${counts[t.id] ? ` <b class="vc">${counts[t.id]}</b>` : ""}</button>`
           : `<button class="pen ${winner === t.id ? "won" : ""}" data-award="${i}" data-t="${esc(t.id)}">${winner === t.id ? "🏆 " : ""}${esc(t.name)}</button>`).join("")
-          : `<span class="small muted">${voting ? "Trenger minst ett lag til" : "Legg til lag først"}</span>`}</div></div></div>`; }).join("")}</div>
+          : `<span class="small muted">${voting ? "Trenger minst ett lag til" : "Legg til lag først"}</span>`}</div>`}</div></div>`; }).join("")}</div>
     ${canAdd ? `<form class="row" id="addaward" style="flex-wrap:nowrap"><input id="in-awardname" placeholder="Egen kåring" aria-label="Ny kåring" maxlength="40"><button type="submit" class="soft">Legg til</button></form>${ideas.length ? `<div class="awideas"><span class="small muted">Eller ta en av disse:</span>${ideas.map(x => `<button class="camchip" data-awidea="${esc(x)}">${AWARD_EMO[x] || "⭐"} ${esc(x)}</button>`).join("")}</div>` : ""}` : ""}
   </section>`;
 }
@@ -3970,6 +3981,7 @@ function bindBoard(G) {
     if (v[i] === el.dataset.t) delete v[i]; else { v[i] = el.dataset.t; buzz(20); view.voteAt = { k: i + ":" + el.dataset.t, at: Date.now() }; }
     put(G.gid, "votes/" + myT, v); refresh();
   });
+  document.getElementById("picnudge")?.addEventListener("click", () => { const tm = G.byId[myTeamId(G.gid)]; if (tm) takePhoto(G, tm); });
   app.querySelectorAll("[data-awidea]").forEach(b => b.onclick = () => { buzz(); toast(`«${b.dataset.awidea}» er med i kåringene`, AWARD_EMO[b.dataset.awidea] || "⭐"); put(G.gid, "", { ...G.meta, awards: [...G.meta.awards, { title: b.dataset.awidea, bonus: 1, winner: "" }] }); refresh(); });
   const f = document.getElementById("addaward");
   if (f) f.onsubmit = e => {

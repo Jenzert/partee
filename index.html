@@ -3176,7 +3176,7 @@ function bindJoin(G) {
 }
 
 /* ---------- team photo ---------- */
-const teamBadge = (t, cls = "") => t.photo ? `<span class="badge photo ${cls}" data-tpic="${esc(t.id)}" role="button" tabindex="0" aria-label="Se lagbildet til ${esc(t.name)}"><img src="${t.photo}" alt=""><i>${esc(t.emoji)}</i></span>` : `<span class="badge ${cls}">${esc(t.emoji)}</span>`;
+const teamBadge = (t, cls = "") => t.photo ? `<span class="badge photo ${cls}" data-tpic="${esc(t.id)}" role="button" tabindex="0" aria-label="Se lagbildet til ${esc(t.name)}"><img src="${t.photo}" alt="" decoding="async"><i>${esc(t.emoji)}</i></span>` : `<span class="badge ${cls}">${esc(t.emoji)}</span>`;
 function takePhoto(G, tm, hole) { // no hole: the team photo; a hole number: a snapshot for the evening's album
   const album = Number.isInteger(hole), side = album ? 560 : 640;
   const inp = document.createElement("input");
@@ -4073,9 +4073,9 @@ function feedBlock(G, max = 8) {
   const all = view.feedAll === G.gid, [lead, ...rest] = G.feed.slice(0, all ? 200 : max);
   // Photo news carries the photo: the team picture opens big, an album shot opens in the album.
   const thumb = f => { if (f.emo !== "📸" || !f.team) return ""; const t = G.byId[f.team]; if (!t) return "";
-    if (/lagbilde/i.test(f.text)) return t.photo ? `<span class="fthumb" data-tpic="${esc(t.id)}" role="button" tabindex="0" aria-label="Se lagbildet til ${esc(t.name)}"><img src="${t.photo}" alt="" loading="lazy"></span>` : "";
+    if (/lagbilde/i.test(f.text)) return t.photo ? `<span class="fthumb" data-tpic="${esc(t.id)}" role="button" tabindex="0" aria-label="Se lagbildet til ${esc(t.name)}"><img src="${t.photo}" alt="" loading="lazy" decoding="async"></span>` : "";
     let k = -1, d = 9e9; (G.album || []).forEach((a, j) => { const dd = Math.abs((a.at || 0) - f.at); if (a.tm.id === t.id && dd < d) { d = dd; k = j; } });
-    return k >= 0 && d < 120000 ? `<button class="fthumb" data-pic="${k}" aria-label="Se bildet"><img src="${G.album[k].img}" alt="" loading="lazy"></button>` : ""; };
+    return k >= 0 && d < 120000 ? `<button class="fthumb" data-pic="${k}" aria-label="Se bildet"><img src="${G.album[k].img}" alt="" loading="lazy" decoding="async"></button>` : ""; };
   // A new front-page story drops in like a fresh print; the first one on screen just sits there.
   if (lead.id !== data.leadId) { data.leadAt = data.leadId ? Date.now() : 0; data.leadId = lead.id; }
   // Once every team is in, the paper is an archive: no live badge.
@@ -4307,7 +4307,7 @@ function albumBlock(G) {
   const seen = data.picSeen?.gid === G.gid ? data.picSeen : (data.picSeen = { gid: G.gid, init: false, at: {} }), now = Date.now();
   const age = a => { const key = a.tm.id + "~" + a.hole + "~" + (a.at || 0); if (!(key in seen.at)) seen.at[key] = seen.init ? now : 0; return now - seen.at[key]; };
   const html = `<div class="lbl-row"><strong>Kveldens album</strong><span>${G.album.length} ${G.album.length === 1 ? "bilde" : "bilder"}</span></div>
-  <div class="album">${G.album.map((a, k) => `<button class="polaroid${age(a) < 900 ? " dropin" : ""}" data-pic="${k}" style="--r:${[-3, 2, -1.5, 3, -2.5, 1][k % 6]}deg${age(a) < 900 ? `;--da:-${age(a)}ms` : ""}" aria-label="Bilde fra ${esc(G.holes[a.hole].name)}"><img src="${a.img}" alt="" loading="lazy"><span>${esc(a.tm.emoji)} ${esc(G.holes[a.hole].name)}</span></button>`).join("")}</div>`;
+  <div class="album">${G.album.map((a, k) => `<button class="polaroid${age(a) < 900 ? " dropin" : ""}" data-pic="${k}" style="--r:${[-3, 2, -1.5, 3, -2.5, 1][k % 6]}deg${age(a) < 900 ? `;--da:-${age(a)}ms` : ""}" aria-label="Bilde fra ${esc(G.holes[a.hole].name)}"><img src="${a.img}" alt="" loading="lazy" decoding="async"><span>${esc(a.tm.emoji)} ${esc(G.holes[a.hole].name)}</span></button>`).join("")}</div>`;
   seen.init = true; return html;
 }
 function openPic(G, k, dir = 0) {
@@ -4370,7 +4370,7 @@ function awardsBlock(G) {
       return `<div class="award${winner ? " haswin" : ""}${crown ? " crown" : ""}"${crown ? ` style="--cr:-${ce}ms"` : ""}>
       <span class="aemo" aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</span>
       <div class="ab"><div class="spread"><strong>${esc(a.title)}</strong><span class="chip abon" title="Vinneren får ${a.bonus} slag i trekk">−${a.bonus}</span></div>
-        ${photos.length ? `<div class="photorow">${photos.map(t => `<figure class="${winner === t.id ? "won" : ""} ${voting && mine && t.id !== myT ? "votable" : ""} ${voting && myVote === t.id ? "myvote" : ""}${view.voteAt && view.voteAt.k === i + ":" + t.id && Date.now() - view.voteAt.at < 900 ? " pop" : ""}" data-picview="${i}" data-t="${esc(t.id)}" role="button" tabindex="0" aria-label="Se lagbildet til ${esc(t.name)}${voting && mine && t.id !== myT ? " og stem" : ""}">${voting && myVote === t.id ? `<span class="myribbon">Deres stemme</span>` : ""}<img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}" loading="lazy">${counts[t.id] ? `<b class="pvc">${counts[t.id]}</b>` : ""}<figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>`).join("")}</div>` : ""}
+        ${photos.length ? `<div class="photorow">${photos.map(t => `<figure class="${winner === t.id ? "won" : ""} ${voting && mine && t.id !== myT ? "votable" : ""} ${voting && myVote === t.id ? "myvote" : ""}${view.voteAt && view.voteAt.k === i + ":" + t.id && Date.now() - view.voteAt.at < 900 ? " pop" : ""}" data-picview="${i}" data-t="${esc(t.id)}" role="button" tabindex="0" aria-label="Se lagbildet til ${esc(t.name)}${voting && mine && t.id !== myT ? " og stem" : ""}">${voting && myVote === t.id ? `<span class="myribbon">Deres stemme</span>` : ""}<img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}" loading="lazy" decoding="async">${counts[t.id] ? `<b class="pvc">${counts[t.id]}</b>` : ""}<figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>`).join("")}</div>` : ""}
         ${winner ? `<span class="small awin">🏆 ${esc(G.byId[winner].emoji)} ${esc(G.byId[winner].name)} <em>${G.status === "done" || !voting ? "vant" : "leder"} · −${a.bonus} slag</em></span>` : (() => { // a shared top: say so, and that one more vote settles it
           const best = Math.max(0, ...Object.values(counts)), tied = Object.keys(counts).filter(k => counts[k] === best);
           return voting && best && tied.length > 1 ? `<span class="small atie">⚖️ Likt mellom ${tied.map(k => esc(G.byId[k].name)).join(" og ")}. Én stemme til avgjør.</span>` : ""; })()}

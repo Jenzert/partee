@@ -208,7 +208,7 @@ function bindJoin(G) {
 }
 
 /* ---------- team photo ---------- */
-const teamBadge = (t, cls = "") => t.photo ? `<span class="badge photo ${cls}" data-tpic="${esc(t.id)}" role="button" tabindex="0" aria-label="Se lagbildet til ${esc(t.name)}"><img src="${t.photo}" alt=""><i>${esc(t.emoji)}</i></span>` : `<span class="badge ${cls}">${esc(t.emoji)}</span>`;
+const teamBadge = (t, cls = "") => t.photo ? `<span class="badge photo ${cls}" data-tpic="${esc(t.id)}" role="button" tabindex="0" aria-label="Se lagbildet til ${esc(t.name)}"><img src="${t.photo}" alt="" decoding="async"><i>${esc(t.emoji)}</i></span>` : `<span class="badge ${cls}">${esc(t.emoji)}</span>`;
 function takePhoto(G, tm, hole) { // no hole: the team photo; a hole number: a snapshot for the evening's album
   const album = Number.isInteger(hole), side = album ? 560 : 640;
   const inp = document.createElement("input");

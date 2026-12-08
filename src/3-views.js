@@ -425,6 +425,8 @@ function holeEditor(holes, ns, current = -1) {
       </div>
     </div>`).join("")}</div>`;
 }
+// A challenge they wrote themselves gets written onto the card, with a small stamp, so it's clear it stuck.
+function inkChallenge(i) { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; requestAnimationFrame(() => { const el = app.querySelectorAll(".note.hole")[i]?.querySelector(".challenge"); if (!el) return; el.classList.remove("inked"); void el.offsetWidth; el.classList.add("inked"); buzz(20); setTimeout(() => el.classList.remove("inked"), 1400); }); }
 // After a reroll or a move, point at the card that changed so the eye can follow it.
 function flashHole(i, cls) { requestAnimationFrame(() => { const el = app.querySelectorAll(".note.hole")[i]; if (!el) return; el.classList.remove("flash", "dealt"); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 700); }); }
 function bindHoleEditor(holes, ns, commit) {
@@ -433,7 +435,7 @@ function bindHoleEditor(holes, ns, commit) {
     const f = el.dataset.f;
     if (f === "chtext") {
       const text = el.value.replace(/\s+/g, " ").trim().slice(0, 140);
-      if (text) hs[i].challenge = { type: i === hs.length - 1 ? "bar" : hs[i].challenge?.type || "bar", text, custom: true };
+      if (text) { hs[i].challenge = { type: i === hs.length - 1 ? "bar" : hs[i].challenge?.type || "bar", text, custom: true }; commit(hs); return inkChallenge(i); }
       else if (hs[i].challenge?.custom) { delete hs[i].challenge; return commit(withChallenges(hs)); }
       else return;
     } else if (f === "chtype") hs[i].challenge = { ...(hs[i].challenge || { text: "" }), type: el.value };

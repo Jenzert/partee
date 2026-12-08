@@ -1166,3 +1166,6 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .bsheet #sheetclose{min-height:44px}
 .fthumb{width:44px;height:44px}
 [data-tpic]:focus-visible,.fthumb:focus-visible,[data-picview]:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* v296: stem-kortet får julerødt i julemodus */
+.jul .votecall:not(.allin){border-color:#c8312f;box-shadow:0 3px 0 var(--ink),inset 0 0 0 3px rgba(200,49,47,.16)}
+.jul .votecall:not(.allin) .label{color:#c8312f}

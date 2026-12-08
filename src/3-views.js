@@ -106,7 +106,8 @@ function renderHome() {
   const shownOld = view.allGames || view.tidy ? older : older.slice(0, Math.max(0, 5 - tonight.length) || 2);
   const games = [...tonight, ...shownOld];
   // Back on the home screen mid-round: the round that is on tonight sits on top, one tap away.
-  const on = mine.find(g => (g.st === "live" || g.st === "lobby") && Date.now() - (g.createdAt || 0) < 14 * 3600e3);
+  const recentOn = mine.filter(g => (g.st === "live" || g.st === "lobby") && Date.now() - (g.createdAt || 0) < 14 * 3600e3);
+  const on = recentOn.find(g => g.st === "live" && g.hole !== "mål") || recentOn.find(g => g.st === "live") || recentOn[0]; // a round being played beats one waiting in the lobby
   app.innerHTML = `
   ${on ? `<button class="resume" data-open="${esc(on.id)}"><span class="rsdot" aria-hidden="true"></span><span class="rstxt"><small>${on.st === "live" ? (on.hole === "mål" ? "Dere er i mål" : on.hole ? `Runden pågår · hull ${esc(on.hole)} av ${on.n}` : "Runden pågår") : "Lobbyen venter"}</small><strong>${esc(on.name)}</strong></span><span class="rsgo">Fortsett <span aria-hidden="true">→</span></span></button>` : ""}
   <section class="homehero ${mine.length ? "back" : ""}">${MASCOT}

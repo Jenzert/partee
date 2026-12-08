@@ -1544,6 +1544,16 @@ body:has(.refmini.show) .appbar .bartitle{opacity:0}
 .stack.nudge>.list-btn:nth-child(2){animation-delay:.08s}.stack.nudge>.list-btn:nth-child(3){animation-delay:.16s}.stack.nudge>.list-btn:nth-child(n+4){animation-delay:.24s}
 @keyframes claimnudge{0%{transform:none}30%{transform:translateX(6px);box-shadow:0 0 0 3px var(--gold,#e0ae35)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.stack.nudge>.list-btn{animation:none}}
+/* Host with a full lobby: the join form folds into one line */
+.hostjoin{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1.5px dashed var(--ink);border-radius:14px;background:var(--paper,#fffaf0);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:none;min-height:56px}
+.hostjoin .hjico{font-size:1.5rem;flex:none}
+.hostjoin b{display:block;font-size:1rem}
+.hostjoin small{display:block;color:var(--ink-2);font-weight:600}
+.hostjoin .hjplus{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--green,#1f6b45);color:#fff;font-size:1.3rem;font-weight:800;line-height:1}
+.hostjoin:active{transform:translateY(1px)}
+.joincard.unfold{animation:unfold .32s cubic-bezier(.2,.8,.3,1) both;transform-origin:top center}
+@keyframes unfold{from{opacity:0;transform:scaleY(.92) translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.joincard.unfold{animation:none}}
 </style>
 </head>
 <body>
@@ -2767,6 +2777,8 @@ function joinCard(G) {
   </form>`;
 }
 function bindJoin(G) {
+  // With teams pouring in, a host who only runs the evening shouldn't scroll past a whole form to see them; it folds away.
+  document.getElementById("hostjoin")?.addEventListener("click", () => { view.hostJoin = true; rerender(); const f = document.getElementById("joinform"); f?.classList.add("unfold"); document.getElementById("in-tname")?.focus({ preventScroll: true }); });
   const f = document.getElementById("joinform"); if (!f) return;
   f.querySelector("[data-rules]")?.addEventListener("click", rulesSheet);
   // Most people who open the link mid-evening belong to a team a friend already made; the list sits below the form.
@@ -2854,7 +2866,7 @@ function renderLobby(G) {
   const guestFirst = !host && !me;
   app.innerHTML = `
     ${guestFirst ? "" : ticket(G, { qrOpen: isQrOpen(G) })}
-    ${me ? myTeamCard(G, me) : joinCard(G)}
+    ${me ? myTeamCard(G, me) : host && G.teams.length >= 2 && !view.jd?.pre && !view.hostJoin ? `<button class="hostjoin" id="hostjoin"><span class="hjico" aria-hidden="true">🏌️</span><span class="grow"><b>Spiller du selv?</b><small>Lag ditt eget lag</small></span><span class="hjplus" aria-hidden="true">+</span></button>` : joinCard(G)}
     <div class="lbl-row"><strong>Lagene</strong><span>${G.teams.length ? `${ready} av ${G.teams.length} klare` : ""}</span></div>
     ${allReady ? `<section class="allready ${freshAll ? "fresh" : ""}" role="status"><span class="arflags" aria-hidden="true">${G.teams.map((t, k) => `<i style="--k:${k}">${esc(t.emoji)}</i>`).join("")}</span><strong>Alle ${G.teams.length} lag er klare!</strong><span>${host ? "Trykk start når dere vil gå til første bar." : "Nå venter vi bare på at verten trykker start."}</span></section>` : ""}
     ${G.teams.length && !allReady ? `<div class="readymeter" role="progressbar" aria-label="Lag som er klare" aria-valuemin="0" aria-valuemax="${G.teams.length}" aria-valuenow="${ready}">${G.teams.map(t => `<i class="${t.ready ? "on" : ""}" title="${esc(t.name)}">${esc(t.emoji)}</i>`).join("")}</div>` : ""}

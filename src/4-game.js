@@ -155,6 +155,8 @@ function joinCard(G) {
   </form>`;
 }
 function bindJoin(G) {
+  // With teams pouring in, a host who only runs the evening shouldn't scroll past a whole form to see them; it folds away.
+  document.getElementById("hostjoin")?.addEventListener("click", () => { view.hostJoin = true; rerender(); const f = document.getElementById("joinform"); f?.classList.add("unfold"); document.getElementById("in-tname")?.focus({ preventScroll: true }); });
   const f = document.getElementById("joinform"); if (!f) return;
   f.querySelector("[data-rules]")?.addEventListener("click", rulesSheet);
   // Most people who open the link mid-evening belong to a team a friend already made; the list sits below the form.
@@ -242,7 +244,7 @@ function renderLobby(G) {
   const guestFirst = !host && !me;
   app.innerHTML = `
     ${guestFirst ? "" : ticket(G, { qrOpen: isQrOpen(G) })}
-    ${me ? myTeamCard(G, me) : joinCard(G)}
+    ${me ? myTeamCard(G, me) : host && G.teams.length >= 2 && !view.jd?.pre && !view.hostJoin ? `<button class="hostjoin" id="hostjoin"><span class="hjico" aria-hidden="true">🏌️</span><span class="grow"><b>Spiller du selv?</b><small>Lag ditt eget lag</small></span><span class="hjplus" aria-hidden="true">+</span></button>` : joinCard(G)}
     <div class="lbl-row"><strong>Lagene</strong><span>${G.teams.length ? `${ready} av ${G.teams.length} klare` : ""}</span></div>
     ${allReady ? `<section class="allready ${freshAll ? "fresh" : ""}" role="status"><span class="arflags" aria-hidden="true">${G.teams.map((t, k) => `<i style="--k:${k}">${esc(t.emoji)}</i>`).join("")}</span><strong>Alle ${G.teams.length} lag er klare!</strong><span>${host ? "Trykk start når dere vil gå til første bar." : "Nå venter vi bare på at verten trykker start."}</span></section>` : ""}
     ${G.teams.length && !allReady ? `<div class="readymeter" role="progressbar" aria-label="Lag som er klare" aria-valuemin="0" aria-valuemax="${G.teams.length}" aria-valuenow="${ready}">${G.teams.map(t => `<i class="${t.ready ? "on" : ""}" title="${esc(t.name)}">${esc(t.emoji)}</i>`).join("")}</div>` : ""}

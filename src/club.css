@@ -851,3 +851,13 @@ body:has(.refmini.show) .appbar .bartitle{opacity:0}
 .stack.nudge>.list-btn:nth-child(2){animation-delay:.08s}.stack.nudge>.list-btn:nth-child(3){animation-delay:.16s}.stack.nudge>.list-btn:nth-child(n+4){animation-delay:.24s}
 @keyframes claimnudge{0%{transform:none}30%{transform:translateX(6px);box-shadow:0 0 0 3px var(--gold,#e0ae35)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.stack.nudge>.list-btn{animation:none}}
+/* Host with a full lobby: the join form folds into one line */
+.hostjoin{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1.5px dashed var(--ink);border-radius:14px;background:var(--paper,#fffaf0);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:none;min-height:56px}
+.hostjoin .hjico{font-size:1.5rem;flex:none}
+.hostjoin b{display:block;font-size:1rem}
+.hostjoin small{display:block;color:var(--ink-2);font-weight:600}
+.hostjoin .hjplus{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--green,#1f6b45);color:#fff;font-size:1.3rem;font-weight:800;line-height:1}
+.hostjoin:active{transform:translateY(1px)}
+.joincard.unfold{animation:unfold .32s cubic-bezier(.2,.8,.3,1) both;transform-origin:top center}
+@keyframes unfold{from{opacity:0;transform:scaleY(.92) translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.joincard.unfold{animation:none}}

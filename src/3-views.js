@@ -301,7 +301,7 @@ function renderCreate() {
     if (!d.holes.length) { d.step = 2; return rerender(); }
     let gid = gameCode();
     for (let k = 0; k < 3 && backend.exists && await backend.exists(gid); k++) gid = gameCode();
-    const meta = { name: d.name.trim() || "Pubgolf " + new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long" }), area: d.area.trim(), price: d.price, holes: withChallenges(d.holes), current: 0, createdAt: Date.now(), awards: DEFAULT_AWARDS.map(a => ({ ...a, winner: "" })), mode: d.mode, status: d.mode === "teams" ? "lobby" : "live", ...(d.jul ? { jul: true } : {}), ...(d.mode === "teams" ? {} : { startedAt: Date.now() }), host: DEV, ...(d.prev ? { prev: d.prev } : {}) };
+    const meta = { name: d.name.trim() || "Pubgolf " + new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long" }), area: d.area.trim(), price: d.price, holes: withChallenges(d.holes), current: 0, createdAt: Date.now(), awards: (d.jul ? DEFAULT_AWARDS.map(a => a.title === "Beste antrekk" ? { ...a, title: "Beste julegenser" } : a) : DEFAULT_AWARDS).map(a => ({ ...a, winner: "" })), mode: d.mode, status: d.mode === "teams" ? "lobby" : "live", ...(d.jul ? { jul: true } : {}), ...(d.mode === "teams" ? {} : { startedAt: Date.now() }), host: DEV, ...(d.prev ? { prev: d.prev } : {}) };
     put(gid, "", meta); remember(gid, meta);
     // A rematch leaves a signpost in the old round, so everyone on the finished board can follow.
     if (d.from) feedPost(d.from, `Revansj! Ny runde med samme barer, kode ${gid.toUpperCase()}`, "🔁", { kind: "rematch", next: gid });

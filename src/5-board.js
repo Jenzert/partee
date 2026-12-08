@@ -265,7 +265,7 @@ function awardsBlock(G) {
   const teams = G.teams.filter(t => t.players.length && t.id !== "");
   const canAdd = !voting || G.meta.host === DEV;
   const voted = voting ? teams.filter(t => Object.keys(G.votes[t.id] || {}).length).length : 0;
-  const ideas = canAdd ? AWARD_IDEAS.filter(x => !awards.some(a => a.title.toLowerCase() === x.toLowerCase())).slice(0, 4) : [];
+  const ideas = canAdd ? (JUL ? [...JUL_AWARD_IDEAS, ...AWARD_IDEAS] : AWARD_IDEAS).filter(x => !awards.some(a => a.title.toLowerCase() === x.toLowerCase())).slice(0, 4) : [];
   return `<div class="lbl-row"><strong>Kåringer</strong><span>${voting ? (teams.length > 1 ? (G.status === "done" && voted < teams.length ? `Stem nå! ${voted} av ${teams.length} har stemt` : `${voted} av ${teams.length} lag har stemt`) : "Lagene stemmer") : "Vinnerlaget får bonus"}</span></div>
   <section class="sheet">
     <div class="stack" style="gap:0">${awards.map((a, i) => {

@@ -79,9 +79,11 @@ const DEFAULT_AWARDS = [
   { title: "Beste antrekk", bonus: 1 },
   { title: "Beste skål", bonus: 1 },
 ];
-const AWARD_EMO = { "Beste lagnavn": "🏷️", "Beste lagbilde": "📸", "Beste antrekk": "👕", "Beste skål": "🥂", "Beste dansemove": "🕺", "Beste lagrop": "📣", "Kveldens comeback": "🔥", "Beste historie": "📖", "Mest sjarmerende": "😇", "Beste allsang": "🎤" };
+const AWARD_EMO = { "Beste lagnavn": "🏷️", "Beste lagbilde": "📸", "Beste antrekk": "👕", "Beste skål": "🥂", "Beste dansemove": "🕺", "Beste lagrop": "📣", "Kveldens comeback": "🔥", "Beste historie": "📖", "Mest sjarmerende": "😇", "Beste allsang": "🎤", "Beste julegenser": "🧶", "Kveldens nisse": "🎅", "Beste juletale": "🎙️", "Mest julestemt": "🎄" };
 // One-tap ideas for the host's own awards.
 const AWARD_IDEAS = ["Beste dansemove", "Beste lagrop", "Kveldens comeback", "Beste historie", "Mest sjarmerende", "Beste allsang"];
+// In julemodus these come first.
+const JUL_AWARD_IDEAS = ["Beste julegenser", "Kveldens nisse", "Beste juletale", "Mest julestemt"];
 const PENALTIES = [
   ["💦", "Søl"], ["🚽", "Do-tur"], ["🤐", "Regelbrudd"],
   ["📱", "Mobilen fram"], ["🙊", "Sa «øl»"], ["🤷", "Annet"],

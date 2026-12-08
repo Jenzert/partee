@@ -1529,9 +1529,11 @@ const DEFAULT_AWARDS = [
   { title: "Beste antrekk", bonus: 1 },
   { title: "Beste skål", bonus: 1 },
 ];
-const AWARD_EMO = { "Beste lagnavn": "🏷️", "Beste lagbilde": "📸", "Beste antrekk": "👕", "Beste skål": "🥂", "Beste dansemove": "🕺", "Beste lagrop": "📣", "Kveldens comeback": "🔥", "Beste historie": "📖", "Mest sjarmerende": "😇", "Beste allsang": "🎤" };
+const AWARD_EMO = { "Beste lagnavn": "🏷️", "Beste lagbilde": "📸", "Beste antrekk": "👕", "Beste skål": "🥂", "Beste dansemove": "🕺", "Beste lagrop": "📣", "Kveldens comeback": "🔥", "Beste historie": "📖", "Mest sjarmerende": "😇", "Beste allsang": "🎤", "Beste julegenser": "🧶", "Kveldens nisse": "🎅", "Beste juletale": "🎙️", "Mest julestemt": "🎄" };
 // One-tap ideas for the host's own awards.
 const AWARD_IDEAS = ["Beste dansemove", "Beste lagrop", "Kveldens comeback", "Beste historie", "Mest sjarmerende", "Beste allsang"];
+// In julemodus these come first.
+const JUL_AWARD_IDEAS = ["Beste julegenser", "Kveldens nisse", "Beste juletale", "Mest julestemt"];
 const PENALTIES = [
   ["💦", "Søl"], ["🚽", "Do-tur"], ["🤐", "Regelbrudd"],
   ["📱", "Mobilen fram"], ["🙊", "Sa «øl»"], ["🤷", "Annet"],
@@ -2318,7 +2320,7 @@ function renderCreate() {
     if (!d.holes.length) { d.step = 2; return rerender(); }
     let gid = gameCode();
     for (let k = 0; k < 3 && backend.exists && await backend.exists(gid); k++) gid = gameCode();
-    const meta = { name: d.name.trim() || "Pubgolf " + new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long" }), area: d.area.trim(), price: d.price, holes: withChallenges(d.holes), current: 0, createdAt: Date.now(), awards: DEFAULT_AWARDS.map(a => ({ ...a, winner: "" })), mode: d.mode, status: d.mode === "teams" ? "lobby" : "live", ...(d.jul ? { jul: true } : {}), ...(d.mode === "teams" ? {} : { startedAt: Date.now() }), host: DEV, ...(d.prev ? { prev: d.prev } : {}) };
+    const meta = { name: d.name.trim() || "Pubgolf " + new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long" }), area: d.area.trim(), price: d.price, holes: withChallenges(d.holes), current: 0, createdAt: Date.now(), awards: (d.jul ? DEFAULT_AWARDS.map(a => a.title === "Beste antrekk" ? { ...a, title: "Beste julegenser" } : a) : DEFAULT_AWARDS).map(a => ({ ...a, winner: "" })), mode: d.mode, status: d.mode === "teams" ? "lobby" : "live", ...(d.jul ? { jul: true } : {}), ...(d.mode === "teams" ? {} : { startedAt: Date.now() }), host: DEV, ...(d.prev ? { prev: d.prev } : {}) };
     put(gid, "", meta); remember(gid, meta);
     // A rematch leaves a signpost in the old round, so everyone on the finished board can follow.
     if (d.from) feedPost(d.from, `Revansj! Ny runde med samme barer, kode ${gid.toUpperCase()}`, "🔁", { kind: "rematch", next: gid });
@@ -3696,7 +3698,7 @@ function awardsBlock(G) {
   const teams = G.teams.filter(t => t.players.length && t.id !== "");
   const canAdd = !voting || G.meta.host === DEV;
   const voted = voting ? teams.filter(t => Object.keys(G.votes[t.id] || {}).length).length : 0;
-  const ideas = canAdd ? AWARD_IDEAS.filter(x => !awards.some(a => a.title.toLowerCase() === x.toLowerCase())).slice(0, 4) : [];
+  const ideas = canAdd ? (JUL ? [...JUL_AWARD_IDEAS, ...AWARD_IDEAS] : AWARD_IDEAS).filter(x => !awards.some(a => a.title.toLowerCase() === x.toLowerCase())).slice(0, 4) : [];
   return `<div class="lbl-row"><strong>Kåringer</strong><span>${voting ? (teams.length > 1 ? (G.status === "done" && voted < teams.length ? `Stem nå! ${voted} av ${teams.length} har stemt` : `${voted} av ${teams.length} lag har stemt`) : "Lagene stemmer") : "Vinnerlaget får bonus"}</span></div>
   <section class="sheet">
     <div class="stack" style="gap:0">${awards.map((a, i) => {

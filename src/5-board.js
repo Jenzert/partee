@@ -522,6 +522,12 @@ function routeLeft(G) {
     <div class="lbmeter" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${at}" aria-label="Hull spilt"><i style="width:${Math.round(at / n * 100)}%"></i></div>
     ${left ? `<p class="lbnext">Neste: <b>${esc(rest[1].name)}</b></p><div class="row lbbtns"><a class="btn soft tiny" target="_blank" rel="noopener" href="${esc(mapsRoute(rest.slice(0, 2)))}">Gå dit ↗</a>${rest.length > 2 ? `<a class="btn ghost tiny" target="_blank" rel="noopener" href="${esc(mapsRoute(rest))}">Hele resten ↗</a>` : ""}</div>` : ""}</section>`;
 }
+// «På vei til» while nobody on the team has a score on the hole yet, otherwise how long they've sat at the bar.
+function whereLine(G, t, k) {
+  const bar = esc(G.holes[k]?.name || ""), walking = k > 0 && t.players.length && t.players.every(p => !Number.isFinite(p.scores[k]));
+  const m = Math.floor((Date.now() - holeStart(G, t)) / 60000), since = holeStart(G, t) && m >= 1 && m < 240 ? ` · ${m} min` : "";
+  return walking ? `<i class="wway">På vei til</i> ${bar}` : `${bar}${since}`;
+}
 // Where everyone is right now, in words: the map nodes only carry small mascots.
 function whereTeams(G) {
   if (G.mode !== "teams" || G.status !== "live" || G.teams.length < 2) return "";
@@ -529,7 +535,7 @@ function whereTeams(G) {
   const ts = [...G.teams].sort((a, b) => (b.done - a.done) || (b.hole - a.hole) || a.k - b.k);
   return `<div class="lbl-row"><strong>Hvor lagene er</strong><span>Akkurat nå</span></div>
   <section class="sheet where">${ts.map(t => { const k = Math.min(t.hole, n - 1);
-    return `<div class="wrow ${t.id === mine ? "me" : ""}" style="--nc:${tint(t.k)}"><span class="wemo" aria-hidden="true">${esc(t.emoji)}</span><span class="wname"><strong>${esc(t.name)}${t.id === mine ? " <em>dere</em>" : ""}</strong><span>${t.done ? "I mål 🏁" : esc(G.holes[k]?.name || "")}</span></span><span class="whole">${t.done ? "✓" : `<small>Hull</small>${k + 1}`}</span></div>`; }).join("")}</section>`;
+    return `<div class="wrow ${t.id === mine ? "me" : ""}" style="--nc:${tint(t.k)}"><span class="wemo" aria-hidden="true">${esc(t.emoji)}</span><span class="wname"><strong>${esc(t.name)}${t.id === mine ? " <em>dere</em>" : ""}</strong><span>${t.done ? "I mål 🏁" : whereLine(G, t, k)}</span></span><span class="whole">${t.done ? "✓" : `<small>Hull</small>${k + 1}`}</span></div>`; }).join("")}</section>`;
 }
 function tabRoute(G) {
   const holes = G.holes;

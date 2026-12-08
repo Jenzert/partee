@@ -1146,3 +1146,11 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .picdots{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:2px 0}
 .picdots i{width:7px;height:7px;border-radius:50%;background:rgba(22,41,31,.22);transition:width .25s,background .25s}
 .picdots i.on{width:20px;border-radius:4px;background:var(--green)}
+/* v291: straffekortet viser +1 og slår før arket lukkes */
+.pengrid button{position:relative}
+.penplus{position:absolute;top:6px;right:6px;font:800 .66rem/1 var(--f-body);font-style:normal;padding:3px 5px;border-radius:99px;background:#b2381f;color:#fff8e6}
+.pengrid button.hit{animation:penthump .2s cubic-bezier(.3,1.6,.5,1) both;border-color:#b2381f}
+.pengrid button.hit .penplus{animation:penfly .2s ease-out both}
+@keyframes penthump{0%{transform:scale(1)}45%{transform:scale(.9)}100%{transform:scale(1.04)}}
+@keyframes penfly{100%{transform:translateY(-12px) scale(1.4);opacity:.2}}
+@media (prefers-reduced-motion:reduce){.pengrid button.hit,.pengrid button.hit .penplus{animation:none}}

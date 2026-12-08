@@ -635,16 +635,19 @@ function penaltySheet(G, i, p) {
   if (!p) return;
   const pen = p.pen[i] || 0;
   openSheet(`<div class="shead"><span class="aemo">⚑</span><div><h3>Straff til ${esc(p.name)}</h3><p class="small muted">Hull ${i + 1} · hver straff er +1 slurk${pen ? ` · har +${pen} nå` : ""}</p></div></div>
-    <div class="pengrid">${PENALTIES.map(([e, t], k) => `<button data-pk="${k}"><span>${e}</span>${esc(t)}</button>`).join("")}</div>
+    <div class="pengrid">${PENALTIES.map(([e, t], k) => `<button data-pk="${k}"><span>${e}</span>${esc(t)}<i class="penplus" aria-hidden="true">+1</i></button>`).join("")}</div>
     ${pen ? `<button class="soft" id="penundo">Angre én straff</button>` : ""}`, el => {
     el.querySelectorAll("[data-pk]").forEach(b => b.onclick = () => {
+      if (b.classList.contains("hit")) return;
       const [e, t] = PENALTIES[+b.dataset.pk];
-      closeSheet(); view.penAt = { id: p.id, i, at: Date.now(), up: true };
+      // The tapped card thumps first, so it is clear which one went in; then the sheet steps aside.
+      b.classList.add("hit"); buzz(15);
+      setTimeout(() => { closeSheet(); view.penAt = { id: p.id, i, at: Date.now(), up: true }; G = data.G || G;
       if (savePlayers(G, [p.id], np => { np.pen[i] = Math.min((np.pen[i] || 0) + 1, 6); })) {
         const line = (PEN_LINES[t] || [])[Math.floor(Math.random() * (PEN_LINES[t]?.length || 1))];
         feedPost(G.gid, line ? line.replace(/X/g, p.name) + ` +1 på hull ${i + 1}` : `${t}! ${p.name} får +1 på hull ${i + 1}`, e);
         buzz(40); toast(`${t}: ${p.name} +1`, e); floatEmoji(e, 6);
-      }
+      } }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 200);
     });
     el.querySelector("#penundo")?.addEventListener("click", () => { closeSheet(); view.penAt = { id: p.id, i, at: Date.now(), up: false }; savePlayers(G, [p.id], np => { np.pen[i] = (np.pen[i] || 0) - 1; if (np.pen[i] <= 0) delete np.pen[i]; }); });
   });

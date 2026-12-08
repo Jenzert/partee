@@ -277,9 +277,11 @@ function awardsBlock(G) {
       <span class="aemo" aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</span>
       <div class="ab"><div class="spread"><strong>${esc(a.title)}</strong><span class="chip">−${a.bonus}</span></div>
         ${photos.length ? `<div class="photorow">${photos.map(t => `<figure class="${winner === t.id ? "won" : ""} ${voting && mine && t.id !== myT ? "votable" : ""} ${voting && myVote === t.id ? "myvote" : ""}" ${voting && mine && t.id !== myT ? `data-vote="${i}" data-t="${esc(t.id)}" role="button" tabindex="0" aria-label="Stem på lagbildet til ${esc(t.name)}"` : ""}><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}" loading="lazy"><figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>`).join("")}</div>` : ""}
-        ${winner ? `<span class="small awin">🏆 ${esc(G.byId[winner].emoji)} ${esc(G.byId[winner].name)}</span>` : ""}
+        ${winner ? `<span class="small awin">🏆 ${esc(G.byId[winner].emoji)} ${esc(G.byId[winner].name)}</span>` : (() => { // a shared top: say so, and that one more vote settles it
+          const best = Math.max(0, ...Object.values(counts)), tied = Object.keys(counts).filter(k => counts[k] === best);
+          return voting && best && tied.length > 1 ? `<span class="small atie">⚖️ Likt mellom ${tied.map(k => esc(G.byId[k].name)).join(" og ")}. Én stemme til avgjør.</span>` : ""; })()}
         <div class="row" style="gap:6px">${opts.length ? opts.map(t => voting
-          ? `<button class="pen ${myVote === t.id ? "won" : ""}" data-vote="${i}" data-t="${esc(t.id)}" ${mine ? "" : "disabled"}>${esc(t.emoji)} ${esc(t.name)}${counts[t.id] ? ` <b class="vc">${counts[t.id]}</b>` : ""}</button>`
+          ? `<button class="pen ${myVote === t.id ? "won" : ""}${view.voteAt && view.voteAt.k === i + ":" + t.id && Date.now() - view.voteAt.at < 900 ? " pop" : ""}" data-vote="${i}" data-t="${esc(t.id)}" ${mine ? "" : "disabled"}>${esc(t.emoji)} ${esc(t.name)}${counts[t.id] ? ` <b class="vc">${counts[t.id]}</b>` : ""}</button>`
           : `<button class="pen ${winner === t.id ? "won" : ""}" data-award="${i}" data-t="${esc(t.id)}">${winner === t.id ? "🏆 " : ""}${esc(t.name)}</button>`).join("")
           : `<span class="small muted">${voting ? "Trenger minst ett lag til" : "Legg til lag først"}</span>`}</div></div></div>`; }).join("")}</div>
     ${canAdd ? `<form class="row" id="addaward" style="flex-wrap:nowrap"><input id="in-awardname" placeholder="Egen kåring" aria-label="Ny kåring" maxlength="40"><button type="submit" class="soft">Legg til</button></form>${ideas.length ? `<div class="awideas"><span class="small muted">Eller ta en av disse:</span>${ideas.map(x => `<button class="camchip" data-awidea="${esc(x)}">${AWARD_EMO[x] || "⭐"} ${esc(x)}</button>`).join("")}</div>` : ""}` : ""}
@@ -319,7 +321,7 @@ function bindBoard(G) {
   app.querySelectorAll("[data-vote]").forEach(el => el.onclick = () => {
     const myT = myTeamId(G.gid); if (!myT) return;
     const v = { ...(G.votes[myT] || {}) }, i = el.dataset.vote;
-    if (v[i] === el.dataset.t) delete v[i]; else { v[i] = el.dataset.t; buzz(20); }
+    if (v[i] === el.dataset.t) delete v[i]; else { v[i] = el.dataset.t; buzz(20); view.voteAt = { k: i + ":" + el.dataset.t, at: Date.now() }; }
     put(G.gid, "votes/" + myT, v); refresh();
   });
   app.querySelectorAll("[data-awidea]").forEach(b => b.onclick = () => { buzz(); toast(`«${b.dataset.awidea}» er med i kåringene`, AWARD_EMO[b.dataset.awidea] || "⭐"); put(G.gid, "", { ...G.meta, awards: [...G.meta.awards, { title: b.dataset.awidea, bonus: 1, winner: "" }] }); refresh(); });

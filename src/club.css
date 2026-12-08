@@ -822,3 +822,9 @@ body:has(.refmini.show) .appbar .bartitle{opacity:0}
 
 /* Lagnavn brytes mellom ordene, ikke med bindestrek midt i et kort ord («vel-dig») */
 .lteam strong.tnm,.mycard .teamhead strong,.walkcard .grow strong{hyphens:manual;-webkit-hyphens:manual}
+
+/* Kåringer: stemmen spretter inn, og likt øverst får en egen linje */
+.award .pen.pop{animation:votepop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes votepop{0%{transform:scale(.88)}60%{transform:scale(1.08)}100%{transform:none}}
+.award .atie{display:block;margin:2px 0 6px;color:var(--ink);opacity:.8;animation:rise .35s ease-out both}
+@media (prefers-reduced-motion:reduce){.award .pen.pop,.award .atie{animation:none}}

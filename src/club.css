@@ -940,3 +940,9 @@ html:has(#sheetbg){overflow:hidden}
 @keyframes develop{0%{filter:brightness(2.2) sepia(.8) blur(3px)}60%{filter:brightness(1.2) sepia(.3) blur(0)}100%{filter:none}}
 @keyframes devpop{0%{transform:scale(.7) rotate(-8deg)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.namechips .pen.matein,.badge.photo.develop,.badge.photo.develop img{animation:none}}
+/* v261: når laget har gått videre, tegnes den nye etappen på kartet og den nye baren lander */
+svg.trail path.walked.drawin{stroke-dasharray:1;stroke-dashoffset:1;animation:drawin .9s cubic-bezier(.5,0,.3,1) forwards}
+@keyframes drawin{to{stroke-dashoffset:0}}
+.lvl.arrive .node{animation:arrive .7s cubic-bezier(.3,1.6,.5,1) both,bob 1.6s ease-in-out .7s infinite;animation-delay:calc(var(--ar,0ms) + .9s),calc(var(--ar,0ms) + 1.6s)}
+@keyframes arrive{0%{transform:scale(.6);box-shadow:0 0 0 var(--ink)}60%{transform:scale(1.12)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){svg.trail path.walked.drawin{animation:none;stroke-dashoffset:0}.lvl.arrive .node{animation:none}}

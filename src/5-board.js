@@ -506,11 +506,12 @@ function levelPath(G) {
   const cur = teams ? Math.min(G.byId[myTeamId(G.gid)]?.hole ?? -1, holes.length - 1) : G.meta.current;
   const myTm = teams ? G.byId[myTeamId(G.gid)] : null, onWay = !!myTm && cur > 0 && myTm.players.every(p => !Number.isFinite(p.scores[cur]));
   const at = k => teams ? G.teams.filter(t => !t.done && Math.min(t.hole, holes.length - 1) === k) : [];
-  return `<div class="pathwrap"><div class="path" data-cur="${cur}">${holes.map((h, k) => `<div class="lvl ${done(k) ? "done" : k === cur ? "now" : ""}">
+  return `<div class="pathwrap"><div class="path" data-cur="${cur}" data-gid="${esc(G.gid)}">${holes.map((h, k) => `<div class="lvl ${done(k) ? "done" : k === cur ? "now" : ""}">
     <button class="node" data-lvl="${k}" aria-label="Hull ${k + 1}: ${esc(h.name)}">${k + 1}${done(k) ? `<span class="ck">✓</span>` : ""}
       ${at(k).length ? `<span class="here">${at(k).slice(0, 4).map(t => `<i>${esc(t.emoji)}</i>`).join("")}</span>` : ""}</button>
     <div class="cap">${k === cur && !done(k) ? `<em class="youtag">${teams ? (onWay ? "På vei hit" : "Dere er her") : "Nå"}</em>` : ""}<strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span></div></div>`).join("")}<div class="flagend" aria-hidden="true"><span>${JUL ? "🎄" : "⛳"}</span></div></div></div>`;
 }
+const routeSeen = {}; // per game: the last hole this phone saw on the map, so a newly walked leg can draw itself in
 function drawTrail() { // a dotted trail through the level nodes, like a game map
   const path = app.querySelector(".path"); if (!path) return;
   path.querySelector("svg.trail")?.remove();
@@ -522,7 +523,12 @@ function drawTrail() { // a dotted trail through the level nodes, like a game ma
   // Walked stretches are a solid green line, the stretch to the next bar marches, the rest stays dotted.
   const cur = +path.dataset.cur;
   const seg = k => { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], my = (y0 + y1) / 2; return `M${x0} ${y0} C${x0} ${my} ${x1} ${my} ${x1} ${y1}`; };
-  const segs = []; for (let k = 1; k < pts.length; k++) segs.push(`<path class="${k <= cur ? "walked" : k === cur + 1 ? "nextleg" : ""}" d="${seg(k)}"/>`);
+  const gid = path.dataset.gid, seen = routeSeen[gid];
+  if (seen !== undefined && cur > seen) view.trailAt = { gid, k: cur, at: Date.now() };
+  routeSeen[gid] = cur;
+  const ta = view.trailAt, el = ta && ta.gid === gid && ta.k === cur ? Date.now() - ta.at : 1e9, anim = el < 1600;
+  const segs = []; for (let k = 1; k < pts.length; k++) segs.push(`<path class="${k <= cur ? "walked" : k === cur + 1 ? "nextleg" : ""}${anim && k === cur ? " drawin" : ""}"${anim && k === cur ? ` pathLength="1" style="animation-delay:-${el}ms"` : ""} d="${seg(k)}"/>`);
+  if (anim) { const lv = path.querySelectorAll(".lvl")[cur]; if (lv) { lv.classList.add("arrive"); lv.style.setProperty("--ar", `-${el}ms`); } }
   path.insertAdjacentHTML("afterbegin", `<svg class="trail" width="${box.width}" height="${box.height}" aria-hidden="true">${segs.join("")}</svg>`);
 }
 // Mid-round: how much is left of the night, and the way there from where you stand.

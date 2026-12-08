@@ -759,3 +759,7 @@ body.jul .appbar::after{content:"";position:absolute;left:0;right:0;bottom:-4px;
 .refhead>.hinfo{flex:1 1 8rem}
 .refhead>.hchips,.refhead>.dots{flex:1 0 100%}
 .refhead h2{overflow-wrap:normal;word-break:normal;hyphens:manual}
+/* Big system text on score rows: the name keeps room for ~6 letters; the buttons drop to their own line before squeezing it to «Je…». */
+.refrow{flex-wrap:wrap;row-gap:6px}
+.refrow .rname{flex:1 1 4rem}
+.refrow .rbtns{margin-left:auto}

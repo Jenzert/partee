@@ -349,7 +349,7 @@ function bindBoard(G) {
 function podium(G) {
   const { rows, teamRows } = standings(G), t = teamRows.filter(r => r.started || r.bonus);
   if (t.length) return t;
-  return rows.filter(r => r.thru).map(r => ({ rank: 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length, total: r.toPar, strokes: r.strokes, solo: true, tm: { name: r.p.name, emoji: teamEmoji(r.p.name) } }));
+  return rows.filter(r => r.thru).map(r => ({ rank: 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length, total: r.toPar, strokes: r.strokes, solo: true, tm: { name: r.p.name, emoji: soloEmoji(G, r.p.name) } }));
 }
 async function resultCanvas(G) { // a framed club certificate, sized for stories and feeds
   const { rows } = standings(G), top = podium(G);

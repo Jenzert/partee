@@ -98,6 +98,8 @@ const TEAM_EMOJI = ["🦩", "🐸", "🦊", "🐙", "🦖", "🐝", "🦄", "�
 // What a screen reader says for each mascot, instead of reading out the emoji's English name.
 const EMOJI_NAME = { "🦩": "Flamingo", "🐸": "Frosk", "🦊": "Rev", "🐙": "Blekksprut", "🦖": "Dinosaur", "🐝": "Bie", "🦄": "Enhjørning", "🐧": "Pingvin", "🦀": "Krabbe", "🐯": "Tiger", "🦉": "Ugle", "🐳": "Hval" };
 const TEAM_NAMES = ["Bogeybanden", "Tørste Tees", "Ølbirdiene", "Hole in Wine", "Par-ty People", "Slurk Norris", "Fairway til Baren", "Skumtoppene", "Pilsprinsene", "Glade Greener", "Kaptein Kork", "Putt & Pils", "Caddy Shots", "Bunkerbrødrene", "Tee-totalt", "Albatrøstene"];
+// Without teams each player stands on the podium alone: give everyone their own mascot, in join order, so two never share one.
+const soloEmoji = (G, name) => { const i = G.players.findIndex(p => p.name === name); return i < 0 ? teamEmoji(name) : TEAM_EMOJI[i % TEAM_EMOJI.length]; };
 const teamEmoji = t => { if (!t) return "🙋"; let h = 0; for (const c of t) h = (h * 31 + c.codePointAt(0)) >>> 0; return TEAM_EMOJI[h % TEAM_EMOJI.length]; };
 const pick = (arr, avoid = []) => { const pool = arr.filter(x => !avoid.includes(x)); return (pool.length ? pool : arr)[Math.floor(Math.random() * (pool.length || arr.length))]; };
 // Every hole gets one challenge: alternating at the bar and on the way, the last hole always at the bar.

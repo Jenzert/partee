@@ -404,7 +404,7 @@ function ceremony(G) {
   let top = teamRows.filter(r => r.started || r.bonus);
   // A referee night without teams: each player gets the podium, the medals and the spoon instead.
   const solo = !top.length;
-  if (solo) top = rows.filter(r => r.thru).map(r => ({ rank: 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length, total: r.toPar, won: [], tm: { name: r.p.name, emoji: teamEmoji(r.p.name) } }));
+  if (solo) top = rows.filter(r => r.thru).map(r => ({ rank: 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length, total: r.toPar, won: [], tm: { name: r.p.name, emoji: soloEmoji(G, r.p.name) } }));
   const win = top[0], tie = top[1] && Math.abs(top[1].total - top[0].total) < 1e-9;
   const who = win ? (tie ? top.filter(r => r.rank === 1).map(r => r.tm.emoji).join(" ") : win.tm.emoji) : "🏆";
   const name = win ? (tie ? "Delt seier!" : win.tm.name) : (rows[0]?.p.name || "Alle");
@@ -430,7 +430,7 @@ function ceremony(G) {
   };
   const showWinner = () => {
     if (final) return; final = true; timers.forEach(clearTimeout);
-    const rest = win && !tie ? top.slice(1, 3) : [];
+    const rest = win && !tie ? top.filter(r => r.rank > 1 && r.rank <= 3).slice(0, 4) : []; // shared bronze: both get their chip
     // Everyone below the podium still hears where they ended up.
     const mine = !solo && top.find(r => r.tm.id === myTeamId(G.gid));
     const mineLine = mine && mine.rank > 3 ? `<p class="cermine">${esc(mine.tm.emoji)} Dere ble nr. ${mine.rank} av ${top.length}${spoon.includes(mine) ? " og tar med Treskjeen hjem 🥄" : ` · ${esc(vsPar(mine).replace("Akkurat", "akkurat"))}`}</p>` : "";

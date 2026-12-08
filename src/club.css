@@ -868,3 +868,4 @@ body:has(.refmini.show) .appbar .bartitle{opacity:0}
 @keyframes allinshine{to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){#finish.allin.pop,#finish.allin.pop::after{animation:none}}
 .where .wway{font-style:normal;color:var(--green,#1f6b45);font-weight:700}
+.price small{overflow-wrap:anywhere}

@@ -173,7 +173,7 @@ function modeBanner() {
 
 /* ---------- create ---------- */
 let draft = null;
-const PRICE_CARDS = { billig: ["🍺", "Billig pils", "lommebokvennlig"], blandet: ["🍹", "Blandet", "litt av alt"], egal: ["🥂", "Egal", "uansett pris"] };
+const PRICE_CARDS = { billig: ["🍺", "Billig pils", "snilt mot lommeboka"], blandet: ["🍹", "Blandet", "litt av alt"], egal: ["🥂", "Egal", "uansett pris"] };
 const statRow = (holes, maps = true) => {
   const d = routeKm(holes), par = holes.reduce((s, h) => s + (+h.par || 0), 0);
   const known = holes.filter(hasPos).length >= 2;
@@ -222,7 +222,7 @@ function renderCreate() {
   if (d.step === 2) {
     setCta(`<button class="primary full" id="tonext" ${d.holes.length ? "" : "disabled"}>${d.holes.length ? "Ser bra ut" : "Legg til minst én bar"}</button>`);
     app.innerHTML = `
-    <section class="hero"><h1>Ruta <span class="hl lime">deres.</span></h1><p class="muted">Bytt drikke, flytt eller fjern barer.</p></section>
+    <section class="hero"><h1>Ruta <span class="hl lime">deres.</span></h1><p class="muted">${d.holes.length ? "Bytt drikke, flytt eller fjern barer." : "Legg inn barene i den rekkefølgen dere går."}</p></section>
     ${d.holes.length > 1 ? statRow(d.holes) : ""}
     ${d.note ? `<p class="small muted">${esc(d.note)}</p>` : ""}
     ${d.holes.length ? holeEditor(d.holes, "d") : `<section class="emptycard"><span class="big" aria-hidden="true">🍻</span><div><h3>Ingen barer ennå</h3><p class="small">Skriv inn den første baren nedenfor.</p></div></section>`}

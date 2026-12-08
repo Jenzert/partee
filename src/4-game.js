@@ -102,10 +102,12 @@ function renderGame() {
   tabsEl.style.setProperty("--n", tabs.length);
   tabsEl.innerHTML = tabs.map(([k, l, ic]) => `<button data-tab="${k}" ${view.tab === k ? 'aria-current="page"' : ""}><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICONS[ic]}</svg></span>${l}</button>`).join("");
   // Switching tabs: the gold pill slides over from the old tab and the page comes in from that side.
-  tabsEl.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { if (view.tab === b.dataset.tab) return;
+  // Each tab keeps its scroll position (the board is long); tapping the tab you're on goes back to the top.
+  tabsEl.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { if (view.tab === b.dataset.tab) { window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); return; }
+    (view.tabY ||= {})[view.tab] = scrollY;
     const from = tabs.findIndex(t => t[0] === view.tab), to = tabs.findIndex(t => t[0] === b.dataset.tab);
     view.tab = b.dataset.tab; buzz(); tabsEl.style.setProperty("--d", from < 0 ? 0 : from - to); tabsEl.classList.add("sliding"); clearTimeout(tabsEl._d); tabsEl._d = setTimeout(() => { tabsEl.style.setProperty("--d", 0); tabsEl.classList.remove("sliding"); }, 400);
-    rerender(); window.scrollTo(0, 0); if (from < 0) animateIn(); else slideIn(to - from); });
+    rerender(); window.scrollTo(0, view.tab === "team" ? 0 : Math.min(view.tabY?.[view.tab] || 0, document.documentElement.scrollHeight - innerHeight)); if (from < 0) animateIn(); else slideIn(to - from); });
   gameBar(G);
   setCta("");
   requestAnimationFrame(() => document.documentElement.style.setProperty("--tabs-h", (tabsEl.offsetHeight + 18) + "px"));

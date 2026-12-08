@@ -1506,6 +1506,12 @@ body:has(.refmini.show) .appbar .bartitle{opacity:0}
 @keyframes podgrow{from{opacity:0;transform:scaleY(.05)}to{opacity:1;transform:none}}
 .podium.rise .p1 .crown{animation:rise .4s ease-out .95s both,bob 1.8s ease-in-out 1.4s infinite}
 .orderbox .slotskip{display:inline-block;margin-top:6px;font-size:.78rem;opacity:.7;animation:rise .4s ease-out .3s both}
+
+/* Bytt bar: det nye navnet vippes inn som et skilt som snus */
+.refhead.swapped h2{animation:signflip .6s cubic-bezier(.3,1.4,.5,1) both;transform-origin:50% 60%}
+.refhead.swapped .holeno{animation:wkgo .5s ease-out both}
+@keyframes signflip{0%{transform:perspective(400px) rotateX(90deg);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.refhead.swapped *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -3135,7 +3141,7 @@ const longWord = n => Math.max(0, ...String(n || "").split(/\s+/).map(w => w.len
 function holeHead(G, i, { dotsDone, nowAt, extra = "", chips = "" }) {
   const h = G.holes[i];
   return `<div class="refmini" id="refmini" aria-hidden="true"><span class="no">${i + 1}</span><strong>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span></div>
-    <section class="refhead" id="refhead" style="--nc:${tint(i)}">
+    <section class="refhead${view.swapAt?.i === i && Date.now() - view.swapAt.at < 1200 ? " swapped" : ""}" id="refhead" style="--nc:${tint(i)}">
       <div class="holeno" aria-label="Hull ${i + 1} av ${G.holes.length}"><small>Hull</small><b>${i + 1}</b><small>av ${G.holes.length}</small></div>
       <div class="hinfo"><h2${longWord(h.name) >= 11 ? ` class="longname" style="--hl:${longWord(h.name)}"` : ""}>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span>${extra}</div>
       <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsSearch(h))}">Kart ↗</a>
@@ -3387,12 +3393,12 @@ function swapBar(G, i) {
   openSheet(`<div class="swapbox"><span class="label">Stengt eller fullt?</span><h3>Bytt ut ${esc(h.name)}</h3>
       <p class="small muted">Drikken, paren og utfordringen blir med til den nye baren. Alle lagene får beskjed.</p>
       <div class="stack" id="swaplist">${IN_CLAUDE || !hasPos(h) ? "" : `<p class="small muted">Leter etter barer i nærheten …</p>`}</div>
-      <form class="inputcard" id="swapform">${ICON.pin}<input id="in-swap" placeholder="Eller skriv navnet på baren" aria-label="Navn på ny bar" enterkeyhint="done" maxlength="80"><button type="submit" class="ghost">Bytt</button></form></div>`, el => {
+      <form class="inputcard" id="swapform">${ICON.pin}<input id="in-swap" placeholder="${IN_CLAUDE || !hasPos(h) ? "Navnet på den nye baren" : "Eller skriv navnet på baren"}" aria-label="Navn på ny bar" enterkeyhint="done" maxlength="80"><button type="submit" class="ghost">Bytt</button></form></div>`, el => {
     const apply = nb => {
       const g = data.G || G; if (holeTouched(g, i)) { closeSheet(); return toast("Noen rakk å føre slurker her. Baren beholdes.", "🔒"); }
       const hs = g.holes.map((x, k) => k === i ? { ...x, name: nb.name, address: nb.address || "", ...(Number.isFinite(nb.lat) ? { lat: nb.lat, lon: nb.lon } : { lat: null, lon: null }) } : x);
       if (put(g.gid, "", { ...g.meta, holes: hs })) feedPost(g.gid, `${h.name} var stengt eller full. Hull ${i + 1} er nå ${nb.name}`, "🔁");
-      closeSheet(); buzz(40); toast(`Hull ${i + 1} er nå ${nb.name}`, "🔁"); refresh();
+      closeSheet(); buzz(40); view.swapAt = { i, at: Date.now() }; refresh();
     };
     el.querySelector("#swapform").onsubmit = e => { e.preventDefault(); const v = el.querySelector("#in-swap").value.trim(); if (v) apply({ name: v }); };
     if (IN_CLAUDE || !hasPos(h)) return;

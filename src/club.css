@@ -813,3 +813,9 @@ body:has(.refmini.show) .appbar .bartitle{opacity:0}
 @keyframes podgrow{from{opacity:0;transform:scaleY(.05)}to{opacity:1;transform:none}}
 .podium.rise .p1 .crown{animation:rise .4s ease-out .95s both,bob 1.8s ease-in-out 1.4s infinite}
 .orderbox .slotskip{display:inline-block;margin-top:6px;font-size:.78rem;opacity:.7;animation:rise .4s ease-out .3s both}
+
+/* Bytt bar: det nye navnet vippes inn som et skilt som snus */
+.refhead.swapped h2{animation:signflip .6s cubic-bezier(.3,1.4,.5,1) both;transform-origin:50% 60%}
+.refhead.swapped .holeno{animation:wkgo .5s ease-out both}
+@keyframes signflip{0%{transform:perspective(400px) rotateX(90deg);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.refhead.swapped *{animation:none!important}}

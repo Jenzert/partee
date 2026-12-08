@@ -254,6 +254,7 @@ function openPic(G, k, dir = 0) {
   const a = G.album[k]; if (!a) return;
   openSheet(`<div class="shead"><span class="aemo">${esc(a.tm.emoji)}</span><div><h3>${esc(G.holes[a.hole].name)}</h3><p class="small muted">${G.album.length > 1 ? `${k + 1} av ${G.album.length} · ` : ""}${esc(a.tm.name)} · hull ${a.hole + 1}${a.at ? " · " + new Date(a.at).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" }) : ""}</p></div></div>
     <img class="resultimg" src="${a.img}" alt="Bilde fra ${esc(G.holes[a.hole].name)}">
+    ${G.album.length > 1 && G.album.length <= 24 ? `<div class="picdots" aria-hidden="true">${G.album.map((_, j) => `<i class="${j === k ? "on" : ""}"></i>`).join("")}</div>` : ""}
     <div class="row">${k > 0 ? `<button class="soft grow" id="picprev">← Forrige</button>` : ""}${k < G.album.length - 1 ? `<button class="soft grow" id="picnext">Neste →</button>` : ""}</div>
     ${a.tm.id === myTeamId(G.gid) || G.meta.host === DEV ? `<button class="ghost tiny" id="picdel" style="align-self:center">🗑️ Slett bildet</button>` : ""}`, el => {
     // Only the team that took it (or the host) can take a bad photo back out; two taps, so a thumb slip does nothing.
@@ -327,7 +328,12 @@ function bindBoard(G) {
     io.observe(pod);
   }
   app.querySelectorAll("[data-pl]").forEach(el => el.onclick = () => playerSheet(G, el.dataset.pl));
-  app.querySelectorAll("[data-pic]").forEach(b => b.onclick = () => openPic(G, +b.dataset.pic));
+  // The print lifts off the pile first, then the sheet takes over.
+  app.querySelectorAll("[data-pic]").forEach(b => b.onclick = () => {
+    if (b.classList.contains("lift")) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return openPic(G, +b.dataset.pic);
+    b.classList.add("lift"); buzz(8); setTimeout(() => { b.classList.remove("lift"); openPic(data.G || G, +b.dataset.pic); }, 170);
+  });
   document.getElementById("shareresult")?.addEventListener("click", () => shareResult(G));
   document.getElementById("sharetext")?.addEventListener("click", () => shareText(G));
   // Same bars, fresh challenges, a new code: the losers usually want another go.

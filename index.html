@@ -1833,6 +1833,12 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .awp.pic{background:var(--gold)}
 .awprev.in .awp{animation:vcchip .4s cubic-bezier(.34,1.6,.64,1) both;animation-delay:calc(.2s + var(--k,0) * 80ms)}
 @media (prefers-reduced-motion:reduce){.awprev.in .awp{animation:none}}
+/* v288: albumbildet løftes før det åpnes, og prikker viser hvor i albumet man er */
+.album{padding-top:12px;margin-top:-6px}
+.album .polaroid.lift{transform:rotate(0) scale(1.05) translateY(-4px)!important;box-shadow:0 14px 26px rgba(22,41,31,.3);z-index:2;transition:transform .17s cubic-bezier(.3,1.4,.5,1),box-shadow .17s}
+.picdots{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:2px 0}
+.picdots i{width:7px;height:7px;border-radius:50%;background:rgba(22,41,31,.22);transition:width .25s,background .25s}
+.picdots i.on{width:20px;border-radius:4px;background:var(--green)}
 </style>
 </head>
 <body>
@@ -4280,6 +4286,7 @@ function openPic(G, k, dir = 0) {
   const a = G.album[k]; if (!a) return;
   openSheet(`<div class="shead"><span class="aemo">${esc(a.tm.emoji)}</span><div><h3>${esc(G.holes[a.hole].name)}</h3><p class="small muted">${G.album.length > 1 ? `${k + 1} av ${G.album.length} · ` : ""}${esc(a.tm.name)} · hull ${a.hole + 1}${a.at ? " · " + new Date(a.at).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" }) : ""}</p></div></div>
     <img class="resultimg" src="${a.img}" alt="Bilde fra ${esc(G.holes[a.hole].name)}">
+    ${G.album.length > 1 && G.album.length <= 24 ? `<div class="picdots" aria-hidden="true">${G.album.map((_, j) => `<i class="${j === k ? "on" : ""}"></i>`).join("")}</div>` : ""}
     <div class="row">${k > 0 ? `<button class="soft grow" id="picprev">← Forrige</button>` : ""}${k < G.album.length - 1 ? `<button class="soft grow" id="picnext">Neste →</button>` : ""}</div>
     ${a.tm.id === myTeamId(G.gid) || G.meta.host === DEV ? `<button class="ghost tiny" id="picdel" style="align-self:center">🗑️ Slett bildet</button>` : ""}`, el => {
     // Only the team that took it (or the host) can take a bad photo back out; two taps, so a thumb slip does nothing.
@@ -4353,7 +4360,12 @@ function bindBoard(G) {
     io.observe(pod);
   }
   app.querySelectorAll("[data-pl]").forEach(el => el.onclick = () => playerSheet(G, el.dataset.pl));
-  app.querySelectorAll("[data-pic]").forEach(b => b.onclick = () => openPic(G, +b.dataset.pic));
+  // The print lifts off the pile first, then the sheet takes over.
+  app.querySelectorAll("[data-pic]").forEach(b => b.onclick = () => {
+    if (b.classList.contains("lift")) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return openPic(G, +b.dataset.pic);
+    b.classList.add("lift"); buzz(8); setTimeout(() => { b.classList.remove("lift"); openPic(data.G || G, +b.dataset.pic); }, 170);
+  });
   document.getElementById("shareresult")?.addEventListener("click", () => shareResult(G));
   document.getElementById("sharetext")?.addEventListener("click", () => shareText(G));
   // Same bars, fresh challenges, a new code: the losers usually want another go.

@@ -1565,6 +1565,13 @@ body:has(.refmini.show) .appbar .bartitle{opacity:0}
 /* Small gold caps on felt green measured 3.2:1; a paler gold reaches 4.6:1 and still reads as the club's gold */
 :root{--gold-hi:#f6da8a}
 .homehero .est,.ticket .label,.newsline .nl,.teetime .label,.resume small,.leftbar .label{color:var(--gold-hi)}
+/* Christmas prize-giving: slow snow behind the reveal, two layers at different speeds */
+.ceremony.jul::before{content:"";position:fixed;inset:-40px 0 0;pointer-events:none;z-index:0;opacity:.55;
+  background-image:radial-gradient(circle,#fff 0 1.6px,transparent 2.2px),radial-gradient(circle,#fff 0 1px,transparent 1.6px);
+  background-size:90px 110px,57px 70px;background-position:0 0,23px 31px;animation:snowfall 9s linear infinite}
+.ceremony.jul>*{position:relative;z-index:1}
+@keyframes snowfall{to{background-position:30px 110px,5px 101px}}
+@media (prefers-reduced-motion:reduce){.ceremony.jul::before{animation:none}}
 </style>
 </head>
 <body>
@@ -3064,7 +3071,8 @@ function ceremony(G) {
   const lastRank = top.length ? top[top.length - 1].rank : 0;
   const spoon = win && !tie && top.length >= 4 && lastRank > 3 ? top.filter(r => r.rank === lastRank) : [];
   const el = document.createElement("div"); el.className = "ceremony"; el.setAttribute("role", "dialog"); el.setAttribute("aria-live", "polite");
-  el.innerHTML = `<div class="drum"><span class="drumemo">🥁</span><h2>${pre.length ? "Premieutdeling!" : "Og vinneren er …"}</h2><p class="small">Trykk for å hoppe rett til vinneren</p></div>`;
+  if (G.meta.jul) el.classList.add("jul"); // snow falls behind the prize-giving
+  el.innerHTML = `<div class="drum"><span class="drumemo">${G.meta.jul ? "🔔" : "🥁"}</span><h2>${pre.length ? "Premieutdeling!" : "Og vinneren er …"}</h2><p class="small">Trykk for å hoppe rett til vinneren</p></div>`;
   document.body.appendChild(el); buzz(20);
   let timers = [], final = false;
   const later = (ms, f) => timers.push(setTimeout(f, ms));

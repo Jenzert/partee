@@ -1664,14 +1664,14 @@ svg.trail path.walked.drawin{stroke-dasharray:1;stroke-dashoffset:1;animation:dr
 .refteam.allscored{box-shadow:inset 0 0 0 2px var(--green)}
 @media (prefers-reduced-motion:reduce){.gstamp.land{animation:none}}
 /* v265: mens laget venter på start, viser lobbyen første hull – med vei dit */
-.teecard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:10px 0 6px;padding:10px 12px;border:2px solid var(--ink);border-radius:14px;background:var(--card);box-shadow:0 3px 0 var(--ink);text-align:left}
-.teecard .label{color:var(--green);font-size:.62rem}
-.teecard strong{font:800 1.05rem/1.15 var(--f-head);max-width:100%;overflow-wrap:break-word;hyphens:auto}
-.teecard .small{opacity:.8}
-.teecard .btn{margin-top:8px;white-space:nowrap}
-.teecard.in{animation:teein .55s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--ti,0ms) + .25s)}
+.firsttee{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:10px 0 6px;padding:10px 12px;border:2px solid var(--ink);border-radius:14px;background:var(--card);box-shadow:0 3px 0 var(--ink);text-align:left}
+.firsttee .label{color:var(--green);font-size:.62rem}
+.firsttee strong{font:800 1.05rem/1.15 var(--f-head);max-width:100%;overflow-wrap:break-word;hyphens:auto}
+.firsttee .small{opacity:.8}
+.firsttee .btn{margin-top:8px;white-space:nowrap}
+.firsttee.in{animation:teein .55s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--ti,0ms) + .25s)}
 @keyframes teein{0%{transform:translateY(14px) rotate(-2deg);opacity:0}100%{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.teecard.in{animation:none}}
+@media (prefers-reduced-motion:reduce){.firsttee.in{animation:none}}
 /* v266: veiutfordringen får samme blekkstempel som utfordringen på baren når laget klarer den */
 .wkch{position:relative;transition:background .3s}
 .wkch.cleared{background:color-mix(in srgb,var(--green) 9%,var(--card));padding-right:78px}
@@ -1770,6 +1770,10 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .specjoin .sjgo{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#fff;font-weight:800;border:1.5px solid var(--ink)}
 @keyframes specin{0%{transform:translateY(16px);opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.specjoin,.specjoin .sjemo{animation:none}}
+/* v282: «Vi klarte den» på neste tee-arket får samme blekkstempel som gåkortet */
+.teeroadch{position:relative;padding-right:78px}
+.teeroadch .chstamp{right:12px}
+.teeroadch.cleared p{opacity:.75}
 </style>
 </head>
 <body>
@@ -3136,7 +3140,7 @@ function renderLobby(G) {
       : `<section class="emptycard waiting"><span class="big">👀</span><div><h3>Ingen lag ennå</h3><p class="small">Vis koden til de andre, eller del lenken i gruppechatten.</p></div></section>`}
     ${!host && me ? `<section class="emptycard busycard">${MASCOT}<div><h3>${allReady ? "Alle er klare! Nå er det opp til verten" : me.ready ? "Klare! Venter på verten" : "Trykk «Vi er klare!» når laget er samlet"}</h3><p class="small">Runden starter på alle mobilene samtidig.</p>
       ${me.ready && G.holes[0] ? (h0 => { const ra = view.readyAt?.id === me.id ? Date.now() - view.readyAt.at : 1e9;
-        return `<div class="teecard${ra < 900 ? " in" : ""}"${ra < 900 ? ` style="--ti:-${ra}ms"` : ""}><span class="label">Første hull</span><strong>${esc(h0.name)}</strong><span class="small">${esc(h0.drink)} · par ${h0.par}</span><a class="btn soft tiny" target="_blank" rel="noopener" href="${esc(mapsSearch(h0))}">Finn veien ↗</a></div>`; })(G.holes[0]) : ""}
+        return `<div class="firsttee${ra < 900 ? " in" : ""}"${ra < 900 ? ` style="--ti:-${ra}ms"` : ""}><span class="label">Første hull</span><strong>${esc(h0.name)}</strong><span class="small">${esc(h0.drink)} · par ${h0.par}</span><a class="btn soft tiny" target="_blank" rel="noopener" href="${esc(mapsSearch(h0))}">Finn veien ↗</a></div>`; })(G.holes[0]) : ""}
       <button class="ghost tiny" id="forcestart">Verten borte? Start herfra</button></div></section>` : ""}
     ${guestFirst ? `<div class="lbl-row"><strong>Flere som skal være med?</strong><span></span></div>${ticket(G, { qrOpen: isQrOpen(G) })}` : ""}`;
   bindTicket(G); bindJoin(G); bindMyTeam(G, me); bindTeamRemove(G);
@@ -3832,7 +3836,7 @@ function nextTee(gid, tid, k) {
       <div class="teehead"><div class="holeno"><small>Hull</small><b>${k + 1}</b><small>av ${G.holes.length}</small></div>
         <div><h2>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span></div></div>
       <p class="teemeta">${dist ? `🚶 ${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : "🚶 Bar " + (k + 1) + " av " + G.holes.length}${mine && (mine.started || mine.bonus) ? ` · dere ligger <b>${mine.rank}.</b> (${fmtAvg(mine.total)})` : ""}${lead ? ` · <b>${esc(lead.p.name)}</b> leder (${fmtPar(lead.toPar)})` : ""}</p>
-      ${road ? `<div class="challenge"><span class="label">Utfordring på veien</span><p>${esc(road)}</p><button class="pen" id="teeroad">★ Vi klarte den</button></div>` : ""}
+      ${road ? (() => { const won = (tm ? tm.players : G.players).every(p => p.ch[k - 1]); return `<div class="challenge teeroadch${won ? " cleared" : ""}">${won ? `<span class="chstamp" aria-hidden="true">Klart<i>−1</i></span>` : ""}<span class="label">Utfordring på veien</span><p>${esc(road)}</p><button class="pen${won ? " won" : ""}" id="teeroad">${won ? "✓ Klart! −1 hver" : "★ Vi klarte den"}</button></div>`; })() : ""}
       ${h.challenge?.type === "bar" ? `<p class="teenext"><span>🎯</span><span>Venter ved baren: <b>${esc(h.challenge.text)}</b></span></p>` : ""}
     </div>
     ${!holeTouched(G, k) ? `<button class="ghost tiny" id="teeswap">Stengt eller fullt der? Bytt bar</button>` : ""}
@@ -3856,7 +3860,8 @@ function nextTee(gid, tid, k) {
       const g = data.G, t = tid ? g?.byId[tid] : null; if (!g || (tid && !t)) return;
       const ps = t ? t.players : g.players;
       if (ps.every(p => p.ch[k - 1])) { e.target.textContent = "✓ Klart! −1 hver"; return; }
-      if (savePlayers(g, ps.map(p => p.id), np => { np.ch[k - 1] = 1; })) { confetti(70); feedPost(g.gid, `${t ? t.name : "Gjengen"} klarte utfordringen på veien`, "🎯", t ? { team: t.id } : {}); e.target.textContent = "✓ Klart! −1 hver"; e.target.classList.add("won"); }
+      if (savePlayers(g, ps.map(p => p.id), np => { np.ch[k - 1] = 1; })) { confetti(70); feedPost(g.gid, `${t ? t.name : "Gjengen"} klarte utfordringen på veien`, "🎯", t ? { team: t.id } : {}); e.target.textContent = "✓ Klart! −1 hver"; e.target.classList.add("won"); buzz([12, 40, 18]);
+        const card = e.target.closest(".challenge"); if (card && !card.querySelector(".chstamp")) { card.classList.add("cleared"); card.insertAdjacentHTML("afterbegin", `<span class="chstamp fresh" aria-hidden="true">Klart<i>−1</i></span>`); } }
     });
   });
 }

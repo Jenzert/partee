@@ -261,7 +261,7 @@ function renderLobby(G) {
       : `<section class="emptycard waiting"><span class="big">👀</span><div><h3>Ingen lag ennå</h3><p class="small">Vis koden til de andre, eller del lenken i gruppechatten.</p></div></section>`}
     ${!host && me ? `<section class="emptycard busycard">${MASCOT}<div><h3>${allReady ? "Alle er klare! Nå er det opp til verten" : me.ready ? "Klare! Venter på verten" : "Trykk «Vi er klare!» når laget er samlet"}</h3><p class="small">Runden starter på alle mobilene samtidig.</p>
       ${me.ready && G.holes[0] ? (h0 => { const ra = view.readyAt?.id === me.id ? Date.now() - view.readyAt.at : 1e9;
-        return `<div class="teecard${ra < 900 ? " in" : ""}"${ra < 900 ? ` style="--ti:-${ra}ms"` : ""}><span class="label">Første hull</span><strong>${esc(h0.name)}</strong><span class="small">${esc(h0.drink)} · par ${h0.par}</span><a class="btn soft tiny" target="_blank" rel="noopener" href="${esc(mapsSearch(h0))}">Finn veien ↗</a></div>`; })(G.holes[0]) : ""}
+        return `<div class="firsttee${ra < 900 ? " in" : ""}"${ra < 900 ? ` style="--ti:-${ra}ms"` : ""}><span class="label">Første hull</span><strong>${esc(h0.name)}</strong><span class="small">${esc(h0.drink)} · par ${h0.par}</span><a class="btn soft tiny" target="_blank" rel="noopener" href="${esc(mapsSearch(h0))}">Finn veien ↗</a></div>`; })(G.holes[0]) : ""}
       <button class="ghost tiny" id="forcestart">Verten borte? Start herfra</button></div></section>` : ""}
     ${guestFirst ? `<div class="lbl-row"><strong>Flere som skal være med?</strong><span></span></div>${ticket(G, { qrOpen: isQrOpen(G) })}` : ""}`;
   bindTicket(G); bindJoin(G); bindMyTeam(G, me); bindTeamRemove(G);
@@ -957,7 +957,7 @@ function nextTee(gid, tid, k) {
       <div class="teehead"><div class="holeno"><small>Hull</small><b>${k + 1}</b><small>av ${G.holes.length}</small></div>
         <div><h2>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span></div></div>
       <p class="teemeta">${dist ? `🚶 ${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : "🚶 Bar " + (k + 1) + " av " + G.holes.length}${mine && (mine.started || mine.bonus) ? ` · dere ligger <b>${mine.rank}.</b> (${fmtAvg(mine.total)})` : ""}${lead ? ` · <b>${esc(lead.p.name)}</b> leder (${fmtPar(lead.toPar)})` : ""}</p>
-      ${road ? `<div class="challenge"><span class="label">Utfordring på veien</span><p>${esc(road)}</p><button class="pen" id="teeroad">★ Vi klarte den</button></div>` : ""}
+      ${road ? (() => { const won = (tm ? tm.players : G.players).every(p => p.ch[k - 1]); return `<div class="challenge teeroadch${won ? " cleared" : ""}">${won ? `<span class="chstamp" aria-hidden="true">Klart<i>−1</i></span>` : ""}<span class="label">Utfordring på veien</span><p>${esc(road)}</p><button class="pen${won ? " won" : ""}" id="teeroad">${won ? "✓ Klart! −1 hver" : "★ Vi klarte den"}</button></div>`; })() : ""}
       ${h.challenge?.type === "bar" ? `<p class="teenext"><span>🎯</span><span>Venter ved baren: <b>${esc(h.challenge.text)}</b></span></p>` : ""}
     </div>
     ${!holeTouched(G, k) ? `<button class="ghost tiny" id="teeswap">Stengt eller fullt der? Bytt bar</button>` : ""}
@@ -981,7 +981,8 @@ function nextTee(gid, tid, k) {
       const g = data.G, t = tid ? g?.byId[tid] : null; if (!g || (tid && !t)) return;
       const ps = t ? t.players : g.players;
       if (ps.every(p => p.ch[k - 1])) { e.target.textContent = "✓ Klart! −1 hver"; return; }
-      if (savePlayers(g, ps.map(p => p.id), np => { np.ch[k - 1] = 1; })) { confetti(70); feedPost(g.gid, `${t ? t.name : "Gjengen"} klarte utfordringen på veien`, "🎯", t ? { team: t.id } : {}); e.target.textContent = "✓ Klart! −1 hver"; e.target.classList.add("won"); }
+      if (savePlayers(g, ps.map(p => p.id), np => { np.ch[k - 1] = 1; })) { confetti(70); feedPost(g.gid, `${t ? t.name : "Gjengen"} klarte utfordringen på veien`, "🎯", t ? { team: t.id } : {}); e.target.textContent = "✓ Klart! −1 hver"; e.target.classList.add("won"); buzz([12, 40, 18]);
+        const card = e.target.closest(".challenge"); if (card && !card.querySelector(".chstamp")) { card.classList.add("cleared"); card.insertAdjacentHTML("afterbegin", `<span class="chstamp fresh" aria-hidden="true">Klart<i>−1</i></span>`); } }
     });
   });
 }

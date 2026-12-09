@@ -453,7 +453,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   }
   if (!drawn) { x.fillStyle = cream; x.beginPath(); x.arc(W / 2, cy, R, 0, Math.PI * 2); x.fill(); x.font = emo(tie ? 96 : 130); x.fillText(win ? (tie ? top.filter(r => r.rank === 1).slice(0, 2).map(r => r.tm.emoji).join("") : win.tm.emoji) : "🏆", W / 2, cy + (tie ? 34 : 46)); }
   // The best team photo gets pinned to the certificate like a print, on the right of the medallion.
-  const pI = G.mode === "teams" ? (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title)) : -1, pT = pI >= 0 ? G.byId[awardResult(G, pI).winner] : null;
+  const pI = (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title)), pT = pI >= 0 ? G.byId[awardResult(G, pI).winner] : null;
   if (pT?.photo && !(drawn && win.tm.id === pT.id)) { // not twice: the overall winner's photo already fills the medallion
     const im = new Image(); im.src = pT.photo;
     try { await im.decode();
@@ -503,7 +503,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   });
   x.textAlign = "center";
   // Award winners first (the voted ones count for strokes), then the evening's titles.
-  const awT = G.mode === "teams" ? (G.meta.awards || []).map((a, i) => ({ a, t: G.byId[awardResult(G, i).winner] })).filter(o => o.t) : [];
+  const awT = (G.meta.awards || []).map((a, i) => ({ a, t: G.byId[awardResult(G, i).winner] })).filter(o => o.t);
   const T = [...awT.map(({ a, t }) => ({ e: AWARD_EMO[a.title] || "⭐", t: a.title, who: [{ name: t.name }] })), ...computeTitles(G, rows)].slice(0, 3);
   // Titles go under the scorecard as long as they clear the footer, also below a full four-line card.
   const fitT = Math.max(0, Math.min(T.length, Math.floor((H - 160 - (y + 14)) / 40) + 1));

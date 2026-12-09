@@ -1361,3 +1361,13 @@ nav.tabs button.newsin .ti::after{animation:newsdot .5s cubic-bezier(.34,1.8,.64
 .awrow .awbon{position:absolute;top:-11px;right:-6px;font:800 .9rem/1 var(--f-head);font-style:normal;color:var(--ink);background:var(--gold);border:2px solid var(--ink);border-radius:999px;padding:4px 8px;transform:rotate(8deg);box-shadow:0 4px 10px rgba(0,0,0,.3);animation:awstamp .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.55s + var(--k,0) * .7s)}
 body.jul .awrow .awbon{background:#c8312f;color:#fbf3dc;border-color:#fbf3dc}
 @media (prefers-reduced-motion:reduce){.awrow .awbon{animation:none}}
+
+/* v357: from the ceremony to the board, a curtain lifts and the board rises in */
+.ceremony.out{animation:cerlift .46s cubic-bezier(.65,0,.35,1) forwards;pointer-events:none}
+.ceremony.out > *{transition:transform .34s cubic-bezier(.5,0,.75,0),opacity .3s;transform:translateY(-36px) scale(.94);opacity:0}
+@keyframes cerlift{from{clip-path:inset(0 0 0 0 round 0)}to{clip-path:inset(0 0 100% 0 round 0 0 40px 40px)}}
+#app.fromcer > *{animation:boardrise .6s cubic-bezier(.2,.8,.3,1) both;animation-delay:.08s}
+#app.fromcer > :nth-child(2){animation-delay:.14s}
+#app.fromcer > :nth-child(n+3){animation-delay:.2s}
+@keyframes boardrise{from{transform:translateY(28px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ceremony.out{animation:fadeout .25s forwards}.ceremony.out > *{transition:none;transform:none}#app.fromcer > *{animation:none}}

@@ -524,7 +524,8 @@ function ceremony(G) {
   pre.forEach(r => { later(at, () => showPlace(r)); at += 1900; });
   if (pre.length) later(at, () => { el.innerHTML = `<div class="drum"><span class="drumemo">🥁</span><h2>Og vinneren er …</h2></div>`; buzz(20); }), at += 1500;
   later(at, showWinner);
-  const close = () => { timers.forEach(clearTimeout); el.classList.add("out"); setTimeout(() => el.remove(), 350); view.tab = "board"; rerender(); window.scrollTo(0, 0); };
+  // Leaving: the ceremony lifts like a curtain while the board rises in underneath, instead of a fade the old screen shows through.
+  const close = () => { timers.forEach(clearTimeout); el.classList.add("out"); setTimeout(() => el.remove(), 480); view.tab = "board"; rerender(); window.scrollTo(0, 0); app.classList.remove("fromcer"); void app.offsetWidth; app.classList.add("fromcer"); setTimeout(() => app.classList.remove("fromcer"), 900); };
   el.addEventListener("click", e => { if (!final) return showWinner(); if (e.target === el) close(); });
 }
 

@@ -259,7 +259,7 @@ function albumBlock(G) {
   const seen = data.picSeen?.gid === G.gid ? data.picSeen : (data.picSeen = { gid: G.gid, init: false, at: {} }), now = Date.now();
   const age = a => { const key = a.tm.id + "~" + a.hole + "~" + (a.at || 0); if (!(key in seen.at)) seen.at[key] = seen.init ? now : 0; return now - seen.at[key]; };
   const html = `<div class="lbl-row"><strong>Kveldens album</strong><span>${G.album.length} ${G.album.length === 1 ? "bilde" : "bilder"}</span></div>
-  <div class="album">${G.album.map((a, k) => `<button class="polaroid${age(a) < 900 ? " dropin" : ""}" data-pic="${k}" style="--r:${[-3, 2, -1.5, 3, -2.5, 1][k % 6]}deg${age(a) < 900 ? `;--da:-${age(a)}ms` : ""}" aria-label="Bilde fra ${esc(G.holes[a.hole].name)}"><img src="${a.img}" alt="" loading="lazy" decoding="async"><span>${esc(a.tm.emoji)} ${esc(G.holes[a.hole].name)}</span></button>`).join("")}</div>`;
+  <div class="album">${G.album.map((a, k) => `<button class="polaroid${age(a) < 900 ? " dropin" : ""}" data-pic="${k}" style="--r:${[-3, 2, -1.5, 3, -2.5, 1][k % 6]}deg${age(a) < 900 ? `;--da:-${age(a)}ms` : ""}" aria-label="Bilde fra ${esc(G.holes[a.hole].name)}, tatt av ${esc(a.tm.name)}"><img src="${a.img}" alt="" loading="lazy" decoding="async"><span>${esc(a.tm.emoji)} ${esc(G.holes[a.hole].name)}</span><small class="pteam">${esc(a.tm.name)}</small></button>`).join("")}</div>`;
   seen.init = true; return html;
 }
 function openPic(G, k, dir = 0) {

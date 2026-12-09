@@ -117,10 +117,16 @@ function localBackend() { // this phone only; other tabs on the same phone stay 
 const waitingBackend = () => ({ live: false, kind: "wait", watch: () => () => {}, put: async () => {}, remove: async () => {} });
 let backend = CFG.firebaseUrl ? rtdbBackend(CFG.firebaseUrl) : IN_CLAUDE ? waitingBackend() : localBackend();
 let online = true;
+// While offline the pill names whose scores are waiting on this phone, so nobody types them in twice.
+function netNote() {
+  const sp = document.querySelector("#netpill span"); if (!sp) return;
+  const who = [...new Set(Object.values(ls.get(OUTBOX, {}) || {}).filter(e => /^players\//.test(e.rel || "") && e.v?.name).map(e => e.v.name))];
+  sp.textContent = who.length ? `Slurkene til ${who.length > 3 ? who.slice(0, 2).join(", ") + ` og ${who.length - 2} til` : who.join(who.length === 2 ? " og " : ", ").replace(/, ([^,]*)$/, " og $1")} er lagret her og sendes når nettet er tilbake` : "Slurkene huskes og sendes når nettet er tilbake";
+}
 function net(ok) {
   if (ok === online) return; online = ok;
   const el = document.getElementById("netpill"); if (!el) return;
-  const outFor = el.hidden ? 0 : Date.now() - (net.since || Date.now()); el.hidden = ok; if (!ok) net.since = Date.now();
+  const outFor = el.hidden ? 0 : Date.now() - (net.since || Date.now()); el.hidden = ok; if (!ok) net.since = Date.now(); if (!ok) netNote();
   // Back after a real outage (not a reconnect blip): say so once, so nobody wonders whether the scores made it.
   if (ok && outFor > 4000 && typeof toast === "function") toast("Tilbake på nett. Det dere førte, sendes nå.", "📶");
 }
@@ -132,8 +138,8 @@ let readOnly = false;
 const OUTBOX = "pubgolf.outbox";
 const outbox = {
   all: () => ls.get(OUTBOX, {}),
-  add(k, e) { if (backend.kind !== "rtdb") return 0; const o = outbox.all(); const seq = (o[k]?.seq || 0) + 1; o[k] = { ...e, seq, at: Date.now() }; ls.set(OUTBOX, o); return seq; },
-  done(k, seq) { const o = outbox.all(); if (o[k] && o[k].seq === seq) { delete o[k]; ls.set(OUTBOX, Object.keys(o).length ? o : null); } },
+  add(k, e) { if (backend.kind !== "rtdb") return 0; const o = outbox.all(); const seq = (o[k]?.seq || 0) + 1; o[k] = { ...e, seq, at: Date.now() }; ls.set(OUTBOX, o); netNote(); return seq; },
+  done(k, seq) { const o = outbox.all(); if (o[k] && o[k].seq === seq) { delete o[k]; ls.set(OUTBOX, Object.keys(o).length ? o : null); netNote(); } },
 };
 function replayOutbox() {
   const o = outbox.all();

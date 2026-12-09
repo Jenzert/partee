@@ -808,6 +808,6 @@ if (IN_CLAUDE) window.claude.use("db").then(async db => {
   if (draft && !draft.modeTouched) draft.mode = "teams";
   go(view.name === "create" ? view : { ...view });
 }).catch(fallBack);
-// Any team photo badge opens the photo big, on every tab.
-app.addEventListener("click", e => { const b = e.target.closest("[data-tpic]"); if (!b || !data.G) return; e.stopPropagation(); buzz(8); teamPicSheet(data.G, b.dataset.tpic); });
-app.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const b = e.target.closest?.("[data-tpic]"); if (!b || !data.G) return; e.preventDefault(); teamPicSheet(data.G, b.dataset.tpic); });
+// Any team photo badge opens the photo big, on every tab. Team cards on «Lagene» lift first and open themselves.
+app.addEventListener("click", e => { const b = e.target.closest("[data-tpic]"); if (!b || !data.G || b.classList.contains("lteam")) return; e.stopPropagation(); buzz(8); teamPicSheet(data.G, b.dataset.tpic); });
+app.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const b = e.target.closest?.("[data-tpic]"); if (!b || !data.G || b.classList.contains("lteam")) return; e.preventDefault(); teamPicSheet(data.G, b.dataset.tpic); });

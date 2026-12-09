@@ -1241,3 +1241,6 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 /* v324: the ring or box around a birdie/bogey no longer runs into the word under it in the player sheet */
 .prow .pv .mk:not([data-m="0"]){margin-bottom:6px}
 .prow .pv small{white-space:nowrap}
+/* v325: in Christmas mode the winner stamp and the award tag turn red, like the tape on the result card */
+body.jul .awrow.pic .awstamp{background:#c8312f;color:#fbf3dc;border-color:#fbf3dc}
+body.jul .awrow.pic .awpol{box-shadow:0 12px 26px rgba(0,0,0,.4),0 0 0 3px #c8312f}

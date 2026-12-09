@@ -1945,6 +1945,9 @@ body.jul .awrow.pic .awpol{box-shadow:0 12px 26px rgba(0,0,0,.4),0 0 0 3px #c831
 @keyframes pdout{to{opacity:0;max-height:0;padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0;border-width:0}}
 @keyframes pdok{from{transform:scale(0)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.picremind.picdone,.picremind .prok{animation:none}}
+
+/* v330: Klubbavisa: when several stories share the same time stamp, only the first one says it out loud */
+.feed .fitem .fago.rep{opacity:.28}
 </style>
 </head>
 <body>
@@ -4196,7 +4199,8 @@ function feedBlock(G, max = 8) {
   return `<div class="lbl-row"><strong>Klubbavisa</strong>${over ? `<span>${G.feed.length} saker</span>` : `<span class="chip livechip">Live</span>`}</div>
   <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>${JUL ? "Juleutgave" : nbDate(G.meta.startedAt || G.meta.createdAt || Date.now(), NB_DAY)}</i></div>
     <div class="fitem flead${(age => age < 900 ? ` fresh" style="animation-delay:-${age}ms` : "")(Date.now() - (data.leadAt || 0))}"><span class="femo">${esc(lead.emo || "•")}</span><span class="grow">${esc(lead.text)}</span>${thumb(lead)}<span class="fago">${ago(lead.at)}</span></div>
-    ${rest.map(f => `<div class="fitem"><span class="femo">${esc(f.emo || "•")}</span><span class="grow">${esc(f.text)}</span>${thumb(f)}<span class="fago">${ago(f.at)}</span></div>`).join("")}
+    ${rest.map((f, i) => { const a = ago(f.at), rep = a === ago((i ? rest[i - 1] : lead).at);
+      return `<div class="fitem"><span class="femo">${esc(f.emo || "•")}</span><span class="grow">${esc(f.text)}</span>${thumb(f)}<span class="fago${rep ? " rep" : ""}"${rep ? ` aria-hidden="true"` : ""}>${a}</span></div>`; }).join("")}
     ${!all && G.feed.length > max ? `<button class="ghost tiny feedmore" id="feedmore">Les alle ${G.feed.length} sakene</button>` : ""}</section>`;
 }
 // Where each team stood before its latest hole, so the board can show who climbed and who slipped.

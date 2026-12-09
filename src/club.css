@@ -1315,3 +1315,11 @@ button.awp.off span{text-decoration:line-through;text-decoration-thickness:1.5px
 button.awp.off i{background:transparent;color:var(--ink);border:1px solid currentColor}
 button.awp.flip{animation:votepop .3s cubic-bezier(.34,1.8,.64,1)}
 @media (prefers-reduced-motion:reduce){button.awp.flip{animation:none}}
+
+/* v342: Tavla før første hull: spillerlista er en rolig navneliste per lag i stedet for sju rader med «ikke startet» */
+.plwait{gap:10px}
+.plchips{display:flex;flex-wrap:wrap;gap:6px}
+.plteam{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px 8px 5px 6px;border-radius:12px;background:color-mix(in srgb,var(--nc,var(--card)) 55%,var(--card));border:1.5px solid var(--ink)}
+.plteam b{font-size:1.05rem;margin-right:2px}
+.plteam i{font:700 .8rem/1.2 var(--f-body);font-style:normal}
+.plteam i+i::before{content:"· ";opacity:.5}

@@ -109,13 +109,16 @@ function tabBoard(G) {
       <div class="sc"><span class="topar ${parClass(t.total)}" data-nk="t:${esc(t.tm.id)}">${on ? fmtAvg(t.total) : "–"}</span><span>${!t.started ? "ikke startet" : t.bonus ? "snitt " + fmtAvg(t.avg) : "mot par"}</span></div></div>`; }).join("")}</section>` : ""}
   ${feedBlock(G)}
   <div class="lbl-row"><strong>Spillerne</strong><span>${rows.length} stk</span></div>
-  <section class="sheet lazy" style="gap:0">
+  ${rows.length && !rows.some(r => r.thru) ? `<section class="sheet plwait">
+    <p class="small muted">Tabellen fylles når første hull er ført. Disse er med i kveld:</p>
+    <div class="plchips">${G.teams.filter(t => t.players.length && t.id !== "").map(t => `<span class="plteam" style="--nc:${tint(t.k)}"><b>${esc(t.emoji)}</b>${t.players.map(p => `<i>${esc(p.name)}</i>`).join("")}</span>`).join("")}${rows.filter(r => !r.p.teamObj || r.p.tkey === "").map(r => `<span class="plteam"><i>${esc(r.p.name)}</i></span>`).join("")}</div>
+  </section>` : `<section class="sheet lazy" style="gap:0">
     ${rows.length ? rows.slice(0, rows.length > 10 && view.plAll !== G.gid ? 8 : 999).map(r => { const rk = 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length; const b = holes.filter((h, i) => Number.isFinite(r.p.scores[i]) && holeTotal(r.p, i) < h.par).length; return `<div data-fk="p:${esc(r.p.id)}" class="stand tappable ${r.thru ? "m" + Math.min(rk, 4) : "ns"} ${rk === 1 && r.thru ? "lead" : ""}" data-pl="${esc(r.p.id)}" role="button" tabindex="0" aria-label="Scorekortet til ${esc(r.p.name)}"><span class="rk">${r.thru ? rk : "–"}</span>
       <div class="who"><strong><span class="pn">${esc(r.p.name)}</span>${b ? ` <span class="birds" title="Hull under par">🐦×${b}</span>` : ""}</strong><span class="pmeta">${r.thru}/${holes.length} hull${r.p.teamObj && r.p.tkey !== "" ? " · " + esc(r.p.teamObj.emoji) + " " + esc(r.p.teamObj.name) : ""}</span></div>
       <div class="sc"><span class="topar ${parClass(r.toPar)}">${r.thru ? fmtPar(r.toPar) : "–"}</span><span>${r.thru ? r.strokes + " slurker" : "ikke startet"}</span></div></div>`; }).join("")
       : `<p class="muted">Ingen spillere ennå.</p>`}
     ${rows.length > 10 && view.plAll !== G.gid ? `<button class="ghost tiny feedmore" id="plmore">Vis alle ${rows.length} spillerne</button>` : ""}
-  </section>
+  </section>`}
   ${momentsBlock(G, rows, finished)}
   ${paceBlock(G)}
   ${titlesBlock(G, rows)}

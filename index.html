@@ -2008,6 +2008,14 @@ button.awp.off span{text-decoration:line-through;text-decoration-thickness:1.5px
 button.awp.off i{background:transparent;color:var(--ink);border:1px solid currentColor}
 button.awp.flip{animation:votepop .3s cubic-bezier(.34,1.8,.64,1)}
 @media (prefers-reduced-motion:reduce){button.awp.flip{animation:none}}
+
+/* v342: Tavla før første hull: spillerlista er en rolig navneliste per lag i stedet for sju rader med «ikke startet» */
+.plwait{gap:10px}
+.plchips{display:flex;flex-wrap:wrap;gap:6px}
+.plteam{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px 8px 5px 6px;border-radius:12px;background:color-mix(in srgb,var(--nc,var(--card)) 55%,var(--card));border:1.5px solid var(--ink)}
+.plteam b{font-size:1.05rem;margin-right:2px}
+.plteam i{font:700 .8rem/1.2 var(--f-body);font-style:normal}
+.plteam i+i::before{content:"· ";opacity:.5}
 </style>
 </head>
 <body>
@@ -4368,13 +4376,16 @@ function tabBoard(G) {
       <div class="sc"><span class="topar ${parClass(t.total)}" data-nk="t:${esc(t.tm.id)}">${on ? fmtAvg(t.total) : "–"}</span><span>${!t.started ? "ikke startet" : t.bonus ? "snitt " + fmtAvg(t.avg) : "mot par"}</span></div></div>`; }).join("")}</section>` : ""}
   ${feedBlock(G)}
   <div class="lbl-row"><strong>Spillerne</strong><span>${rows.length} stk</span></div>
-  <section class="sheet lazy" style="gap:0">
+  ${rows.length && !rows.some(r => r.thru) ? `<section class="sheet plwait">
+    <p class="small muted">Tabellen fylles når første hull er ført. Disse er med i kveld:</p>
+    <div class="plchips">${G.teams.filter(t => t.players.length && t.id !== "").map(t => `<span class="plteam" style="--nc:${tint(t.k)}"><b>${esc(t.emoji)}</b>${t.players.map(p => `<i>${esc(p.name)}</i>`).join("")}</span>`).join("")}${rows.filter(r => !r.p.teamObj || r.p.tkey === "").map(r => `<span class="plteam"><i>${esc(r.p.name)}</i></span>`).join("")}</div>
+  </section>` : `<section class="sheet lazy" style="gap:0">
     ${rows.length ? rows.slice(0, rows.length > 10 && view.plAll !== G.gid ? 8 : 999).map(r => { const rk = 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length; const b = holes.filter((h, i) => Number.isFinite(r.p.scores[i]) && holeTotal(r.p, i) < h.par).length; return `<div data-fk="p:${esc(r.p.id)}" class="stand tappable ${r.thru ? "m" + Math.min(rk, 4) : "ns"} ${rk === 1 && r.thru ? "lead" : ""}" data-pl="${esc(r.p.id)}" role="button" tabindex="0" aria-label="Scorekortet til ${esc(r.p.name)}"><span class="rk">${r.thru ? rk : "–"}</span>
       <div class="who"><strong><span class="pn">${esc(r.p.name)}</span>${b ? ` <span class="birds" title="Hull under par">🐦×${b}</span>` : ""}</strong><span class="pmeta">${r.thru}/${holes.length} hull${r.p.teamObj && r.p.tkey !== "" ? " · " + esc(r.p.teamObj.emoji) + " " + esc(r.p.teamObj.name) : ""}</span></div>
       <div class="sc"><span class="topar ${parClass(r.toPar)}">${r.thru ? fmtPar(r.toPar) : "–"}</span><span>${r.thru ? r.strokes + " slurker" : "ikke startet"}</span></div></div>`; }).join("")
       : `<p class="muted">Ingen spillere ennå.</p>`}
     ${rows.length > 10 && view.plAll !== G.gid ? `<button class="ghost tiny feedmore" id="plmore">Vis alle ${rows.length} spillerne</button>` : ""}
-  </section>
+  </section>`}
   ${momentsBlock(G, rows, finished)}
   ${paceBlock(G)}
   ${titlesBlock(G, rows)}

@@ -1274,3 +1274,14 @@ body.jul .awrow.pic .awpol{box-shadow:0 12px 26px rgba(0,0,0,.4),0 0 0 3px #c831
 .photorow.more.less{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 36px),transparent)}
 .photorow.less:not(.more){-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
 .photorow figure.won::before{top:-12px;left:-8px;filter:drop-shadow(0 1px 0 var(--ink))}
+
+/* v334: Bli med: fem små streker under koden fylles mens man skriver, og knappen nikker når koden er hel */
+.joinrow .codewrap{position:relative;display:flex;flex:1 1 8rem;min-width:0}
+.joinrow .codewrap input{flex:1 1 auto;width:100%}
+.codeticks{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);display:flex;gap:5px;pointer-events:none;opacity:0;transition:opacity .2s}
+.codeticks i{width:12px;height:3px;border-radius:2px;background:var(--ink);opacity:.18;transition:opacity .15s,background .15s,transform .2s cubic-bezier(.34,1.8,.64,1)}
+#join.typing .codeticks,#join.full .codeticks{opacity:1}
+#join[data-cn="1"] .codeticks i:nth-child(-n+1),#join[data-cn="2"] .codeticks i:nth-child(-n+2),#join[data-cn="3"] .codeticks i:nth-child(-n+3),#join[data-cn="4"] .codeticks i:nth-child(-n+4),#join[data-cn="5"] .codeticks i{opacity:1;background:var(--green);transform:scaleY(1.3)}
+#join.full .joinrow .primary{animation:joinnod .45s cubic-bezier(.34,1.8,.64,1)}
+@keyframes joinnod{40%{transform:translateY(-3px) scale(1.06)}}
+@media (prefers-reduced-motion:reduce){#join.full .joinrow .primary{animation:none}.codeticks i{transition:none}}

@@ -117,7 +117,7 @@ function renderHome() {
   </section>
   <form class="joinbox" id="join">
     <div><span class="label">Har dere fått en kode?</span><strong>Bli med i en runde</strong></div>
-    <div class="joinrow"><input id="in-code" placeholder="KODE" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Koden til runden"><button type="submit" class="primary" aria-label="Bli med">Bli med</button></div>
+    <div class="joinrow"><span class="codewrap"><input id="in-code" placeholder="KODE" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Koden til runden"><span class="codeticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span><button type="submit" class="primary" aria-label="Bli med">Bli med</button></div>
   </form>
   ${modeBanner()}
   ${games.length ? `<div class="lbl-row"><strong>Rundene deres</strong><button class="ghost tiny" id="tidy">${view.tidy ? "Ferdig" : "Rydd i lista"}</button></div>
@@ -134,6 +134,12 @@ function renderHome() {
     if (c.length < 4) { toast("Koden har fem bokstaver", "🤔"); return; }
     go({ name: "game", gid: c });
   };
+  // Five small ticks under the code fill as you type, and «Bli med» nods once the code is whole.
+  document.getElementById("in-code").addEventListener("input", e => {
+    const v = e.target.value, n = /[#/]/.test(v) ? 0 : v.replace(/[^a-z0-9]/gi, "").length, f = e.target.closest("form");
+    f.dataset.cn = Math.min(n, 5); f.classList.toggle("typing", n > 0 && n <= 5);
+    const full = n === 5; if (full && !f.classList.contains("full")) buzz(10); f.classList.toggle("full", full);
+  });
   // A pasted invite link or message: pull out the code and go straight in
   document.getElementById("in-code").addEventListener("paste", e => {
     const t = (e.clipboardData || window.clipboardData)?.getData("text") || "";

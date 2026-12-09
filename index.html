@@ -1869,6 +1869,9 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .photobtn.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.75) 48%,transparent 66%);transform:translateX(-110%);animation:btnshine 1.3s ease-in-out 2 both;animation-delay:calc(var(--sh,0ms) + .6s);pointer-events:none}
 @keyframes btnshine{to{transform:translateX(110%)}}
 @media (prefers-reduced-motion:reduce){.photobtn.shine::after{animation:none;display:none}}
+/* v300: bar-kortet fra ruta */
+.shead .holeno.sm{display:grid;place-items:center;background:var(--green);color:var(--gold);font:800 1.3rem/1 var(--f-head)}
+.bardrink{display:flex;align-items:center;gap:8px;margin:0}.bardrink .pint{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -4685,6 +4688,15 @@ function whereTeams(G) {
   <section class="sheet where">${ts.map(t => { const k = Math.min(t.hole, n - 1);
     return `<div class="wrow ${t.id === mine ? "me" : ""}" style="--nc:${tint(t.k)}"><span class="wemo" aria-hidden="true">${esc(t.emoji)}</span><span class="wname"><strong>${esc(t.name)}${t.id === mine ? " <em>dere</em>" : ""}</strong><span>${t.done ? "I mål 🏁" : whereLine(G, t, k)}</span></span><span class="whole">${t.done ? "✓" : `<small>Hull</small>${k + 1}`}</span></div>`; }).join("")}</section>`;
 }
+function barSheet(G, k) {
+  const h = G.holes[k]; if (!h) return; buzz(8);
+  const here = G.teams.filter(t => t.players.length && !t.done && Math.min(t.hole, G.holes.length - 1) === k);
+  openSheet(`<div class="shead"><span class="aemo holeno sm"><b>${k + 1}</b></span><div><h3>${esc(h.name)}</h3><p class="small muted">Hull ${k + 1} av ${G.holes.length}</p></div></div>
+    <p class="bardrink">${PINT}<b>${esc(h.drink)}</b><span class="chip">par ${h.par}</span></p>
+    ${h.challenge?.text ? `<p class="teenext"><span>${h.challenge.type === "vei" ? "🚶" : "🎯"}</span><span>${h.challenge.type === "vei" ? "På veien videre" : "Ved baren"}: <b>${esc(h.challenge.text)}</b></span></p>` : ""}
+    <p class="small">${here.length ? `Her nå: ${here.map(t => `${esc(t.emoji)} ${esc(t.name)}`).join(", ")}` : "Ingen lag her akkurat nå."}</p>
+    <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsSearch(h))}">Vis vei ↗</a>`, () => {});
+}
 function tabRoute(G) {
   const holes = G.holes;
   return `<section class="hero"><h1>Banen <span class="hl sky">i kveld.</span></h1></section>
@@ -4702,8 +4714,10 @@ const canEditRoute = G => G.mode !== "teams" || G.meta.host === DEV;
 function bindRoute(G) {
   const er = document.getElementById("editroute"); if (er) er.onclick = () => { view.editRoute = !view.editRoute; buzz(); rerender(); };
   app.querySelectorAll("[data-lvl]").forEach(b => b.onclick = () => {
-    const k = +b.dataset.lvl;
-    if (G.mode === "teams") { if (!myTeamId(G.gid)) return; view.thole = k; view.reviewing = true; view.tab = "team"; }
+    const k = +b.dataset.lvl, me = G.mode === "teams" ? G.byId[myTeamId(G.gid)] : null;
+    // A bar the team has not reached (or any bar, for someone just watching) opens as a card: what waits there and who is there now.
+    if (G.mode === "teams" && (!me || k > me.hole)) return barSheet(G, k);
+    if (G.mode === "teams") { view.thole = k; view.reviewing = true; view.tab = "team"; }
     else { view.rhole = k; view.tab = "ref"; }
     buzz(); rerender(); window.scrollTo(0, 0); animateIn();
   });

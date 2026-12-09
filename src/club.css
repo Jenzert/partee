@@ -1176,3 +1176,6 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .photobtn.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.75) 48%,transparent 66%);transform:translateX(-110%);animation:btnshine 1.3s ease-in-out 2 both;animation-delay:calc(var(--sh,0ms) + .6s);pointer-events:none}
 @keyframes btnshine{to{transform:translateX(110%)}}
 @media (prefers-reduced-motion:reduce){.photobtn.shine::after{animation:none;display:none}}
+/* v300: bar-kortet fra ruta */
+.shead .holeno.sm{display:grid;place-items:center;background:var(--green);color:var(--gold);font:800 1.3rem/1 var(--f-head)}
+.bardrink{display:flex;align-items:center;gap:8px;margin:0}.bardrink .pint{width:18px;height:18px}

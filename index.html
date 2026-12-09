@@ -1992,6 +1992,14 @@ body.jul .awrow.pic .awpol{box-shadow:0 12px 26px rgba(0,0,0,.4),0 0 0 3px #c831
 
 /* v338: Dommermodus med mange spillere: lagkort utenfor skjermen hoppes over i layout til de rulles fram, så hvert trykk tegner mindre */
 .refteam{content-visibility:auto;contain-intrinsic-size:auto 360px}
+
+/* v339: Rop til de andre: ropet dere sendte står fram med en hake mens lunta brenner, og et nytt trykk for tidlig rister på knappen */
+.cheers button{position:relative}
+.cheers.cool button.sent{opacity:1;filter:none;border-color:var(--green);box-shadow:0 2px 0 var(--green)}
+.cheers.cool button.sent::after{content:"✓";position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;border:2px solid var(--ink);display:grid;place-items:center;font:800 .75rem/1 var(--f-body);animation:votepop .4s cubic-bezier(.34,1.8,.64,1) both}
+.cheers button.nope{animation:nope .35s ease-in-out}
+@keyframes nope{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@media (prefers-reduced-motion:reduce){.cheers.cool button.sent::after,.cheers button.nope{animation:none}}
 </style>
 </head>
 <body>
@@ -3995,11 +4003,11 @@ function bindTeam(G) {
     e.target.textContent = "✓ Sendt til alle lagene";
   });
   app.querySelectorAll("[data-cheer]").forEach(b => b.onclick = () => {
-    if (Date.now() - (view.lastCheer || 0) < 4000) return toast("Rolig nå, vent litt før neste rop", "🙊");
+    if (Date.now() - (view.lastCheer || 0) < 4000) { b.classList.remove("nope"); void b.offsetWidth; b.classList.add("nope"); buzz(8); return toast("Rolig nå, vent litt før neste rop", "🙊"); }
     view.lastCheer = Date.now();
     const [e, , lines] = cheers()[+b.dataset.cheer], t = lines[Math.floor(Math.random() * lines.length)];
     feedPost(G.gid, `${tm.name}: ${t}`, e, { team: tm.id, kind: "cheer" }); floatEmoji(e, 8);
-    b.classList.remove("sent"); void b.offsetWidth; b.classList.add("sent"); buzz(25);
+    b.parentElement.querySelectorAll(".sent").forEach(x => x.classList.remove("sent")); void b.offsetWidth; b.classList.add("sent"); buzz(25);
     const box = b.parentElement; box.classList.remove("cool"); box.style.removeProperty("--cd"); void box.offsetWidth; box.classList.add("cool");
     setTimeout(() => app.querySelector(".cheers.cool")?.classList.remove("cool"), 4000); toast("Sendt til de andre lagene", e);
   });

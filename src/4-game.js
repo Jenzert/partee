@@ -857,11 +857,11 @@ function bindTeam(G) {
     e.target.textContent = "✓ Sendt til alle lagene";
   });
   app.querySelectorAll("[data-cheer]").forEach(b => b.onclick = () => {
-    if (Date.now() - (view.lastCheer || 0) < 4000) return toast("Rolig nå, vent litt før neste rop", "🙊");
+    if (Date.now() - (view.lastCheer || 0) < 4000) { b.classList.remove("nope"); void b.offsetWidth; b.classList.add("nope"); buzz(8); return toast("Rolig nå, vent litt før neste rop", "🙊"); }
     view.lastCheer = Date.now();
     const [e, , lines] = cheers()[+b.dataset.cheer], t = lines[Math.floor(Math.random() * lines.length)];
     feedPost(G.gid, `${tm.name}: ${t}`, e, { team: tm.id, kind: "cheer" }); floatEmoji(e, 8);
-    b.classList.remove("sent"); void b.offsetWidth; b.classList.add("sent"); buzz(25);
+    b.parentElement.querySelectorAll(".sent").forEach(x => x.classList.remove("sent")); void b.offsetWidth; b.classList.add("sent"); buzz(25);
     const box = b.parentElement; box.classList.remove("cool"); box.style.removeProperty("--cd"); void box.offsetWidth; box.classList.add("cool");
     setTimeout(() => app.querySelector(".cheers.cool")?.classList.remove("cool"), 4000); toast("Sendt til de andre lagene", e);
   });

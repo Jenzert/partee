@@ -1891,6 +1891,11 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .wrow .wname strong .wn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wrow .wname strong em{flex:none}
 .sheet.where .wrow.me{background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 22%,transparent),transparent 85%);margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:12px}
+/* v310: long player names wrap to two lines (Ingrid-Marie breaks at the hyphen) instead of "Ingrid…";
+   star, flag and hole dots get a few invisible pixels of extra tap area */
+.refrow .rname strong.long{white-space:normal;font-size:.95rem;line-height:1.08;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.rt,.dot,.xbtn{position:relative}
+.rt::after,.dot::after,.xbtn::after{content:"";position:absolute;inset:-4px;border-radius:inherit}
 </style>
 </head>
 <body>
@@ -3586,7 +3591,7 @@ function scoreRow(G, p, i, h) {
   const s = p.scores[i], done = Number.isFinite(s), pen = p.pen[i] || 0, ch = !!p.ch[i];
   const t = done ? holeTotal(p, i) : 0;
   return `<div class="refrow ${done ? "done" : ""}" data-pid="${esc(p.id)}">
-    <div class="rname"><strong>${esc(p.name)}${p.id === G.meta.ref ? ` <span title="Dommer">🧑‍⚖️</span>` : ""}</strong><span class="small ${done ? parClass(t - h.par) : "muted"}">${done ? `${t} · ${esc(golfTerm(t - h.par, s)[0])}` : "ikke ført"}</span></div>
+    <div class="rname"><strong${p.name.length > 9 ? ` class="long"` : ""}>${esc(p.name)}${p.id === G.meta.ref ? ` <span title="Dommer">🧑‍⚖️</span>` : ""}</strong><span class="small ${done ? parClass(t - h.par) : "muted"}">${done ? `${t} · ${esc(golfTerm(t - h.par, s)[0])}` : "ikke ført"}</span></div>
     <div class="rbtns">
       ${h.challenge ? `<button class="rt ${ch ? "won" : ""}" data-rch="${esc(p.id)}" aria-label="Utfordring klart for ${esc(p.name)}" aria-pressed="${ch}">${ch ? "✓" : "★"}</button>` : ""}
       <button class="rt ${pen ? "on" : ""}${(a => a < 700 ? ` ${view.penAt.up ? "penhit" : "penoff"}" style="animation-delay:-${a}ms` : "")(view.penAt?.id === p.id && view.penAt.i === i ? Date.now() - view.penAt.at : 1e9)}" data-rpen="${esc(p.id)}" aria-label="Straff for ${esc(p.name)}${pen ? ` (har +${pen} på dette hullet)` : ""}">${pen ? "+" + pen : "⚑"}</button>

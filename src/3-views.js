@@ -453,7 +453,7 @@ function holeEditor(holes, ns, current = -1) {
         <div class="tools">
           <button class="ghost" data-mv="-1" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="Flytt opp">↑</button>
           <button class="ghost" data-mv="1" data-i="${i}" ${i === holes.length - 1 ? "disabled" : ""} aria-label="Flytt ned">↓</button>
-          <button class="ghost" data-edit="${ns + i}">${view.editing?.has(ns + i) ? "Ferdig" : "Endre"}</button>
+          <button class="ghost${view.editing?.has(ns + i) ? " editdone" : ""}" data-edit="${ns + i}">${view.editing?.has(ns + i) ? "✓ Ferdig" : "Endre"}</button>
           <button class="ghost" data-reroll="${i}" aria-label="Trekk en ny utfordring">🎲 Ny</button>
           ${view.editing?.has(ns + i) ? "" : `<button class="ghost" data-own="${ns + i}" data-i="${i}" aria-label="Skriv egen utfordring">✏️ Egen</button>`}
         </div>

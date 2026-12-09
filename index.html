@@ -2144,6 +2144,9 @@ main[data-calm] #teamphoto .pcam{animation:none}
 @media (max-width:359px){.note.hole .tools{flex-wrap:nowrap;gap:4px}.note.hole .tools .ghost{padding:4px 8px;font-size:.76rem;min-width:36px}.note.hole .tools .ghost[data-mv]{width:36px;min-width:36px}}
 /* and a bar name with one long word shrinks instead of being cut mid-word */
 .note.hole .name .nm.longname{font-size:clamp(1rem,5.6vw,1.35rem);overflow-wrap:normal;hyphens:manual}
+
+/* v373: while a bar is open for editing, «✓ Ferdig» is the green button, so it is plain how to close it (changes are kept as you type) */
+.tools .ghost.editdone{background:var(--green);color:#fff8e6;border-color:var(--ink)}
 </style>
 </head>
 <body>
@@ -3244,7 +3247,7 @@ function holeEditor(holes, ns, current = -1) {
         <div class="tools">
           <button class="ghost" data-mv="-1" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="Flytt opp">↑</button>
           <button class="ghost" data-mv="1" data-i="${i}" ${i === holes.length - 1 ? "disabled" : ""} aria-label="Flytt ned">↓</button>
-          <button class="ghost" data-edit="${ns + i}">${view.editing?.has(ns + i) ? "Ferdig" : "Endre"}</button>
+          <button class="ghost${view.editing?.has(ns + i) ? " editdone" : ""}" data-edit="${ns + i}">${view.editing?.has(ns + i) ? "✓ Ferdig" : "Endre"}</button>
           <button class="ghost" data-reroll="${i}" aria-label="Trekk en ny utfordring">🎲 Ny</button>
           ${view.editing?.has(ns + i) ? "" : `<button class="ghost" data-own="${ns + i}" data-i="${i}" aria-label="Skriv egen utfordring">✏️ Egen</button>`}
         </div>

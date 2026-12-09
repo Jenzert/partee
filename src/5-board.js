@@ -352,7 +352,7 @@ function flipRows() {
 }
 function bindBoard(G) {
   // A scorecard wider than the phone fades out at the edge it continues past, so it reads as "swipe for more".
-  app.querySelectorAll(".table-wrap").forEach(w => { const f = () => { w.classList.toggle("more", w.scrollLeft + w.clientWidth < w.scrollWidth - 2); w.classList.toggle("less", w.scrollLeft > 2); }; f(); w.addEventListener("scroll", f, { passive: true }); });
+  app.querySelectorAll(".table-wrap, .photorow").forEach(w => { const f = () => { w.classList.toggle("more", w.scrollLeft + w.clientWidth < w.scrollWidth - 2); w.classList.toggle("less", w.scrollLeft > 2); }; f(); w.addEventListener("scroll", f, { passive: true }); });
   flipRows(); tickNums();
   app.querySelector(".specjoin")?.addEventListener("click", () => { view.tab = "team"; buzz(); rerender(); window.scrollTo(0, 0); slideIn(-1); });
   // The podium builds itself the first time it scrolls into view: bronze, silver, then gold.

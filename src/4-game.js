@@ -157,13 +157,13 @@ function joinCard(G) {
     ${view.jd.pre ? `<p class="prenote">🔁 Samme lag som sist? Vi har fylt inn navn, maskot og spillere. Endre det dere vil.</p>` : ""}
     ${G.meta.host === DEV ? `<div><span class="label">Spiller du selv?</span><h2>Lag ditt lag</h2></div>` : `<div><span class="label">Du er invitert til</span><h2>${esc(G.meta.name)}</h2><p class="small invsub">${G.holes.length} hull${G.meta.area ? " på " + esc(G.meta.area) : ""} · ${G.teams.length ? G.teams.length + " lag er med" : "dere er først"}</p>${G.teams.length ? `<button type="button" class="toclaim" id="toclaim"><span class="temos" aria-hidden="true">${G.teams.slice(0, 4).map(t => esc(t.emoji)).join("")}</span><span>Har laget ditt meldt seg på? <b>Velg det</b></span><span aria-hidden="true">↓</span></button>` : ""}${ls.get(MINE, []).some(x => x.id !== G.gid) ? "" : `<p class="small firstnote">⛳ Pubgolf: én drink på hver bar, færrest slurker vinner. Fyll inn laget under, så er dere i gang på et minutt.</p>`}${IN_APP ? `<p class="small inappnote">📱 Du er i appens egen nettleser. Velg «Åpne i nettleser» i menyen, så husker mobilen laget ditt hele kvelden.</p>` : ""}</div>`}
     <div class="field"><span class="flabel">Lagnavn</span>
-      <div class="row nowrap"><input id="in-tname" maxlength="24" placeholder="Lagnavn, eller trykk 🎲" aria-label="Lagnavn" value="${esc(j.name)}">
+      <div class="row nowrap"><input id="in-tname" maxlength="24" placeholder="Lagnavn, eller trykk 🎲" aria-label="Lagnavn" value="${esc(j.name)}" enterkeyhint="${j.names.length ? "go" : "next"}" autocapitalize="words">
       <button type="button" class="soft dicebtn" id="dice" aria-label="Foreslå lagnavn">🎲</button></div></div>
     <div class="field"><span class="flabel">Maskot</span>
       <div class="emopick" role="radiogroup" aria-label="Maskot">${(rov => TEAM_EMOJI.map(e => `<button type="button" role="radio" data-emo="${e}" aria-checked="${j.emo === e}" tabindex="${e === rov ? 0 : -1}" aria-label="${EMOJI_NAME[e] || e}${used.has(e) && j.emo !== e ? ", tatt av et annet lag" : ""}" ${used.has(e) && j.emo !== e ? 'class="taken"' : ""}>${e}</button>`).join(""))(TEAM_EMOJI.includes(j.emo) ? j.emo : TEAM_EMOJI.find(e => !used.has(e)) || TEAM_EMOJI[0])}</div></div>
     <div class="field"><span class="flabel">Hvem er på laget? <em>${j.names.length ? j.names.length + " stk" : ""}</em></span>
       ${j.names.length ? `<div class="namechips">${j.names.map((n, k) => `<button type="button" class="pen" data-rmn="${k}" aria-label="Fjern ${esc(n)}">${esc(n)} <span aria-hidden="true">✕</span></button>`).join("")}</div>` : ""}
-      <div class="row nowrap"><input id="in-pn" maxlength="30" placeholder="${j.names.length ? "Én til?" : "Ditt navn"}" aria-label="Navn på spiller" enterkeyhint="next">
+      <div class="row nowrap"><input id="in-pn" maxlength="30" placeholder="${j.names.length ? "Én til?" : "Ditt navn"}" aria-label="Navn på spiller" enterkeyhint="next" autocapitalize="words">
       <button type="button" class="soft" id="addpn">Legg til</button></div></div>
     <button type="submit" class="primary joinbtn"><span class="jemo">${j.emo}</span> Bli med${G.status === "live" ? " nå" : ""}</button>
     ${G.status === "live" ? `<p class="small muted" style="text-align:center">Runden er i gang. Dere starter på hull 1 og tar igjen de andre.</p>` : (pa => pa ? `<p class="small joinpic"><span aria-hidden="true">📸</span> Neste steg: ta lagbilde. Det beste gir −${pa.bonus} slag.</p>` : "")((G.meta.awards || []).find(a => /bilde/i.test(a.title)))}
@@ -182,6 +182,8 @@ function bindJoin(G) {
     const st = el.nextElementSibling; st?.classList.remove("nudge"); void st?.offsetWidth; st?.classList.add("nudge"); });
   const j = view.jd, $ = id => document.getElementById(id);
   $("in-tname").oninput = e => j.name = e.target.value;
+  // Enter after the team name goes on to the players while the team has none yet, instead of a half-filled submit.
+  $("in-tname").onkeydown = e => { if (e.key === "Enter" && !j.names.length && !$("in-pn").value.trim()) { e.preventDefault(); $("in-pn").focus(); } };
   $("dice").onclick = () => { const used = new Set(G.teams.map(t => t.name.toLowerCase())); j.name = pick(TEAM_NAMES.filter(t => !used.has(t.toLowerCase()))); $("in-tname").value = j.name; buzz(); $("dice").classList.remove("roll"); void $("dice").offsetWidth; $("dice").classList.add("roll"); };
   f.querySelectorAll("[data-emo]").forEach(b => b.onclick = () => { j.emo = b.dataset.emo; j.pre = false; buzz(); rerender(); });
   // One tab stop for the whole mascot row; arrow keys move and pick, skipping mascots another team has.

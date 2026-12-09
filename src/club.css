@@ -1561,3 +1561,5 @@ body.jul .photobtn small,body.jul .joinpic{color:#8f2420}
 body.jul .tovote .pcam,body.jul .taw.pic b{filter:none}
 body.jul .taw.pic b,body.jul .tonightaw .taw b{background:#c8312f;color:#fbf3dc}
 body.jul .refaw .rachip{background:#c8312f;color:#fbf3dc}
+/* v387: et felt i fokus legger seg over knappen nederst og under toppen */
+input,select,textarea{scroll-margin-top:96px;scroll-margin-bottom:128px}

@@ -132,7 +132,7 @@ function renderHome() {
   </section>
   <form class="joinbox" id="join">
     <div><span class="label">Har dere fått en kode?</span><strong>Bli med i en runde</strong></div>
-    <div class="joinrow"><span class="codewrap"><input id="in-code" placeholder="KODE" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Koden til runden"><span class="codeticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span><button type="submit" class="primary" aria-label="Bli med">Bli med</button></div>
+    <div class="joinrow"><span class="codewrap"><input id="in-code" placeholder="KODE" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Koden til runden" enterkeyhint="go"><span class="codeticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span><button type="submit" class="primary" aria-label="Bli med">Bli med</button></div>
   </form>
   ${modeBanner()}
   ${(g => g ? `<button class="againcard" data-again="${esc(g.id)}"><span class="agemo" aria-hidden="true">🔁</span><span class="grow"><b>Én runde til?</b><small>Samme barer som «${esc(g.name)}», nye utfordringer og ny kode.</small></span><span class="aggo" aria-hidden="true">→</span></button>` : "")(!on && tonight.find(g => g.st === "done"))}

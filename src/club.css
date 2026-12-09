@@ -1405,3 +1405,8 @@ main[data-calm] #teamphoto .pcam{animation:none}
 .gamerow .list-btn strong{text-wrap:balance}
 .gamerow .list-btn .small{text-wrap:pretty}
 @media (max-width:359px){.gamerow .codechip{letter-spacing:.04em;padding-inline:7px;font-size:.72rem}.gamerow .list-btn{gap:8px}}
+
+/* v363: flipping through team photos no longer makes the sheet jump. The caption keeps room for two lines,
+   and your own photo gets a quiet stand-in where the vote button sits. */
+.picbig .ppol figcaption{min-height:calc(2em + 22px);display:flex;align-items:center;justify-content:center;text-wrap:balance}
+.ownpic[disabled]{opacity:1;background:transparent;border:1.5px dashed var(--ink-2,#55604f);color:var(--ink-2,#55604f);box-shadow:none;font-size:.88rem;cursor:default}

@@ -660,13 +660,22 @@ function bindRoute(G) {
 }
 
 /* ---------- team list (team games) ---------- */
+// Mid-round the card says what matters now: the place on the board and whether the team is in the photo award.
+function teamTag(G, t, me) {
+  const r = standings(G).teamRows.find(x => x.tm.id === t.id), started = r && (r.started || r.bonus);
+  const place = started ? `${r.rank}. plass` : "Ikke i gang";
+  const mine = me && me.id === t.id;
+  // Short enough for one line at 360 px, even next to the host's remove button.
+  const pic = t.photo ? ` · <span class="mpic" title="Med i kåringen av beste lagbilde">📸 bilde</span>` : "";
+  return `${place}${mine ? " · dere" : ""}${pic}`;
+}
 function tabTeams(G) {
   const me = G.byId[myTeamId(G.gid)], host = G.meta.host === DEV;
   return `<section class="hero"><h1>Lagene <span class="hl coral">i kveld</span></h1><p class="muted">Kommer det flere? Gi dem koden, så kan de bli med midt i runden også.</p></section>
     ${ticket(G, { qrOpen: !!view.qr })}
     ${me ? myTeamCard(G, me) : ""}
     <div class="lbl-row"><strong>${G.teams.length} lag</strong><span>${G.players.length} spillere</span></div>
-    <div class="lteams">${G.teams.map(t => lobbyTeam(G, t, me, host).replace(/<span class="readytag"[^>]*>.*?<\/span>|<span class="dots3"[^>]*>.*?<\/span>/, `<span class="tstat"><span class="chip">${t.done ? "🏁 I mål" : "Hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</span>${teamAvgChip(G, t)}</span>`)).join("")}</div>
+    <div class="lteams">${G.teams.map(t => lobbyTeam(G, t, me, host).replace(/<span class="mno">.*?<\/span>/, `<span class="mno">${teamTag(G, t, me)}</span>`).replace(/<span class="readytag"[^>]*>.*?<\/span>|<span class="dots3"[^>]*>.*?<\/span>/, `<span class="tstat"><span class="chip">${t.done ? "🏁 I mål" : "Hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</span>${teamAvgChip(G, t)}</span>`)).join("")}</div>
     ${!me ? `<button class="soft" data-go="team">Bli med som lag</button>` : ""}
     <button class="soft" data-rules>📜 Reglene</button>`;
 }

@@ -1190,3 +1190,6 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 @media (prefers-reduced-motion:reduce){.countdown .cdfirst{animation:none}}
 /* v306: the team photo award leads the list and gets a warm gold wash */
 .award.picaw{background:linear-gradient(90deg,color-mix(in srgb,var(--gold,#d9a62e) 14%,transparent),transparent 70%);border-radius:14px;padding-left:8px;padding-right:8px}
+/* v307: team list tag shows place and whether the team is in the photo award */
+.lteam .mno .mpic{color:var(--gold-ink,#9a6b00)}
+

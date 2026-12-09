@@ -618,7 +618,7 @@ function whereTeams(G) {
   const ts = [...G.teams].sort((a, b) => (b.done - a.done) || (b.hole - a.hole) || a.k - b.k);
   return `<div class="lbl-row"><strong>Hvor lagene er</strong><span>Akkurat nå</span></div>
   <section class="sheet where">${ts.map(t => { const k = Math.min(t.hole, n - 1);
-    return `<div class="wrow ${t.id === mine ? "me" : ""}" style="--nc:${tint(t.k)}"><span class="wemo" aria-hidden="true">${esc(t.emoji)}</span><span class="wname"><strong>${esc(t.name)}${t.id === mine ? " <em>dere</em>" : ""}</strong><span>${t.done ? "I mål 🏁" : whereLine(G, t, k)}</span></span><span class="whole">${t.done ? "✓" : `<small>Hull</small>${k + 1}`}</span></div>`; }).join("")}</section>`;
+    return `<div class="wrow ${t.id === mine ? "me" : ""}" style="--nc:${tint(t.k)}"><span class="wemo" aria-hidden="true">${esc(t.emoji)}</span><span class="wname"><strong><span class="wn">${esc(t.name)}</span>${t.id === mine ? "<em>dere</em>" : ""}</strong><span>${t.done ? "I mål 🏁" : whereLine(G, t, k)}</span></span><span class="whole">${t.done ? "✓" : `<small>Hull</small>${k + 1}`}</span></div>`; }).join("")}</section>`;
 }
 function barSheet(G, k) {
   const h = G.holes[k]; if (!h) return; buzz(8);

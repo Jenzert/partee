@@ -1193,3 +1193,8 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 /* v307: team list tag shows place and whether the team is in the photo award */
 .lteam .mno .mpic{color:var(--gold-ink,#9a6b00)}
 
+/* v309: "dere" stays visible when a long team name is cut, and the own row gets a soft gold band */
+.wrow .wname strong{display:flex;align-items:center;min-width:0}
+.wrow .wname strong .wn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wrow .wname strong em{flex:none}
+.sheet.where .wrow.me{background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 22%,transparent),transparent 85%);margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:12px}

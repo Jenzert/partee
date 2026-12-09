@@ -1928,6 +1928,9 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 /* v321: long names only break at a space or hyphen ("Ingrid-/Marie"), never mid-word; a long single word shrinks a little instead */
 .refrow .rname strong.long{overflow-wrap:normal;word-break:normal}
 .refrow .rname strong.longw{font-size:.8rem;letter-spacing:-.02em}
+/* v323: a scorecard that scrolls sideways fades at the edge where more holes wait */
+.table-wrap.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+.table-wrap.more.less{-webkit-mask-image:linear-gradient(90deg,#000,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000,#000 calc(100% - 44px),transparent)}
 </style>
 </head>
 <body>
@@ -4482,6 +4485,8 @@ function flipRows() {
     if (b.i < a.i) { el.classList.remove("climb"); void el.offsetWidth; el.classList.add("climb"); } });
 }
 function bindBoard(G) {
+  // A scorecard wider than the phone fades out at the edge it continues past, so it reads as "swipe for more".
+  app.querySelectorAll(".table-wrap").forEach(w => { const f = () => { w.classList.toggle("more", w.scrollLeft + w.clientWidth < w.scrollWidth - 2); w.classList.toggle("less", w.scrollLeft > 2); }; f(); w.addEventListener("scroll", f, { passive: true }); });
   flipRows(); tickNums();
   app.querySelector(".specjoin")?.addEventListener("click", () => { view.tab = "team"; buzz(); rerender(); window.scrollTo(0, 0); slideIn(-1); });
   // The podium builds itself the first time it scrolls into view: bronze, silver, then gold.

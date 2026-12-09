@@ -2232,6 +2232,19 @@ body.jul .refaw.due{background:linear-gradient(135deg,#fde4e1,var(--card))}
 .sharetext.done{color:var(--green,#1f6b45);font-weight:800;animation:stdone .35s cubic-bezier(.3,1.5,.5,1)}
 @keyframes stdone{0%{transform:scale(.92)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.sharetext.done{animation:none}}
+/* v385: «Én runde til?» på hjemsiden etter kveldens runde */
+.againcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border:1.5px solid var(--ink);border-radius:18px;background:var(--gold);color:var(--ink);box-shadow:0 4px 0 var(--ink);animation:specin .5s cubic-bezier(.3,1.4,.5,1) .3s both;transition:transform .12s,box-shadow .12s}
+.againcard:active{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+.againcard .agemo{font-size:1.5rem;flex:none;display:inline-block;animation:agspin 3.6s 1.2s ease-in-out infinite}
+.againcard .grow{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.againcard b{font:800 1rem/1.15 var(--f-head)}
+.againcard small{font-size:.78rem;line-height:1.3;text-wrap:pretty}
+.againcard .aggo{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--gold);display:grid;place-items:center;font-weight:800}
+@keyframes agspin{0%,80%,100%{transform:none}90%{transform:rotate(-180deg)}}
+:is(#rematch,#gorematch).ping{animation:picping .9s .25s both}
+body.jul .againcard{background:#f6d7d2}
+@media (prefers-reduced-motion:reduce){.againcard,.againcard .agemo,:is(#rematch,#gorematch).ping{animation:none}}
+@media (max-width:359px){.podium .pl strong{font-size:.68rem;hyphens:manual;-webkit-hyphens:manual;overflow-wrap:normal;text-wrap:balance}}
 </style>
 </head>
 <body>
@@ -3014,6 +3027,7 @@ function renderHome() {
     <div class="joinrow"><span class="codewrap"><input id="in-code" placeholder="KODE" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Koden til runden"><span class="codeticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span><button type="submit" class="primary" aria-label="Bli med">Bli med</button></div>
   </form>
   ${modeBanner()}
+  ${(g => g ? `<button class="againcard" data-again="${esc(g.id)}"><span class="agemo" aria-hidden="true">🔁</span><span class="grow"><b>Én runde til?</b><small>Samme barer som «${esc(g.name)}», nye utfordringer og ny kode.</small></span><span class="aggo" aria-hidden="true">→</span></button>` : "")(!on && tonight.find(g => g.st === "done"))}
   ${games.length ? `<div class="lbl-row"><strong>Rundene deres</strong><button class="ghost tiny" id="tidy">${view.tidy ? "Ferdig" : "Rydd i lista"}</button></div>
     <div class="stack">${games.map((g, k) => `${k === tonight.length && k > 0 ? `<span class="gsep">Tidligere</span>` : ""}
       <div class="gamerow">${view.tidy ? `<button class="xround" data-forget="${esc(g.id)}" aria-label="Fjern ${esc(g.name)} fra lista">✕</button>` : ""}<button class="list-btn" data-open="${esc(g.id)}" style="--nc:${tint(k)}">
@@ -3022,6 +3036,8 @@ function renderHome() {
       </button></div>`).join("")}${older.length > shownOld.length ? `<button class="ghost tiny moregames" id="moregames">Vis alle ${all.length} rundene</button>` : ""}</div>` : ""}
   <details class="sheet"><summary>Første gang? Slik spiller dere</summary>${RULES}</details>`;
   document.getElementById("new").onclick = () => go({ name: "create" });
+  // «Én runde til?» opens the finished round on the board, with the rematch button in view.
+  app.querySelector("[data-again]")?.addEventListener("click", e => { buzz(); go({ name: "game", gid: e.currentTarget.dataset.again, tab: "board", again: true }); });
   document.getElementById("join").onsubmit = e => {
     e.preventDefault();
     const c = document.getElementById("in-code").value.trim().toLowerCase().replace(/^.*#g-/, "").replace(/[^a-z0-9]/g, "");
@@ -4883,6 +4899,7 @@ function bindBoard(G) {
   app.querySelectorAll(".photorow").forEach((w, n) => { const k = "pr" + n, x = (view.rowX ||= {})[k]; if (x) { const de = document.documentElement; de.style.overflowAnchor = "none"; w.scrollLeft = x; requestAnimationFrame(() => requestAnimationFrame(() => { de.style.overflowAnchor = ""; })); } w.addEventListener("scroll", () => { view.rowX[k] = w.scrollLeft; }, { passive: true }); });
   app.querySelectorAll(".table-wrap, .photorow").forEach(w => { const f = () => { w.classList.toggle("more", w.scrollLeft + w.clientWidth < w.scrollWidth - 2); w.classList.toggle("less", w.scrollLeft > 2); }; f(); w.addEventListener("scroll", f, { passive: true }); });
   flipRows(); tickNums();
+  if (view.again) { const r = document.getElementById("gorematch") || document.getElementById("rematch"); if (r) { delete view.again; requestAnimationFrame(() => { r.scrollIntoView({ block: "center" }); r.classList.add("ping"); setTimeout(() => r.classList.remove("ping"), 1600); }); } }
   document.getElementById("tovote")?.addEventListener("click", () => { const f = [...app.querySelectorAll(".lbl-row strong")].find(x => x.textContent === "Kåringer")?.parentElement; if (!f) return; buzz(); const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; f.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); const r = f.nextElementSibling?.querySelector(".photorow"); if (r) { r.classList.remove("ping"); void r.offsetWidth; r.classList.add("ping"); setTimeout(() => r.classList.remove("ping"), 1600); } });
   app.querySelector(".specjoin")?.addEventListener("click", () => { view.tab = "team"; buzz(); rerender(); window.scrollTo(0, 0); slideIn(-1); });
   // The podium builds itself the first time it scrolls into view: bronze, silver, then gold.

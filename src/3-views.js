@@ -135,6 +135,7 @@ function renderHome() {
     <div class="joinrow"><span class="codewrap"><input id="in-code" placeholder="KODE" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Koden til runden"><span class="codeticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span><button type="submit" class="primary" aria-label="Bli med">Bli med</button></div>
   </form>
   ${modeBanner()}
+  ${(g => g ? `<button class="againcard" data-again="${esc(g.id)}"><span class="agemo" aria-hidden="true">🔁</span><span class="grow"><b>Én runde til?</b><small>Samme barer som «${esc(g.name)}», nye utfordringer og ny kode.</small></span><span class="aggo" aria-hidden="true">→</span></button>` : "")(!on && tonight.find(g => g.st === "done"))}
   ${games.length ? `<div class="lbl-row"><strong>Rundene deres</strong><button class="ghost tiny" id="tidy">${view.tidy ? "Ferdig" : "Rydd i lista"}</button></div>
     <div class="stack">${games.map((g, k) => `${k === tonight.length && k > 0 ? `<span class="gsep">Tidligere</span>` : ""}
       <div class="gamerow">${view.tidy ? `<button class="xround" data-forget="${esc(g.id)}" aria-label="Fjern ${esc(g.name)} fra lista">✕</button>` : ""}<button class="list-btn" data-open="${esc(g.id)}" style="--nc:${tint(k)}">
@@ -143,6 +144,8 @@ function renderHome() {
       </button></div>`).join("")}${older.length > shownOld.length ? `<button class="ghost tiny moregames" id="moregames">Vis alle ${all.length} rundene</button>` : ""}</div>` : ""}
   <details class="sheet"><summary>Første gang? Slik spiller dere</summary>${RULES}</details>`;
   document.getElementById("new").onclick = () => go({ name: "create" });
+  // «Én runde til?» opens the finished round on the board, with the rematch button in view.
+  app.querySelector("[data-again]")?.addEventListener("click", e => { buzz(); go({ name: "game", gid: e.currentTarget.dataset.again, tab: "board", again: true }); });
   document.getElementById("join").onsubmit = e => {
     e.preventDefault();
     const c = document.getElementById("in-code").value.trim().toLowerCase().replace(/^.*#g-/, "").replace(/[^a-z0-9]/g, "");

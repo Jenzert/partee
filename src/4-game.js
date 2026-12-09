@@ -761,7 +761,7 @@ function tabTeam(G) {
     const all = tm.players.length && doneN === tm.players.length, key = `${tm.id}:${i}`, fresh = all && view.allIn !== key && view.allInWas === key;
     if (fresh) view.allInAt = Date.now(); view.allInWas = all ? null : key; if (all) view.allIn = key;
     const pop = all && Date.now() - (view.allInAt || 0) < 1000; // a redraw right after (sync echo) keeps the nudge going
-    cta = `<button class="primary full${all ? " allin" : ""}${pop ? ` pop" style="--ap:-${Date.now() - view.allInAt}ms` : ""}" id="finish">${last ? "Vi er i mål! 🏁" : doneN < tm.players.length ? `Ferdig med hull ${i + 1} (${doneN}/${tm.players.length})` : `Ferdig, videre til hull ${i + 2}`}</button>`; }
+    cta = `<button class="primary full${all ? " allin" : ""}${view.armed === i && !all ? " armed" : ""}${pop ? ` pop" style="--ap:-${Date.now() - view.allInAt}ms` : ""}" id="finish">${last ? (view.armed === i && doneN < tm.players.length ? `I mål likevel (${tm.players.length - doneN} mangler)` : "Vi er i mål! 🏁") : doneN < tm.players.length ? (view.armed === i ? `Videre likevel (${tm.players.length - doneN} mangler)` : `Ferdig med hull ${i + 1} (${doneN}/${tm.players.length})`) : `Ferdig, videre til hull ${i + 2}`}</button>`; }
   setCta(cta, true);
   const prev = holes[i - 1];
   const walking = isNow && prev && doneN === 0;
@@ -884,6 +884,9 @@ function finishHole(G, tm, i) {
   if (missing.length && view.armed !== i) {
     view.armed = i; buzz(30);
     toast(`${missing.map(p => p.name).slice(0, 3).join(", ")}${missing.length > 3 ? " m.fl." : ""} mangler. Trykk igjen for å gå videre likevel.`, "✋");
+    // Same as the referee's button: it turns red and says what the second tap does, and the missing rows blink.
+    const nb = document.getElementById("finish"); if (nb) { nb.textContent = `${last ? "I mål likevel" : "Videre likevel"} (${missing.length} mangler)`; nb.classList.add("armed"); }
+    const ids = new Set(missing.map(p => p.id)); app.querySelectorAll(".refrow[data-pid]").forEach(r => { if (ids.has(r.dataset.pid)) { r.classList.remove("missing"); void r.offsetWidth; r.classList.add("missing"); } });
     return;
   }
   view.armed = null;
@@ -1094,7 +1097,7 @@ function bindRef(G) {
       rows[0]?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
       rows.forEach(r => { r.classList.remove("missing"); void r.offsetWidth; r.classList.add("missing"); });
       // The button itself says what a second tap does, not just the toast that fades.
-      const nb = document.getElementById("refnext"); if (nb) { nb.textContent = `Videre likevel (${missing.length} mangler)`; nb.classList.add("armed"); }
+      const nb = document.getElementById("refnext"); if (nb) { nb.textContent = `${last ? "I mål likevel" : "Videre likevel"} (${missing.length} mangler)`; nb.classList.add("armed"); }
       return; }
     view.refArmed = null; toastHide();
     // Last hole with everyone scored: the round is over, so the home list, the spectators and the paper stop calling it live.

@@ -1344,5 +1344,5 @@ nav.tabs button.newsin .ti::after{animation:newsdot .5s cubic-bezier(.34,1.8,.64
 @media (prefers-reduced-motion:reduce){nav.tabs button.newsin .ti::after{animation:none}}
 
 /* v348: Dommerens «Neste hull»: etter første trykk med manglende slurker sier knappen selv at neste trykk går videre likevel */
-#refnext.armed{background:var(--coral,#cf4630);border-color:var(--ink);animation:votepop .35s cubic-bezier(.34,1.8,.64,1)}
-@media (prefers-reduced-motion:reduce){#refnext.armed{animation:none}}
+#refnext.armed,#finish.armed{background:var(--coral,#cf4630);border-color:var(--ink);animation:votepop .35s cubic-bezier(.34,1.8,.64,1)}
+@media (prefers-reduced-motion:reduce){#refnext.armed,#finish.armed{animation:none}}

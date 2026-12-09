@@ -166,7 +166,7 @@ function joinCard(G) {
       <div class="row nowrap"><input id="in-pn" maxlength="30" placeholder="${j.names.length ? "Én til?" : "Ditt navn"}" aria-label="Navn på spiller" enterkeyhint="next">
       <button type="button" class="soft" id="addpn">Legg til</button></div></div>
     <button type="submit" class="primary joinbtn"><span class="jemo">${j.emo}</span> Bli med${G.status === "live" ? " nå" : ""}</button>
-    ${G.status === "live" ? `<p class="small muted" style="text-align:center">Runden er i gang. Dere starter på hull 1 og tar igjen de andre.</p>` : ""}
+    ${G.status === "live" ? `<p class="small muted" style="text-align:center">Runden er i gang. Dere starter på hull 1 og tar igjen de andre.</p>` : (pa => pa ? `<p class="small joinpic"><span aria-hidden="true">📸</span> Neste steg: ta lagbilde. Det beste gir −${pa.bonus} slag.</p>` : "")((G.meta.awards || []).find(a => /bilde/i.test(a.title)))}
     <button type="button" class="ghost tiny rulesbtn" data-rules>Første gang? Se reglene</button>
   </form>`;
 }

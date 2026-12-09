@@ -1454,3 +1454,8 @@ main[data-calm] #teamphoto .pcam{animation:none}
 
 /* v373: while a bar is open for editing, «✓ Ferdig» is the green button, so it is plain how to close it (changes are kept as you type) */
 .tools .ghost.editdone{background:var(--green);color:#fff8e6;border-color:var(--ink)}
+/* v374: lagbildet nevnes under Bli med */
+.joinpic{margin:-.2rem 0 0;text-align:center;color:var(--ink-soft,#5b5346);text-wrap:balance;animation:jpin .5s .25s both}
+.joinpic span{display:inline-block;animation:pcamnudge 4.5s 1.2s infinite}
+@keyframes jpin{from{opacity:0;transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.joinpic,.joinpic span{animation:none}}

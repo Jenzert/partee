@@ -2147,6 +2147,11 @@ main[data-calm] #teamphoto .pcam{animation:none}
 
 /* v373: while a bar is open for editing, «✓ Ferdig» is the green button, so it is plain how to close it (changes are kept as you type) */
 .tools .ghost.editdone{background:var(--green);color:#fff8e6;border-color:var(--ink)}
+/* v374: lagbildet nevnes under Bli med */
+.joinpic{margin:-.2rem 0 0;text-align:center;color:var(--ink-soft,#5b5346);text-wrap:balance;animation:jpin .5s .25s both}
+.joinpic span{display:inline-block;animation:pcamnudge 4.5s 1.2s infinite}
+@keyframes jpin{from{opacity:0;transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.joinpic,.joinpic span{animation:none}}
 </style>
 </head>
 <body>
@@ -3462,7 +3467,7 @@ function joinCard(G) {
       <div class="row nowrap"><input id="in-pn" maxlength="30" placeholder="${j.names.length ? "Én til?" : "Ditt navn"}" aria-label="Navn på spiller" enterkeyhint="next">
       <button type="button" class="soft" id="addpn">Legg til</button></div></div>
     <button type="submit" class="primary joinbtn"><span class="jemo">${j.emo}</span> Bli med${G.status === "live" ? " nå" : ""}</button>
-    ${G.status === "live" ? `<p class="small muted" style="text-align:center">Runden er i gang. Dere starter på hull 1 og tar igjen de andre.</p>` : ""}
+    ${G.status === "live" ? `<p class="small muted" style="text-align:center">Runden er i gang. Dere starter på hull 1 og tar igjen de andre.</p>` : (pa => pa ? `<p class="small joinpic"><span aria-hidden="true">📸</span> Neste steg: ta lagbilde. Det beste gir −${pa.bonus} slag.</p>` : "")((G.meta.awards || []).find(a => /bilde/i.test(a.title)))}
     <button type="button" class="ghost tiny rulesbtn" data-rules>Første gang? Se reglene</button>
   </form>`;
 }

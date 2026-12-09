@@ -2835,7 +2835,7 @@ function renderCreate() {
   <label class="inputcard"><input id="in-name" value="${esc(d.name)}" placeholder="Fredagsgolf på Løkka" aria-label="Navn på kvelden"></label>
   <button class="modecard julbtn" id="jul" aria-pressed="${!!d.jul}"><span class="memo">🎄</span><span class="mtxt"><strong>Julemodus</strong><small>Juleutfordringer og konfetti i rødt og grønt.</small></span><span class="sw" aria-hidden="true"><i></i></span></button>
   ${(aws => `<div class="lbl-row"><strong>Kveldens kåringer</strong><span>${ref ? "Dommeren kårer" : "Lagene stemmer"}</span></div>
-  <section class="sheet awprev${d.awSeen ? "" : " in"}"><div class="awpchips">${aws.map((a, k) => `<span class="awp${/bilde/i.test(a.title) ? " pic" : ""}" style="--k:${k}"><b aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</b><span>${esc(a.title)}</span><i>−${a.bonus}</i></span>`).join("")}</div>
+  <section class="sheet awprev${d.awSeen ? "" : " in"}"><div class="awpchips">${[...aws].sort((x, y) => /bilde/i.test(y.title) - /bilde/i.test(x.title)).map((a, k) => `<span class="awp${/bilde/i.test(a.title) ? " pic" : ""}" style="--k:${k}"><b aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</b><span>${esc(a.title)}</span><i>−${a.bonus}</i></span>`).join("")}</div>
     <p class="small muted">${ref ? "Vinnerne får slag i trekk." : "Lagbildet tar lagene i appen. Eget lag teller ikke, og vinneren får slag i trekk."} Flere kåringer kan legges til fra tavla.</p></section>`)(d.jul ? DEFAULT_AWARDS.map(a => a.title === "Beste antrekk" ? { ...a, title: "Beste julegenser" } : a) : DEFAULT_AWARDS)}
   ${ref ? `
   <div class="lbl-row"><strong>Spillere og lag</strong><span>${d.players.length ? d.players.length + " med" : "Kan legges til senere"}</span></div>

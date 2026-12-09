@@ -1323,3 +1323,14 @@ button.awp.flip{animation:votepop .3s cubic-bezier(.34,1.8,.64,1)}
 .plteam b{font-size:1.05rem;margin-right:2px}
 .plteam i{font:700 .8rem/1.2 var(--f-body);font-style:normal}
 .plteam i+i::before{content:"· ";opacity:.5}
+
+/* v343: Tavla før første slurk: «Løpet» venter, og tomkortet sier hvor alle starter */
+.firststop{display:flex;align-items:center;gap:10px;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(22,41,31,.25)}
+.firststop .fsemo{display:flex;flex:0 0 auto}
+.firststop .fsemo i{font-style:normal;font-size:1.2rem;margin-left:-6px;filter:drop-shadow(0 1px 0 var(--card));animation:fswalk 1.6s ease-in-out infinite;animation-delay:calc(var(--d,0) * .2s)}
+.firststop .fsemo i:first-child{margin-left:0}
+.firststop .fsemo i:nth-child(2){--d:1}.firststop .fsemo i:nth-child(3){--d:2}.firststop .fsemo i:nth-child(4){--d:3}
+@keyframes fswalk{50%{transform:translateY(-3px)}}
+.firststop>span:last-child{display:flex;flex-direction:column;font-size:.85rem;line-height:1.25}
+.firststop small{opacity:.7;font-size:.75rem}
+@media (prefers-reduced-motion:reduce){.firststop .fsemo i{animation:none}}

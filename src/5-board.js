@@ -82,6 +82,8 @@ function tabBoard(G) {
   const cur = G.mode === "ref" && !finished ? holes[G.meta.current || 0] : null;
   const news = G.status === "live" && G.feed[0] && Date.now() - G.feed[0].at < 20 * 60000 ? G.feed[0] : null;
   const nextGid = rematchOf(G);
+  // Before anyone has moved or scored, every lane on «Løpet» sits on hole 1: one line in the empty card says it better.
+  const atStart = G.mode === "teams" && G.status === "live" && !rows.some(r => r.thru) && G.teams.every(t => !t.done && !(t.hole > 0));
   const nxt = nextGid ? `<button class="resume nextround" id="gorematch"><span class="rsdot" aria-hidden="true"></span><span class="rstxt"><small>Revansj er klar</small><strong>Kode ${esc(nextGid.toUpperCase())}</strong></span><span class="rsgo">Bli med <span aria-hidden="true">→</span></span></button>` : "";
   if (news && news.id !== data.newsId) { data.newsAt = data.newsId ? Date.now() : 0; data.newsId = news.id; } // the first one on screen comes in with the page
   return `${nxt}${news ? `<p class="newsline ${Date.now() - (data.newsAt || 0) < 500 ? "newnews" : ""}"><span class="nl">Siste nytt</span><span class="femo">${esc(news.emo || "•")}</span><span class="grow">${esc(news.text)}</span><span class="fago">${ago(news.at)}</span></p>` : ""}
@@ -93,11 +95,11 @@ function tabBoard(G) {
   ${finished && rows.some(r => r.thru) ? `<button class="primary sharebtn" id="shareresult">📸 Del resultatet</button><button class="ghost sharetext" id="sharetext">📋 Kopier som tekst til gruppechatten</button>` : ""}
   ${G.meta.prev && rows.some(r => r.thru) ? vsLast(G, teamRows, rows, finished) : ""}
   ${finished && G.holes.length && !rematchOf(G) ? `<button class="soft rematch" id="rematch">🔁 Revansj? Spill samme rute igjen</button>` : ""}
-  ${!finished && !rows.some(r => r.thru) ? `<section class="emptycard busycard">${MASCOT}<div><h3>Ingen slurker ennå</h3><p class="small">${G.mode === "teams" ? "Lagene fører under «Vårt lag» på sine mobiler." : "Dommeren fører under «Dommer»."} Tavla oppdaterer seg selv.</p></div></section>` : ""}
+  ${!finished && !rows.some(r => r.thru) ? `<section class="emptycard busycard">${MASCOT}<div><h3>Ingen slurker ennå</h3><p class="small">${G.mode === "teams" ? "Lagene fører under «Vårt lag» på sine mobiler." : "Dommeren fører under «Dommer»."} Tavla oppdaterer seg selv.</p>${atStart && holes[0] ? `<p class="firststop"><span class="fsemo" aria-hidden="true">${G.teams.filter(t => t.players.length).map(t => `<i>${esc(t.emoji)}</i>`).join("")}</span><span>Alle starter på <b>${esc(holes[0].name)}</b><small>${esc(holes[0].drink)} · par ${holes[0].par}</small></span></p>` : ""}</div></section>` : ""}
   ${cur ? `<section class="sheet nowcard"><span class="no">${(G.meta.current || 0) + 1}</span>
     <div><span class="label">Nå · hull ${(G.meta.current || 0) + 1} av ${holes.length}</span><h3>${esc(cur.name)}</h3><p class="small muted">${PINT}${esc(cur.drink)} · par ${cur.par}</p></div>
     <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsSearch(cur))}">Kart</a></section>` : ""}
-  ${G.mode === "teams" && !finished ? raceTrack(G) : ""}
+  ${G.mode === "teams" && !finished && !atStart ? raceTrack(G) : ""}
   ${G.mode === "teams" && G.status === "live" && !myT && !readOnly ? `<button class="specjoin" data-go="team"><span class="sjemo" aria-hidden="true">🏌️</span><span class="grow"><b>Lyst til å bli med?</b><small>Lag et nytt lag, eller velg laget ditt hvis det allerede er med.</small></span><span class="sjgo" aria-hidden="true">→</span></button>` : ""}
   ${(pod = podium(G), "")}${pod.length > 1 && (finished || G.mode === "ref") ? `<div class="lbl-row"><strong>Pallen</strong><span>${finished ? "Sluttresultat" : "Akkurat nå"}</span></div>
   <section class="sheet"><div class="podium">${[1, 0, 2].map(k => pod[k] ? `<div class="pl p${Math.min(pod[k].rank, 3)}">${pod[k].rank === 1 ? `<span class="crown">👑</span>` : ""}<span class="pemo">${esc(pod[k].tm.emoji)}</span><strong>${esc(pod[k].tm.name)}</strong>

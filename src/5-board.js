@@ -303,7 +303,7 @@ function awardsBlock(G) {
   const ideas = canAdd ? (JUL ? [...JUL_AWARD_IDEAS, ...AWARD_IDEAS] : AWARD_IDEAS).filter(x => !awards.some(a => a.title.toLowerCase() === x.toLowerCase())).slice(0, 4) : [];
   return `<div class="lbl-row"><strong>Kåringer</strong><span>${voting ? (teams.length > 1 ? (G.status === "done" && voted < teams.length ? `Stem nå! ${voted} av ${teams.length} har stemt` : `${voted} av ${teams.length} lag har stemt`) : "Lagene stemmer") : "Vinnerlaget får bonus"}</span></div>
   <section class="sheet">
-    <div class="stack" style="gap:0">${awards.map((a, i) => {
+    <div class="stack" style="gap:0">${awards.map((a, i) => [a, i]).sort((x, y) => /bilde/i.test(y[0].title) - /bilde/i.test(x[0].title)).map(([a, i]) => { // the team photo award goes first: it is the one people play for
       const { winner, counts } = awardResult(G, i);
       const myVote = mine ? G.votes[myT]?.[i] : null;
       const opts = teams.filter(t => !voting || t.id !== myT);
@@ -312,7 +312,7 @@ function awardsBlock(G) {
       // A new leader in an award gets crowned on screen: the trophy line stamps in and the bonus chip turns gold.
       const wk = G.gid + ":" + i, ww = (view.awWin ||= {}); if (wk in ww && ww[wk] !== winner && winner) (view.awAt ||= {})[wk] = Date.now(); ww[wk] = winner;
       const ce = winner && view.awAt?.[wk] ? Date.now() - view.awAt[wk] : 1e9, crown = ce < 1400;
-      return `<div class="award${winner ? " haswin" : ""}${crown ? " crown" : ""}"${crown ? ` style="--cr:-${ce}ms"` : ""}>
+      return `<div class="award${isPic ? " picaw" : ""}${winner ? " haswin" : ""}${crown ? " crown" : ""}"${crown ? ` style="--cr:-${ce}ms"` : ""}>
       <span class="aemo" aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</span>
       <div class="ab"><div class="spread"><strong>${esc(a.title)}</strong><span class="chip abon" title="Vinneren får ${a.bonus} slag i trekk">−${a.bonus}</span></div>
         ${photos.length ? `<div class="photorow">${photos.map(t => `<figure class="${winner === t.id ? "won" : ""} ${voting && mine && t.id !== myT ? "votable" : ""} ${voting && myVote === t.id ? "myvote" : ""}${view.voteAt && view.voteAt.k === i + ":" + t.id && Date.now() - view.voteAt.at < 900 ? " pop" : ""}" data-picview="${i}" data-t="${esc(t.id)}" role="button" tabindex="0" aria-label="Se lagbildet til ${esc(t.name)}${voting && mine && t.id !== myT ? " og stem" : ""}">${voting && myVote === t.id ? `<span class="myribbon">Deres stemme</span>` : ""}<img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}" loading="lazy" decoding="async">${counts[t.id] ? `<b class="pvc">${counts[t.id]}</b>` : ""}<figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>`).join("")}</div>` : ""}

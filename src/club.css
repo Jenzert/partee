@@ -1371,3 +1371,8 @@ body.jul .awrow .awbon{background:#c8312f;color:#fbf3dc;border-color:#fbf3dc}
 #app.fromcer > :nth-child(n+3){animation-delay:.2s}
 @keyframes boardrise{from{transform:translateY(28px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.ceremony.out{animation:fadeout .25s forwards}.ceremony.out > *{transition:none;transform:none}#app.fromcer > *{animation:none}}
+
+/* v358: on a 320 px phone the nudge's title ran in under «Ta bilde»; let it wrap there instead */
+.picremind .grow{flex:1 1 auto}
+.picremind strong{overflow-wrap:anywhere}
+@media (max-width:359px){.picremind strong{white-space:normal;text-wrap:balance}.picremind .soft{padding:8px 10px}}

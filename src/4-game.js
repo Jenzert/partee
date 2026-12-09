@@ -430,9 +430,10 @@ function countdown() {
   el.addEventListener("click", () => { if (k < 3) { clearTimeout(timer); k = 3; tick(); } else if (k === 4) { clearTimeout(timer); k = 5; tick(); } });
   const tick = () => {
     if (k >= steps.length) { el.classList.add("out"); setTimeout(() => el.remove(), 380); return; }
-    el.innerHTML = `<span class="${k === 3 ? "go" : ""}">${steps[k]}</span>${k === 3 ? MASCOT : ""}`;
+    const h0 = data.G?.holes?.[0]; // the tee-off frame says where to walk
+    el.innerHTML = `<span class="${k === 3 ? "go" : ""}">${steps[k]}</span>${k === 3 ? MASCOT + (h0 ? `<p class="cdfirst">Første hull<b>${esc(h0.name)}</b><i>${esc(h0.drink)} · par ${h0.par}</i></p>` : "") : ""}`;
     buzz(k === 3 ? 80 : 25); if (k === 3) confetti(150);
-    k++; timer = setTimeout(tick, k === 4 ? 1300 : 800);
+    k++; timer = setTimeout(tick, k === 4 ? 1900 : 800);
   };
   tick();
 }

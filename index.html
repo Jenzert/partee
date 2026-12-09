@@ -1875,6 +1875,12 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 /* v302: når et lag retter et gammelt hull, får hullkortet og slurkelista en stiplet gullkant */
 #app:has(.peek.fixing) .refhead,#app:has(.peek.fixing) .refteam{outline:2.5px dashed var(--gold);outline-offset:4px;transition:outline-color .3s}
 .peek.fixing{background:var(--gold);color:var(--ink)}
+/* v303: startskuddet viser første bar */
+.countdown .cdfirst{margin:4px 24px 0;text-align:center;display:flex;flex-direction:column;gap:2px;color:#fbf3dc;font:800 .7rem/1.2 var(--f-body);letter-spacing:.18em;text-transform:uppercase;animation:cdfirst .5s .35s cubic-bezier(.3,1.4,.5,1) both}
+.countdown .cdfirst b{font:800 1.7rem/1.1 var(--f-head);letter-spacing:0;text-transform:none;color:var(--gold);overflow-wrap:anywhere}
+.countdown .cdfirst i{font:700 .9rem/1.2 var(--f-body);font-style:normal;letter-spacing:0;text-transform:none;opacity:.85}
+@keyframes cdfirst{0%{transform:translateY(14px);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.countdown .cdfirst{animation:none}}
 </style>
 </head>
 <body>
@@ -3414,9 +3420,10 @@ function countdown() {
   el.addEventListener("click", () => { if (k < 3) { clearTimeout(timer); k = 3; tick(); } else if (k === 4) { clearTimeout(timer); k = 5; tick(); } });
   const tick = () => {
     if (k >= steps.length) { el.classList.add("out"); setTimeout(() => el.remove(), 380); return; }
-    el.innerHTML = `<span class="${k === 3 ? "go" : ""}">${steps[k]}</span>${k === 3 ? MASCOT : ""}`;
+    const h0 = data.G?.holes?.[0]; // the tee-off frame says where to walk
+    el.innerHTML = `<span class="${k === 3 ? "go" : ""}">${steps[k]}</span>${k === 3 ? MASCOT + (h0 ? `<p class="cdfirst">Første hull<b>${esc(h0.name)}</b><i>${esc(h0.drink)} · par ${h0.par}</i></p>` : "") : ""}`;
     buzz(k === 3 ? 80 : 25); if (k === 3) confetti(150);
-    k++; timer = setTimeout(tick, k === 4 ? 1300 : 800);
+    k++; timer = setTimeout(tick, k === 4 ? 1900 : 800);
   };
   tick();
 }

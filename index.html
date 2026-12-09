@@ -2745,8 +2745,8 @@ const RULES = `<ol class="rules emo">
       <li>Hvert lag fører slurkene sine på egen mobil, eller én dommer fører for alle.</li>
       <li>Søl, do-tur, mobilen fram eller brudd på en husregel dere har funnet på: +1.</li>
       <li>Hvert hull har en utfordring. Alle som klarer den, får −1.</li>
-      <li>Lagene stemmer på kåringer, som beste lagnavn og beste lagbilde. Lagbildet tar dere i appen. Eget lag teller ikke, og vinneren får slag i trekk.</li>
-      <li>Laget teller snittet per spiller, så små og store lag kan spille mot hverandre. Lavest snitt mot par vinner. Er dere fire lag eller flere, får sistemann Treskjeen 🥄.</li>
+      <li>Lagene stemmer på kåringer, som beste lagbilde og beste lagnavn. Ta lagbildet i appen, så er dere med. Eget lag teller ikke, og vinneren får slag i trekk.</li>
+      <li>Laget teller snittet per spiller, så små og store lag kan spille mot hverandre. Lavest snitt mot par vinner. Er dere fire lag eller flere, får sistemann Treskjeen&nbsp;🥄.</li>
       <li>Vil noen gi seg tidlig, kan verten avslutte runden nederst på tavla.</li>
       <li>Revansj? Trykk «Revansj» på tavla: samme barer, nye utfordringer.</li>
     </ol>
@@ -2754,7 +2754,7 @@ const RULES = `<ol class="rules emo">
       <span><b>Birdie</b>1 under par</span><span><b>Eagle</b>2 under</span><span><b>Bogey</b>1 over</span><span><b>Hole in one</b>alt i én slurk</span></div>`;
 // Inside a round the sheet also lists tonight's awards and what each is worth, so nobody has to guess what they vote on.
 function rulesSheet() {
-  const aw = view.name === "game" && data.G?.meta?.awards?.length ? data.G.meta.awards : [];
+  const aw = view.name === "game" && data.G?.meta?.awards?.length ? [...data.G.meta.awards].sort((x, y) => /bilde/i.test(y.title) - /bilde/i.test(x.title)) : []; // the team photo leads, as on the board
   openSheet(`<div class="shead"><span class="aemo">📜</span><div><h3>Reglene</h3><p class="small muted">Lest på et halvt minutt</p></div></div>${RULES}${aw.length ? `<div class="tonightaw"><span class="label">Kåringer i kveld</span>${aw.map((a, k) => `<span class="taw" style="--k:${k}"><i aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</i>${esc(a.title)}<b>−${+a.bonus || 0}</b></span>`).join("")}</div>` : ""}`, () => {});
 }
 function modeBanner() {

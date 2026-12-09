@@ -1255,3 +1255,12 @@ body.jul .awrow.pic .awpol{box-shadow:0 12px 26px rgba(0,0,0,.4),0 0 0 3px #c831
 
 /* v330: Klubbavisa: when several stories share the same time stamp, only the first one says it out loud */
 .feed .fitem .fago.rep{opacity:.28}
+
+/* v331: Beste lagbilde: bla mellom lagbildene i arket før dere stemmer */
+.picbig .label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%}
+.picbig .pbpos{font:600 .75rem/1 var(--f-body);font-style:normal;color:var(--ink);opacity:.6;letter-spacing:0;text-transform:none;white-space:nowrap}
+.picbig .pbnav{width:100%;display:flex;justify-content:space-between}
+.picbig .pbnav button:disabled{visibility:hidden}
+.picbig .ppol.fromr{animation:picr .28s ease-out both}
+.picbig .ppol.froml{animation:picl .28s ease-out both}
+@media (prefers-reduced-motion:reduce){.picbig .ppol.fromr,.picbig .ppol.froml{animation:none}}

@@ -281,13 +281,24 @@ function openPic(G, k, dir = 0) {
   });
 }
 // A team photo, big, wherever it was tapped. With a photo award running it doubles as the ballot.
-function teamPicSheet(G, tid, i = (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title))) {
+function teamPicSheet(G, tid, i = (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title)), dir = 0) {
   const t = G.byId[tid], a = G.meta.awards?.[i]; if (!t?.photo) return;
   const myT = G.mode === "teams" ? myTeamId(G.gid) : null, can = !!a && G.mode === "teams" && myT && G.byId[myT] && t.id !== myT, mv = a && G.votes[myT]?.[i] === t.id;
-  openSheet(`<div class="picbig"><span class="label">${a ? `${AWARD_EMO[a.title] || "📸"} ${esc(a.title)}` : "📸 Lagbilde"}</span>
-    <figure class="ppol"><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}"><figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>
+  // Same order as the photo row, so you can flip through every team photo before you pick one.
+  const all = G.teams.filter(x => x.players.length && x.id !== "" && x.photo), k = all.findIndex(x => x.id === t.id);
+  const nv = a ? Object.values(G.votes || {}).filter(v => v?.[i] === t.id).length : 0;
+  openSheet(`<div class="picbig"><span class="label">${a ? `${AWARD_EMO[a.title] || "📸"} ${esc(a.title)}` : "📸 Lagbilde"}${all.length > 1 ? `<i class="pbpos">${k + 1} av ${all.length}${a && G.mode === "teams" ? ` · ${nv} ${nv === 1 ? "stemme" : "stemmer"}` : ""}</i>` : ""}</span>
+    <figure class="ppol${dir ? (dir > 0 ? " fromr" : " froml") : ""}"><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}"><figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>
+    ${all.length > 1 ? `<div class="pbnav"><button class="ghost tiny" id="tpprev" aria-label="Forrige lagbilde"${k > 0 ? "" : " disabled"}>← Forrige</button><button class="ghost tiny" id="tpnext" aria-label="Neste lagbilde"${k < all.length - 1 ? "" : " disabled"}>Neste →</button></div>` : ""}
     ${a && myT === t.id ? `<p class="small muted">Dette er deres eget bilde. Dere kan ikke stemme på det.</p>` : ""}</div>
     ${can ? `<button class="${mv ? "soft" : "primary"} full" id="picvote">${mv ? "✓ Dere har stemt på dette · angre" : "Stem på dette bildet 🗳️"}</button>` : ""}`, sh => {
+    if (dir) sh.closest(".sheetbg")?.classList.add("paging");
+    const go = d => { const n = all[k + d]; if (n) teamPicSheet(data.G || G, n.id, i, d); };
+    sh.querySelector("#tpprev")?.addEventListener("click", () => go(-1));
+    sh.querySelector("#tpnext")?.addEventListener("click", () => go(1));
+    const fig = sh.querySelector(".ppol"); let sx = null;
+    fig?.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+    fig?.addEventListener("touchend", e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (dx < -50) go(1); else if (dx > 50) go(-1); });
     sh.querySelector("#picvote")?.addEventListener("click", () => {
       const gg = data.G || G, v = { ...(gg.votes[myT] || {}) };
       if (v[i] === t.id) delete v[i]; else { v[i] = t.id; buzz(20); view.voteAt = { k: i + ":" + t.id, at: Date.now() }; }

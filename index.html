@@ -4854,9 +4854,9 @@ function resultText(G) {
   // The wooden spoon rides on the last line instead of repeating the name below.
   const lr = on.length >= 4 ? on[on.length - 1].rank : 0, spoon = lr > 3 && !(on[1] && Math.abs(on[1].total - on[0].total) < 1e-9);
   on.forEach(r => lines.push((solo ? `${med(r.rank)} ${r.tm.name}  ${fmtPar(r.total)} (${r.strokes} slurker)` : `${med(r.rank)} ${r.tm.emoji} ${r.tm.name}  ${fmtAvg(r.total)}`) + (spoon && r.rank === lr ? "  🥄 Treskjeen" : "")));
-  if (!solo && on.length) lines.push("(snitt mot par per spiller)");
   const T = computeTitles(G, rows);
-  const won = (G.meta.awards || []).map((a, i) => ({ a, w: awardResult(G, i).winner })).filter(x => x.w && G.byId[x.w]);
+  const won = (G.meta.awards || []).map((a, i) => ({ a, w: awardResult(G, i).winner })).filter(x => x.w && G.byId[x.w]).sort((x, y) => /bilde/i.test(y.a.title) - /bilde/i.test(x.a.title));
+  if (!solo && on.length) lines.push(won.some(x => x.a.bonus) ? "(snitt mot par per spiller, med slagene fra kåringene trukket fra)" : "(snitt mot par per spiller)");
   if (won.length) { lines.push("", "Kåringer:"); won.forEach(({ a, w }) => lines.push(`${AWARD_EMO[a.title] || "⭐"} ${a.title}: ${G.byId[w].emoji} ${G.byId[w].name}${a.bonus ? ` (−${a.bonus} slag)` : ""}`)); }
   if (T.length) { lines.push("", "Kveldens titler:"); T.forEach(x => lines.push(`${x.e} ${x.t}: ${x.who.map(p => p.name).join(" og ")}`)); }
   const vs = vsItems(G);

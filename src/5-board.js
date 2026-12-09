@@ -21,15 +21,19 @@ function feedBlock(G, max = 8) {
     if (/lagbilde/i.test(f.text)) return t.photo ? `<span class="fthumb" data-tpic="${esc(t.id)}" role="button" tabindex="0" aria-label="Se lagbildet til ${esc(t.name)}"><img src="${t.photo}" alt="" loading="lazy" decoding="async"></span>` : "";
     let k = -1, d = 9e9; (G.album || []).forEach((a, j) => { const dd = Math.abs((a.at || 0) - f.at); if (a.tm.id === t.id && dd < d) { d = dd; k = j; } });
     return k >= 0 && d < 120000 ? `<button class="fthumb" data-pic="${k}" aria-label="Se bildet"><img src="${G.album[k].img}" alt="" loading="lazy" decoding="async"></button>` : ""; };
+  // Team photo news stands out in gold, and says what it is for while the vote is open.
+  const picAw = (G.meta.awards || []).find(a => /bilde/i.test(a.title)), isPic = f => f.emo === "📸" && /lagbilde/i.test(f.text);
+  const picTag = f => isPic(f) && picAw && G.mode === "teams" && G.status !== "done" ? `<small class="fpictag">Med i kåringen · −${+picAw.bonus || 0} slag</small>` : "";
+  const txt = f => isPic(f) ? `<span class="grow">${esc(f.text)}${picTag(f)}</span>` : `<span class="grow">${esc(f.text)}</span>`;
   // A new front-page story drops in like a fresh print; the first one on screen just sits there.
   if (lead.id !== data.leadId) { data.leadAt = data.leadId ? Date.now() : 0; data.leadId = lead.id; }
   // Once every team is in, the paper is an archive: no live badge.
   const over = G.status === "done" || standings(G).finished;
   return `<div class="lbl-row"><strong>Klubbavisa</strong>${over ? `<span>${G.feed.length} saker</span>` : `<span class="chip livechip">Live</span>`}</div>
   <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>${JUL ? "Juleutgave" : nbDate(G.meta.startedAt || G.meta.createdAt || Date.now(), NB_DAY)}</i></div>
-    <div class="fitem flead${(age => age < 900 ? ` fresh" style="animation-delay:-${age}ms` : "")(Date.now() - (data.leadAt || 0))}"><span class="femo">${esc(lead.emo || "•")}</span><span class="grow">${esc(lead.text)}</span>${thumb(lead)}<span class="fago">${ago(lead.at)}</span></div>
+    <div class="fitem flead${isPic(lead) ? " fpic" : ""}${(age => age < 900 ? ` fresh" style="animation-delay:-${age}ms` : "")(Date.now() - (data.leadAt || 0))}"><span class="femo">${esc(lead.emo || "•")}</span>${txt(lead)}${thumb(lead)}<span class="fago">${ago(lead.at)}</span></div>
     ${rest.map((f, i) => { const a = ago(f.at), rep = a === ago((i ? rest[i - 1] : lead).at);
-      return `<div class="fitem"><span class="femo">${esc(f.emo || "•")}</span><span class="grow">${esc(f.text)}</span>${thumb(f)}<span class="fago${rep ? " rep" : ""}"${rep ? ` aria-hidden="true"` : ""}>${a}</span></div>`; }).join("")}
+      return `<div class="fitem${isPic(f) ? " fpic" : ""}"><span class="femo">${esc(f.emo || "•")}</span>${txt(f)}${thumb(f)}<span class="fago${rep ? " rep" : ""}"${rep ? ` aria-hidden="true"` : ""}>${a}</span></div>`; }).join("")}
     ${!all && G.feed.length > max ? `<button class="ghost tiny feedmore" id="feedmore">Les alle ${G.feed.length} sakene</button>` : ""}</section>`;
 }
 // Where each team stood before its latest hole, so the board can show who climbed and who slipped.

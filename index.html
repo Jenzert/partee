@@ -2201,6 +2201,15 @@ body.jul .tovote{background:linear-gradient(135deg,#fde4e1,var(--card))}
 @keyframes rmedal{0%{transform:rotateY(180deg) scale(.6)}100%{transform:none}}
 @keyframes rglow{0%{box-shadow:0 0 0 0 rgba(232,184,76,.9),0 4px 0 rgba(34,24,59,.35)}100%{box-shadow:0 0 0 14px rgba(232,184,76,0),0 4px 0 rgba(34,24,59,.35)}}
 @media (prefers-reduced-motion:reduce){.rival.rmove .medal,.rival.rmove.up{animation:none}}
+/* v381: lagbilde-saker i Klubbavisa skiller seg ut */
+.feed .fitem.fpic{background:linear-gradient(90deg,rgba(232,184,76,.28),rgba(232,184,76,0) 85%);border-radius:10px;margin-left:-8px;margin-right:-8px;padding-left:8px;padding-right:8px;box-shadow:inset 3px 0 0 var(--gold)}
+.feed .fitem.fpic .grow{display:flex;flex-direction:column;gap:2px;min-width:0}
+.feed .fpictag{font:800 .62rem/1.2 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:#8a6410}
+.feed .fitem.fpic .femo{animation:pcamnudge 4.5s 1s infinite}
+body.jul .feed .fitem.fpic{background:linear-gradient(90deg,rgba(214,69,65,.16),rgba(214,69,65,0) 85%);box-shadow:inset 3px 0 0 #c8322e}
+body.jul .feed .fpictag{color:#a52622}
+@media (prefers-reduced-motion:reduce){.feed .fitem.fpic .femo{animation:none}}
+.feed .fitem.fpic+.fitem.fpic{margin-top:4px}
 </style>
 </head>
 <body>
@@ -4492,15 +4501,19 @@ function feedBlock(G, max = 8) {
     if (/lagbilde/i.test(f.text)) return t.photo ? `<span class="fthumb" data-tpic="${esc(t.id)}" role="button" tabindex="0" aria-label="Se lagbildet til ${esc(t.name)}"><img src="${t.photo}" alt="" loading="lazy" decoding="async"></span>` : "";
     let k = -1, d = 9e9; (G.album || []).forEach((a, j) => { const dd = Math.abs((a.at || 0) - f.at); if (a.tm.id === t.id && dd < d) { d = dd; k = j; } });
     return k >= 0 && d < 120000 ? `<button class="fthumb" data-pic="${k}" aria-label="Se bildet"><img src="${G.album[k].img}" alt="" loading="lazy" decoding="async"></button>` : ""; };
+  // Team photo news stands out in gold, and says what it is for while the vote is open.
+  const picAw = (G.meta.awards || []).find(a => /bilde/i.test(a.title)), isPic = f => f.emo === "📸" && /lagbilde/i.test(f.text);
+  const picTag = f => isPic(f) && picAw && G.mode === "teams" && G.status !== "done" ? `<small class="fpictag">Med i kåringen · −${+picAw.bonus || 0} slag</small>` : "";
+  const txt = f => isPic(f) ? `<span class="grow">${esc(f.text)}${picTag(f)}</span>` : `<span class="grow">${esc(f.text)}</span>`;
   // A new front-page story drops in like a fresh print; the first one on screen just sits there.
   if (lead.id !== data.leadId) { data.leadAt = data.leadId ? Date.now() : 0; data.leadId = lead.id; }
   // Once every team is in, the paper is an archive: no live badge.
   const over = G.status === "done" || standings(G).finished;
   return `<div class="lbl-row"><strong>Klubbavisa</strong>${over ? `<span>${G.feed.length} saker</span>` : `<span class="chip livechip">Live</span>`}</div>
   <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>${JUL ? "Juleutgave" : nbDate(G.meta.startedAt || G.meta.createdAt || Date.now(), NB_DAY)}</i></div>
-    <div class="fitem flead${(age => age < 900 ? ` fresh" style="animation-delay:-${age}ms` : "")(Date.now() - (data.leadAt || 0))}"><span class="femo">${esc(lead.emo || "•")}</span><span class="grow">${esc(lead.text)}</span>${thumb(lead)}<span class="fago">${ago(lead.at)}</span></div>
+    <div class="fitem flead${isPic(lead) ? " fpic" : ""}${(age => age < 900 ? ` fresh" style="animation-delay:-${age}ms` : "")(Date.now() - (data.leadAt || 0))}"><span class="femo">${esc(lead.emo || "•")}</span>${txt(lead)}${thumb(lead)}<span class="fago">${ago(lead.at)}</span></div>
     ${rest.map((f, i) => { const a = ago(f.at), rep = a === ago((i ? rest[i - 1] : lead).at);
-      return `<div class="fitem"><span class="femo">${esc(f.emo || "•")}</span><span class="grow">${esc(f.text)}</span>${thumb(f)}<span class="fago${rep ? " rep" : ""}"${rep ? ` aria-hidden="true"` : ""}>${a}</span></div>`; }).join("")}
+      return `<div class="fitem${isPic(f) ? " fpic" : ""}"><span class="femo">${esc(f.emo || "•")}</span>${txt(f)}${thumb(f)}<span class="fago${rep ? " rep" : ""}"${rep ? ` aria-hidden="true"` : ""}>${a}</span></div>`; }).join("")}
     ${!all && G.feed.length > max ? `<button class="ghost tiny feedmore" id="feedmore">Les alle ${G.feed.length} sakene</button>` : ""}</section>`;
 }
 // Where each team stood before its latest hole, so the board can show who climbed and who slipped.

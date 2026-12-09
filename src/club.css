@@ -1508,3 +1508,12 @@ body.jul .tovote{background:linear-gradient(135deg,#fde4e1,var(--card))}
 @keyframes rmedal{0%{transform:rotateY(180deg) scale(.6)}100%{transform:none}}
 @keyframes rglow{0%{box-shadow:0 0 0 0 rgba(232,184,76,.9),0 4px 0 rgba(34,24,59,.35)}100%{box-shadow:0 0 0 14px rgba(232,184,76,0),0 4px 0 rgba(34,24,59,.35)}}
 @media (prefers-reduced-motion:reduce){.rival.rmove .medal,.rival.rmove.up{animation:none}}
+/* v381: lagbilde-saker i Klubbavisa skiller seg ut */
+.feed .fitem.fpic{background:linear-gradient(90deg,rgba(232,184,76,.28),rgba(232,184,76,0) 85%);border-radius:10px;margin-left:-8px;margin-right:-8px;padding-left:8px;padding-right:8px;box-shadow:inset 3px 0 0 var(--gold)}
+.feed .fitem.fpic .grow{display:flex;flex-direction:column;gap:2px;min-width:0}
+.feed .fpictag{font:800 .62rem/1.2 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:#8a6410}
+.feed .fitem.fpic .femo{animation:pcamnudge 4.5s 1s infinite}
+body.jul .feed .fitem.fpic{background:linear-gradient(90deg,rgba(214,69,65,.16),rgba(214,69,65,0) 85%);box-shadow:inset 3px 0 0 #c8322e}
+body.jul .feed .fpictag{color:#a52622}
+@media (prefers-reduced-motion:reduce){.feed .fitem.fpic .femo{animation:none}}
+.feed .fitem.fpic+.fitem.fpic{margin-top:4px}

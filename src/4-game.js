@@ -359,7 +359,7 @@ function lobbyTeam(G, t, me, host) {
   return `<div class="lteam ${t.ready ? "ready" : ""} ${mine ? "mine" : ""} ${f.join >= 0 ? "fresh" : ""} ${f.ready >= 0 ? "justready" : ""}" style="--nc:${tint(t.k)};--ej:${Math.max(0, f.join)}ms;--er:${Math.max(0, f.ready)}ms">
     ${teamBadge(t, "big")}
     <div class="grow"><span class="mno">Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}</span><strong class="tnm" title="${esc(t.name)}">${esc(t.name)}</strong><span class="small">${nameList(t.players) || "Ingen spillere ennå"}</span></div>
-    ${t.ready ? `<span class="readytag" aria-label="Klare">Klare<i>✓</i></span>` : `<span class="dots3" aria-label="Gjør seg klare"><i></i><i></i><i></i></span>`}
+    ${t.ready ? `<span class="readytag" aria-label="Klare">Klare<i>✓</i></span>` : `<span class="waitklar"><span class="dots3" aria-hidden="true"><i></i><i></i><i></i></span><small>ikke klare</small></span>`}
     ${host && !mine ? `<button class="ghost xbtn" data-rmteam="${esc(t.id)}" aria-label="Fjern ${esc(t.name)}">✕</button>` : ""}
   </div>`;
 }

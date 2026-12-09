@@ -1978,6 +1978,10 @@ body.jul .awrow.pic .awpol{box-shadow:0 12px 26px rgba(0,0,0,.4),0 0 0 3px #c831
 #join.full .joinrow .primary{animation:joinnod .45s cubic-bezier(.34,1.8,.64,1)}
 @keyframes joinnod{40%{transform:translateY(-3px) scale(1.06)}}
 @media (prefers-reduced-motion:reduce){#join.full .joinrow .primary{animation:none}.codeticks i{transition:none}}
+
+/* v335: Lobbyen: lag som ikke er klare sier det med ord under prikkene, så verten ser hvem det ventes på */
+.waitklar{display:flex;flex-direction:column;align-items:center;gap:5px}
+.waitklar small{font:700 .7rem/1 var(--f-body);opacity:.6;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -3468,7 +3472,7 @@ function lobbyTeam(G, t, me, host) {
   return `<div class="lteam ${t.ready ? "ready" : ""} ${mine ? "mine" : ""} ${f.join >= 0 ? "fresh" : ""} ${f.ready >= 0 ? "justready" : ""}" style="--nc:${tint(t.k)};--ej:${Math.max(0, f.join)}ms;--er:${Math.max(0, f.ready)}ms">
     ${teamBadge(t, "big")}
     <div class="grow"><span class="mno">Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}</span><strong class="tnm" title="${esc(t.name)}">${esc(t.name)}</strong><span class="small">${nameList(t.players) || "Ingen spillere ennå"}</span></div>
-    ${t.ready ? `<span class="readytag" aria-label="Klare">Klare<i>✓</i></span>` : `<span class="dots3" aria-label="Gjør seg klare"><i></i><i></i><i></i></span>`}
+    ${t.ready ? `<span class="readytag" aria-label="Klare">Klare<i>✓</i></span>` : `<span class="waitklar"><span class="dots3" aria-hidden="true"><i></i><i></i><i></i></span><small>ikke klare</small></span>`}
     ${host && !mine ? `<button class="ghost xbtn" data-rmteam="${esc(t.id)}" aria-label="Fjern ${esc(t.name)}">✕</button>` : ""}
   </div>`;
 }

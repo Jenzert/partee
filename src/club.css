@@ -1285,3 +1285,7 @@ body.jul .awrow.pic .awpol{box-shadow:0 12px 26px rgba(0,0,0,.4),0 0 0 3px #c831
 #join.full .joinrow .primary{animation:joinnod .45s cubic-bezier(.34,1.8,.64,1)}
 @keyframes joinnod{40%{transform:translateY(-3px) scale(1.06)}}
 @media (prefers-reduced-motion:reduce){#join.full .joinrow .primary{animation:none}.codeticks i{transition:none}}
+
+/* v335: Lobbyen: lag som ikke er klare sier det med ord under prikkene, så verten ser hvem det ventes på */
+.waitklar{display:flex;flex-direction:column;align-items:center;gap:5px}
+.waitklar small{font:700 .7rem/1 var(--f-body);opacity:.6;white-space:nowrap}

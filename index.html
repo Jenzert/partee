@@ -2047,6 +2047,13 @@ nav.tabs button.newsin .ti::after{animation:newsdot .5s cubic-bezier(.34,1.8,.64
 .photorow figure.ping{animation:picping 1s cubic-bezier(.3,1.5,.5,1)}
 @keyframes picping{0%{transform:none}30%{transform:translateY(-6px) rotate(-2deg) scale(1.05)}60%{transform:translateY(0) rotate(1deg)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.photorow figure.ping{animation:none;outline:3px solid var(--gold,#e0ae35)}}
+
+/* v355: in the ceremony's award list the bonus is a gold tag pinned to the corner of the row, so the label never breaks on a narrow phone */
+.awrow small .nw{font-style:normal;white-space:nowrap}
+.awrow:has(.awbon){position:relative}
+.awrow .awbon{position:absolute;top:-11px;right:-6px;font:800 .9rem/1 var(--f-head);font-style:normal;color:var(--ink);background:var(--gold);border:2px solid var(--ink);border-radius:999px;padding:4px 8px;transform:rotate(8deg);box-shadow:0 4px 10px rgba(0,0,0,.3);animation:awstamp .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.55s + var(--k,0) * .7s)}
+body.jul .awrow .awbon{background:#c8312f;color:#fbf3dc;border-color:#fbf3dc}
+@media (prefers-reduced-motion:reduce){.awrow .awbon{animation:none}}
 </style>
 </head>
 <body>
@@ -3714,7 +3721,7 @@ function ceremony(G) {
   if (awWins.length) {
     later(at, () => { awSeen = true; el.innerHTML = `<div class="reveal place awstep"><span class="tag">KÅRINGENE</span><div class="awlist">${awWins.map(({ a, t }, k) => {
       const pic = /bilde/i.test(a.title) && t.photo;
-      return `<div class="awrow${pic ? " pic" : ""}" style="--k:${k}">${pic ? `<figure class="awpol"><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}"><figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption><i class="awstamp" aria-hidden="true">Vinner<em>−${a.bonus}</em></i></figure><span><b class="awpt">📸 ${esc(a.title)}</b><small>${G.mode === "teams" ? "Lagene stemte" : "Kåret"} · −${a.bonus} slag</small></span>` : `<span class="awe">${AWARD_EMO[a.title] || "⭐"}</span><span><small>${esc(a.title)} · −${a.bonus} slag</small><b>${esc(t.emoji)} ${esc(t.name)}</b></span>`}</div>`; }).join("")}</div></div>`; buzz(30); confetti(40); });
+      return `<div class="awrow${pic ? " pic" : ""}" style="--k:${k}">${pic ? `<figure class="awpol"><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}"><figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption><i class="awstamp" aria-hidden="true">Vinner<em>−${a.bonus}</em></i></figure><span><b class="awpt">📸 ${esc(a.title)}</b><small>${G.mode === "teams" ? "Lagene stemte" : "Kåret"} <i class="nw">· −${a.bonus} slag</i></small></span>` : `<span class="awe">${AWARD_EMO[a.title] || "⭐"}</span><span><small>${esc(a.title)}</small><b>${esc(t.emoji)} ${esc(t.name)}</b></span><em class="awbon" title="${a.bonus} slag i trekk">−${a.bonus}</em>`}</div>`; }).join("")}</div></div>`; buzz(30); confetti(40); });
     at += 1600 + awWins.length * 700;
   }
   pre.forEach(r => { later(at, () => showPlace(r)); at += 1900; });

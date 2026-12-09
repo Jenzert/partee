@@ -4786,7 +4786,9 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
       x.shadowColor = "rgba(0,0,0,.28)"; x.shadowBlur = 18; x.shadowOffsetY = 8; rr(-92, -104, 184, 222, 6, "#fffdf6"); x.shadowColor = "transparent";
       x.lineWidth = 2; x.strokeStyle = ink; x.beginPath(); x.roundRect(-92, -104, 184, 222, 6); x.stroke();
       x.save(); x.beginPath(); x.rect(-80, -92, 160, 160); x.clip(); const s2 = Math.max(160 / im.width, 160 / im.height); x.drawImage(im, -im.width * s2 / 2, -12 - im.height * s2 / 2, im.width * s2, im.height * s2); x.restore();
-      x.fillStyle = ink; x.textAlign = "center"; x.font = body(17, 800); x.fillText("📸 " + clip(G.meta.awards[pI].title.toUpperCase(), 17, 13, 150, px => body(px, 800)), 0, 98);
+      x.fillStyle = ink; x.textAlign = "center"; x.font = body(13, 800); x.fillText("📸 " + clip(G.meta.awards[pI].title.toUpperCase(), 13, 11, 150, px => body(px, 800)), 0, 90);
+      // Whose photo it is, under the label, so the print stands on its own when the image is shared.
+      x.font = serif(19, 800); x.fillText(clip(pT.name, 19, 13, 160, px => serif(px, 800)), 0, 112);
       rr(-26, -118, 52, 22, 3, G.meta.jul ? "rgba(200,49,47,.85)" : "rgba(224,174,53,.85)"); // a strip of tape
       x.restore();
     } catch {}
@@ -4837,7 +4839,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   });
   x.textAlign = "center";
   // Award winners first (the voted ones count for strokes), then the evening's titles.
-  const awT = (G.meta.awards || []).map((a, i) => ({ a, t: G.byId[awardResult(G, i).winner] })).filter(o => o.t);
+  const awT = (G.meta.awards || []).map((a, i) => ({ a, t: G.byId[awardResult(G, i).winner] })).filter(o => o.t).sort((p, q) => /bilde/i.test(q.a.title) - /bilde/i.test(p.a.title));
   const T = [...awT.map(({ a, t }) => ({ e: AWARD_EMO[a.title] || "⭐", t: a.title, who: [{ name: t.name }] })), ...computeTitles(G, rows)].slice(0, 3);
   // Titles go under the scorecard as long as they clear the footer, also below a full four-line card.
   const fitT = Math.max(0, Math.min(T.length, Math.floor((H - 160 - (y + 14)) / 40) + 1));

@@ -2093,6 +2093,12 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const ALPHA = "abcdefghjkmnpqrstuvwxyz23456789";
 const uid = (n = 6) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ALPHA[b % 31]).join("");
 const CODE_ALPHA = "abcdefghjkmnprstuvwxyz"; // letters only: easy to read out loud in a noisy bar
+// Date formatters are slow to build (the first one loads locale data), so each is made once and reused.
+const NB_FMT = {};
+const nbDate = (t, opts) => { const k = JSON.stringify(opts); return (NB_FMT[k] ||= new Intl.DateTimeFormat("nb-NO", opts)).format(new Date(t)); };
+const NB_DAY = { weekday: "long", day: "numeric", month: "long" }, NB_HM = { hour: "2-digit", minute: "2-digit" };
+// Build the common ones while the phone is idle, so the first board render does not pay for it.
+(window.requestIdleCallback || setTimeout)(() => { nbDate(0, NB_DAY); nbDate(0, NB_HM); });
 const gameCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), b => CODE_ALPHA[b % CODE_ALPHA.length]).join("");
 let seq = 0;
 const sortKey = () => Date.now().toString(36).padStart(9, "0") + (seq++ % 1296).toString(36).padStart(2, "0") + uid(3);
@@ -3298,7 +3304,7 @@ function hostLine(G, host) {
     ${at && future ? `<div class="teetime"><span class="label">Første tee</span><strong>${hhmm(at)}</strong><span class="cdown ${at <= Date.now() ? "now" : ""}" data-at="${at}">${untilText(at)}</span>${host ? `<button class="ghost tiny" id="clearstart">Fjern</button>` : ""}</div>` : ""}
     ${host && !(at && future) ? `<div class="setstart"><span class="small muted">Sett starttid for alle:</span>${[15, 30, 45, 60].map(m => `<button class="chip" data-startin="${m}">om ${m} min</button>`).join("")}</div>` : ""}`;
 }
-const hhmm = t => new Date(t).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" });
+const hhmm = t => nbDate(t, NB_HM);
 function untilText(at) {
   const m = Math.ceil((at - Date.now()) / 60000);
   return m > 1 ? `om ${m} min` : m === 1 ? "om ett minutt" : "Tid for tee!";
@@ -4114,7 +4120,7 @@ function feedBlock(G, max = 8) {
   // Once every team is in, the paper is an archive: no live badge.
   const over = G.status === "done" || standings(G).finished;
   return `<div class="lbl-row"><strong>Klubbavisa</strong>${over ? `<span>${G.feed.length} saker</span>` : `<span class="chip livechip">Live</span>`}</div>
-  <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>${JUL ? "Juleutgave" : new Date(G.meta.startedAt || G.meta.createdAt || Date.now()).toLocaleDateString("nb-NO", { weekday: "long", day: "numeric", month: "long" })}</i></div>
+  <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>${JUL ? "Juleutgave" : nbDate(G.meta.startedAt || G.meta.createdAt || Date.now(), NB_DAY)}</i></div>
     <div class="fitem flead${(age => age < 900 ? ` fresh" style="animation-delay:-${age}ms` : "")(Date.now() - (data.leadAt || 0))}"><span class="femo">${esc(lead.emo || "•")}</span><span class="grow">${esc(lead.text)}</span>${thumb(lead)}<span class="fago">${ago(lead.at)}</span></div>
     ${rest.map(f => `<div class="fitem"><span class="femo">${esc(f.emo || "•")}</span><span class="grow">${esc(f.text)}</span>${thumb(f)}<span class="fago">${ago(f.at)}</span></div>`).join("")}
     ${!all && G.feed.length > max ? `<button class="ghost tiny feedmore" id="feedmore">Les alle ${G.feed.length} sakene</button>` : ""}</section>`;

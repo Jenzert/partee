@@ -299,7 +299,7 @@ function hostLine(G, host) {
     ${at && future ? `<div class="teetime"><span class="label">Første tee</span><strong>${hhmm(at)}</strong><span class="cdown ${at <= Date.now() ? "now" : ""}" data-at="${at}">${untilText(at)}</span>${host ? `<button class="ghost tiny" id="clearstart">Fjern</button>` : ""}</div>` : ""}
     ${host && !(at && future) ? `<div class="setstart"><span class="small muted">Sett starttid for alle:</span>${[15, 30, 45, 60].map(m => `<button class="chip" data-startin="${m}">om ${m} min</button>`).join("")}</div>` : ""}`;
 }
-const hhmm = t => new Date(t).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" });
+const hhmm = t => nbDate(t, NB_HM);
 function untilText(at) {
   const m = Math.ceil((at - Date.now()) / 60000);
   return m > 1 ? `om ${m} min` : m === 1 ? "om ett minutt" : "Tid for tee!";

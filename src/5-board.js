@@ -26,7 +26,7 @@ function feedBlock(G, max = 8) {
   // Once every team is in, the paper is an archive: no live badge.
   const over = G.status === "done" || standings(G).finished;
   return `<div class="lbl-row"><strong>Klubbavisa</strong>${over ? `<span>${G.feed.length} saker</span>` : `<span class="chip livechip">Live</span>`}</div>
-  <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>${JUL ? "Juleutgave" : new Date(G.meta.startedAt || G.meta.createdAt || Date.now()).toLocaleDateString("nb-NO", { weekday: "long", day: "numeric", month: "long" })}</i></div>
+  <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>${JUL ? "Juleutgave" : nbDate(G.meta.startedAt || G.meta.createdAt || Date.now(), NB_DAY)}</i></div>
     <div class="fitem flead${(age => age < 900 ? ` fresh" style="animation-delay:-${age}ms` : "")(Date.now() - (data.leadAt || 0))}"><span class="femo">${esc(lead.emo || "•")}</span><span class="grow">${esc(lead.text)}</span>${thumb(lead)}<span class="fago">${ago(lead.at)}</span></div>
     ${rest.map(f => `<div class="fitem"><span class="femo">${esc(f.emo || "•")}</span><span class="grow">${esc(f.text)}</span>${thumb(f)}<span class="fago">${ago(f.at)}</span></div>`).join("")}
     ${!all && G.feed.length > max ? `<button class="ghost tiny feedmore" id="feedmore">Les alle ${G.feed.length} sakene</button>` : ""}</section>`;

@@ -195,6 +195,12 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const ALPHA = "abcdefghjkmnpqrstuvwxyz23456789";
 const uid = (n = 6) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ALPHA[b % 31]).join("");
 const CODE_ALPHA = "abcdefghjkmnprstuvwxyz"; // letters only: easy to read out loud in a noisy bar
+// Date formatters are slow to build (the first one loads locale data), so each is made once and reused.
+const NB_FMT = {};
+const nbDate = (t, opts) => { const k = JSON.stringify(opts); return (NB_FMT[k] ||= new Intl.DateTimeFormat("nb-NO", opts)).format(new Date(t)); };
+const NB_DAY = { weekday: "long", day: "numeric", month: "long" }, NB_HM = { hour: "2-digit", minute: "2-digit" };
+// Build the common ones while the phone is idle, so the first board render does not pay for it.
+(window.requestIdleCallback || setTimeout)(() => { nbDate(0, NB_DAY); nbDate(0, NB_HM); });
 const gameCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), b => CODE_ALPHA[b % CODE_ALPHA.length]).join("");
 let seq = 0;
 const sortKey = () => Date.now().toString(36).padStart(9, "0") + (seq++ % 1296).toString(36).padStart(2, "0") + uid(3);

@@ -358,12 +358,13 @@ function lobbyFresh(G, t) {
   const e = seen[t.id], el = k => e[k] && at - e[k] < 600 ? at - e[k] : -1;
   return { join: el("joined"), ready: el("ready") };
 }
-function lobbyTeam(G, t, me, host) {
+// live: the same card on the «Lagene» tab during the round, with place and hole instead of readiness.
+function lobbyTeam(G, t, me, host, live = false) {
   const mine = me && me.id === t.id, f = lobbyFresh(G, t);
   return `<div class="lteam ${t.ready ? "ready" : ""} ${mine ? "mine" : ""} ${f.join >= 0 ? "fresh" : ""} ${f.ready >= 0 ? "justready" : ""}" style="--nc:${tint(t.k)};--ej:${Math.max(0, f.join)}ms;--er:${Math.max(0, f.ready)}ms">
     ${teamBadge(t, "big")}
-    <div class="grow"><span class="mno">Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}</span><strong class="tnm" title="${esc(t.name)}">${esc(t.name)}</strong><span class="small">${nameList(t.players) || "Ingen spillere ennå"}</span></div>
-    ${t.ready ? `<span class="readytag" aria-label="Klare">Klare<i>✓</i></span>` : `<span class="waitklar"><span class="dots3" aria-hidden="true"><i></i><i></i><i></i></span><small>ikke klare</small></span>`}
+    <div class="grow"><span class="mno">${live ? teamTag(G, t, me) : `Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}`}</span><strong class="tnm" title="${esc(t.name)}">${esc(t.name)}</strong><span class="small">${nameList(t.players) || "Ingen spillere ennå"}</span></div>
+    ${live ? `<span class="tstat"><span class="chip">${t.done ? "🏁 I mål" : "Hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</span>${teamAvgChip(G, t)}</span>` : t.ready ? `<span class="readytag" aria-label="Klare">Klare<i>✓</i></span>` : `<span class="waitklar"><span class="dots3" aria-hidden="true"><i></i><i></i><i></i></span><small>ikke klare</small></span>`}
     ${host && !mine ? `<button class="ghost xbtn" data-rmteam="${esc(t.id)}" aria-label="Fjern ${esc(t.name)}">✕</button>` : ""}
   </div>`;
 }

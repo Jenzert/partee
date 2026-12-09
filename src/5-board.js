@@ -707,7 +707,7 @@ function tabTeams(G) {
     ${ticket(G, { qrOpen: !!view.qr })}
     ${me ? myTeamCard(G, me) : ""}
     <div class="lbl-row"><strong>${G.teams.length} lag</strong><span>${G.players.length} spillere</span></div>
-    <div class="lteams">${G.teams.map(t => lobbyTeam(G, t, me, host).replace(/<span class="mno">.*?<\/span>/, `<span class="mno">${teamTag(G, t, me)}</span>`).replace(/<span class="readytag"[^>]*>.*?<\/span>|<span class="waitklar">.*?<\/small><\/span>|<span class="dots3"[^>]*>.*?<\/span>/, `<span class="tstat"><span class="chip">${t.done ? "🏁 I mål" : "Hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</span>${teamAvgChip(G, t)}</span>`)).join("")}</div>
+    <div class="lteams">${G.teams.map(t => lobbyTeam(G, t, me, host, true)).join("")}</div>
     ${!me ? `<button class="soft" data-go="team">Bli med som lag</button>` : ""}
     <button class="soft" data-rules>📜 Reglene</button>`;
 }

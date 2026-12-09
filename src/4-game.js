@@ -346,7 +346,7 @@ function chCard(tm, i, h) {
     return challengeBlock(h, `<span class="chstamp ${fresh ? "fresh" : ""}" aria-label="Hele laget klarte den">Klart<i>−1</i></span>`, "cleared");
   }
   (view.chSeen ||= new Set()).delete(key);
-  return challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">${got ? `${got} av ${n} har klart den. Trykk ★ ved navnet for resten.` : "Klarte dere den? Trykk ★ ved navnet, eller «Hele laget» over."}</p>`);
+  return challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">${got ? `${got} av ${n} har klart den. Trykk ★ ved navnet for resten.` : "Klarte dere den? Trykk ★ ved navnet, eller «Hele laget» under."}</p>`);
 }
 // A team that just joined slides into the list, and a team that just said "klare" gets its stamp; both only once.
 // Redraws inside the animation window (live echoes) carry on from where it was instead of restarting.
@@ -675,7 +675,7 @@ const longWord = n => Math.max(0, ...String(n || "").split(/\s+/).map(w => w.len
 const swapAge = i => view.swapAt?.i === i ? Date.now() - view.swapAt.at : 1e9;
 function holeHead(G, i, { dotsDone, nowAt, extra = "", chips = "" }) {
   const h = G.holes[i];
-  return `<div class="refmini" id="refmini" aria-hidden="true"><span class="no">${i + 1}</span><strong>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span></div>
+  return `<div class="refmini" id="refmini" aria-hidden="true"><span class="no">${i + 1}</span><strong>${esc(h.name)}</strong><span><i class="mdr">${esc(h.drink)} · </i>par ${h.par}</span></div>
     <section class="refhead${swapAge(i) < 1200 ? " swapped" : ""}" id="refhead" style="--nc:${tint(i)}${swapAge(i) < 1200 ? `;--sw:-${swapAge(i)}ms` : ""}">
       <div class="holeno" aria-label="Hull ${i + 1} av ${G.holes.length}"><small>Hull</small><b>${i + 1}</b><small>av ${G.holes.length}</small></div>
       <div class="hinfo"><h2${longWord(h.name) >= 11 ? ` class="longname" style="--hl:${longWord(h.name)}"` : ""}>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span>${extra}</div>
@@ -790,9 +790,9 @@ function tabTeam(G) {
     ${tip}${picNudge || picDone}
     ${walk}
     ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek${i < at ? " fixing" : ""}">${i < at ? "✏️ Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
+    ${chCard(tm, i, h)}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
     ${scoreGroup(G, tm, i, h, true)}
-    ${chCard(tm, i, h)}
     <p class="small muted legend">★ klarte utfordringen (−1) · ⚑ straff (+1)</p>
     ${teamNight(G, tm)}
     ${cheersBlock(G)}

@@ -1481,3 +1481,6 @@ body.jul .taw.pic{background:linear-gradient(135deg,#fde4e1,var(--card))}
 .photorow.ping figure{animation:picping .9s .35s both}
 body.jul .tovote{background:linear-gradient(135deg,#fde4e1,var(--card))}
 @media (prefers-reduced-motion:reduce){.tovote,.tovote>span:last-child,.photorow.ping figure{animation:none}}
+/* v377: på smal mobil viser hullpillen bare par, så barnavnet får plass */
+.refmini .mdr{font-style:normal}
+@media (max-width:359px){.refmini .mdr{display:none}.refmini span:last-child{white-space:nowrap;flex:none}.refmini strong{max-width:none;flex:0 1 auto;min-width:0;white-space:nowrap}}

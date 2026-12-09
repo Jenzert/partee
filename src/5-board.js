@@ -466,6 +466,15 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
       x.restore();
     } catch {}
     x.textAlign = "center";
+  } else if (pT?.photo && drawn && win.tm.id === pT.id) {
+    // The winner also took the photo award: a gold stamp on the medallion says so, like the one in the ceremony.
+    x.save(); x.translate(W / 2 + R * .82, cy - R * .62); x.rotate(.21);
+    x.shadowColor = "rgba(0,0,0,.25)"; x.shadowBlur = 12; x.shadowOffsetY = 5;
+    x.beginPath(); x.arc(0, 0, 62, 0, Math.PI * 2); x.fillStyle = G.meta.jul ? "#cf4630" : "#e0ae35"; x.fill(); x.shadowColor = "transparent";
+    x.setLineDash([7, 5]); x.lineWidth = 3; x.strokeStyle = ink; x.beginPath(); x.arc(0, 0, 54, 0, Math.PI * 2); x.stroke(); x.setLineDash([]);
+    x.fillStyle = G.meta.jul ? cream : ink; x.textAlign = "center"; x.font = emo(30); x.fillText("📸", 0, -6);
+    x.font = body(14, 800); x.fillText("BESTE", 0, 18); x.fillText("LAGBILDE", 0, 35);
+    x.restore(); x.textAlign = "center";
   }
   const badge = tie ? "DELT SEIER" : G.meta.jul ? "KVELDENS JULEMESTER" : "KVELDENS MESTER"; x.font = body(26, 800);
   const bw = Math.max(300, [...badge].reduce((a, ch) => a + x.measureText(ch).width + 4, -4) + 64); // room for the letters, whatever the font
@@ -481,7 +490,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
     const sz = Math.min(fit(l1, 52, 820, px => serif(px, 800, true)), fit(l2, 52, 820, px => serif(px, 800, true)));
     x.font = serif(sz, 800, true); x.fillText(l1, W / 2, cy + R + 108); x.fillText(l2, W / 2, cy + R + 108 + sz + 4); twoLine = true;
   } else x.fillText(wname, W / 2, cy + R + 140);
-  x.font = body(34, 700); x.fillStyle = green; x.fillText(win ? (fmtAvg(win.total) === "E" ? "Akkurat på par" : fmtAvg(win.total).replace("−", "-") + " mot par") : "", W / 2, cy + R + (twoLine ? 216 : 192));
+  x.font = body(34, 700); x.fillStyle = green; x.fillText(win ? (fmtAvg(win.total) === "E" ? "Akkurat på par" : fmtAvg(win.total) + " mot par") : "", W / 2, cy + R + (twoLine ? 216 : 192));
   // standings as a scorecard
   let y = twoLine ? 928 : 910; // a two-line winner pushes the scorecard down a touch
   x.strokeStyle = ink; x.lineWidth = 3; x.beginPath(); x.moveTo(150, y - 52); x.lineTo(930, y - 52); x.stroke();

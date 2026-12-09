@@ -3266,7 +3266,8 @@ function bindJoin(G) {
     feedPost(G.gid, late ? `${name} kom inn sent og starter på hull 1` : `${name} er med!`, j.emo);
     view.jd = null; delete view.qr; confetti(60); buzz(30);
     view.freshTeam = { id: tid, at: Date.now() }; // the new team card unfolds on this phone
-    toast(late ? `Velkommen, ${name}! Første stopp: ${G.holes[0]?.name || "hull 1"}` : `Velkommen, ${name}!`, j.emo);
+    // A late team lands on its first hole, where the photo reminder sits at the top: the welcome goes into that card instead of a toast over it.
+    if (!(late && (G.meta.awards || []).some(a => /bilde/i.test(a.title)))) toast(late ? `Velkommen, ${name}! Første stopp: ${G.holes[0]?.name || "hull 1"}` : `Velkommen, ${name}!`, j.emo);
     if (late) view.tab = "team";
     refresh(); window.scrollTo(0, 0);
   };
@@ -3825,7 +3826,7 @@ function tabTeam(G) {
     </section>` : "";
   // Early in the evening, a team without a photo is reminded once per hole that it is out of the photo award.
   const picAward = (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title));
-  const picNudge = picAward >= 0 && !tm.photo && isNow && i <= 1 && view.picNudgeOff !== tm.id && (ls.get("pubgolf.tip", false) || tm.hole > 0) /* one card at a time: «Slik fører dere» first */ ? `<section class="picremind"><span class="prico" aria-hidden="true">📸</span><div class="grow"><strong>Lagbildet mangler</strong><span class="small">Kan gi −${G.meta.awards[picAward].bonus} i «${esc(G.meta.awards[picAward].title)}»</span></div><button class="soft" id="picnow">Ta bilde</button><button class="ghost xbtn" id="picoff" aria-label="Skjul">✕</button></section>` : "";
+  const picNudge = picAward >= 0 && !tm.photo && isNow && i <= 1 && view.picNudgeOff !== tm.id && (ls.get("pubgolf.tip", false) || tm.hole > 0) /* one card at a time: «Slik fører dere» first */ ? `<section class="picremind"><span class="prico" aria-hidden="true">📸</span><div class="grow"><strong>${view.freshTeam?.id === tm.id && Date.now() - view.freshTeam.at < 60000 ? `Velkommen, ${esc(tm.name)}!` : "Lagbildet mangler"}</strong><span class="small">${view.freshTeam?.id === tm.id && Date.now() - view.freshTeam.at < 60000 ? "Ta lagbildet først. Det kan gi" : "Kan gi"} −${G.meta.awards[picAward].bonus} i «${esc(G.meta.awards[picAward].title)}»</span></div><button class="soft" id="picnow">Ta bilde</button><button class="ghost xbtn" id="picoff" aria-label="Skjul">✕</button></section>` : "";
   const tip = !ls.get("pubgolf.tip", false) && !(tm.hole > 0) ? /* after the first bar they know how it works */ `<section class="tipcard">
       <div class="spread"><strong>Slik fører dere</strong><button class="soft" id="gotit">Skjønner!</button></div>
       <div class="tips"><span><b>+</b>Én slurk mer. Første trykk gir par</span><span><b>★</b>Klarte utfordringen: −1</span><span><b>⚑</b>Straff: søl, do-tur og mer</span></div>

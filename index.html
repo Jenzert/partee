@@ -3709,8 +3709,9 @@ function rivalLine(G, tm) {
   const pos = t => t.done ? n : t.hole;
   const ahead = others.filter(t => pos(t) > pos(tm)).length, same = others.filter(t => pos(t) === pos(tm)).length, behind = others.length - ahead - same;
   // Leading on score while others are further along reads like a contradiction, so say what the lead is on.
+  // The route line stays short ("På ruta: 1 foran · 1 her · 1 bak") so it fits one line at 360 px.
   const txt = mine.rank === 1 ? (live.filter(r => r.rank === 1).length > 1 ? "Delt ledelse!" : ahead ? "Dere leder på snitt!" : "Dere leder!") : `${mine.rank}. plass · ${lead.tm.emoji} ${lead.tm.name} leder på ${fmtAvg(lead.total)}`;
-  const where = others.length ? "På ruta: " + [ahead ? `${ahead} lag har kommet lenger` : "", same ? `${same} på samme bar` : "", behind ? `${behind} bak dere` : ""].filter(Boolean).join(", ") : "";
+  const where = others.length ? "På ruta: " + [ahead ? `${ahead} foran` : "", same ? `${same} her` : "", behind ? `${behind} bak` : ""].filter(Boolean).join(" · ") : "";
   // Pace: average time per finished hole and a rough finish time.
   const spent = Object.values(tm.times || {}).filter(v => v > 0);
   let pace = "";

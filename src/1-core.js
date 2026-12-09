@@ -239,7 +239,10 @@ function toast(msg, emo = "", kind = "") {
   t.innerHTML = (emo ? `<span class="temo">${esc(emo)}</span>` : "") + `<span>${esc(msg)}</span>`; t.hidden = false;
   t.classList.remove("in"); void t.offsetWidth; t.classList.add("in");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), Math.min(6500, Math.max(2800, 1200 + msg.length * 50))); // long messages stay long enough to read
+  toast.at = Date.now();
 }
+// A toast never blocks a button: taps go through it, and the first tap after it has been read slides it away.
+document.addEventListener("pointerdown", () => { const t = document.getElementById("toast"); if (t && !t.hidden && Date.now() - (toast.at || 0) > 700) { t.classList.add("out"); setTimeout(() => { t.hidden = true; t.classList.remove("out"); }, 180); clearTimeout(toastTimer); } }, { passive: true, capture: true });
 function toastHide() { clearTimeout(toastTimer); const t = document.getElementById("toast"); if (t) t.hidden = true; }
 function km(a, b) {
   const R = 6371, r = x => x * Math.PI / 180;

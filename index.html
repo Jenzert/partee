@@ -2092,6 +2092,12 @@ main[data-calm] #teamphoto .pcam{animation:none}
   #startgame .stc{display:block;font:700 .72rem/1.2 var(--f-body);letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-top:2px}
   #startgame .stc i{display:none}
 }
+
+/* v362: home list on a 320 px phone. Round names balance over their lines and the meta line wraps without a lonely last word;
+   the round code tag gets a little narrower so the name has room. */
+.gamerow .list-btn strong{text-wrap:balance}
+.gamerow .list-btn .small{text-wrap:pretty}
+@media (max-width:359px){.gamerow .codechip{letter-spacing:.04em;padding-inline:7px;font-size:.72rem}.gamerow .list-btn{gap:8px}}
 </style>
 </head>
 <body>

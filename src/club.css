@@ -1432,3 +1432,7 @@ main[data-calm] #teamphoto .pcam{animation:none}
 .bsheet .resultimg.albimg{aspect-ratio:1/1;height:auto;max-height:50vh;object-fit:contain;background:#efe6cf}
 .albnav button[disabled]{opacity:.35;box-shadow:none}
 .picdelgap{visibility:hidden;align-self:center;pointer-events:none} /* holds the delete button's room on photos you can't delete */
+
+/* v368: on a 320 px phone the newspaper's name broke over two lines; keep it on one and let the date shrink */
+.masthead span{white-space:nowrap}
+@media (max-width:359px){.masthead span{font-size:1.12rem}.masthead i{font-size:.6rem;letter-spacing:.06em;min-width:0;overflow:hidden;text-overflow:ellipsis}}

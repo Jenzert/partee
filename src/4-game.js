@@ -393,7 +393,7 @@ function myTeamCard(G, me) {
   const since = o => o ? Date.now() - o.at : 1e9, dv = me.photo && view.picIn?.tid === me.id ? since(view.picIn) : 1e9, mi = since(view.mateIn);
   return `<section class="teamcard mycard${fresh ? " fresh" : ""}" style="--nc:${tint(me.k)}${dv < 1400 ? `;--dv:-${dv}ms` : ""}${mi < 600 ? `;--mi:-${mi}ms` : ""}">
     <div class="teamhead">${teamBadge(me, "big wob" + (dv < 1400 ? " develop" : ""))}<div class="grow"><span class="label">Dere er</span><strong>${esc(me.name)}</strong></div></div>
-    <button class="soft photobtn" id="teamphoto">📸 ${me.photo ? "Ta nytt lagbilde" : "Ta lagbilde"}<small>${me.photo ? "" : "Er med i kåringen av beste lagbilde"}</small></button>
+    <button class="soft photobtn${!me.photo && view.freshTeam?.id === me.id && Date.now() - view.freshTeam.at < 3200 ? " shine" : ""}" id="teamphoto"${!me.photo && view.freshTeam?.id === me.id && Date.now() - view.freshTeam.at < 3200 ? ` style="--sh:-${Date.now() - view.freshTeam.at}ms"` : ""}>📸 ${me.photo ? "Ta nytt lagbilde" : "Ta lagbilde"}<small>${me.photo ? "" : "Er med i kåringen av beste lagbilde"}</small></button>
     ${me.photo && (G.meta.awards || []).some(a => /bilde/i.test(a.title)) ? `<span class="picin">✓ Med i kåringen av beste lagbilde</span>` : ""}
     <div class="namechips">${me.players.map(p => `<button class="pen${mi < 600 && view.mateIn.id === p.id ? " matein" : ""}" data-rmp="${esc(p.id)}" aria-label="Fjern ${esc(p.name)}">${esc(p.name)} <span aria-hidden="true">✕</span></button>`).join("")}</div>
     <form class="row nowrap" id="addmate"><input id="in-mate" maxlength="30" placeholder="Navn på ny spiller" aria-label="Navn" enterkeyhint="done"><button class="soft" type="submit">Legg til</button></form>

@@ -1171,3 +1171,8 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .jul .votecall:not(.allin) .label{color:#c8312f}
 /* v298: rundenavnet i «Runden pågår» får to linjer før det kuttes */
 .resume strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+/* v299: et nytt lag uten lagbilde får et lite glimt over «Ta lagbilde» */
+.photobtn{position:relative;overflow:hidden}
+.photobtn.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.75) 48%,transparent 66%);transform:translateX(-110%);animation:btnshine 1.3s ease-in-out 2 both;animation-delay:calc(var(--sh,0ms) + .6s);pointer-events:none}
+@keyframes btnshine{to{transform:translateX(110%)}}
+@media (prefers-reduced-motion:reduce){.photobtn.shine::after{animation:none;display:none}}

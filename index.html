@@ -1864,6 +1864,11 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .jul .votecall:not(.allin) .label{color:#c8312f}
 /* v298: rundenavnet i «Runden pågår» får to linjer før det kuttes */
 .resume strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+/* v299: et nytt lag uten lagbilde får et lite glimt over «Ta lagbilde» */
+.photobtn{position:relative;overflow:hidden}
+.photobtn.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.75) 48%,transparent 66%);transform:translateX(-110%);animation:btnshine 1.3s ease-in-out 2 both;animation-delay:calc(var(--sh,0ms) + .6s);pointer-events:none}
+@keyframes btnshine{to{transform:translateX(110%)}}
+@media (prefers-reduced-motion:reduce){.photobtn.shine::after{animation:none;display:none}}
 </style>
 </head>
 <body>
@@ -3366,7 +3371,7 @@ function myTeamCard(G, me) {
   const since = o => o ? Date.now() - o.at : 1e9, dv = me.photo && view.picIn?.tid === me.id ? since(view.picIn) : 1e9, mi = since(view.mateIn);
   return `<section class="teamcard mycard${fresh ? " fresh" : ""}" style="--nc:${tint(me.k)}${dv < 1400 ? `;--dv:-${dv}ms` : ""}${mi < 600 ? `;--mi:-${mi}ms` : ""}">
     <div class="teamhead">${teamBadge(me, "big wob" + (dv < 1400 ? " develop" : ""))}<div class="grow"><span class="label">Dere er</span><strong>${esc(me.name)}</strong></div></div>
-    <button class="soft photobtn" id="teamphoto">📸 ${me.photo ? "Ta nytt lagbilde" : "Ta lagbilde"}<small>${me.photo ? "" : "Er med i kåringen av beste lagbilde"}</small></button>
+    <button class="soft photobtn${!me.photo && view.freshTeam?.id === me.id && Date.now() - view.freshTeam.at < 3200 ? " shine" : ""}" id="teamphoto"${!me.photo && view.freshTeam?.id === me.id && Date.now() - view.freshTeam.at < 3200 ? ` style="--sh:-${Date.now() - view.freshTeam.at}ms"` : ""}>📸 ${me.photo ? "Ta nytt lagbilde" : "Ta lagbilde"}<small>${me.photo ? "" : "Er med i kåringen av beste lagbilde"}</small></button>
     ${me.photo && (G.meta.awards || []).some(a => /bilde/i.test(a.title)) ? `<span class="picin">✓ Med i kåringen av beste lagbilde</span>` : ""}
     <div class="namechips">${me.players.map(p => `<button class="pen${mi < 600 && view.mateIn.id === p.id ? " matein" : ""}" data-rmp="${esc(p.id)}" aria-label="Fjern ${esc(p.name)}">${esc(p.name)} <span aria-hidden="true">✕</span></button>`).join("")}</div>
     <form class="row nowrap" id="addmate"><input id="in-mate" maxlength="30" placeholder="Navn på ny spiller" aria-label="Navn" enterkeyhint="done"><button class="soft" type="submit">Legg til</button></form>

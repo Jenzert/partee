@@ -250,7 +250,7 @@ function takePhoto(G, tm, hole) { // no hole: the team photo; a hole number: a s
 
 /* ---------- lobby ---------- */
 // The host sees readiness on the button itself, without scrolling past the join form to the team list.
-const startLabel = G => { const n = G.teams.length, r = G.teams.filter(t => t.ready).length; return n > 1 && r === n ? "Start runden ⛳" : `Start runden · ${n === 1 ? (r ? "laget er klart" : "1 lag") : `${r} av ${n} klare`}`; };
+const startLabel = G => { const n = G.teams.length, r = G.teams.filter(t => t.ready).length; return n > 1 && r === n ? "Start runden ⛳" : `<span class="stl">Start runden<span class="stc"><i> · </i>${n === 1 ? (r ? "laget er klart" : "1 lag") : `${r} av ${n} klare`}</span></span>`; }; // the count drops to its own small line on a narrow phone
 function renderLobby(G) {
   tabsEl.hidden = true; data.sawLobby = true;
   const me = G.byId[myTeamId(G.gid)], host = G.meta.host === DEV;
@@ -297,7 +297,7 @@ function renderLobby(G) {
     if (!waiting || btn.dataset.armed) return start();
     btn.dataset.armed = 1; buzz(30);
     btn.textContent = `${waiting} lag er ikke klare. Trykk igjen for å starte`;
-    setTimeout(() => { if (btn.isConnected && btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = startLabel(G); } }, 5000);
+    setTimeout(() => { if (btn.isConnected && btn.dataset.armed) { delete btn.dataset.armed; btn.innerHTML = startLabel(G); } }, 5000);
   });
   document.getElementById("forcestart")?.addEventListener("click", e => {
     if (e.target.dataset.armed) return start();

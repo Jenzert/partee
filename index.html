@@ -2081,6 +2081,17 @@ main[data-calm] #teamphoto .pcam{animation:none}
 @media (prefers-reduced-motion:reduce){#teamphoto .pcam{animation:none}}
 /* a single long word in a team name («Bogeybanden») shrinks on a narrow phone instead of breaking mid-word */
 @media (max-width:359px){.lteam strong.tnm.lw{font-size:.84rem;letter-spacing:-.01em;overflow-wrap:normal}}
+
+/* v361: lobby on a 320 px phone. The start-time chips share the row without spilling over the edge,
+   and the start button keeps «Start runden» on one line with the ready count as a small line under it. */
+.setstart{grid-template-columns:repeat(4,minmax(0,1fr))}
+#startgame .stc i{font-style:normal}
+#startgame .stl{min-width:0}
+@media (max-width:359px){
+  .setstart{gap:5px}.setstart .chip{font-size:.76rem;padding-inline:2px}
+  #startgame .stc{display:block;font:700 .72rem/1.2 var(--f-body);letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-top:2px}
+  #startgame .stc i{display:none}
+}
 </style>
 </head>
 <body>
@@ -3480,7 +3491,7 @@ function takePhoto(G, tm, hole) { // no hole: the team photo; a hole number: a s
 
 /* ---------- lobby ---------- */
 // The host sees readiness on the button itself, without scrolling past the join form to the team list.
-const startLabel = G => { const n = G.teams.length, r = G.teams.filter(t => t.ready).length; return n > 1 && r === n ? "Start runden ⛳" : `Start runden · ${n === 1 ? (r ? "laget er klart" : "1 lag") : `${r} av ${n} klare`}`; };
+const startLabel = G => { const n = G.teams.length, r = G.teams.filter(t => t.ready).length; return n > 1 && r === n ? "Start runden ⛳" : `<span class="stl">Start runden<span class="stc"><i> · </i>${n === 1 ? (r ? "laget er klart" : "1 lag") : `${r} av ${n} klare`}</span></span>`; }; // the count drops to its own small line on a narrow phone
 function renderLobby(G) {
   tabsEl.hidden = true; data.sawLobby = true;
   const me = G.byId[myTeamId(G.gid)], host = G.meta.host === DEV;
@@ -3527,7 +3538,7 @@ function renderLobby(G) {
     if (!waiting || btn.dataset.armed) return start();
     btn.dataset.armed = 1; buzz(30);
     btn.textContent = `${waiting} lag er ikke klare. Trykk igjen for å starte`;
-    setTimeout(() => { if (btn.isConnected && btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = startLabel(G); } }, 5000);
+    setTimeout(() => { if (btn.isConnected && btn.dataset.armed) { delete btn.dataset.armed; btn.innerHTML = startLabel(G); } }, 5000);
   });
   document.getElementById("forcestart")?.addEventListener("click", e => {
     if (e.target.dataset.armed) return start();

@@ -1388,3 +1388,14 @@ main[data-calm] #teamphoto .pcam{animation:none}
 @media (prefers-reduced-motion:reduce){#teamphoto .pcam{animation:none}}
 /* a single long word in a team name («Bogeybanden») shrinks on a narrow phone instead of breaking mid-word */
 @media (max-width:359px){.lteam strong.tnm.lw{font-size:.84rem;letter-spacing:-.01em;overflow-wrap:normal}}
+
+/* v361: lobby on a 320 px phone. The start-time chips share the row without spilling over the edge,
+   and the start button keeps «Start runden» on one line with the ready count as a small line under it. */
+.setstart{grid-template-columns:repeat(4,minmax(0,1fr))}
+#startgame .stc i{font-style:normal}
+#startgame .stl{min-width:0}
+@media (max-width:359px){
+  .setstart{gap:5px}.setstart .chip{font-size:.76rem;padding-inline:2px}
+  #startgame .stc{display:block;font:700 .72rem/1.2 var(--f-body);letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-top:2px}
+  #startgame .stc i{display:none}
+}

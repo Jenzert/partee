@@ -765,7 +765,7 @@ function tabTeam(G) {
   return `${rivalLine(G, tm)}
     ${tip}${picNudge}
     ${walk}
-    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
+    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek${i < at ? " fixing" : ""}">${i < at ? "✏️ Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
     ${scoreGroup(G, tm, i, h, true)}
     ${chCard(tm, i, h)}

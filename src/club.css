@@ -1179,3 +1179,6 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 /* v300: bar-kortet fra ruta */
 .shead .holeno.sm{display:grid;place-items:center;background:var(--green);color:var(--gold);font:800 1.3rem/1 var(--f-head)}
 .bardrink{display:flex;align-items:center;gap:8px;margin:0}.bardrink .pint{width:18px;height:18px}
+/* v302: når et lag retter et gammelt hull, får hullkortet og slurkelista en stiplet gullkant */
+#app:has(.peek.fixing) .refhead,#app:has(.peek.fixing) .refteam{outline:2.5px dashed var(--gold);outline-offset:4px;transition:outline-color .3s}
+.peek.fixing{background:var(--gold);color:var(--ink)}

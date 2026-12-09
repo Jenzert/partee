@@ -1872,6 +1872,9 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 /* v300: bar-kortet fra ruta */
 .shead .holeno.sm{display:grid;place-items:center;background:var(--green);color:var(--gold);font:800 1.3rem/1 var(--f-head)}
 .bardrink{display:flex;align-items:center;gap:8px;margin:0}.bardrink .pint{width:18px;height:18px}
+/* v302: når et lag retter et gammelt hull, får hullkortet og slurkelista en stiplet gullkant */
+#app:has(.peek.fixing) .refhead,#app:has(.peek.fixing) .refteam{outline:2.5px dashed var(--gold);outline-offset:4px;transition:outline-color .3s}
+.peek.fixing{background:var(--gold);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -3746,7 +3749,7 @@ function tabTeam(G) {
   return `${rivalLine(G, tm)}
     ${tip}${picNudge}
     ${walk}
-    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
+    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek${i < at ? " fixing" : ""}">${i < at ? "✏️ Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
     ${scoreGroup(G, tm, i, h, true)}
     ${chCard(tm, i, h)}

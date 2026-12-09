@@ -1519,3 +1519,17 @@ body.jul .feed .fpictag{color:#a52622}
 .feed .fitem.fpic+.fitem.fpic{margin-top:4px}
 /* v382: «Hvor lagene er» på smal mobil: hele lagnavnet vises, «dere» følger etter navnet */
 @media (max-width:359px){.where .wrow .wname strong{display:block;-webkit-line-clamp:unset;white-space:normal;overflow:visible;text-wrap:balance;line-height:1.15}.where .wrow .wname strong .wn{white-space:normal;display:inline;overflow:visible;hyphens:manual}.where .wrow .wname strong em{white-space:nowrap}}
+/* v383: dommeren har en snarvei til kåringene */
+.refaw{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border:1.5px solid var(--ink);border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.refaw:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+.refaw .raemo{font-size:1.4rem;flex:none}
+.refaw .grow{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.refaw b{font:800 .95rem/1.15 var(--f-body)}
+.refaw small{font-size:.74rem;color:rgba(22,41,31,.7);text-wrap:pretty}
+.refaw .rachip{flex:none;font:800 .7rem/1 var(--f-body);background:var(--gold);border:1.5px solid var(--ink);border-radius:999px;padding:4px 8px;white-space:nowrap}
+.refaw.due{background:linear-gradient(135deg,#fff6d6,var(--card));animation:refawdue 2.4s ease-in-out infinite}
+.refaw.due .raemo{animation:pcamnudge 3s 1s infinite}
+@keyframes refawdue{50%{box-shadow:0 3px 0 var(--ink),0 0 0 5px rgba(232,184,76,.35)}}
+body.jul .refaw.due{background:linear-gradient(135deg,#fde4e1,var(--card))}
+@media (prefers-reduced-motion:reduce){.refaw.due,.refaw.due .raemo{animation:none}}
+.refaw .nw{white-space:nowrap}

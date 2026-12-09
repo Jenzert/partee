@@ -2212,6 +2212,20 @@ body.jul .feed .fpictag{color:#a52622}
 .feed .fitem.fpic+.fitem.fpic{margin-top:4px}
 /* v382: «Hvor lagene er» på smal mobil: hele lagnavnet vises, «dere» følger etter navnet */
 @media (max-width:359px){.where .wrow .wname strong{display:block;-webkit-line-clamp:unset;white-space:normal;overflow:visible;text-wrap:balance;line-height:1.15}.where .wrow .wname strong .wn{white-space:normal;display:inline;overflow:visible;hyphens:manual}.where .wrow .wname strong em{white-space:nowrap}}
+/* v383: dommeren har en snarvei til kåringene */
+.refaw{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border:1.5px solid var(--ink);border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.refaw:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+.refaw .raemo{font-size:1.4rem;flex:none}
+.refaw .grow{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.refaw b{font:800 .95rem/1.15 var(--f-body)}
+.refaw small{font-size:.74rem;color:rgba(22,41,31,.7);text-wrap:pretty}
+.refaw .rachip{flex:none;font:800 .7rem/1 var(--f-body);background:var(--gold);border:1.5px solid var(--ink);border-radius:999px;padding:4px 8px;white-space:nowrap}
+.refaw.due{background:linear-gradient(135deg,#fff6d6,var(--card));animation:refawdue 2.4s ease-in-out infinite}
+.refaw.due .raemo{animation:pcamnudge 3s 1s infinite}
+@keyframes refawdue{50%{box-shadow:0 3px 0 var(--ink),0 0 0 5px rgba(232,184,76,.35)}}
+body.jul .refaw.due{background:linear-gradient(135deg,#fde4e1,var(--card))}
+@media (prefers-reduced-motion:reduce){.refaw.due,.refaw.due .raemo{animation:none}}
+.refaw .nw{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -4442,6 +4456,9 @@ function tabRef(G) {
     <div class="lbl-row"><strong>Slurker</strong>${G.teams.length > 1 && doneN < players.length ? `<button class="pen" id="allpar" title="Sett par for alle som ikke er ført">Par for resten</button>` : `<span>+ starter på par</span>`}</div>
     ${G.teams.map(tm => scoreGroup(G, tm, i, h)).join("")}
     <p class="small muted legend">★ klarte utfordringen (−1) · ⚑ straff (+1)</p>
+    ${(aws => { if (!aws.length) return ""; // the referee hands out the awards on the board; a shortcut so they aren't forgotten
+      const set = aws.filter((a, k) => awardResult(G, k).winner).length, last = i >= G.holes.length - 1;
+      return `<button class="refaw${last && set < aws.length ? " due" : ""}" id="refaw"><span class="raemo" aria-hidden="true">🏆</span><span class="grow"><b>${last && set < aws.length ? "Del ut kåringene" : "Kveldens kåringer"}</b><small>${aws.map(a => `<span class="nw">${AWARD_EMO[a.title] || "⭐"} ${esc(a.title)}</span>`).join(" · ")}</small></span><span class="rachip">${set} av ${aws.length}</span></button>`; })(G.meta.awards || [])}
     <section class="refwho"><span class="aemo" aria-hidden="true">🧑‍⚖️</span>
       <label class="grow"><span class="label">Dommer i kveld</span>
       <select id="in-ref" aria-label="Hvem er dommer">${G.meta.ref ? "" : `<option value="">Velg hvem som teller …</option>`}${players.map(p => `<option value="${esc(p.id)}" ${p.id === G.meta.ref ? "selected" : ""}>${esc(p.name)}${p.team ? " · " + esc(p.team) : ""}</option>`).join("")}</select></label></section>`;
@@ -4449,6 +4466,8 @@ function tabRef(G) {
 function bindRef(G) {
   pressEcho();
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; buzz(); rerender(); window.scrollTo(0, 0); animateIn(); });
+  document.getElementById("refaw")?.addEventListener("click", () => { view.tab = "board"; buzz(); rerender(); animateIn();
+    requestAnimationFrame(() => { const f = [...app.querySelectorAll(".lbl-row strong")].find(x => x.textContent === "Kåringer")?.parentElement; f ? f.scrollIntoView({ block: "start" }) : window.scrollTo(0, 0); }); });
   const holes = G.holes, players = G.players, i = view.rhole, h = holes[i];
   if (!h || !players.length) return;
   bindHoleHead(i, k => { view.rhole = k; rerender(); });

@@ -1081,6 +1081,9 @@ function tabRef(G) {
     <div class="lbl-row"><strong>Slurker</strong>${G.teams.length > 1 && doneN < players.length ? `<button class="pen" id="allpar" title="Sett par for alle som ikke er ført">Par for resten</button>` : `<span>+ starter på par</span>`}</div>
     ${G.teams.map(tm => scoreGroup(G, tm, i, h)).join("")}
     <p class="small muted legend">★ klarte utfordringen (−1) · ⚑ straff (+1)</p>
+    ${(aws => { if (!aws.length) return ""; // the referee hands out the awards on the board; a shortcut so they aren't forgotten
+      const set = aws.filter((a, k) => awardResult(G, k).winner).length, last = i >= G.holes.length - 1;
+      return `<button class="refaw${last && set < aws.length ? " due" : ""}" id="refaw"><span class="raemo" aria-hidden="true">🏆</span><span class="grow"><b>${last && set < aws.length ? "Del ut kåringene" : "Kveldens kåringer"}</b><small>${aws.map(a => `<span class="nw">${AWARD_EMO[a.title] || "⭐"} ${esc(a.title)}</span>`).join(" · ")}</small></span><span class="rachip">${set} av ${aws.length}</span></button>`; })(G.meta.awards || [])}
     <section class="refwho"><span class="aemo" aria-hidden="true">🧑‍⚖️</span>
       <label class="grow"><span class="label">Dommer i kveld</span>
       <select id="in-ref" aria-label="Hvem er dommer">${G.meta.ref ? "" : `<option value="">Velg hvem som teller …</option>`}${players.map(p => `<option value="${esc(p.id)}" ${p.id === G.meta.ref ? "selected" : ""}>${esc(p.name)}${p.team ? " · " + esc(p.team) : ""}</option>`).join("")}</select></label></section>`;
@@ -1088,6 +1091,8 @@ function tabRef(G) {
 function bindRef(G) {
   pressEcho();
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; buzz(); rerender(); window.scrollTo(0, 0); animateIn(); });
+  document.getElementById("refaw")?.addEventListener("click", () => { view.tab = "board"; buzz(); rerender(); animateIn();
+    requestAnimationFrame(() => { const f = [...app.querySelectorAll(".lbl-row strong")].find(x => x.textContent === "Kåringer")?.parentElement; f ? f.scrollIntoView({ block: "start" }) : window.scrollTo(0, 0); }); });
   const holes = G.holes, players = G.players, i = view.rhole, h = holes[i];
   if (!h || !players.length) return;
   bindHoleHead(i, k => { view.rhole = k; rerender(); });

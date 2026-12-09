@@ -4252,10 +4252,11 @@ function tabBoard(G) {
   ${feedBlock(G)}
   <div class="lbl-row"><strong>Spillerne</strong><span>${rows.length} stk</span></div>
   <section class="sheet lazy" style="gap:0">
-    ${rows.length ? rows.map(r => { const rk = 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length; const b = holes.filter((h, i) => Number.isFinite(r.p.scores[i]) && holeTotal(r.p, i) < h.par).length; return `<div data-fk="p:${esc(r.p.id)}" class="stand tappable ${r.thru ? "m" + Math.min(rk, 4) : "ns"} ${rk === 1 && r.thru ? "lead" : ""}" data-pl="${esc(r.p.id)}" role="button" tabindex="0" aria-label="Scorekortet til ${esc(r.p.name)}"><span class="rk">${r.thru ? rk : "–"}</span>
+    ${rows.length ? rows.slice(0, rows.length > 10 && view.plAll !== G.gid ? 8 : 999).map(r => { const rk = 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length; const b = holes.filter((h, i) => Number.isFinite(r.p.scores[i]) && holeTotal(r.p, i) < h.par).length; return `<div data-fk="p:${esc(r.p.id)}" class="stand tappable ${r.thru ? "m" + Math.min(rk, 4) : "ns"} ${rk === 1 && r.thru ? "lead" : ""}" data-pl="${esc(r.p.id)}" role="button" tabindex="0" aria-label="Scorekortet til ${esc(r.p.name)}"><span class="rk">${r.thru ? rk : "–"}</span>
       <div class="who"><strong><span class="pn">${esc(r.p.name)}</span>${b ? ` <span class="birds" title="Hull under par">🐦×${b}</span>` : ""}</strong><span class="pmeta">${r.thru}/${holes.length} hull${r.p.teamObj && r.p.tkey !== "" ? " · " + esc(r.p.teamObj.emoji) + " " + esc(r.p.teamObj.name) : ""}</span></div>
       <div class="sc"><span class="topar ${parClass(r.toPar)}">${r.thru ? fmtPar(r.toPar) : "–"}</span><span>${r.thru ? r.strokes + " slurker" : "ikke startet"}</span></div></div>`; }).join("")
       : `<p class="muted">Ingen spillere ennå.</p>`}
+    ${rows.length > 10 && view.plAll !== G.gid ? `<button class="ghost tiny feedmore" id="plmore">Vis alle ${rows.length} spillerne</button>` : ""}
   </section>
   ${momentsBlock(G, rows, finished)}
   ${paceBlock(G)}
@@ -4508,6 +4509,8 @@ function bindBoard(G) {
     buzz(); go({ name: "create" }); window.scrollTo(0, 0);
   });
   document.getElementById("feedmore")?.addEventListener("click", () => { view.feedAll = G.gid; buzz(); rerender(); });
+  // A long player list shows the top eight; the rest open in place.
+  document.getElementById("plmore")?.addEventListener("click", () => { view.plAll = G.gid; buzz(); rerender(); });
   document.getElementById("endgame")?.addEventListener("click", e => {
     const btn = e.currentTarget, out = playing(G).filter(t => !t.done).length;
     if (!btn.dataset.armed) { // first tap arms it and says what ending now means; it calms down again if nobody follows up

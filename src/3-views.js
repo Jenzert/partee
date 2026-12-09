@@ -291,8 +291,9 @@ function renderCreate() {
   <label class="inputcard"><input id="in-name" value="${esc(d.name)}" placeholder="Fredagsgolf på Løkka" aria-label="Navn på kvelden"></label>
   <button class="modecard julbtn" id="jul" aria-pressed="${!!d.jul}"><span class="memo">🎄</span><span class="mtxt"><strong>Julemodus</strong><small>Juleutfordringer og konfetti i rødt og grønt.</small></span><span class="sw" aria-hidden="true"><i></i></span></button>
   ${(aws => `<div class="lbl-row"><strong>Kveldens kåringer</strong><span>${ref ? "Dommeren kårer" : "Lagene stemmer"}</span></div>
-  <section class="sheet awprev${d.awSeen ? "" : " in"}"><div class="awpchips">${[...aws].sort((x, y) => /bilde/i.test(y.title) - /bilde/i.test(x.title)).map((a, k) => `<span class="awp${/bilde/i.test(a.title) ? " pic" : ""}" style="--k:${k}"><b aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</b><span>${esc(a.title)}</span><i>−${a.bonus}</i></span>`).join("")}</div>
-    <p class="small muted">${ref ? "Vinnerne får slag i trekk." : "Lagbildet tar lagene i appen. Eget lag teller ikke, og vinneren får slag i trekk."} Flere kåringer kan legges til fra tavla.</p></section>`)(d.jul ? DEFAULT_AWARDS.map(a => a.title === "Beste antrekk" ? { ...a, title: "Beste julegenser" } : a) : DEFAULT_AWARDS)}
+  <section class="sheet awprev${d.awSeen ? "" : " in"}"><div class="awpchips">${[...aws].sort((x, y) => /bilde/i.test(y.title) - /bilde/i.test(x.title)).map((a, k) => /bilde/i.test(a.title) ? `<span class="awp pic" style="--k:${k}"><b aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</b><span>${esc(a.title)}</span><i>−${a.bonus}</i></span>`
+      : (off => `<button type="button" class="awp${off ? " off" : ""}" data-awt="${esc(a.title)}" aria-pressed="${!off}" style="--k:${k}"><b aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</b><span>${esc(a.title)}</span><i>${off ? "av" : "−" + a.bonus}</i></button>`)((d.awOff || []).includes(a.title))).join("")}</div>
+    <p class="small muted">${ref ? "Vinnerne får slag i trekk." : "Lagbildet tar lagene i appen. Eget lag teller ikke, og vinneren får slag i trekk."} Trykk på en kåring for å ta den av eller på. Flere kan legges til fra tavla.</p></section>`)(d.jul ? DEFAULT_AWARDS.map(a => a.title === "Beste antrekk" ? { ...a, title: "Beste julegenser" } : a) : DEFAULT_AWARDS)}
   ${ref ? `
   <div class="lbl-row"><strong>Spillere og lag</strong><span>${d.players.length ? d.players.length + " med" : "Kan legges til senere"}</span></div>
   ${d.players.length ? `<div class="teams">${(tl => (emos => tl.map((t, k) => `
@@ -313,6 +314,8 @@ function renderCreate() {
     <div class="hstep"><b>3</b><span>Du trykker start. Lagene fører selv, tavla er live.</span></div>
   </section>`}`;
   d.awSeen = true;
+  app.querySelectorAll("[data-awt]").forEach(b => b.onclick = () => { const t = b.dataset.awt, off = new Set(d.awOff || []); off.has(t) ? off.delete(t) : off.add(t); d.awOff = [...off]; buzz(8);
+    const on = !off.has(t); b.classList.toggle("off", !on); b.setAttribute("aria-pressed", on); b.querySelector("i").textContent = on ? "−" + (DEFAULT_AWARDS.find(a => a.title === t)?.bonus || 1) : "av"; b.classList.remove("flip"); void b.offsetWidth; b.classList.add("flip"); });
   $("in-name").oninput = e => d.name = e.target.value;
   app.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { if (b.disabled) return; d.mode = b.dataset.mode; d.modeTouched = true; buzz(); rerender(); });
   if (ref) {
@@ -339,7 +342,7 @@ function renderCreate() {
     if (!d.holes.length) { d.step = 2; return rerender(); }
     let gid = gameCode();
     for (let k = 0; k < 3 && backend.exists && await backend.exists(gid); k++) gid = gameCode();
-    const meta = { name: d.name.trim() || "Pubgolf " + new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long" }), area: d.area.trim(), price: d.price, holes: withChallenges(d.holes), current: 0, createdAt: Date.now(), awards: (d.jul ? DEFAULT_AWARDS.map(a => a.title === "Beste antrekk" ? { ...a, title: "Beste julegenser" } : a) : DEFAULT_AWARDS).map(a => ({ ...a, winner: "" })), mode: d.mode, status: d.mode === "teams" ? "lobby" : "live", ...(d.jul ? { jul: true } : {}), ...(d.mode === "teams" ? {} : { startedAt: Date.now() }), host: DEV, ...(d.prev ? { prev: d.prev } : {}) };
+    const meta = { name: d.name.trim() || "Pubgolf " + new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long" }), area: d.area.trim(), price: d.price, holes: withChallenges(d.holes), current: 0, createdAt: Date.now(), awards: (d.jul ? DEFAULT_AWARDS.map(a => a.title === "Beste antrekk" ? { ...a, title: "Beste julegenser" } : a) : DEFAULT_AWARDS).filter(a => /bilde/i.test(a.title) || !(d.awOff || []).includes(a.title)).map(a => ({ ...a, winner: "" })), mode: d.mode, status: d.mode === "teams" ? "lobby" : "live", ...(d.jul ? { jul: true } : {}), ...(d.mode === "teams" ? {} : { startedAt: Date.now() }), host: DEV, ...(d.prev ? { prev: d.prev } : {}) };
     put(gid, "", meta); remember(gid, meta);
     // A rematch leaves a signpost in the old round, so everyone on the finished board can follow.
     if (d.from) feedPost(d.from, `Revansj! Ny runde med samme barer, kode ${gid.toUpperCase()}`, "🔁", { kind: "rematch", next: gid });

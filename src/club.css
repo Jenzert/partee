@@ -1307,3 +1307,11 @@ body.jul .awrow.pic .awpol{box-shadow:0 12px 26px rgba(0,0,0,.4),0 0 0 3px #c831
 .cheers button.nope{animation:nope .35s ease-in-out}
 @keyframes nope{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 @media (prefers-reduced-motion:reduce){.cheers.cool button.sent::after,.cheers button.nope{animation:none}}
+
+/* v341: Kveldens kåringer: trykk for å ta en kåring av eller på (beste lagbilde er alltid med) */
+button.awp{cursor:pointer;color:inherit;text-align:left;min-height:0;box-shadow:none;width:100%;transition:opacity .2s,background .2s}
+button.awp.off{opacity:.5;background:transparent;border-style:dashed}
+button.awp.off span{text-decoration:line-through;text-decoration-thickness:1.5px}
+button.awp.off i{background:transparent;color:var(--ink);border:1px solid currentColor}
+button.awp.flip{animation:votepop .3s cubic-bezier(.34,1.8,.64,1)}
+@media (prefers-reduced-motion:reduce){button.awp.flip{animation:none}}

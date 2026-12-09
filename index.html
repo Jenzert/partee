@@ -3077,6 +3077,9 @@ const CHEERS = [
   ["🎺", "Bra spilt!", ["Bra spilt, respekt!", "Den satt! Godt jobba", "Vi tar av oss hatten"]],
   ["🙈", "Oi sann", ["Det gikk ikke helt etter planen her", "Ikke spør om forrige hull", "Vi skylder på bartenderen"]],
 ];
+// In Christmas mode the first shout becomes a Christmas toast.
+const JUL_CHEER = ["🎅", "God jul!", ["God jul fra oss!", "Skål og god jul!", "Nisser i form her borte. God jul!"]];
+const cheers = () => JUL ? [JUL_CHEER, ...CHEERS.slice(1)] : CHEERS;
 const TEAM_TABS = [["team", "Vårt lag", "team"], ["board", "Tavle", "board"], ["route", "Rute", "route"], ["teams", "Lagene", "people"]];
 const REF_TABS = [["ref", "Dommer", "ref"], ["board", "Tavle", "board"], ["route", "Rute", "route"], ["players", "Spillere", "people"]];
 
@@ -3841,7 +3844,7 @@ function tabTeam(G) {
 }
 // The shout buttons: on the hole card, and for a team that finished first and has time to rub it in.
 const cheersBlock = G => G.teams.length > 1 ? `<div class="lbl-row"><strong>Rop til de andre</strong><span>Til alle lagene</span></div>
-    ${(cd => `<div class="cheers${cd < 4000 ? ` cool" style="--cd:-${cd}ms` : ""}">`)(Date.now() - (view.lastCheer || 0))}${CHEERS.map(([e, t], k) => `<button data-cheer="${k}"><span>${e}</span>${esc(t)}</button>`).join("")}</div>
+    ${(cd => `<div class="cheers${cd < 4000 ? ` cool" style="--cd:-${cd}ms` : ""}">`)(Date.now() - (view.lastCheer || 0))}${cheers().map(([e, t], k) => `<button data-cheer="${k}"><span>${e}</span>${esc(t)}</button>`).join("")}</div>
     ${G.meta.host === DEV ? `<button class="soft hostcall" id="hostcall">⏰ Si fra: 10 min til neste bar</button>` : ""}` : "";
 // A team in the clubhouse early: who is still out on the course, and where, plus the photo vote while there is time.
 // Everyone is in, the host has not ended it yet: the gap where teams should vote, so say it loud.
@@ -3913,7 +3916,7 @@ function bindTeam(G) {
   app.querySelectorAll("[data-cheer]").forEach(b => b.onclick = () => {
     if (Date.now() - (view.lastCheer || 0) < 4000) return toast("Rolig nå, vent litt før neste rop", "🙊");
     view.lastCheer = Date.now();
-    const [e, , lines] = CHEERS[+b.dataset.cheer], t = lines[Math.floor(Math.random() * lines.length)];
+    const [e, , lines] = cheers()[+b.dataset.cheer], t = lines[Math.floor(Math.random() * lines.length)];
     feedPost(G.gid, `${tm.name}: ${t}`, e, { team: tm.id, kind: "cheer" }); floatEmoji(e, 8);
     b.classList.remove("sent"); void b.offsetWidth; b.classList.add("sent"); buzz(25);
     const box = b.parentElement; box.classList.remove("cool"); box.style.removeProperty("--cd"); void box.offsetWidth; box.classList.add("cool");

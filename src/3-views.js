@@ -2,6 +2,18 @@
 let view = { name: "home" }, unsubs = [], data = {};
 // The dedupe signature walks the whole round on every update: keep the megabytes of photo data out of it.
 const sigRepl = (k, v) => k === "img" && typeof v === "string" ? v.length : v;
+// What the screen would show for this snapshot: the server tree with our own unsent writes laid on top.
+function effSig(gid, raw) {
+  if (!raw) return "";
+  const t = { ...raw };
+  for (const [k, { v }] of Object.entries(pending)) {
+    const [g, rel] = k.split("|"); if (g !== gid) continue;
+    if (!rel) { t.meta = v; continue; }
+    const [c, id] = rel.split("/"); t[c] = { ...(t[c] || {}) };
+    if (v === null) delete t[c][id]; else t[c][id] = v;
+  }
+  try { return JSON.stringify(t, sigRepl); } catch { return ""; }
+}
 function clearSubs() { unsubs.forEach(u => { try { u(); } catch {} }); unsubs = []; }
 const MINE = "pubgolf.mine";
 function remember(gid, meta, badge = {}) {
@@ -27,7 +39,10 @@ function go(v) {
     try { history.replaceState(null, "", "#g-" + v.gid); } catch {}
     data.since = Date.now();
     // Streams resend the same tree on reconnects and echoes of our own writes: skip those, a full redraw costs on old phones.
-    unsubs.push(backend.watch(v.gid, raw => { let sig = ""; try { sig = JSON.stringify(raw, sigRepl); } catch {} if (data.loaded && sig && sig === data.sig) return; data.sig = sig; data.raw = raw; data.loaded = true; if (data.fromSnap) { data.fromSnap = false; net(true); } onGameData(); saveSnap(v.gid, raw); }));
+    unsubs.push(backend.watch(v.gid, raw => { let sig = ""; try { sig = JSON.stringify(raw, sigRepl); } catch {} if (data.loaded && sig && sig === data.sig) return;
+      // The echo of our own write: the screen already shows it through the pending overlay, so skip a full redraw.
+      const same = data.loaded && !data.fromSnap && Object.keys(pending).length && effSig(v.gid, data.raw) === effSig(v.gid, raw);
+      data.sig = sig; data.raw = raw; data.loaded = true; if (data.fromSnap) { data.fromSnap = false; net(true); } if (!same) onGameData(); saveSnap(v.gid, raw); }));
     // No signal in the basement: show the last known state of the round instead of a spinner. Live data replaces it the moment it arrives.
     const d = data, snap = backend.kind === "rtdb" && ls.get(SNAP, {})[v.gid];
     if (snap) setTimeout(() => { if (data === d && !d.loaded) { d.raw = snap.raw; d.loaded = true; d.fromSnap = true; net(false); onGameData(); } }, navigator.onLine === false ? 0 : 2500);

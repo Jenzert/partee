@@ -1244,3 +1244,11 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 /* v325: in Christmas mode the winner stamp and the award tag turn red, like the tape on the result card */
 body.jul .awrow.pic .awstamp{background:#c8312f;color:#fbf3dc;border-color:#fbf3dc}
 body.jul .awrow.pic .awpol{box-shadow:0 12px 26px rgba(0,0,0,.4),0 0 0 3px #c8312f}
+/* v329: the photo reminder turns into a thank-you with the picture, then folds away */
+.picremind.picdone{border-style:solid;border-color:var(--green);background:color-mix(in srgb,var(--green) 10%,var(--card));overflow:hidden;animation:pdin .45s cubic-bezier(.3,1.5,.5,1) both,pdout .5s ease-in 2.7s both;animation-delay:var(--pd,0ms),calc(2.7s + var(--pd,0ms))}
+.picremind .prthumb{width:48px;height:48px;object-fit:cover;border-radius:4px;border:3px solid #fff8e6;box-shadow:0 3px 8px rgba(0,0,0,.25);transform:rotate(-4deg);flex:none}
+.picremind .prok{width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800;flex:none;animation:pdok .4s cubic-bezier(.3,1.8,.5,1) both;animation-delay:calc(.25s + var(--pd,0ms))}
+@keyframes pdin{from{transform:scale(.96);opacity:.4}to{transform:none;opacity:1}}
+@keyframes pdout{to{opacity:0;max-height:0;padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0;border-width:0}}
+@keyframes pdok{from{transform:scale(0)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.picremind.picdone,.picremind .prok{animation:none}}

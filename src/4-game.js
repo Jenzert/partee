@@ -765,12 +765,16 @@ function tabTeam(G) {
   // Early in the evening, a team without a photo is reminded once per hole that it is out of the photo award.
   const picAward = (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title));
   const picNudge = picAward >= 0 && !tm.photo && isNow && i <= 1 && view.picNudgeOff !== tm.id && (ls.get("pubgolf.tip", false) || tm.hole > 0) /* one card at a time: «Slik fører dere» first */ ? `<section class="picremind"><span class="prico" aria-hidden="true">📸</span><div class="grow"><strong>${view.freshTeam?.id === tm.id && Date.now() - view.freshTeam.at < 60000 ? `Velkommen, ${esc(tm.name)}!` : "Lagbildet mangler"}</strong><span class="small">${view.freshTeam?.id === tm.id && Date.now() - view.freshTeam.at < 60000 ? "Ta lagbildet først. Det kan gi" : "Kan gi"} −${G.meta.awards[picAward].bonus} i «${esc(G.meta.awards[picAward].title)}»</span></div><button class="soft" id="picnow">Ta bilde</button><button class="ghost xbtn" id="picoff" aria-label="Skjul">✕</button></section>` : "";
+  // Right after the photo is in, the reminder turns into a small thank-you with the picture, then folds away.
+  const pd = tm.photo && picAward >= 0 && view.picIn?.tid === tm.id ? Date.now() - view.picIn.at : 1e9;
+  const picDone = pd < 3200 ? `<section class="picremind picdone" style="--pd:-${pd}ms"><img class="prthumb" src="${tm.photo}" alt=""><div class="grow"><strong>Lagbildet er med!</strong><span class="small">De andre lagene kan stemme på det nå</span></div><span class="prok" aria-hidden="true">✓</span></section>` : "";
+  if (pd < 3200) setTimeout(() => { if (view.name === "game" && document.querySelector(".picdone")) rerender(); }, 3250 - pd);
   const tip = !ls.get("pubgolf.tip", false) && !(tm.hole > 0) ? /* after the first bar they know how it works */ `<section class="tipcard">
       <div class="spread"><strong>Slik fører dere</strong><button class="soft" id="gotit">Skjønner!</button></div>
       <div class="tips"><span><b>+</b>Én slurk mer. Første trykk gir par</span><span><b>★</b>Klarte utfordringen: −1</span><span><b>⚑</b>Straff: søl, do-tur og mer</span></div>
     </section>` : "";
   return `${rivalLine(G, tm)}
-    ${tip}${picNudge}
+    ${tip}${picNudge || picDone}
     ${walk}
     ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek${i < at ? " fixing" : ""}">${i < at ? "✏️ Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>

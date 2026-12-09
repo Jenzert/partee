@@ -2136,6 +2136,9 @@ main[data-calm] #teamphoto .pcam{animation:none}
 
 /* v370: on the team list, the team ahead in the photo vote is marked in gold */
 .lteam .mno .mpic.lead,.mpic.lead{background:var(--gold,#e0ae35);color:var(--ink);padding:1px 5px;border-radius:999px}
+
+/* v371: on a 320 px phone the referee's hole dots spilled 5 px past the card and clipped the last one; a little smaller there */
+@media (max-width:359px){.refhead .dot{width:35px;height:35px;min-height:35px;font-size:.88rem}.refhead .dots{gap:5px}}
 </style>
 </head>
 <body>

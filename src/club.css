@@ -1376,3 +1376,6 @@ body.jul .awrow .awbon{background:#c8312f;color:#fbf3dc;border-color:#fbf3dc}
 .picremind .grow{flex:1 1 auto}
 .picremind strong{overflow-wrap:anywhere}
 @media (max-width:359px){.picremind strong{white-space:normal;text-wrap:balance}.picremind .soft{padding:8px 10px}}
+
+/* v359: on a 320 px phone «Vis vei» dropped to its own row and left the walk card half empty; keep it beside the bar name */
+@media (max-width:359px){.walkcard{column-gap:10px;padding-left:12px}.walkcard>.grow{flex-basis:6rem}.walkcard .wk{font-size:1.7rem}.walkcard .btn{padding:8px 10px}}

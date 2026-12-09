@@ -704,7 +704,7 @@ function rivalLine(G, tm) {
     const avg = spent.reduce((a, v) => a + v, 0) / spent.length;
     const inHole = Math.max(0, Date.now() - holeStart(G, tm));
     const eta = Date.now() + Math.max(0, (n - tm.hole) * avg - inHole);
-    if (avg >= 60000) pace = `Ca. ${Math.round(avg / 60000)} min per hull · i mål rundt ${hhmm(eta)}`;
+    if (avg >= 60000) pace = `${Math.round(avg / 60000)} min/hull · i mål ca. ${hhmm(eta)}`;
   }
   return `<button class="rival" data-go="board"><span class="medal">${medal}</span><span class="grow">${esc(txt)}${where ? `<small class="rwhere">${esc(where)}</small>` : ""}${pace ? `<small class="rwhere rpace">${esc(pace)}</small>` : ""}</span><span class="tscore ${parClass(mine.total)}" data-nk="n:rival">${fmtAvg(mine.total)}</span></button>`;
 }

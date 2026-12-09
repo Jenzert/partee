@@ -1533,3 +1533,9 @@ body.jul .feed .fpictag{color:#a52622}
 body.jul .refaw.due{background:linear-gradient(135deg,#fde4e1,var(--card))}
 @media (prefers-reduced-motion:reduce){.refaw.due,.refaw.due .raemo{animation:none}}
 .refaw .nw{white-space:nowrap}
+/* v384: delingsknappene svarer på trykket */
+.sharebtn.busy{pointer-events:none;opacity:.85}
+.sharebtn .spinner{vertical-align:-2px;margin-left:4px}
+.sharetext.done{color:var(--green,#1f6b45);font-weight:800;animation:stdone .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes stdone{0%{transform:scale(.92)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.sharetext.done{animation:none}}

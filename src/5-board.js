@@ -392,8 +392,10 @@ function bindBoard(G) {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return openPic(G, +b.dataset.pic);
     b.classList.add("lift"); buzz(8); setTimeout(() => { b.classList.remove("lift"); openPic(data.G || G, +b.dataset.pic); }, 170);
   });
-  document.getElementById("shareresult")?.addEventListener("click", () => shareResult(G));
-  document.getElementById("sharetext")?.addEventListener("click", () => shareText(G));
+  // Both share buttons answer the tap: the picture one shows it is working, the text one ticks off once copied.
+  document.getElementById("shareresult")?.addEventListener("click", async e => { const b = e.currentTarget; if (b.classList.contains("busy")) return; buzz(); b.classList.add("busy"); const was = b.innerHTML; b.innerHTML = `Lager bildet <span class="spinner"></span>`;
+    try { await shareResult(G); } finally { if (b.isConnected) { b.classList.remove("busy"); b.innerHTML = was; } } });
+  document.getElementById("sharetext")?.addEventListener("click", async e => { const b = e.currentTarget; buzz(); const ok = await shareText(G); if (ok && b.isConnected) { const was = b.innerHTML; b.innerHTML = "✓ Kopiert, lim inn i chatten"; b.classList.add("done"); setTimeout(() => { if (b.isConnected) { b.innerHTML = was; b.classList.remove("done"); } }, 2400); } });
   // Same bars, fresh challenges, a new code: the losers usually want another go.
   document.getElementById("gorematch")?.addEventListener("click", () => { buzz(); go({ name: "game", gid: rematchOf(G), jd: lastTeam(G) }); window.scrollTo(0, 0); });
   document.getElementById("rematch")?.addEventListener("click", () => {
@@ -586,11 +588,10 @@ function resultText(G) {
 async function shareText(G) {
   const text = resultText(G);
   if (navigator.share && !IN_CLAUDE) { try { await navigator.share({ text }); return; } catch (e) { if (e?.name === "AbortError") return; } }
-  try { await navigator.clipboard.writeText(text); toast("Resultatet er kopiert. Lim det inn i gruppechatten.", "📋"); }
+  try { await navigator.clipboard.writeText(text); toast("Resultatet er kopiert. Lim det inn i gruppechatten.", "📋"); return true; }
   catch { openSheet(`<div class="shead"><span class="aemo">📋</span><div><h3>Resultatet som tekst</h3><p class="small muted">Merk teksten og kopier den</p></div></div><textarea class="resulttext" readonly rows="10">${esc(text)}</textarea>`, el => el.querySelector("textarea").select()); }
 }
 async function shareResult(G) {
-  toast("Lager bildet …", "📸");
   try {
     const c = await resultCanvas(G);
     toastHide();

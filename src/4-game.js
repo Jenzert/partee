@@ -506,7 +506,7 @@ function ceremony(G) {
       <button class="primary" id="cerclose">Se hele tavla</button><button class="ghost cershare" id="cershare">📸 Del resultatet som bilde</button></div>`;
     confetti(200); buzz(120); setTimeout(() => confetti(140), 900);
     el.querySelector("#cerclose").onclick = close;
-    el.querySelector("#cershare").onclick = () => { close(); setTimeout(() => shareResult(data.G || G), 400); };
+    el.querySelector("#cershare").onclick = () => { close(); setTimeout(() => { toast("Lager bildet …", "📸"); shareResult(data.G || G); }, 400); };
   };
   let at = 1900;
   if (spoon.length) {

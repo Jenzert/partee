@@ -413,7 +413,7 @@ function holeEditor(holes, ns, current = -1) {
       ${i < current ? checkMark(ns + view.gid + i) : ""}
       <span class="no">${i + 1}</span>
       <div class="body">
-        <span class="name">${esc(h.name)}</span>
+        <span class="name">${esc(h.name)}<a class="btn ghost namemap" target="_blank" rel="noopener" href="${esc(mapsSearch(h))}" aria-label="Vis ${esc(h.name)} på kartet">Kart ↗</a></span>
         ${h.pils || h.note ? `<div class="row small muted" style="gap:6px">
           ${h.pils ? `<span class="chip">Pils ca. ${h.pils} kr</span>` : ""}${h.note ? `<span>${esc(h.note)}</span>` : ""}
         </div>` : ""}
@@ -430,9 +430,8 @@ function holeEditor(holes, ns, current = -1) {
           <button class="ghost" data-mv="-1" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="Flytt opp">↑</button>
           <button class="ghost" data-mv="1" data-i="${i}" ${i === holes.length - 1 ? "disabled" : ""} aria-label="Flytt ned">↓</button>
           <button class="ghost" data-edit="${ns + i}">${view.editing?.has(ns + i) ? "Ferdig" : "Endre"}</button>
-          <button class="ghost" data-reroll="${i}">Ny utfordring</button>
-          ${view.editing?.has(ns + i) ? "" : `<button class="ghost" data-own="${ns + i}" data-i="${i}">✏️ Skriv egen</button>`}
-          <a class="btn ghost" target="_blank" rel="noopener" href="${esc(mapsSearch(h))}">Kart ↗</a>
+          <button class="ghost" data-reroll="${i}" aria-label="Trekk en ny utfordring">🎲 Ny</button>
+          ${view.editing?.has(ns + i) ? "" : `<button class="ghost" data-own="${ns + i}" data-i="${i}" aria-label="Skriv egen utfordring">✏️ Egen</button>`}
         </div>
       </div>
     </div>`).join("")}</div>`;

@@ -710,7 +710,9 @@ function teamTag(G, t, me) {
   const place = started ? `${r.rank}. plass` : "Ikke i gang";
   const mine = me && me.id === t.id;
   // Short enough for one line at 360 px, even next to the host's remove button.
-  const pic = t.photo ? ` · <span class="mpic" title="Med i kåringen av beste lagbilde">📸 bilde</span>` : "";
+  // The team ahead in the photo vote gets a gold «leder» instead of the plain «bilde», so the race shows here too.
+  const pi = (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title)), lead = t.photo && pi >= 0 && awardResult(G, pi).winner === t.id;
+  const pic = t.photo ? ` · <span class="mpic${lead ? " lead" : ""}" title="${lead ? `Leder «${esc(G.meta.awards[pi].title)}»` : "Med i kåringen av beste lagbilde"}">${lead ? "🏆 bilde" : "📸 bilde"}</span>` : "";
   return `${place}${mine ? " · dere" : ""}${pic}`;
 }
 function tabTeams(G) {

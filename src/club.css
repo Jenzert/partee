@@ -1440,3 +1440,6 @@ main[data-calm] #teamphoto .pcam{animation:none}
 /* v369: route map on a 320 px phone. A long bar name («Bryggerikjelleren») was split by auto-hyphenation in an odd place;
    it now shrinks a touch and keeps whole words */
 @media (max-width:359px){.lvl .cap strong.longname{font-size:.78rem;hyphens:manual;-webkit-hyphens:manual;overflow-wrap:normal}}
+
+/* v370: on the team list, the team ahead in the photo vote is marked in gold */
+.lteam .mno .mpic.lead,.mpic.lead{background:var(--gold,#e0ae35);color:var(--ink);padding:1px 5px;border-radius:999px}

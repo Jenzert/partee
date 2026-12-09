@@ -1962,7 +1962,7 @@ body.jul .awrow.pic .awpol{box-shadow:0 12px 26px rgba(0,0,0,.4),0 0 0 3px #c831
 .photorow figure{min-width:0}
 .photorow{scroll-snap-type:x proximity;scroll-padding-inline:12px;overscroll-behavior-x:contain}
 .photorow figure{flex-basis:112px}
-.photorow figure{scroll-snap-align:start}
+.photorow figure{scroll-snap-align:none start} /* inline axis only: a block-axis snap made the whole page jump when the row re-snapped */
 .photorow.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
 .photorow.more.less{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 36px),transparent)}
 .photorow.less:not(.more){-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
@@ -2103,6 +2103,13 @@ main[data-calm] #teamphoto .pcam{animation:none}
    and your own photo gets a quiet stand-in where the vote button sits. */
 .picbig .ppol figcaption{min-height:calc(2em + 22px);display:flex;align-items:center;justify-content:center;text-wrap:balance}
 .ownpic[disabled]{opacity:1;background:transparent;border:1.5px dashed var(--ink-2,#55604f);color:var(--ink-2,#55604f);box-shadow:none;font-size:.88rem;cursor:default}
+
+/* v364: a vote lands. A ballot drops onto the photo and the counter bumps; the ribbon follows as before. */
+.photorow .vdrop{position:absolute;left:50%;top:30%;z-index:3;font-size:1.9rem;font-style:normal;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3));animation:vdrop 1.3s cubic-bezier(.3,1.3,.5,1) both;animation-delay:var(--vd,0ms)}
+@keyframes vdrop{0%{transform:translate(-50%,-70px) rotate(-20deg);opacity:0}25%{opacity:1}45%{transform:translate(-50%,0) rotate(6deg) scale(1.1)}60%{transform:translate(-50%,-6px) rotate(-3deg)}80%{transform:translate(-50%,4px) scale(.7);opacity:1}100%{transform:translate(-50%,10px) scale(.3);opacity:0}}
+.photorow figure.pop .pvc{animation:pvcbump .5s cubic-bezier(.34,1.8,.64,1) .45s both}
+@keyframes pvcbump{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.photorow .vdrop{display:none}.photorow figure.pop .pvc{animation:none}}
 </style>
 </head>
 <body>
@@ -4677,6 +4684,8 @@ function teamPicSheet(G, tid, i = (G.meta.awards || []).findIndex(a => /bilde/i.
       const gg = data.G || G, v = { ...(gg.votes[myT] || {}) };
       if (v[i] === t.id) delete v[i]; else { v[i] = t.id; buzz(20); view.voteAt = { k: i + ":" + t.id, at: Date.now() }; }
       put(gg.gid, "votes/" + myT, v); closeSheet(); if (v[i]) toast(`Stemme lagt på ${t.name}`, "🗳️"); refresh();
+      // Back on the board: slide the photo you just voted for into view, so you see the ballot land on it.
+      if (v[i]) requestAnimationFrame(() => { const f = app.querySelector(`.photorow figure[data-picview="${i}"][data-t="${CSS.escape(t.id)}"]`), r = f?.parentElement; if (r) r.scrollTo({ left: f.offsetLeft - (r.clientWidth - f.offsetWidth) / 2, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); }); // sideways only, the page stays put
     });
   });
 }
@@ -4702,7 +4711,7 @@ function awardsBlock(G) {
       return `<div class="award${isPic ? " picaw" : ""}${winner ? " haswin" : ""}${crown ? " crown" : ""}"${crown ? ` style="--cr:-${ce}ms"` : ""}>
       <span class="aemo" aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</span>
       <div class="ab"><div class="spread"><strong>${esc(a.title)}</strong><span class="chip abon" title="Vinneren får ${a.bonus} slag i trekk">−${a.bonus}</span></div>
-        ${photos.length ? `<div class="photorow">${photos.map(t => `<figure class="${winner === t.id ? "won" : ""} ${voting && mine && t.id !== myT ? "votable" : ""} ${voting && myVote === t.id ? "myvote" : ""}${view.voteAt && view.voteAt.k === i + ":" + t.id && Date.now() - view.voteAt.at < 900 ? " pop" : ""}" data-picview="${i}" data-t="${esc(t.id)}" role="button" tabindex="0" aria-label="Se lagbildet til ${esc(t.name)}${voting && mine && t.id !== myT ? " og stem" : ""}">${voting && myVote === t.id ? `<span class="myribbon">Deres stemme</span>` : ""}<img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}" loading="lazy" decoding="async">${counts[t.id] ? `<b class="pvc">${counts[t.id]}</b>` : ""}<figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>`).join("")}</div>` : ""}
+        ${photos.length ? `<div class="photorow">${photos.map(t => `<figure class="${winner === t.id ? "won" : ""} ${voting && mine && t.id !== myT ? "votable" : ""} ${voting && myVote === t.id ? "myvote" : ""}${view.voteAt && view.voteAt.k === i + ":" + t.id && Date.now() - view.voteAt.at < 900 ? " pop" : ""}" data-picview="${i}" data-t="${esc(t.id)}" role="button" tabindex="0" aria-label="Se lagbildet til ${esc(t.name)}${voting && mine && t.id !== myT ? " og stem" : ""}">${(va => va < 1400 ? `<i class="vdrop" aria-hidden="true" style="--vd:-${va}ms">🗳️</i>` : "")(view.voteAt && view.voteAt.k === i + ":" + t.id && myVote === t.id ? Date.now() - view.voteAt.at : 1e9)}${voting && myVote === t.id ? `<span class="myribbon">Deres stemme</span>` : ""}<img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}" loading="lazy" decoding="async">${counts[t.id] ? `<b class="pvc">${counts[t.id]}</b>` : ""}<figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>`).join("")}</div>` : ""}
         ${winner ? `<span class="small awin"${photos.length ? ` data-seewin="${esc(winner)}" role="button" tabindex="0" title="Vis bildet"` : ""}>🏆 ${esc(G.byId[winner].emoji)} ${esc(G.byId[winner].name)} <em>${G.status === "done" || !voting ? "vant" : "leder"} · −${a.bonus} slag</em></span>` : (() => { // a shared top: say so, and that one more vote settles it
           const best = Math.max(0, ...Object.values(counts)), tied = Object.keys(counts).filter(k => counts[k] === best);
           return voting && best && tied.length > 1 ? `<span class="small atie">⚖️ Likt mellom ${tied.map(k => esc(G.byId[k].name)).join(" og ")}. Én stemme til avgjør.</span>` : ""; })()}
@@ -4728,6 +4737,9 @@ function bindBoard(G) {
   // A scorecard wider than the phone fades out at the edge it continues past, so it reads as "swipe for more".
   // Tapping the leader line slides its photo into view and gives it a nudge: on a narrow phone it can sit off to the side.
   app.querySelectorAll("[data-seewin]").forEach(el => { const go = () => { const f = el.parentElement.querySelector(`.photorow figure[data-t="${CSS.escape(el.dataset.seewin)}"]`); if (!f) return; f.scrollIntoView({ inline: "center", block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); f.classList.remove("ping"); void f.offsetWidth; f.classList.add("ping"); setTimeout(() => f.classList.remove("ping"), 1100); }; el.onclick = go; el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
+  // A re-render (someone else votes, a score comes in) rebuilds the photo row; keep it where the viewer left it.
+  // Scroll anchoring is paused for that moment: with it on, Chrome moved the whole page up when the row came back scrolled.
+  app.querySelectorAll(".photorow").forEach((w, n) => { const k = "pr" + n, x = (view.rowX ||= {})[k]; if (x) { const de = document.documentElement; de.style.overflowAnchor = "none"; w.scrollLeft = x; requestAnimationFrame(() => requestAnimationFrame(() => { de.style.overflowAnchor = ""; })); } w.addEventListener("scroll", () => { view.rowX[k] = w.scrollLeft; }, { passive: true }); });
   app.querySelectorAll(".table-wrap, .photorow").forEach(w => { const f = () => { w.classList.toggle("more", w.scrollLeft + w.clientWidth < w.scrollWidth - 2); w.classList.toggle("less", w.scrollLeft > 2); }; f(); w.addEventListener("scroll", f, { passive: true }); });
   flipRows(); tickNums();
   app.querySelector(".specjoin")?.addEventListener("click", () => { view.tab = "team"; buzz(); rerender(); window.scrollTo(0, 0); slideIn(-1); });

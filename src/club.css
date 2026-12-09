@@ -1427,3 +1427,8 @@ main[data-calm] #teamphoto .pcam{animation:none}
 .polaroid .pteam{margin-top:-4px;font:italic 600 .68rem/1.1 var(--f-head);color:var(--ink-2,#55604f);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .album .polaroid{min-width:0;max-width:132px}
 .album .polaroid>*{min-width:0;max-width:100%}
+
+/* v367: paging through the album keeps one frame size whatever the photo's shape, and Forrige/Neste stay put */
+.bsheet .resultimg.albimg{aspect-ratio:1/1;height:auto;max-height:50vh;object-fit:contain;background:#efe6cf}
+.albnav button[disabled]{opacity:.35;box-shadow:none}
+.picdelgap{visibility:hidden;align-self:center;pointer-events:none} /* holds the delete button's room on photos you can't delete */

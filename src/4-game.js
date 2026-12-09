@@ -107,7 +107,12 @@ function renderGame() {
   if (!tabs.some(t => t[0] === view.tab)) view.tab = G.status === "done" ? "board" : tabs[0][0];
   tabsEl.hidden = false;
   tabsEl.style.setProperty("--n", tabs.length);
-  tabsEl.innerHTML = tabs.map(([k, l, ic]) => `<button data-tab="${k}" ${view.tab === k ? 'aria-current="page"' : ""}><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICONS[ic]}</svg></span>${l}</button>`).join("");
+  // News since you last looked at the board: a small gold dot on «Tavle», so the tab bar tells you something happened.
+  const fseen = (view.feedSeen ||= {}), fk = G.gid;
+  if (view.tab === "board" || !(fk in fseen)) fseen[fk] = G.feed[0]?.id || "";
+  const unread = view.tab !== "board" && G.status === "live" && G.feed[0] && G.feed[0].id !== fseen[fk] && G.feed[0].dev !== DEV;
+  tabsEl.innerHTML = tabs.map(([k, l, ic]) => `<button data-tab="${k}" ${view.tab === k ? 'aria-current="page"' : ""}${k === "board" && unread ? ` class="news${view.newsDot !== G.feed[0].id ? " newsin" : ""}" aria-label="${l}, nytt i Klubbavisa"` : ""}><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICONS[ic]}</svg></span>${l}</button>`).join("");
+  view.newsDot = unread ? G.feed[0].id : "";
   // Switching tabs: the gold pill slides over from the old tab and the page comes in from that side.
   // Each tab keeps its scroll position (the board is long); tapping the tab you're on goes back to the top.
   tabsEl.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { if (view.tab === b.dataset.tab) { window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); return; }

@@ -1334,3 +1334,11 @@ button.awp.flip{animation:votepop .3s cubic-bezier(.34,1.8,.64,1)}
 .firststop>span:last-child{display:flex;flex-direction:column;font-size:.85rem;line-height:1.25}
 .firststop small{opacity:.7;font-size:.75rem}
 @media (prefers-reduced-motion:reduce){.firststop .fsemo i{animation:none}}
+
+/* v346: Fanelinja: en liten gullprikk på «Tavle» når det har kommet noe nytt i Klubbavisa siden sist */
+nav.tabs button .ti{position:relative}
+nav.tabs button.news .ti::after{content:"";position:absolute;top:-2px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--gold);border:2px solid var(--green-d)}
+nav.tabs button.newsin .ti::after{animation:newsdot .5s cubic-bezier(.34,1.8,.64,1) both,newspulse 2s 1s ease-in-out 3}
+@keyframes newsdot{from{transform:scale(0)}}
+@keyframes newspulse{50%{box-shadow:0 0 0 5px rgba(224,174,53,.25)}}
+@media (prefers-reduced-motion:reduce){nav.tabs button.newsin .ti::after{animation:none}}

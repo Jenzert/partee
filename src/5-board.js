@@ -100,6 +100,11 @@ function tabBoard(G) {
     <div><span class="label">Nå · hull ${(G.meta.current || 0) + 1} av ${holes.length}</span><h3>${esc(cur.name)}</h3><p class="small muted">${PINT}${esc(cur.drink)} · par ${cur.par}</p></div>
     <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsSearch(cur))}">Kart</a></section>` : ""}
   ${G.mode === "teams" && !finished && !atStart ? raceTrack(G) : ""}
+  ${(() => { // a team that hasn't voted on the photo yet gets a shortcut down to it; the block sits far below on a phone
+    const myT = G.mode === "teams" && G.status === "live" ? myTeamId(G.gid) : null, pi = (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title));
+    if (!myT || !G.byId[myT] || pi < 0 || G.votes[myT]?.[pi] != null) return "";
+    const n = G.teams.filter(t => t.photo && t.id !== myT).length;
+    return n ? `<button class="tovote" id="tovote"><span class="pcam" aria-hidden="true">📸</span><span class="grow"><b>Stem på beste lagbilde</b><small>${n} ${n === 1 ? "bilde" : "bilder"} å velge mellom · −${+G.meta.awards[pi].bonus || 0} slag til vinneren</small></span><span aria-hidden="true">↓</span></button>` : ""; })()}
   ${G.mode === "teams" && G.status === "live" && !myT && !readOnly ? `<button class="specjoin" data-go="team"><span class="sjemo" aria-hidden="true">🏌️</span><span class="grow"><b>Lyst til å bli med?</b><small>Lag et nytt lag, eller velg laget ditt hvis det allerede er med.</small></span><span class="sjgo" aria-hidden="true">→</span></button>` : ""}
   ${(pod = podium(G), "")}${pod.length > 1 && (finished || G.mode === "ref") ? `<div class="lbl-row"><strong>Pallen</strong><span>${finished ? "Sluttresultat" : "Akkurat nå"}</span></div>
   <section class="sheet"><div class="podium">${[1, 0, 2].map(k => pod[k] ? `<div class="pl p${Math.min(pod[k].rank, 3)}">${pod[k].rank === 1 ? `<span class="crown">👑</span>` : ""}<span class="pemo">${esc(pod[k].tm.emoji)}</span><strong>${esc(pod[k].tm.name)}</strong>
@@ -367,6 +372,7 @@ function bindBoard(G) {
   app.querySelectorAll(".photorow").forEach((w, n) => { const k = "pr" + n, x = (view.rowX ||= {})[k]; if (x) { const de = document.documentElement; de.style.overflowAnchor = "none"; w.scrollLeft = x; requestAnimationFrame(() => requestAnimationFrame(() => { de.style.overflowAnchor = ""; })); } w.addEventListener("scroll", () => { view.rowX[k] = w.scrollLeft; }, { passive: true }); });
   app.querySelectorAll(".table-wrap, .photorow").forEach(w => { const f = () => { w.classList.toggle("more", w.scrollLeft + w.clientWidth < w.scrollWidth - 2); w.classList.toggle("less", w.scrollLeft > 2); }; f(); w.addEventListener("scroll", f, { passive: true }); });
   flipRows(); tickNums();
+  document.getElementById("tovote")?.addEventListener("click", () => { const f = [...app.querySelectorAll(".lbl-row strong")].find(x => x.textContent === "Kåringer")?.parentElement; if (!f) return; buzz(); const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; f.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); const r = f.nextElementSibling?.querySelector(".photorow"); if (r) { r.classList.remove("ping"); void r.offsetWidth; r.classList.add("ping"); setTimeout(() => r.classList.remove("ping"), 1600); } });
   app.querySelector(".specjoin")?.addEventListener("click", () => { view.tab = "team"; buzz(); rerender(); window.scrollTo(0, 0); slideIn(-1); });
   // The podium builds itself the first time it scrolls into view: bronze, silver, then gold.
   const pod = app.querySelector(".podium");

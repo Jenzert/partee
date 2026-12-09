@@ -1238,3 +1238,6 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 /* v323: a scorecard that scrolls sideways fades at the edge where more holes wait */
 .table-wrap.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
 .table-wrap.more.less{-webkit-mask-image:linear-gradient(90deg,#000,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000,#000 calc(100% - 44px),transparent)}
+/* v324: the ring or box around a birdie/bogey no longer runs into the word under it in the player sheet */
+.prow .pv .mk:not([data-m="0"]){margin-bottom:6px}
+.prow .pv small{white-space:nowrap}

@@ -748,7 +748,7 @@ function tabTeam(G) {
     const mine = teamRows.find(r => r.tm.id === tm.id);
     setCta(`<button class="primary full" data-go="board">${finished ? "Se hvem som vant" : "Følg tavla"}</button>`, true);
     return `<section class="winner done-card${Date.now() - (view.justDone || 0) < 1500 ? " fresh" : ""}">${MASCOT}<span class="tag">I MÅL</span><h1>${esc(tm.emoji)} ${esc(tm.name)}</h1>
-        <p><span>${mine ? `${mine.rank}. plass akkurat nå · ${fmtAvg(mine.total)} mot par` : ""}</span><span>${finished ? "Alle lag er ferdige!" : `Venter på ${playing(G).filter(t => !t.done).length} lag til`}</span></p></section>
+        <p><span>${mine ? `${mine.rank}. plass akkurat nå, <span class="nw">${fmtAvg(mine.total)} mot par</span>` : ""}</span><span>${finished ? "Alle lag er ferdige!" : `Venter på ${playing(G).filter(t => !t.done).length} lag til`}</span></p></section>
       ${rivalLine(G, tm)}
       ${finished ? voteCall(G, tm) : waitingFor(G, tm)}
       ${finished ? "" : cheersBlock(G)}

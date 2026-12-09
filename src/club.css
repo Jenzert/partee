@@ -1493,3 +1493,10 @@ body.jul .tovote{background:linear-gradient(135deg,#fde4e1,var(--card))}
 .lteam.haspic>:first-child{position:relative}
 .lteam.haspic:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.lteam.haspic.lift>:first-child{transform:none}}
+/* v379: I mål-kortet og ventelista på smal mobil */
+.winner p .nw{white-space:nowrap}
+@media (max-width:359px){
+  .wrow{gap:8px}
+  .wrow .wname strong{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;text-wrap:balance;font-size:.95rem;line-height:1.12;hyphens:manual}
+  .wrow .wleft{font-size:.6rem;letter-spacing:.06em;padding:3px 6px;flex:none;text-align:center;max-width:4.6rem;white-space:normal;line-height:1.15}
+}

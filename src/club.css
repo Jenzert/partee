@@ -1379,3 +1379,12 @@ body.jul .awrow .awbon{background:#c8312f;color:#fbf3dc;border-color:#fbf3dc}
 
 /* v359: on a 320 px phone «Vis vei» dropped to its own row and left the walk card half empty; keep it beside the bar name */
 @media (max-width:359px){.walkcard{column-gap:10px;padding-left:12px}.walkcard>.grow{flex-basis:6rem}.walkcard .wk{font-size:1.7rem}.walkcard .btn{padding:8px 10px}}
+
+/* v360: the lobby's photo button says what the photo is worth, and the camera gives a small nudge now and then */
+#teamphoto .pcam{display:inline-block}
+#teamphoto .pcam{animation:pcamnudge 4.5s ease-in-out 1.2s infinite;transform-origin:50% 70%}
+@keyframes pcamnudge{0%,86%,100%{transform:none}89%{transform:rotate(-14deg) scale(1.15)}92%{transform:rotate(10deg) scale(1.15)}95%{transform:rotate(-4deg)}}
+main[data-calm] #teamphoto .pcam{animation:none}
+@media (prefers-reduced-motion:reduce){#teamphoto .pcam{animation:none}}
+/* a single long word in a team name («Bogeybanden») shrinks on a narrow phone instead of breaking mid-word */
+@media (max-width:359px){.lteam strong.tnm.lw{font-size:.84rem;letter-spacing:-.01em;overflow-wrap:normal}}

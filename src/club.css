@@ -1169,3 +1169,5 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 /* v296: stem-kortet får julerødt i julemodus */
 .jul .votecall:not(.allin){border-color:#c8312f;box-shadow:0 3px 0 var(--ink),inset 0 0 0 3px rgba(200,49,47,.16)}
 .jul .votecall:not(.allin) .label{color:#c8312f}
+/* v298: rundenavnet i «Runden pågår» får to linjer før det kuttes */
+.resume strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}

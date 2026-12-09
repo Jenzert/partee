@@ -2129,6 +2129,10 @@ main[data-calm] #teamphoto .pcam{animation:none}
 /* v368: on a 320 px phone the newspaper's name broke over two lines; keep it on one and let the date shrink */
 .masthead span{white-space:nowrap}
 @media (max-width:359px){.masthead span{font-size:1.12rem}.masthead i{font-size:.6rem;letter-spacing:.06em;min-width:0;overflow:hidden;text-overflow:ellipsis}}
+
+/* v369: route map on a 320 px phone. A long bar name («Bryggerikjelleren») was split by auto-hyphenation in an odd place;
+   it now shrinks a touch and keeps whole words */
+@media (max-width:359px){.lvl .cap strong.longname{font-size:.78rem;hyphens:manual;-webkit-hyphens:manual;overflow-wrap:normal}}
 </style>
 </head>
 <body>

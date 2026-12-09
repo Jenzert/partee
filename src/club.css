@@ -1225,3 +1225,10 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .note.hole .name .namemap{flex:none;min-height:36px;padding:0 12px;font-size:.8rem;margin-top:-3px}
 .note.hole .tools{flex-wrap:nowrap}
 .note.hole .tools>*{flex:none}
+/* v319: the four start-time chips share one row instead of leaving "om 60 min" alone below */
+.setstart{display:grid;grid-template-columns:repeat(4,1fr)}
+.setstart .small{grid-column:1/-1}
+.setstart .chip{justify-content:center;padding-inline:4px;white-space:nowrap;min-height:40px}
+/* v319: on very narrow phones the bar tools wrap again, and a long bar name breaks instead of pushing the map link out */
+.note.hole .name .nm{min-width:0;overflow-wrap:anywhere}
+@media (max-width:350px){.note.hole .tools{flex-wrap:wrap}}

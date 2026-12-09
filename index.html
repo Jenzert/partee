@@ -1918,6 +1918,13 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .note.hole .name .namemap{flex:none;min-height:36px;padding:0 12px;font-size:.8rem;margin-top:-3px}
 .note.hole .tools{flex-wrap:nowrap}
 .note.hole .tools>*{flex:none}
+/* v319: the four start-time chips share one row instead of leaving "om 60 min" alone below */
+.setstart{display:grid;grid-template-columns:repeat(4,1fr)}
+.setstart .small{grid-column:1/-1}
+.setstart .chip{justify-content:center;padding-inline:4px;white-space:nowrap;min-height:40px}
+/* v319: on very narrow phones the bar tools wrap again, and a long bar name breaks instead of pushing the map link out */
+.note.hole .name .nm{min-width:0;overflow-wrap:anywhere}
+@media (max-width:350px){.note.hole .tools{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -2978,7 +2985,7 @@ function holeEditor(holes, ns, current = -1) {
       ${i < current ? checkMark(ns + view.gid + i) : ""}
       <span class="no">${i + 1}</span>
       <div class="body">
-        <span class="name">${esc(h.name)}<a class="btn ghost namemap" target="_blank" rel="noopener" href="${esc(mapsSearch(h))}" aria-label="Vis ${esc(h.name)} på kartet">Kart ↗</a></span>
+        <span class="name"><span class="nm">${esc(h.name)}</span><a class="btn ghost namemap" target="_blank" rel="noopener" href="${esc(mapsSearch(h))}" aria-label="Vis ${esc(h.name)} på kartet">Kart ↗</a></span>
         ${h.pils || h.note ? `<div class="row small muted" style="gap:6px">
           ${h.pils ? `<span class="chip">Pils ca. ${h.pils} kr</span>` : ""}${h.note ? `<span>${esc(h.note)}</span>` : ""}
         </div>` : ""}

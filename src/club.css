@@ -1417,3 +1417,8 @@ main[data-calm] #teamphoto .pcam{animation:none}
 .photorow figure.pop .pvc{animation:pvcbump .5s cubic-bezier(.34,1.8,.64,1) .45s both}
 @keyframes pvcbump{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.photorow .vdrop{display:none}.photorow figure.pop .pvc{animation:none}}
+
+/* v365: the same ballot lands on a name vote on the board, and taking a vote back says so */
+.pen:has(.vdrop){position:relative;overflow:visible}
+.pen .vdrop{position:absolute;left:50%;top:-6px;z-index:3;font-size:1.3rem;font-style:normal;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));animation:vdrop 1.3s cubic-bezier(.3,1.3,.5,1) both;animation-delay:var(--vd,0ms)}
+@media (prefers-reduced-motion:reduce){.pen .vdrop{display:none}}

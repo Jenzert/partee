@@ -308,7 +308,7 @@ function teamPicSheet(G, tid, i = (G.meta.awards || []).findIndex(a => /bilde/i.
     sh.querySelector("#picvote")?.addEventListener("click", () => {
       const gg = data.G || G, v = { ...(gg.votes[myT] || {}) };
       if (v[i] === t.id) delete v[i]; else { v[i] = t.id; buzz(20); view.voteAt = { k: i + ":" + t.id, at: Date.now() }; }
-      put(gg.gid, "votes/" + myT, v); closeSheet(); if (v[i]) toast(`Stemme lagt på ${t.name}`, "🗳️"); refresh();
+      put(gg.gid, "votes/" + myT, v); closeSheet(); toast(v[i] ? `Stemme lagt på ${t.name}` : "Stemmen er trukket", v[i] ? "🗳️" : "↩️"); refresh();
       // Back on the board: slide the photo you just voted for into view, so you see the ballot land on it.
       if (v[i]) requestAnimationFrame(() => { const f = app.querySelector(`.photorow figure[data-picview="${i}"][data-t="${CSS.escape(t.id)}"]`), r = f?.parentElement; if (r) r.scrollTo({ left: f.offsetLeft - (r.clientWidth - f.offsetWidth) / 2, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); }); // sideways only, the page stays put
     });
@@ -341,7 +341,7 @@ function awardsBlock(G) {
           const best = Math.max(0, ...Object.values(counts)), tied = Object.keys(counts).filter(k => counts[k] === best);
           return voting && best && tied.length > 1 ? `<span class="small atie">⚖️ Likt mellom ${tied.map(k => esc(G.byId[k].name)).join(" og ")}. Én stemme til avgjør.</span>` : ""; })()}
         ${picVote ? (photos.length ? (mine && photos.some(t => t.id !== myT) ? `<span class="small muted phint">Trykk på bildet dere liker best. Eget lag teller ikke.</span>` : "") : `<span class="small muted">Ingen lagbilder ennå. Det første laget som tar et, leder kåringen.</span>`) + (mine && !mine.photo && G.status !== "done" ? `<button class="soft picnudge" id="picnudge">📸 Dere er ikke med ennå. Ta lagbilde nå</button>` : "") : `<div class="row" style="gap:6px">${opts.length ? opts.map(t => voting
-          ? `<button class="pen ${myVote === t.id ? "won" : ""}${view.voteAt && view.voteAt.k === i + ":" + t.id && Date.now() - view.voteAt.at < 900 ? " pop" : ""}" data-vote="${i}" data-t="${esc(t.id)}" ${mine ? "" : "disabled"}>${esc(t.emoji)} ${esc(t.name)}${counts[t.id] ? ` <b class="vc">${counts[t.id]}</b>` : ""}</button>`
+          ? `<button class="pen ${myVote === t.id ? "won" : ""}${view.voteAt && view.voteAt.k === i + ":" + t.id && Date.now() - view.voteAt.at < 900 ? " pop" : ""}" data-vote="${i}" data-t="${esc(t.id)}" ${mine ? "" : "disabled"}>${(va => va < 1400 ? `<i class="vdrop" aria-hidden="true" style="--vd:-${va}ms">🗳️</i>` : "")(view.voteAt && view.voteAt.k === i + ":" + t.id && myVote === t.id ? Date.now() - view.voteAt.at : 1e9)}${esc(t.emoji)} ${esc(t.name)}${counts[t.id] ? ` <b class="vc">${counts[t.id]}</b>` : ""}</button>`
           : `<button class="pen ${winner === t.id ? "won" : ""}" data-award="${i}" data-t="${esc(t.id)}">${winner === t.id ? "🏆 " : ""}${esc(t.name)}</button>`).join("")
           : `<span class="small muted">${voting ? "Trenger minst ett lag til" : "Legg til lag først"}</span>`}</div>`}</div></div>`; }).join("")}</div>
     ${canAdd ? `<form class="row" id="addaward" style="flex-wrap:nowrap"><input id="in-awardname" placeholder="Egen kåring" aria-label="Ny kåring" maxlength="40"><button type="submit" class="soft">Legg til</button></form>${ideas.length ? `<div class="awideas"><span class="small muted">Eller ta en av disse:</span>${ideas.map(x => `<button class="camchip" data-awidea="${esc(x)}">${AWARD_EMO[x] || "⭐"} ${esc(x)}</button>`).join("")}</div>` : ""}` : ""}
@@ -419,8 +419,9 @@ function bindBoard(G) {
   app.querySelectorAll("[data-vote]").forEach(el => el.onclick = () => {
     const myT = myTeamId(G.gid); if (!myT) return;
     const v = { ...(G.votes[myT] || {}) }, i = el.dataset.vote;
-    if (v[i] === el.dataset.t) delete v[i]; else { v[i] = el.dataset.t; buzz(20); view.voteAt = { k: i + ":" + el.dataset.t, at: Date.now() }; }
-    put(G.gid, "votes/" + myT, v); refresh();
+    const was = v[i] === el.dataset.t;
+    if (was) delete v[i]; else { v[i] = el.dataset.t; buzz(20); view.voteAt = { k: i + ":" + el.dataset.t, at: Date.now() }; }
+    put(G.gid, "votes/" + myT, v); if (was) toast("Stemmen er trukket", "↩️"); refresh();
   });
   document.getElementById("picnudge")?.addEventListener("click", () => { const tm = G.byId[myTeamId(G.gid)]; if (tm) takePhoto(G, tm); });
   app.querySelectorAll("[data-awidea]").forEach(b => b.onclick = () => { buzz(); toast(`«${b.dataset.awidea}» er med i kåringene`, AWARD_EMO[b.dataset.awidea] || "⭐"); put(G.gid, "", { ...G.meta, awards: [...G.meta.awards, { title: b.dataset.awidea, bonus: 1, winner: "" }] }); refresh(); });

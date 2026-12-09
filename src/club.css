@@ -1459,3 +1459,10 @@ main[data-calm] #teamphoto .pcam{animation:none}
 .joinpic span{display:inline-block;animation:pcamnudge 4.5s 1.2s infinite}
 @keyframes jpin{from{opacity:0;transform:translateY(4px)}}
 @media (prefers-reduced-motion:reduce){.joinpic,.joinpic span{animation:none}}
+/* v375: kåringene før golfordene, lagbildet får egen rad */
+.tonightaw{margin:14px 0 14px}
+.taw.pic{flex:1 0 100%;border-radius:14px;padding:8px 8px 8px 10px;background:linear-gradient(135deg,#fff6d6,var(--card));box-shadow:2px 2px 0 var(--ink)}
+.taw.pic>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.taw.pic small{font-weight:500;font-size:.74rem;line-height:1.3;color:rgba(22,41,31,.72);text-wrap:pretty}
+.taw.pic i{font-size:1.25rem}
+body.jul .taw.pic{background:linear-gradient(135deg,#fde4e1,var(--card))}

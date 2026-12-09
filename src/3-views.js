@@ -192,7 +192,7 @@ const RULES = `<ol class="rules emo">
 // Inside a round the sheet also lists tonight's awards and what each is worth, so nobody has to guess what they vote on.
 function rulesSheet() {
   const aw = view.name === "game" && data.G?.meta?.awards?.length ? [...data.G.meta.awards].sort((x, y) => /bilde/i.test(y.title) - /bilde/i.test(x.title)) : []; // the team photo leads, as on the board
-  openSheet(`<div class="shead"><span class="aemo">📜</span><div><h3>Reglene</h3><p class="small muted">Lest på et halvt minutt</p></div></div>${RULES}${aw.length ? `<div class="tonightaw"><span class="label">Kåringer i kveld</span>${aw.map((a, k) => `<span class="taw" style="--k:${k}"><i aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</i>${esc(a.title)}<b>−${+a.bonus || 0}</b></span>`).join("")}</div>` : ""}`, () => {});
+  openSheet(`<div class="shead"><span class="aemo">📜</span><div><h3>Reglene</h3><p class="small muted">Lest på et halvt minutt</p></div></div>${(aws => { const [r, g] = RULES.split('<div class="gloss"'); return r + aws + '<div class="gloss"' + g; })(aw.length ? `<div class="tonightaw"><span class="label">Kåringer i kveld</span>${aw.map((a, k) => /bilde/i.test(a.title) ? `<span class="taw pic" style="--k:${k}"><i aria-hidden="true">${AWARD_EMO[a.title] || "📸"}</i><span>${esc(a.title)}<small>Ta bildet i appen. Alle stemmer, men ikke på seg selv.</small></span><b>−${+a.bonus || 0}</b></span>` : `<span class="taw" style="--k:${k}"><i aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</i>${esc(a.title)}<b>−${+a.bonus || 0}</b></span>`).join("")}</div>` : "")}`, () => {});
 }
 function modeBanner() {
   if (backend.kind === "wait") return "";

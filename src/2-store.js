@@ -64,9 +64,13 @@ function rtdbBackend(base) { // Firebase Realtime Database over REST + server-se
         if (es && es.readyState === 1 && away < 60000) return;
         es?.close(); open();
       };
+      // The phone says the net is gone: show it at once instead of waiting for the stream to time out.
+      // When it comes back the old stream may look open but be dead, so start a fresh one; onopen clears the pill.
+      const lost = () => { if (!closed) net(false); };
+      const back = () => { if (closed || document.visibilityState !== "visible") return; es?.close(); open(); };
       document.addEventListener("visibilitychange", wake);
-      addEventListener("online", wake);
-      return () => { closed = true; es?.close(); document.removeEventListener("visibilitychange", wake); removeEventListener("online", wake); };
+      addEventListener("online", back); addEventListener("offline", lost);
+      return () => { closed = true; es?.close(); document.removeEventListener("visibilitychange", wake); removeEventListener("online", back); removeEventListener("offline", lost); };
     },
     put: (gid, rel, obj) => req("PUT", url(gid, rel), obj),
     async get(gid, rel) { const r = await fetch(url(gid, rel)); if (!r.ok) { const e = new Error("http " + r.status); e.code = "http"; throw e; } return r.json(); },

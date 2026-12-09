@@ -149,7 +149,9 @@ function renderHome() {
   document.getElementById("join").onsubmit = e => {
     e.preventDefault();
     const c = document.getElementById("in-code").value.trim().toLowerCase().replace(/^.*#g-/, "").replace(/[^a-z0-9]/g, "");
-    if (c.length < 4) { toast("Koden har fem bokstaver", "🤔"); return; }
+    if (c.length < 4) { // the field itself says no: a small shake, and the empty ticks blink red
+      const f = document.getElementById("join"), inp = document.getElementById("in-code"); f.classList.remove("short"); void f.offsetWidth; f.classList.add("short"); buzz(30);
+      toast(c.length ? `Mangler ${5 - c.length} ${5 - c.length === 1 ? "bokstav" : "bokstaver"}. Koden har fem.` : "Skriv inn koden dere fikk, fem bokstaver", "🤔"); inp.focus(); return; }
     go({ name: "game", gid: c });
   };
   // Five small ticks under the code fill as you type, and «Bli med» nods once the code is whole.

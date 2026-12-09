@@ -473,7 +473,8 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
     const im = new Image(); im.src = win.tm.photo;
     try { await im.decode(); x.save(); x.beginPath(); x.arc(W / 2, cy, R, 0, Math.PI * 2); x.clip(); const s = Math.max(2 * R / im.width, 2 * R / im.height); x.drawImage(im, W / 2 - im.width * s / 2, cy - im.height * s / 2, im.width * s, im.height * s); x.restore(); drawn = true; } catch {}
   }
-  if (!drawn) { x.fillStyle = cream; x.beginPath(); x.arc(W / 2, cy, R, 0, Math.PI * 2); x.fill(); x.font = emo(tie ? 96 : 130); x.fillText(win ? (tie ? top.filter(r => r.rank === 1).slice(0, 2).map(r => r.tm.emoji).join("") : win.tm.emoji) : "🏆", W / 2, cy + (tie ? 34 : 46)); }
+  if (!drawn) { x.fillStyle = cream; x.beginPath(); x.arc(W / 2, cy, R, 0, Math.PI * 2); x.fill(); const co = top.filter(r => r.rank === 1), nT = tie ? Math.min(co.length, 3) : 1; // three sharing first all fit in the ring; more than that, a trophy
+    x.font = emo(tie ? (co.length > 3 ? 130 : nT === 3 ? 70 : 96) : 130); x.fillText(win ? (tie ? (co.length > 3 ? "🏆" : co.map(r => r.tm.emoji).join("")) : win.tm.emoji) : "🏆", W / 2, cy + (tie ? (co.length > 3 ? 46 : nT === 3 ? 25 : 34) : 46)); }
   // The best team photo gets pinned to the certificate like a print, on the right of the medallion.
   const pI = (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title)), pT = pI >= 0 ? G.byId[awardResult(G, pI).winner] : null;
   if (pT?.photo && !(drawn && win.tm.id === pT.id)) { // not twice: the overall winner's photo already fills the medallion
@@ -520,8 +521,8 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   x.strokeStyle = ink; x.lineWidth = 3; x.beginPath(); x.moveTo(150, y - 52); x.lineTo(930, y - 52); x.stroke();
   // Four teams or more: the podium, then the wooden spoon for whoever came last.
   const lr = top.length >= 4 ? top[top.length - 1].rank : 0, spoonOn = lr > 3 && !tie;
-  // A shared place is one line («Kari og Mia»), so nobody falls off the card when two tie for bronze.
-  const groups = []; top.forEach(r => { const g = groups.find(x => x.rank === r.rank); if (g) g.tm = { ...g.tm, name: g.tm.name + " og " + r.tm.name }; else groups.push({ ...r, tm: { ...r.tm } }); });
+  // A shared place is one line («Kari og Mia»), so nobody falls off the card when two tie for bronze. A shared win keeps a line per team.
+  const groups = []; top.forEach(r => { const g = r.rank > 1 && groups.find(x => x.rank === r.rank); if (g) g.tm = { ...g.tm, name: g.tm.name + " og " + r.tm.name }; else groups.push({ ...r, tm: { ...r.tm } }); });
   const list = spoonOn ? [...groups.filter(g => g.rank <= 3).slice(0, 3), { ...top.find(r => r.rank === lr), spoon: true }] : groups.slice(0, 4);
   list.forEach((r, k) => {
     x.textAlign = "left"; x.fillStyle = ink;

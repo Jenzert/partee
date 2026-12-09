@@ -1484,3 +1484,12 @@ body.jul .tovote{background:linear-gradient(135deg,#fde4e1,var(--card))}
 /* v377: på smal mobil viser hullpillen bare par, så barnavnet får plass */
 .refmini .mdr{font-style:normal}
 @media (max-width:359px){.refmini .mdr{display:none}.refmini span:last-child{white-space:nowrap;flex:none}.refmini strong{max-width:none;flex:0 1 auto;min-width:0;white-space:nowrap}}
+/* v378: lagkort med bilde på Lagene-fanen åpner bildet */
+.lteam.haspic{cursor:pointer;transition:transform .15s}
+.lteam.haspic:active{transform:scale(.985)}
+.lteam.haspic .tbadge,.lteam.haspic>:first-child{transition:transform .17s cubic-bezier(.3,1.5,.5,1)}
+.lteam.haspic.lift>:first-child{transform:translateY(-4px) rotate(-4deg) scale(1.08)}
+.lteam.haspic>:first-child::after{content:"⤢";position:absolute;left:-4px;top:-6px;width:20px;height:20px;border-radius:50%;background:var(--card);border:1.5px solid var(--ink);display:grid;place-items:center;font:800 .7rem/1 var(--f-body);color:var(--ink)}
+.lteam.haspic>:first-child{position:relative}
+.lteam.haspic:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.lteam.haspic.lift>:first-child{transform:none}}

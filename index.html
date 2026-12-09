@@ -2177,6 +2177,15 @@ body.jul .tovote{background:linear-gradient(135deg,#fde4e1,var(--card))}
 /* v377: på smal mobil viser hullpillen bare par, så barnavnet får plass */
 .refmini .mdr{font-style:normal}
 @media (max-width:359px){.refmini .mdr{display:none}.refmini span:last-child{white-space:nowrap;flex:none}.refmini strong{max-width:none;flex:0 1 auto;min-width:0;white-space:nowrap}}
+/* v378: lagkort med bilde på Lagene-fanen åpner bildet */
+.lteam.haspic{cursor:pointer;transition:transform .15s}
+.lteam.haspic:active{transform:scale(.985)}
+.lteam.haspic .tbadge,.lteam.haspic>:first-child{transition:transform .17s cubic-bezier(.3,1.5,.5,1)}
+.lteam.haspic.lift>:first-child{transform:translateY(-4px) rotate(-4deg) scale(1.08)}
+.lteam.haspic>:first-child::after{content:"⤢";position:absolute;left:-4px;top:-6px;width:20px;height:20px;border-radius:50%;background:var(--card);border:1.5px solid var(--ink);display:grid;place-items:center;font:800 .7rem/1 var(--f-body);color:var(--ink)}
+.lteam.haspic>:first-child{position:relative}
+.lteam.haspic:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.lteam.haspic.lift>:first-child{transform:none}}
 </style>
 </head>
 <body>
@@ -3694,7 +3703,7 @@ function lobbyFresh(G, t) {
 // live: the same card on the «Lagene» tab during the round, with place and hole instead of readiness.
 function lobbyTeam(G, t, me, host, live = false) {
   const mine = me && me.id === t.id, f = lobbyFresh(G, t);
-  return `<div class="lteam ${t.ready ? "ready" : ""} ${mine ? "mine" : ""} ${f.join >= 0 ? "fresh" : ""} ${f.ready >= 0 ? "justready" : ""}" style="--nc:${tint(t.k)};--ej:${Math.max(0, f.join)}ms;--er:${Math.max(0, f.ready)}ms">
+  return `<div class="lteam ${t.ready ? "ready" : ""} ${mine ? "mine" : ""} ${f.join >= 0 ? "fresh" : ""} ${f.ready >= 0 ? "justready" : ""}${live && t.photo ? " haspic" : ""}" style="--nc:${tint(t.k)};--ej:${Math.max(0, f.join)}ms;--er:${Math.max(0, f.ready)}ms"${live && t.photo ? ` data-tpic="${esc(t.id)}" role="button" tabindex="0" aria-label="Se lagbildet til ${esc(t.name)}"` : ""}>
     ${teamBadge(t, "big")}
     <div class="grow"><span class="mno">${live ? teamTag(G, t, me) : `Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}`}</span><strong class="tnm${longWord(t.name) >= 10 ? " lw" : ""}" title="${esc(t.name)}">${esc(t.name)}</strong><span class="small">${nameList(t.players) || "Ingen spillere ennå"}</span></div>
     ${live ? `<span class="tstat"><span class="chip">${t.done ? "🏁 I mål" : "Hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</span>${teamAvgChip(G, t)}</span>` : t.ready ? `<span class="readytag" aria-label="Klare">Klare<i>✓</i></span>` : `<span class="waitklar"><span class="dots3" aria-hidden="true"><i></i><i></i><i></i></span><small>ikke klare</small></span>`}
@@ -5175,6 +5184,11 @@ function tabTeams(G) {
 }
 function bindTeams(G) {
   bindTicket(G); bindMyTeam(G, G.byId[myTeamId(G.gid)]); bindTeamRemove(G);
+  // During the round a team card with a photo opens it, with the vote button, same sheet as on the board.
+  app.querySelectorAll("[data-tpic]").forEach(el => { const open = e => { if (e.target.closest("button")) return; if (el.classList.contains("lift")) return; buzz(8);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return teamPicSheet(G, el.dataset.tpic);
+    el.classList.add("lift"); setTimeout(() => { el.classList.remove("lift"); teamPicSheet(data.G || G, el.dataset.tpic); }, 170); };
+    el.onclick = open; el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(e); } }; });
   app.querySelector("[data-rules]")?.addEventListener("click", rulesSheet);
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; rerender(); window.scrollTo(0, 0); animateIn(); });
 }

@@ -733,6 +733,11 @@ function tabTeams(G) {
 }
 function bindTeams(G) {
   bindTicket(G); bindMyTeam(G, G.byId[myTeamId(G.gid)]); bindTeamRemove(G);
+  // During the round a team card with a photo opens it, with the vote button, same sheet as on the board.
+  app.querySelectorAll("[data-tpic]").forEach(el => { const open = e => { if (e.target.closest("button")) return; if (el.classList.contains("lift")) return; buzz(8);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return teamPicSheet(G, el.dataset.tpic);
+    el.classList.add("lift"); setTimeout(() => { el.classList.remove("lift"); teamPicSheet(data.G || G, el.dataset.tpic); }, 170); };
+    el.onclick = open; el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(e); } }; });
   app.querySelector("[data-rules]")?.addEventListener("click", rulesSheet);
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; rerender(); window.scrollTo(0, 0); animateIn(); });
 }

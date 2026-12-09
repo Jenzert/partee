@@ -635,7 +635,8 @@ function routeLeft(G) {
 function whereLine(G, t, k) {
   const bar = esc(G.holes[k]?.name || ""), walking = k > 0 && t.players.length && t.players.every(p => !Number.isFinite(p.scores[k]));
   const m = Math.floor((Date.now() - holeStart(G, t)) / 60000), since = holeStart(G, t) && m >= 1 && m < 240 ? ` · ${m} min` : "";
-  return walking ? `<i class="wway">På vei til</i> ${bar}` : `${bar}${since}`;
+  // Other phones can't see «Vi er fremme»: after 12 minutes on the way a team is most likely at the bar, so drop «På vei til».
+  return walking ? (since && m >= 12 ? `${bar}${since}` : `<i class="wway">På vei til</i> ${bar}${since}`) : `${bar}${since}`;
 }
 // Where everyone is right now, in words: the map nodes only carry small mascots.
 function whereTeams(G) {

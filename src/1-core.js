@@ -198,7 +198,7 @@ const CODE_ALPHA = "abcdefghjkmnprstuvwxyz"; // letters only: easy to read out l
 // Date formatters are slow to build (the first one loads locale data), so each is made once and reused.
 const NB_FMT = {};
 const nbDate = (t, opts) => { const k = JSON.stringify(opts); return (NB_FMT[k] ||= new Intl.DateTimeFormat("nb-NO", opts)).format(new Date(t)); };
-const NB_DAY = { weekday: "long", day: "numeric", month: "long" }, NB_HM = { hour: "2-digit", minute: "2-digit" };
+const NB_DAY = { weekday: "long", day: "numeric", month: "long" }, NB_HM = { hour: "2-digit", minute: "2-digit" }, NB_DM = { day: "numeric", month: "short" }; // list dates never break as "4." / "des."
 // Build the common ones while the phone is idle, so the first board render does not pay for it.
 (window.requestIdleCallback || setTimeout)(() => { nbDate(0, NB_DAY); nbDate(0, NB_HM); });
 const gameCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), b => CODE_ALPHA[b % CODE_ALPHA.length]).join("");

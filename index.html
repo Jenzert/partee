@@ -1901,6 +1901,16 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .toast.out{animation:toastout .18s ease-in both}
 @keyframes toastout{to{opacity:0;transform:translateY(-12px)}}
 @media (prefers-reduced-motion:reduce){.toast.out{animation:none;opacity:0}}
+/* v314: the photo award in the ceremony is a real polaroid: team name written on the strip, a gold "Vinner" stamp lands on it */
+.awrow.pic .awpol{position:relative;margin:4px 6px 0;background:#fff8e6;padding:7px 7px 0;border-radius:4px;transform:rotate(-2deg);box-shadow:0 12px 26px rgba(0,0,0,.4)}
+.awrow.pic .awpol img{border:0;border-radius:2px;transform:none;box-shadow:none;display:block}
+.awrow.pic .awpol figcaption{font:italic 700 1.15rem/1 var(--f-head);color:var(--ink);padding:9px 4px 11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.awrow.pic .awstamp{position:absolute;top:-10px;right:-8px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:66px;height:66px;border-radius:50%;background:var(--gold);color:var(--ink);border:2px dashed var(--ink);font:800 .62rem/1 var(--f-body);letter-spacing:.12em;text-transform:uppercase;font-style:normal;transform:rotate(12deg);box-shadow:0 6px 14px rgba(0,0,0,.35);animation:awstamp .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.75s + var(--k,0) * .35s)}
+.awrow.pic .awstamp em{font:800 1.25rem/1 var(--f-head);font-style:normal;letter-spacing:0;margin-top:2px}
+.awrow.pic .awpt{font-size:1.25rem}
+.awrow.pic small{margin-top:3px}
+@keyframes awstamp{0%{transform:rotate(30deg) scale(2.4);opacity:0}100%{transform:rotate(12deg) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.awrow.pic .awstamp{animation:none}}
 </style>
 </head>
 <body>
@@ -3525,7 +3535,7 @@ function ceremony(G) {
   if (awWins.length) {
     later(at, () => { awSeen = true; el.innerHTML = `<div class="reveal place awstep"><span class="tag">KÅRINGENE</span><div class="awlist">${awWins.map(({ a, t }, k) => {
       const pic = /bilde/i.test(a.title) && t.photo;
-      return `<div class="awrow${pic ? " pic" : ""}" style="--k:${k}">${pic ? `<img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}">` : `<span class="awe">${AWARD_EMO[a.title] || "⭐"}</span>`}<span><small>${pic ? "📸 " : ""}${esc(a.title)} · −${a.bonus} slag</small><b>${esc(t.emoji)} ${esc(t.name)}</b></span></div>`; }).join("")}</div></div>`; buzz(30); confetti(40); });
+      return `<div class="awrow${pic ? " pic" : ""}" style="--k:${k}">${pic ? `<figure class="awpol"><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}"><figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption><i class="awstamp" aria-hidden="true">Vinner<em>−${a.bonus}</em></i></figure><span><b class="awpt">📸 ${esc(a.title)}</b><small>${G.mode === "teams" ? "Lagene stemte" : "Kåret"} · −${a.bonus} slag</small></span>` : `<span class="awe">${AWARD_EMO[a.title] || "⭐"}</span><span><small>${esc(a.title)} · −${a.bonus} slag</small><b>${esc(t.emoji)} ${esc(t.name)}</b></span>`}</div>`; }).join("")}</div></div>`; buzz(30); confetti(40); });
     at += 1600 + awWins.length * 700;
   }
   pre.forEach(r => { later(at, () => showPlace(r)); at += 1900; });

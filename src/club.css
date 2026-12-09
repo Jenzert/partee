@@ -1232,3 +1232,6 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 /* v319: on very narrow phones the bar tools wrap again, and a long bar name breaks instead of pushing the map link out */
 .note.hole .name .nm{min-width:0;overflow-wrap:anywhere}
 @media (max-width:350px){.note.hole .tools{flex-wrap:wrap}}
+/* v321: long names only break at a space or hyphen ("Ingrid-/Marie"), never mid-word; a long single word shrinks a little instead */
+.refrow .rname strong.long{overflow-wrap:normal;word-break:normal}
+.refrow .rname strong.longw{font-size:.8rem;letter-spacing:-.02em}

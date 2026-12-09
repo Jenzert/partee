@@ -576,7 +576,7 @@ function scoreRow(G, p, i, h) {
   const s = p.scores[i], done = Number.isFinite(s), pen = p.pen[i] || 0, ch = !!p.ch[i];
   const t = done ? holeTotal(p, i) : 0;
   return `<div class="refrow ${done ? "done" : ""}" data-pid="${esc(p.id)}">
-    <div class="rname"><strong${p.name.length > 9 ? ` class="long"` : ""}>${esc(p.name)}${p.id === G.meta.ref ? ` <span title="Dommer">🧑‍⚖️</span>` : ""}</strong><span class="small ${done ? parClass(t - h.par) : "muted"}">${done ? `${t} · ${esc(golfTerm(t - h.par, s)[0])}` : "ikke ført"}</span></div>
+    <div class="rname"><strong${p.name.length > 9 ? (/[\s-]/.test(p.name.trim()) ? ` class="long"` : ` class="longw"`) : ""}>${esc(p.name)}${p.id === G.meta.ref ? ` <span title="Dommer">🧑‍⚖️</span>` : ""}</strong><span class="small ${done ? parClass(t - h.par) : "muted"}">${done ? `${t} · ${esc(golfTerm(t - h.par, s)[0])}` : "ikke ført"}</span></div>
     <div class="rbtns">
       ${h.challenge ? `<button class="rt ${ch ? "won" : ""}" data-rch="${esc(p.id)}" aria-label="Utfordring klart for ${esc(p.name)}" aria-pressed="${ch}">${ch ? "✓" : "★"}</button>` : ""}
       <button class="rt ${pen ? "on" : ""}${(a => a < 700 ? ` ${view.penAt.up ? "penhit" : "penoff"}" style="animation-delay:-${a}ms` : "")(view.penAt?.id === p.id && view.penAt.i === i ? Date.now() - view.penAt.at : 1e9)}" data-rpen="${esc(p.id)}" aria-label="Straff for ${esc(p.name)}${pen ? ` (har +${pen} på dette hullet)` : ""}">${pen ? "+" + pen : "⚑"}</button>

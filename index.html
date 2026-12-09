@@ -2039,6 +2039,14 @@ nav.tabs button.newsin .ti::after{animation:newsdot .5s cubic-bezier(.34,1.8,.64
 /* v348: Dommerens «Neste hull»: etter første trykk med manglende slurker sier knappen selv at neste trykk går videre likevel */
 #refnext.armed,#finish.armed{background:var(--coral,#cf4630);border-color:var(--ink);animation:votepop .35s cubic-bezier(.34,1.8,.64,1)}
 @media (prefers-reduced-motion:reduce){#refnext.armed,#finish.armed{animation:none}}
+
+/* v354: the leader line under «Beste lagbilde» points at its photo */
+.awin[data-seewin]{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.awin[data-seewin]:active{transform:scale(.97)}
+.awin[data-seewin]::after{content:" →";font-weight:800;opacity:.55}
+.photorow figure.ping{animation:picping 1s cubic-bezier(.3,1.5,.5,1)}
+@keyframes picping{0%{transform:none}30%{transform:translateY(-6px) rotate(-2deg) scale(1.05)}60%{transform:translateY(0) rotate(1deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.photorow figure.ping{animation:none;outline:3px solid var(--gold,#e0ae35)}}
 </style>
 </head>
 <body>
@@ -4637,7 +4645,7 @@ function awardsBlock(G) {
       <span class="aemo" aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</span>
       <div class="ab"><div class="spread"><strong>${esc(a.title)}</strong><span class="chip abon" title="Vinneren får ${a.bonus} slag i trekk">−${a.bonus}</span></div>
         ${photos.length ? `<div class="photorow">${photos.map(t => `<figure class="${winner === t.id ? "won" : ""} ${voting && mine && t.id !== myT ? "votable" : ""} ${voting && myVote === t.id ? "myvote" : ""}${view.voteAt && view.voteAt.k === i + ":" + t.id && Date.now() - view.voteAt.at < 900 ? " pop" : ""}" data-picview="${i}" data-t="${esc(t.id)}" role="button" tabindex="0" aria-label="Se lagbildet til ${esc(t.name)}${voting && mine && t.id !== myT ? " og stem" : ""}">${voting && myVote === t.id ? `<span class="myribbon">Deres stemme</span>` : ""}<img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}" loading="lazy" decoding="async">${counts[t.id] ? `<b class="pvc">${counts[t.id]}</b>` : ""}<figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>`).join("")}</div>` : ""}
-        ${winner ? `<span class="small awin">🏆 ${esc(G.byId[winner].emoji)} ${esc(G.byId[winner].name)} <em>${G.status === "done" || !voting ? "vant" : "leder"} · −${a.bonus} slag</em></span>` : (() => { // a shared top: say so, and that one more vote settles it
+        ${winner ? `<span class="small awin"${photos.length ? ` data-seewin="${esc(winner)}" role="button" tabindex="0" title="Vis bildet"` : ""}>🏆 ${esc(G.byId[winner].emoji)} ${esc(G.byId[winner].name)} <em>${G.status === "done" || !voting ? "vant" : "leder"} · −${a.bonus} slag</em></span>` : (() => { // a shared top: say so, and that one more vote settles it
           const best = Math.max(0, ...Object.values(counts)), tied = Object.keys(counts).filter(k => counts[k] === best);
           return voting && best && tied.length > 1 ? `<span class="small atie">⚖️ Likt mellom ${tied.map(k => esc(G.byId[k].name)).join(" og ")}. Én stemme til avgjør.</span>` : ""; })()}
         ${picVote ? (photos.length ? (mine && photos.some(t => t.id !== myT) ? `<span class="small muted phint">Trykk på bildet dere liker best. Eget lag teller ikke.</span>` : "") : `<span class="small muted">Ingen lagbilder ennå. Det første laget som tar et, leder kåringen.</span>`) + (mine && !mine.photo ? `<button class="soft picnudge" id="picnudge">📸 Dere er ikke med ennå. Ta lagbilde nå</button>` : "") : `<div class="row" style="gap:6px">${opts.length ? opts.map(t => voting
@@ -4660,6 +4668,8 @@ function flipRows() {
 }
 function bindBoard(G) {
   // A scorecard wider than the phone fades out at the edge it continues past, so it reads as "swipe for more".
+  // Tapping the leader line slides its photo into view and gives it a nudge: on a narrow phone it can sit off to the side.
+  app.querySelectorAll("[data-seewin]").forEach(el => { const go = () => { const f = el.parentElement.querySelector(`.photorow figure[data-t="${CSS.escape(el.dataset.seewin)}"]`); if (!f) return; f.scrollIntoView({ inline: "center", block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); f.classList.remove("ping"); void f.offsetWidth; f.classList.add("ping"); setTimeout(() => f.classList.remove("ping"), 1100); }; el.onclick = go; el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
   app.querySelectorAll(".table-wrap, .photorow").forEach(w => { const f = () => { w.classList.toggle("more", w.scrollLeft + w.clientWidth < w.scrollWidth - 2); w.classList.toggle("less", w.scrollLeft > 2); }; f(); w.addEventListener("scroll", f, { passive: true }); });
   flipRows(); tickNums();
   app.querySelector(".specjoin")?.addEventListener("click", () => { view.tab = "team"; buzz(); rerender(); window.scrollTo(0, 0); slideIn(-1); });

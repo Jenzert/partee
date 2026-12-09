@@ -1346,3 +1346,11 @@ nav.tabs button.newsin .ti::after{animation:newsdot .5s cubic-bezier(.34,1.8,.64
 /* v348: Dommerens «Neste hull»: etter første trykk med manglende slurker sier knappen selv at neste trykk går videre likevel */
 #refnext.armed,#finish.armed{background:var(--coral,#cf4630);border-color:var(--ink);animation:votepop .35s cubic-bezier(.34,1.8,.64,1)}
 @media (prefers-reduced-motion:reduce){#refnext.armed,#finish.armed{animation:none}}
+
+/* v354: the leader line under «Beste lagbilde» points at its photo */
+.awin[data-seewin]{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.awin[data-seewin]:active{transform:scale(.97)}
+.awin[data-seewin]::after{content:" →";font-weight:800;opacity:.55}
+.photorow figure.ping{animation:picping 1s cubic-bezier(.3,1.5,.5,1)}
+@keyframes picping{0%{transform:none}30%{transform:translateY(-6px) rotate(-2deg) scale(1.05)}60%{transform:translateY(0) rotate(1deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.photorow figure.ping{animation:none;outline:3px solid var(--gold,#e0ae35)}}

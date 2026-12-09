@@ -1218,3 +1218,5 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .awrow.pic small{margin-top:3px}
 @keyframes awstamp{0%{transform:rotate(30deg) scale(2.4);opacity:0}100%{transform:rotate(12deg) scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.awrow.pic .awstamp{animation:none}}
+/* v316: recent places as one-tap chips under the area field */
+.areachips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 2px 4px;animation:awrow .35s ease-out both}

@@ -1911,6 +1911,8 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 .awrow.pic small{margin-top:3px}
 @keyframes awstamp{0%{transform:rotate(30deg) scale(2.4);opacity:0}100%{transform:rotate(12deg) scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.awrow.pic .awstamp{animation:none}}
+/* v316: recent places as one-tap chips under the area field */
+.areachips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 2px 4px;animation:awrow .35s ease-out both}
 </style>
 </head>
 <body>
@@ -2762,6 +2764,9 @@ function renderCreate() {
     app.innerHTML = `
     <section class="hero"><h1>Hvor skal dere <span class="hl">spille?</span></h1></section>
     <label class="inputcard">${ICON.pin}<input id="in-area" value="${esc(d.area)}" placeholder="Bydel eller startpub, f.eks. Løkka" aria-label="Område" enterkeyhint="search"></label>
+    ${(() => { // Places this phone has played before, one tap away (only while the field is empty).
+      const seen = [...new Set(ls.get(MINE, []).map(g => (g.area || "").trim()).filter(Boolean))].slice(0, 3);
+      return seen.length && !d.area.trim() ? `<div class="areachips"><span class="small muted">Sist:</span>${seen.map(a => `<button class="camchip" data-area="${esc(a)}">📍 ${esc(a)}</button>`).join("")}</div>` : ""; })()}
     <div class="lbl-row"><strong>Antall hull</strong><span>3 til 18</span></div>
     <section class="sheet counter">
       <button id="cminus" aria-label="Færre hull" ${d.count <= 3 ? "disabled" : ""}><svg class="pm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
@@ -2775,6 +2780,7 @@ function renderCreate() {
     ${d.note ? `<p class="small muted">${esc(d.note)}</p>` : ""}
     <button class="ghost" id="manual" style="align-self:center">Jeg vil legge inn barene selv</button>`;
     $("in-area").oninput = e => { d.area = e.target.value; const lc = e.target.closest(".inputcard"); lc.classList.remove("nudge"); if (lc.nextElementSibling?.classList.contains("fieldhint")) lc.nextElementSibling.remove(); };
+    app.querySelectorAll("[data-area]").forEach(b => b.onclick = () => { d.area = b.dataset.area; buzz(8); const ia = $("in-area"); ia.value = d.area; ia.dispatchEvent(new Event("input")); });
     $("in-area").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); suggest(); } };
     d.bump = false;
     $("cminus").onclick = () => { d.count = Math.max(3, d.count - 1); d.bump = "dn"; buzz(); rerender(); };

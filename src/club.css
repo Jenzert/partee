@@ -1289,3 +1289,10 @@ body.jul .awrow.pic .awpol{box-shadow:0 12px 26px rgba(0,0,0,.4),0 0 0 3px #c831
 /* v335: Lobbyen: lag som ikke er klare sier det med ord under prikkene, så verten ser hvem det ventes på */
 .waitklar{display:flex;flex-direction:column;align-items:center;gap:5px}
 .waitklar small{font:700 .7rem/1 var(--f-body);opacity:.6;white-space:nowrap}
+
+/* v337: Seremonien: vinnerens kåringer som egne gullmerker (lagbildet først), og lange lagnavn på pallen brytes pent */
+.reveal .wawards{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0 2px}
+.reveal .wawards span{background:var(--gold);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:4px 10px;font:800 .8rem/1.1 var(--f-body);white-space:nowrap;box-shadow:0 2px 0 var(--ink);animation:wawin .5s cubic-bezier(.34,1.8,.64,1) both;animation-delay:calc(.5s + var(--j,0) * .15s)}
+@keyframes wawin{from{opacity:0;transform:scale(.4) rotate(-8deg)}}
+.cerpod .cpn{font-style:normal;text-align:left;text-wrap:balance;line-height:1.2}
+@media (prefers-reduced-motion:reduce){.reveal .wawards span{animation:none}}

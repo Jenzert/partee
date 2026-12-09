@@ -699,6 +699,8 @@ function bindHoleHead(i, onGoto) {
 }
 
 /* ---------- team phone: "Vårt lag" ---------- */
+// A long team name is cut at a word, so the score after it still shows on a narrow phone.
+const shortName = (nm, max = 16) => { if (nm.length <= max) return nm; let out = ""; for (const w of nm.split(" ")) { if ((out + " " + w).trim().length > max) break; out = (out + " " + w).trim(); } return (out || nm.slice(0, max)) + "…"; };
 function rivalLine(G, tm) {
   const { teamRows } = standings(G);
   const live = teamRows.filter(r => r.started || r.bonus);
@@ -712,7 +714,7 @@ function rivalLine(G, tm) {
   const ahead = others.filter(t => pos(t) > pos(tm)).length, same = others.filter(t => pos(t) === pos(tm)).length, behind = others.length - ahead - same;
   // Leading on score while others are further along reads like a contradiction, so say what the lead is on.
   // The route line stays short ("På ruta: 1 foran · 1 her · 1 bak") so it fits one line at 360 px.
-  const txt = mine.rank === 1 ? (live.filter(r => r.rank === 1).length > 1 ? "Delt ledelse!" : ahead ? "Dere leder på snitt!" : "Dere leder!") : `${mine.rank}. plass · ${lead.tm.emoji} ${lead.tm.name} leder på ${fmtAvg(lead.total)}`;
+  const txt = mine.rank === 1 ? (live.filter(r => r.rank === 1).length > 1 ? "Delt ledelse!" : ahead ? "Dere leder på snitt!" : "Dere leder!") : `${mine.rank}. plass · ${lead.tm.emoji} ${shortName(lead.tm.name)} leder på ${fmtAvg(lead.total)}`;
   const where = others.length ? "På ruta: " + [ahead ? `${ahead} foran` : "", same ? `${same} her` : "", behind ? `${behind} bak` : ""].filter(Boolean).join(" · ") : "";
   // Pace: average time per finished hole and a rough finish time.
   const spent = Object.values(tm.times || {}).filter(v => v > 0);
@@ -723,7 +725,10 @@ function rivalLine(G, tm) {
     const eta = Date.now() + Math.max(0, (n - tm.hole) * avg - inHole);
     if (avg >= 60000) pace = `${Math.round(avg / 60000)} min/hull · i mål ca. ${hhmm(eta)}`;
   }
-  return `<button class="rival" data-go="board"><span class="medal">${medal}</span><span class="grow">${esc(txt)}${where ? `<small class="rwhere">${esc(where)}</small>` : ""}${pace ? `<small class="rwhere rpace">${esc(pace)}</small>` : ""}</span><span class="tscore ${parClass(mine.total)}" data-nk="n:rival">${fmtAvg(mine.total)}</span></button>`;
+  // A new place gets a short moment: the medal flips in and the line glows (up) or settles (down).
+  const pr = view.rivalRank?.[tm.id], moved = pr && pr !== mine.rank ? (mine.rank < pr ? "up" : "down") : "";
+  (view.rivalRank ||= {})[tm.id] = mine.rank;
+  return `<button class="rival${moved ? " rmove " + moved : ""}" data-go="board"><span class="medal">${medal}</span><span class="grow"><span class="rtxt">${esc(txt)}</span>${where ? `<small class="rwhere">${esc(where)}</small>` : ""}${pace ? `<small class="rwhere rpace">${esc(pace)}</small>` : ""}</span><span class="tscore ${parClass(mine.total)}" data-nk="n:rival">${fmtAvg(mine.total)}</span></button>`;
 }
 function tabTeam(G) {
   const tm = G.byId[myTeamId(G.gid)];

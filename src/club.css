@@ -1342,3 +1342,7 @@ nav.tabs button.newsin .ti::after{animation:newsdot .5s cubic-bezier(.34,1.8,.64
 @keyframes newsdot{from{transform:scale(0)}}
 @keyframes newspulse{50%{box-shadow:0 0 0 5px rgba(224,174,53,.25)}}
 @media (prefers-reduced-motion:reduce){nav.tabs button.newsin .ti::after{animation:none}}
+
+/* v348: Dommerens «Neste hull»: etter første trykk med manglende slurker sier knappen selv at neste trykk går videre likevel */
+#refnext.armed{background:var(--coral,#cf4630);border-color:var(--ink);animation:votepop .35s cubic-bezier(.34,1.8,.64,1)}
+@media (prefers-reduced-motion:reduce){#refnext.armed{animation:none}}

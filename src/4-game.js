@@ -1065,7 +1065,7 @@ function tabRef(G) {
   if (!h) return `<section class="sheet"><p class="muted">Ruta har ingen hull ennå.</p></section>`;
   const doneN = players.filter(p => Number.isFinite(p.scores[i])).length;
   const last = i >= holes.length - 1;
-  setCta(`<button class="primary full" id="refnext">${last ? "Se resultatet 🏁" : doneN < players.length ? `Neste hull (${doneN}/${players.length} ført)` : `Ferdig, til hull ${i + 2}`}</button>`, true);
+  setCta(`<button class="primary full${view.refArmed === i && !last ? " armed" : ""}" id="refnext">${last ? "Se resultatet 🏁" : doneN < players.length ? (view.refArmed === i ? `Videre likevel (${players.length - doneN} mangler)` : `Neste hull (${doneN}/${players.length} ført)`) : `Ferdig, til hull ${i + 2}`}</button>`, true);
   const since = (i === (G.meta.current || 0)) ? (G.meta.holeAt || G.meta.startedAt || 0) : 0;
   return `${holeHead(G, i, { dotsDone: k => players.every(p => Number.isFinite(p.scores[k])), nowAt: G.meta.current, chips: since ? clockChip(since) + (players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : "") + (!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : "") : "" })}
     ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte de den? Trykk ★ ved navnet for −1.</p>`)}
@@ -1093,6 +1093,8 @@ function bindRef(G) {
       const ids = new Set(missing.map(p => p.id)), rows = [...app.querySelectorAll(".refrow[data-pid]")].filter(r => ids.has(r.dataset.pid));
       rows[0]?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
       rows.forEach(r => { r.classList.remove("missing"); void r.offsetWidth; r.classList.add("missing"); });
+      // The button itself says what a second tap does, not just the toast that fades.
+      const nb = document.getElementById("refnext"); if (nb) { nb.textContent = `Videre likevel (${missing.length} mangler)`; nb.classList.add("armed"); }
       return; }
     view.refArmed = null; toastHide();
     // Last hole with everyone scored: the round is over, so the home list, the spectators and the paper stop calling it live.

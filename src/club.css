@@ -1585,3 +1585,11 @@ body.jul .awp.off .awck{background:transparent}
 .readymeter i.pic::after{content:"📸";position:absolute;right:-5px;bottom:-5px;font-size:.62rem;line-height:1;background:var(--card);border:1px solid var(--ink);border-radius:50%;width:14px;height:14px;display:grid;place-items:center;animation:rpic .4s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes rpic{0%{transform:scale(0)}}
 @media (prefers-reduced-motion:reduce){.readymeter i.pic::after{animation:none}}
+/* v393: «Bruk bildet» stempler bildet og vipper det ned før arket lukkes */
+.picprev .ppol{position:relative}
+.ppol .ppstamp{position:absolute;right:10px;top:14px;font:800 1rem/1 var(--f-head);font-style:italic;color:#c8312f;border:2.5px solid #c8312f;border-radius:8px;padding:5px 9px;transform:rotate(-14deg) scale(2.2);opacity:0;pointer-events:none;background:rgba(251,243,220,.85)}
+.ppol.sent .ppstamp{animation:ppstamp .28s cubic-bezier(.3,1.5,.5,1) forwards}
+.ppol.sent{animation:ppsend .52s .2s cubic-bezier(.5,0,.75,0) forwards}
+@keyframes ppstamp{to{opacity:1;transform:rotate(-14deg) scale(1)}}
+@keyframes ppsend{to{transform:translateY(40px) rotate(6deg) scale(.82);opacity:.0}}
+.picprev ~ .row #picuse:disabled,#picuse:disabled{opacity:1;filter:none}

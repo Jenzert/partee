@@ -392,16 +392,19 @@ function bindTeamRemove(G) {
 function previewPhoto(G, tm, url) {
   const aw = (G.meta.awards || []).find(a => /bilde/i.test(a.title));
   openSheet(`<div class="picprev"><span class="label">${tm.photo ? "Nytt lagbilde" : "Lagbildet"}</span>
-      <figure class="ppol"><img src="${url}" alt="Forhåndsvisning av lagbildet"><figcaption>${esc(tm.emoji)} ${esc(tm.name)}</figcaption></figure>
+      <figure class="ppol"><img src="${url}" alt="Forhåndsvisning av lagbildet"><figcaption>${esc(tm.emoji)} ${esc(tm.name)}</figcaption><span class="ppstamp" aria-hidden="true">${aw ? "Med!" : "Lagt ut"}</span></figure>
       ${aw ? `<p class="small">Er med i «${esc(aw.title)}». De andre lagene stemmer, og vinneren får −${aw.bonus} slag.</p>` : ""}
       ${tm.photo ? `<p class="small muted">Det gamle bildet blir byttet ut.</p>` : ""}
     </div>
     <div class="row nowrap"><button class="soft grow" id="picagain">Ta et nytt</button><button class="primary grow" id="picuse">Bruk bildet ✓</button></div>`, el => {
     el.querySelector("#picagain").onclick = () => { closeSheet(); takePhoto(data.G || G, tm); };
-    el.querySelector("#picuse").onclick = () => {
-      const g = data.G || G, t = g.byId?.[tm.id] || tm;
-      if (!put(g.gid, "photos/" + t.id, { img: url, at: Date.now() })) return;
-      closeSheet(); view.picIn = { tid: t.id, at: Date.now() }; buzz(30);
+    el.querySelector("#picuse").onclick = async e => {
+      const g = data.G || G, t = g.byId?.[tm.id] || tm, btn = e.currentTarget;
+      if (btn.disabled) return; btn.disabled = true; el.querySelector("#picagain").disabled = true;
+      if (!put(g.gid, "photos/" + t.id, { img: url, at: Date.now() })) { btn.disabled = false; el.querySelector("#picagain").disabled = false; return; }
+      // The print gets a stamp and tips into the pile before the sheet goes, so «sent» is something you see.
+      buzz(30); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { el.querySelector(".ppol")?.classList.add("sent"); btn.textContent = "Lagt ut ✓"; await new Promise(r => setTimeout(r, 520)); }
+      closeSheet(); view.picIn = { tid: t.id, at: Date.now() };
       feedPost(g.gid, `${t.name} tok lagbilde!`, "📸", { team: t.id }); confetti(50); toast(aw ? "Lagbildet er med i kåringen" : "Lagbildet er lagt ut", "📸"); refresh();
     };
   });

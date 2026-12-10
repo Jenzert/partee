@@ -2362,6 +2362,11 @@ body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}
   .lteam .xbtn{position:absolute;top:-9px;right:-7px;z-index:2;min-width:0;min-height:0;width:26px;height:26px;padding:0;border-radius:50%;background:var(--card);border:1.5px solid var(--ink);font-size:.7rem;line-height:1;display:grid;place-items:center}
   .lteam .xbtn::after{inset:-9px}
 }
+
+/* v436: an armed ✕ grows into a clear pill that says what goes, also on the 320px corner version */
+.lteam .xbtn[data-armed]{position:absolute;top:-10px;right:-6px;z-index:3;width:auto;height:auto;min-height:30px;padding:4px 11px;border-radius:999px;background:#b3381f;color:#fff8e6;border:1.5px solid var(--ink);font:800 .72rem/1.1 var(--f-body);white-space:nowrap;box-shadow:0 2px 0 var(--ink);animation:xarm .25s cubic-bezier(.3,1.5,.6,1)}
+@keyframes xarm{from{transform:scale(.6)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.lteam .xbtn[data-armed]{animation:none}}
 </style>
 </head>
 <body>
@@ -3938,7 +3943,7 @@ function lobbyTeam(G, t, me, host, live = false) {
 function bindTeamRemove(G) {
   app.querySelectorAll("[data-rmteam]").forEach(b => {
     b.onclick = () => {
-      if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = "Fjern?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "✕"; } }, 3000); return; }
+      if (!b.dataset.armed) { b.dataset.armed = 1; buzz(20); b.textContent = G.status === "lobby" ? "Fjern laget?" : "Fjern laget og slurkene?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "✕"; } }, 3000); return; }
       const t = G.byId[b.dataset.rmteam]; if (!t) return;
       t.players.forEach(p => remove(G.gid, "players/" + p.id)); remove(G.gid, "teams/" + t.id);
       if (G.status !== "lobby") feedPost(G.gid, `${t.name} ble tatt ut av runden`, "👋");

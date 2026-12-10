@@ -383,7 +383,7 @@ function lobbyTeam(G, t, me, host, live = false) {
 function bindTeamRemove(G) {
   app.querySelectorAll("[data-rmteam]").forEach(b => {
     b.onclick = () => {
-      if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = "Fjern?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "✕"; } }, 3000); return; }
+      if (!b.dataset.armed) { b.dataset.armed = 1; buzz(20); b.textContent = G.status === "lobby" ? "Fjern laget?" : "Fjern laget og slurkene?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "✕"; } }, 3000); return; }
       const t = G.byId[b.dataset.rmteam]; if (!t) return;
       t.players.forEach(p => remove(G.gid, "players/" + p.id)); remove(G.gid, "teams/" + t.id);
       if (G.status !== "lobby") feedPost(G.gid, `${t.name} ble tatt ut av runden`, "👋");

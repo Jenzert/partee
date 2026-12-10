@@ -506,7 +506,7 @@ function ceremony(G) {
     const mine = !solo && top.find(r => r.tm.id === myTeamId(G.gid));
     const mineLine = mine && mine.rank > 3 ? `<p class="cermine">${esc(mine.tm.emoji)} Dere ble nr. ${mine.rank} av ${top.length}${spoon.includes(mine) ? " og tar med Treskjeen hjem 🥄" : ` · ${esc(vsPar(mine).replace("Akkurat", "akkurat"))}`}</p>` : "";
     el.innerHTML = `<div class="reveal"><span class="tag">${G.meta.jul ? "JULEMESTER" : "VINNER"}</span>${win && !tie && win.tm.photo ? `<img class="wphoto" src="${win.tm.photo}" alt="Lagbildet til ${esc(win.tm.name)}">` : ""}<span class="wemo ${win && !tie && win.tm.photo ? "small" : ""}">${esc(who)}</span><h1>${esc(name)}</h1>
-      ${win ? `<p class="wsub">${vsPar(win)}</p>${win.won.length ? `<p class="wawards">${[...win.won].sort((a, b) => /bilde/i.test(b) - /bilde/i.test(a)).map((w, j) => `<span style="--j:${j}">${AWARD_EMO[w] || "⭐"} ${esc(w)}</span>`).join("")}</p>` : ""}` : ""}
+      ${win && tie ? `<p class="wnames">${esc(listNames(top.filter(r => r.rank === 1).map(r => r.tm.name)))}</p>` : ""}${win ? `<p class="wsub">${vsPar(win)}</p>${win.won.length ? `<p class="wawards">${[...win.won].sort((a, b) => /bilde/i.test(b) - /bilde/i.test(a)).map((w, j) => `<span style="--j:${j}">${AWARD_EMO[w] || "⭐"} ${esc(w)}</span>`).join("")}</p>` : ""}` : ""}
       ${rest.length ? `<div class="cerpod">${rest.map(r => `<span><b>${medal(r)}</b><em class="cpn">${esc(r.tm.emoji)} ${esc(r.tm.name)}</em><i>${esc(fmtAvg(r.total))}</i></span>`).join("")}</div>` : ""}
       ${mineLine}
       ${picWin ? `<div class="cerpic"><img src="${picWin.photo}" alt="Lagbildet til ${esc(picWin.name)}"><span><small>${esc(G.meta.awards[picI].title)}</small><b>${esc(picWin.emoji)} ${esc(picWin.name)}</b></span></div>` : ""}
@@ -1057,7 +1057,7 @@ function nextTee(gid, tid, k) {
       <span class="label">Neste tee</span>
       <div class="teehead"><div class="holeno"><small>Hull</small><b>${k + 1}</b><small>av ${G.holes.length}</small></div>
         <div><h2>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span></div></div>
-      <p class="teemeta">${dist ? `🚶 ${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : "🚶 Bar " + (k + 1) + " av " + G.holes.length}${mine && (mine.started || mine.bonus) ? ` · ${mine.rank === 1 ? (standings(G).teamRows.filter(r => r.rank === 1).length > 1 ? "dere deler ledelsen" : "<b>dere leder</b>") : `dere er nr. <b>${mine.rank}</b>`} (${fmtAvg(mine.total)})` : ""}${lead ? ` · <b>${esc(lead.p.name)}</b> leder (${fmtPar(lead.toPar)})` : ""}</p>
+      <p class="teemeta">${dist ? `🚶 ${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : "🚶 Bar " + (k + 1) + " av " + G.holes.length}${mine && (mine.started || mine.bonus) ? ` · ${mine.rank === 1 ? (standings(G).teamRows.filter(r => r.rank === 1).length > 1 ? "dere deler ledelsen" : "<b>dere leder</b>") : `dere er nr. <b>${mine.rank}</b>`} (${fmtAvg(mine.total)})` : ""}${lead ? (ls1 => ls1.length > 1 ? ` · ${ls1.length > 3 ? `${ls1.length} deler ledelsen` : `<b>${esc(listNames(ls1))}</b> deler ledelsen`} (${fmtPar(lead.toPar)})` : ` · <b>${esc(lead.p.name)}</b> leder (${fmtPar(lead.toPar)})`)(standings(G).rows.filter(r => r.thru && r.toPar === lead.toPar).map(r => r.p.name)) : ""}</p>
       ${road ? (() => { const won = (tm ? tm.players : G.players).every(p => p.ch[k - 1]); return `<div class="challenge teeroadch${won ? " cleared" : ""}">${won ? `<span class="chstamp" aria-hidden="true">Klart<i>−1</i></span>` : ""}<span class="label">Utfordring på veien</span><p>${esc(road)}</p><button class="pen${won ? " won" : ""}" id="teeroad">${won ? "✓ Klart! −1 hver" : "★ Vi klarte den"}</button></div>`; })() : ""}
       ${h.challenge?.type === "bar" ? `<p class="teenext"><span>🎯</span><span>Venter ved baren: <b>${esc(h.challenge.text)}</b></span></p>` : ""}
     </div>
@@ -1112,7 +1112,7 @@ function tabRef(G) {
       return `<button class="refaw${last && set < aws.length ? " due" : ""}" id="refaw"><span class="raemo" aria-hidden="true">🏆</span><span class="grow"><b>${last && set < aws.length ? "Del ut kåringene" : "Kveldens kåringer"}</b><small>${aws.map(a => `<span class="nw">${AWARD_EMO[a.title] || "⭐"} ${esc(a.title)}</span>`).join(" · ")}</small></span><span class="rachip">${set} av ${aws.length}</span></button>`; })(G.meta.awards || [])}
     <section class="refwho"><span class="aemo" aria-hidden="true">🧑‍⚖️</span>
       <label class="grow"><span class="label">Dommer i kveld</span>
-      <select id="in-ref" aria-label="Hvem er dommer">${G.meta.ref ? "" : `<option value="">Velg hvem som teller …</option>`}${players.map(p => `<option value="${esc(p.id)}" ${p.id === G.meta.ref ? "selected" : ""}>${esc(p.name)}${p.team ? " · " + esc(p.team) : ""}</option>`).join("")}</select></label></section>`;
+      <select id="in-ref" aria-label="Hvem er dommer">${G.meta.ref ? "" : `<option value="">Hvem fører?</option>`}${players.map(p => `<option value="${esc(p.id)}" ${p.id === G.meta.ref ? "selected" : ""}>${esc(p.name)}${p.team ? " · " + esc(p.team) : ""}</option>`).join("")}</select></label></section>`;
 }
 function bindRef(G) {
   pressEcho();

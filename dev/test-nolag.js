@@ -49,5 +49,29 @@ const put = (p, v) => fetch(`${DB}/${p}.json`, { method: "PUT", body: JSON.strin
     check(/VINNER[^|]*Jens/.test(all), "seremoni uten lag: Jens vinner");
     await ctx.close();
   }
+  // 320 px, eight players, three share the win (v451): the group name is whole, the tee sheet and the ceremony name who shares the lead.
+  {
+    const names = ["Jens", "Ola", "Kari", "Per", "Ingrid", "Lise", "Mia", "Sigurd"], pl = {};
+    names.forEach((n, i) => pl["p" + i] = { name: n, tid: "", team: "", scores: { 0: [3, 4, 5][i % 3] }, pen: {}, ch: {}, joinedAt: i });
+    await put("games/nolagt", { meta: { name: "Dommerkveld", createdAt: Date.now(), holes: holes.slice(0, 2), mode: "ref", status: "live", startedAt: Date.now(), current: 0, host: "hostdev1", awards: [] }, players: pl });
+    const ctx = await b.newContext({ viewport: { width: 320, height: 640 }, isMobile: true });
+    await ctx.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.PARTEE_CONFIG={firebaseUrl:"${DB}"}` }));
+    await ctx.addInitScript(() => { localStorage.setItem("pubgolf.tip", "true"); localStorage.setItem("pubgolf.dev", '"hostdev1"'); });
+    const p = await ctx.newPage(); await p.goto("http://localhost:8080/#g-nolagt"); await p.waitForTimeout(1400);
+    const cut = await p.$eval(".refteam .teamhead strong", e => e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 2);
+    check(!cut, "320 px: gruppenavnet i dommervisningen kuttes ikke");
+    await p.click("#refnext");
+    for (let k = 0; k < 16 && !(await p.evaluate(() => /ledelsen|leder/.test(document.getElementById("sheetbg")?.innerText || ""))); k++) await p.waitForTimeout(250);
+    { const st = await p.evaluate(() => document.getElementById("sheetbg")?.innerText.replace(/\s+/g, " ") || ""); if (!/(Jens|Per|Mia), (Jens|Per|Mia) og/.test(st)) console.log("   ", st.slice(0, 260)); check(/(Jens|Per|Mia), (Jens|Per|Mia) og (Jens|Per|Mia) deler ledelsen/.test(st), "neste tee: «Jens, Per og Mia deler ledelsen»"); }
+    await ctx.close();
+    for (const id of Object.keys(pl)) pl[id].scores = { 0: [3, 4, 5][+id.slice(1) % 3], 1: 3 };
+    await put("games/nolagt", { meta: { name: "Dommerkveld", createdAt: Date.now(), holes: holes.slice(0, 2), mode: "ref", status: "done", startedAt: Date.now(), current: 1, host: "hostdev1", awards: [] }, players: pl });
+    const c2 = await b.newContext({ viewport: { width: 320, height: 640 }, isMobile: true });
+    await c2.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.PARTEE_CONFIG={firebaseUrl:"${DB}"}` }));
+    await c2.addInitScript(() => { localStorage.setItem("pubgolf.tip", "true"); localStorage.setItem("pubgolf.dev", '"hostdev1"'); });
+    const q = await c2.newPage(); await q.goto("http://localhost:8080/#g-nolagt"); await q.waitForTimeout(1200); await q.click(".ceremony").catch(() => {}); await q.waitForTimeout(900);
+    check(/Delt seier!.*(Jens|Per|Mia).*og/.test(await q.evaluate(() => document.querySelector(".ceremony")?.innerText.replace(/\s+/g, " ") || "")), "delt seier sier hvem som deler den");
+    await c2.close();
+  }
   await b.close();
 })();

@@ -1640,3 +1640,6 @@ body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}
 .lane .lname strong{min-width:0}
 .lane.me .track{box-shadow:0 0 0 2px var(--gold)}
 .tnight span.none b{color:var(--ink-2);opacity:.6}
+
+/* v425: «legg inn barene selv» reads as a link you can tap, not as a caption */
+#manual{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px;text-decoration-color:var(--gold);padding:10px 14px}

@@ -1678,3 +1678,6 @@ body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}
 .waitlist .wrow .wname strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;white-space:normal;overflow:hidden;text-wrap:balance;line-height:1.15}
 /* v445: «Deres stemme»-båndet dekket lagnavnet under bildet. Det sitter nå over navnet. */
 .photorow figure .myribbon{bottom:calc(1.75rem + 14px)}
+/* v446: verten kan avgjøre en uavgjort kåring */
+.hostpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#replaycer{align-self:center;margin-top:2px}

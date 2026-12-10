@@ -46,6 +46,18 @@ const toastOn = p => p.evaluate(() => { const t = document.getElementById("toast
     check(!ov, "«Deres stemme» dekker ikke lagnavnet");
     check(/leder med 1 stemme/.test(await p.textContent(".awin")), "én av tre stemmer: «leder», ikke «vant»");
   }
+  // Host after the night (v446): a tied photo vote can be decided and undone, and the prize-giving can be replayed.
+  {
+    await put("games/votex/votes", { t2: { 0: "t3" }, t3: { 0: "t2" } });
+    p = await page("votex"); await p.evaluate(() => localStorage.setItem("pubgolf.cer.votex", "true")); await p.reload(); await p.waitForTimeout(1400);
+    check((await p.$$(".hostpick [data-award]")).length === 2, "vert: uavgjort gir to valgknapper");
+    await p.click('.hostpick [data-t="t3"]'); await p.waitForTimeout(800);
+    check(/Hole in Wine vant/.test(await p.textContent(".awin")) && !!(await p.$(".hostundo")), "vert: valget gir vinner og en angreknapp");
+    await p.click(".hostundo"); await p.waitForTimeout(800);
+    check(!(await p.$(".awin")) && (await p.$$(".hostpick [data-award]")).length === 2, "vert: angre gir uavgjort igjen");
+    await p.evaluate(() => scrollTo(0, 0)); await p.click("#replaycer"); await p.waitForTimeout(800);
+    check(!!(await p.$(".ceremony")), "vert: premieutdelingen kan ses igjen");
+  }
   // Referee: two players, hole 1 has no sips.
   await put("games/flowx", { meta: { name: "Dommerkveld", createdAt: Date.now(), holes, mode: "ref", status: "live", startedAt: Date.now(), current: 0, host: "hostdev1", awards: [] }, players: { p0: { name: "Jens", tid: "", team: "", scores: {}, joinedAt: 0 }, p1: { name: "Ola", tid: "", team: "", scores: {}, joinedAt: 1 } } });
   p = await page("flowx");

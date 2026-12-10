@@ -47,6 +47,9 @@ function onGameData() {
     // With many teams the news never stops; keep toasts to cheers, and to one ordinary item every 12 s.
     const ch = news.find(f => f.kind === "cheer"), quiet = Date.now() - (data.lastNewsToast || 0) < 12000;
     if (passed) { toast(`${passed.name} gikk forbi dere på tavla!`, passed.emoji); buzz([20, 60, 20]); data.lastNewsToast = Date.now(); }
+    // v414: when the news page itself is on screen the item lands there with its own animation; a toast on top only covers it.
+    const fe = view.tab === "board" && app.querySelector(".feed"), fr = fe && fe.getBoundingClientRect(), feedSeen = fr && fr.top < innerHeight - 140 && fr.top > -fr.height + 120;
+    if (feedSeen && !passed && !ch) { /* the board shows it */ }
     else if (ch || (news.length && !quiet)) { const f = ch || news[0]; toast(f.text, f.emo, f === ch ? "cheer" : ""); buzz(15); data.lastNewsToast = Date.now(); }
     if (ch) floatEmoji(ch.emo, 14);
     if (data.lastStatus === "lobby" && G.status === "live") { countdown(); anim = true; }

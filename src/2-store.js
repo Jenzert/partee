@@ -241,13 +241,20 @@ function model(gid, raw) {
     if (v === null) delete t[c][id]; else t[c][id] = v;
   });
   if (!t.meta) return null;
-  const meta = { ...t.meta, holes: asArr(t.meta.holes).map(h => ({ ...h, par: +h.par || 3 })), awards: asArr(t.meta.awards) };
+  // v410: whatever lands in the database (an old version, a half-written edit, a hand change in the console),
+  // every record is shaped here once, so the views can trust names, drinks and titles to be text.
+  const isO = v => v && typeof v === "object" && !Array.isArray(v), txt = (v, d = "") => typeof v === "string" ? v : typeof v === "number" ? String(v) : d;
+  COLLS.forEach(c => { t[c] = Object.fromEntries(Object.entries(t[c]).filter(([, v]) => isO(v) || (c === "votes" && v))); });
+  if (!isO(t.meta)) return null;
+  const meta = { ...t.meta, name: txt(t.meta.name, "Pubgolf"), area: txt(t.meta.area),
+    holes: asArr(t.meta.holes).map(h => isO(h) ? h : {}).map((h, k) => ({ ...h, name: txt(h.name, `Bar ${k + 1}`), drink: txt(h.drink, "Valgfri"), par: Math.min(9, Math.max(1, Math.round(+h.par) || 3)) })),
+    awards: asArr(t.meta.awards).map(a => isO(a) ? a : {}).map(a => ({ ...a, title: txt(a.title).trim() || "Kåring", bonus: Math.max(0, Math.round(+a.bonus) || 0) })) };
   const mode = meta.mode === "teams" ? "teams" : "ref";
-  const players = Object.entries(t.players).map(([id, p]) => ({ ...p, id, scores: asObj(p.scores), pen: asObj(p.pen), ch: asObj(p.ch) }))
+  const players = Object.entries(t.players).map(([id, p]) => ({ ...p, id, name: txt(p.name).trim() || "Ukjent", team: txt(p.team), tid: txt(p.tid), scores: asObj(p.scores), pen: asObj(p.pen), ch: asObj(p.ch) }))
     .sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0) || a.name.localeCompare(b.name));
   let teams;
   if (mode === "teams") {
-    teams = Object.entries(t.teams).map(([id, x]) => ({ ...x, id, hole: +x.hole || 0, done: !!x.done, ready: !!x.ready, holeAt: +x.holeAt || 0, times: asObj(x.times) })).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+    teams = Object.entries(t.teams).map(([id, x]) => ({ ...x, id, name: txt(x.name).trim() || "Lag uten navn", emoji: txt(x.emoji), hole: Math.max(0, Math.floor(+x.hole) || 0), done: !!x.done, ready: !!x.ready, holeAt: +x.holeAt || 0, times: asObj(x.times) })).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
     players.forEach(p => { p.tkey = p.tid; });
   } else { // one-referee games: teams are just names typed on players
     players.forEach(p => { p.tkey = p.team || ""; });
@@ -258,7 +265,7 @@ function model(gid, raw) {
   teams.forEach((tm, k) => { tm.k = k; tm.emoji ||= teamEmoji(tm.name); tm.players = players.filter(p => p.tkey === tm.id); });
   const byId = Object.fromEntries(teams.map(tm => [tm.id, tm]));
   players.forEach(p => { p.teamObj = byId[p.tkey]; });
-  const feed = Object.entries(t.feed).map(([id, f]) => ({ ...f, id })).sort((a, b) => (a.id < b.id ? 1 : -1));
+  const feed = Object.entries(t.feed).filter(([, f]) => txt(f.text)).map(([id, f]) => ({ ...f, id, text: txt(f.text), emo: txt(f.emo), at: +f.at || 0 })).sort((a, b) => (a.id < b.id ? 1 : -1));
   const votes = Object.fromEntries(Object.entries(t.votes).map(([tid, v]) => [tid, asObj(v)]));
   teams.forEach(tm => { const ph = picUrl(t.photos[tm.id]?.img); if (ph) tm.photo = ph; });
   // Snapshots from the bars live next to the team photos, keyed "<team>~<hole>".

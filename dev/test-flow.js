@@ -58,6 +58,17 @@ const toastOn = p => p.evaluate(() => { const t = document.getElementById("toast
     await p.evaluate(() => scrollTo(0, 0)); await p.click("#replaycer"); await p.waitForTimeout(800);
     check(!!(await p.$(".ceremony")), "vert: premieutdelingen kan ses igjen");
   }
+  // Host whose own team is done (v447): the waiting card points to «Avslutt runden» on the board.
+  {
+    await fetch(`${DB}/games/livexx/teams/t1.json`, { method: "PATCH", body: JSON.stringify({ done: true, hole: 5 }) });
+    p = await page("livexx", "t1");
+    check(!!(await p.$(".endlink")), "vert i mål: ser lenken til «Avslutt runden»");
+    await p.click(".endlink"); await p.waitForTimeout(900);
+    const y = await p.evaluate(() => document.getElementById("endgame")?.getBoundingClientRect().top ?? -1);
+    check(y > 60 && y < 600, `lenken lander på avslutt-knappen (y ${Math.round(y)})`);
+    await p.click("#endgame"); await p.waitForTimeout(300);
+    check(/Trykk igjen/.test(await p.textContent("#endgame")), "første trykk på «Avslutt» ber om bekreftelse");
+  }
   // Referee: two players, hole 1 has no sips.
   await put("games/flowx", { meta: { name: "Dommerkveld", createdAt: Date.now(), holes, mode: "ref", status: "live", startedAt: Date.now(), current: 0, host: "hostdev1", awards: [] }, players: { p0: { name: "Jens", tid: "", team: "", scores: {}, joinedAt: 0 }, p1: { name: "Ola", tid: "", team: "", scores: {}, joinedAt: 1 } } });
   p = await page("flowx");

@@ -777,6 +777,7 @@ function tabTeam(G) {
         <p><span>${mine ? `${placeText(teamRows, mine)}${finished ? "," : " akkurat nå,"} <span class="nw">${fmtAvg(mine.total) === "E" ? (finished ? "akkurat på par" : "på par") : fmtAvg(mine.total) + " mot par"}</span>` : ""}</span><span>${finished ? "Alle lag er ferdige!" : `Venter på ${playing(G).filter(t => !t.done).length} lag til`}</span></p></section>
       ${rivalLine(G, tm)}
       ${finished ? voteCall(G, tm) : waitingFor(G, tm)}
+      ${!finished && G.meta.host === DEV ? `<button class="ghost tiny endlink" data-go="board" data-to="endgame">Har noen lag gitt opp? Du kan avslutte runden fra tavla</button>` : ""}
       ${finished ? "" : cheersBlock(G)}
       <button class="soft" id="review">✏️ Rett opp et hull</button>`;
   }
@@ -843,7 +844,7 @@ function voteCall(G, tm) {
   </section>`;
 }
 // v444: a button that opens another tab can point at a section there, so «Stem på beste lagbilde» lands on the vote.
-function goTo(id) { if (!id) return; const go = () => document.getElementById(id)?.scrollIntoView({ block: "start" }); requestAnimationFrame(go); setTimeout(go, 450); } // again once the tab has settled
+function goTo(id) { if (!id) return; const go = () => { const el = document.getElementById(id); el?.scrollIntoView({ block: el.tagName === "BUTTON" ? "center" : "start" }); }; requestAnimationFrame(go); setTimeout(go, 450); } // again once the tab has settled
 function waitingFor(G, tm) {
   const out = playing(G).filter(t => !t.done && t.id !== tm.id); if (!out.length) return "";
   const n = G.holes.length, pic = G.meta.awards.some(a => /bilde/i.test(a.title));

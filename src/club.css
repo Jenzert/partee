@@ -1681,3 +1681,6 @@ body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}
 /* v446: verten kan avgjøre en uavgjort kåring */
 .hostpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 #replaycer{align-self:center;margin-top:2px}
+/* v447: vertens avslutt-knapp brøt «nå» alene på siste linje; lenken fra i mål-kortet sitter midt under lista */
+.endbtn{text-wrap:balance}
+.endlink{display:block;margin:10px auto 0;text-wrap:balance}

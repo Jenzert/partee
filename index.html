@@ -4935,8 +4935,12 @@ function bindBoard(G) {
   // A re-render (someone else votes, a score comes in) rebuilds the photo row; keep it where the viewer left it.
   // Scroll anchoring is paused for that moment: with it on, Chrome moved the whole page up when the row came back scrolled.
   app.querySelectorAll(".photorow").forEach((w, n) => { const k = "pr" + n, x = (view.rowX ||= {})[k]; if (x) { const de = document.documentElement; de.style.overflowAnchor = "none"; w.scrollLeft = x; requestAnimationFrame(() => requestAnimationFrame(() => { de.style.overflowAnchor = ""; })); } w.addEventListener("scroll", () => { view.rowX[k] = w.scrollLeft; }, { passive: true }); });
-  app.querySelectorAll(".table-wrap, .photorow").forEach(w => { const f = () => { w.classList.toggle("more", w.scrollLeft + w.clientWidth < w.scrollWidth - 2); w.classList.toggle("less", w.scrollLeft > 2); }; f(); w.addEventListener("scroll", f, { passive: true }); });
-  flipRows(); tickNums();
+  // Read every edge first, then write the classes: one layout per render instead of one per row (it showed on slow phones).
+  const edge = w => [w.scrollLeft + w.clientWidth < w.scrollWidth - 2, w.scrollLeft > 2], mark = (w, [m, l]) => { w.classList.toggle("more", m); w.classList.toggle("less", l); };
+  const wraps = [...app.querySelectorAll(".table-wrap, .photorow")], edges = wraps.map(edge);
+  flipRows();
+  wraps.forEach((w, n) => { mark(w, edges[n]); w.addEventListener("scroll", () => mark(w, edge(w)), { passive: true }); });
+  tickNums();
   if (view.again) { const r = document.getElementById("gorematch") || document.getElementById("rematch"); if (r) { delete view.again; requestAnimationFrame(() => { r.scrollIntoView({ block: "center" }); r.classList.add("ping"); setTimeout(() => r.classList.remove("ping"), 1600); }); } }
   document.getElementById("tovote")?.addEventListener("click", () => { const f = [...app.querySelectorAll(".lbl-row strong")].find(x => x.textContent === "Kåringer")?.parentElement; if (!f) return; buzz(); const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; f.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); const r = f.nextElementSibling?.querySelector(".photorow"); if (r) { r.classList.remove("ping"); void r.offsetWidth; r.classList.add("ping"); setTimeout(() => r.classList.remove("ping"), 1600); } });
   app.querySelector(".specjoin")?.addEventListener("click", () => { view.tab = "team"; buzz(); rerender(); window.scrollTo(0, 0); slideIn(-1); });

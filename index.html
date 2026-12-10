@@ -4932,9 +4932,14 @@ function openPic(G, k, dir = 0) {
     el.querySelector("#picprev")?.addEventListener("click", () => openPic(G, k - 1, -1));
     el.querySelector("#picnext")?.addEventListener("click", () => openPic(G, k + 1, 1));
     const img = el.querySelector(".resultimg"); let sx = null;
-    img?.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+    // v417: the photo follows the thumb while swiping (with a stiff edge at the first and last photo), and springs back if let go early.
+    const edge = dx => (dx > 0 && k === 0) || (dx < 0 && k === G.album.length - 1);
+    img?.addEventListener("touchstart", e => { sx = e.touches[0].clientX; img.style.transition = "none"; }, { passive: true });
+    img?.addEventListener("touchmove", e => { if (sx === null) return; const dx = e.touches[0].clientX - sx; img.style.transform = `translateX(${edge(dx) ? dx / 4 : dx}px) rotate(${(edge(dx) ? dx / 4 : dx) / 40}deg)`; }, { passive: true });
+    const settle = () => { img.style.transition = "transform .25s cubic-bezier(.3,1.4,.5,1)"; img.style.transform = ""; };
+    img?.addEventListener("touchcancel", () => { sx = null; settle(); });
     img?.addEventListener("touchend", e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null;
-      if (dx < -50 && k < G.album.length - 1) openPic(G, k + 1, 1); else if (dx > 50 && k > 0) openPic(G, k - 1, -1); });
+      if (dx < -50 && k < G.album.length - 1) openPic(G, k + 1, 1); else if (dx > 50 && k > 0) openPic(G, k - 1, -1); else settle(); });
   });
 }
 // A team photo, big, wherever it was tapped. With a photo award running it doubles as the ballot.

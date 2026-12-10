@@ -420,7 +420,7 @@ function myTeamCard(G, me) {
     <button class="soft photobtn${!me.photo && view.freshTeam?.id === me.id && Date.now() - view.freshTeam.at < 3200 ? " shine" : ""}" id="teamphoto"${!me.photo && view.freshTeam?.id === me.id && Date.now() - view.freshTeam.at < 3200 ? ` style="--sh:-${Date.now() - view.freshTeam.at}ms"` : ""}><span><span class="pcam" aria-hidden="true">📸</span> ${me.photo ? "Ta nytt lagbilde" : "Ta lagbilde"}</span><small>${me.photo ? "" : (pa => pa ? `Kan gi −${pa.bonus} slag i «${esc(pa.title)}»` : "Havner på tavla og i resultatet")((G.meta.awards || []).find(a => /bilde/i.test(a.title)))}</small></button>
     ${me.photo && (G.meta.awards || []).some(a => /bilde/i.test(a.title)) ? `<span class="picin">✓ Med i kåringen av beste lagbilde</span>` : ""}
     <div class="namechips">${me.players.map(p => `<button class="pen${mi < 600 && view.mateIn.id === p.id ? " matein" : ""}" data-rmp="${esc(p.id)}" aria-label="Fjern ${esc(p.name)}">${esc(p.name)} <span aria-hidden="true">✕</span></button>`).join("")}</div>
-    <form class="row nowrap" id="addmate"><input id="in-mate" maxlength="30" placeholder="Navn på ny spiller" aria-label="Navn" enterkeyhint="done"><button class="soft" type="submit">Legg til</button></form>
+    <form class="row nowrap" id="addmate"><input id="in-mate" maxlength="30" placeholder="Ny spiller" aria-label="Navn" enterkeyhint="done"><button class="soft" type="submit">Legg til</button></form>
     <button class="ghost tiny" id="leaveteam">Feil lag? Bytt lag på denne mobilen</button>
   </section>`;
 }

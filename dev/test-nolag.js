@@ -1,0 +1,38 @@
+// A referee night where nobody is on a team (v438): no «Uten lag», no award section, no false award winners in the result.
+const { chromium } = require("/opt/node-tools/node_modules/playwright");
+const DB = "http://localhost:9000", check = (ok, t) => console.log((ok ? "✓ " : "✗ ") + t);
+const put = (p, v) => fetch(`${DB}/${p}.json`, { method: "PUT", body: JSON.stringify(v) });
+(async () => {
+  const holes = [["Tilt", 3], ["Boca", 2], ["Sara", 3]].map(([name, par]) => ({ name, drink: "Pils", par, challenge: { type: "bar", text: "Skål." } }));
+  const pl = {}; ["Jens", "Ola", "Kari", "Mia"].forEach((n, i) => pl["p" + i] = { name: n, tid: "", team: "", scores: { 0: 3 - i % 2, 1: 2 + (i % 3 ? 1 : 0), 2: 3 }, pen: {}, ch: {}, joinedAt: i });
+  const b = await chromium.launch();
+  for (const st of ["live", "done"]) {
+    await put("games/nolagx", { meta: { name: "Solokveld", area: "Løkka", createdAt: Date.now(), holes, mode: "ref", status: st, startedAt: Date.now() - 3600e3, current: st === "live" ? 1 : 2, host: "hostdev1", awards: [{ title: "Beste bilde", bonus: 2 }, { title: "Beste skål", bonus: 1, winner: "p1" }] }, players: pl });
+    const ctx = await b.newContext({ viewport: { width: 360, height: 740 }, isMobile: true });
+    await ctx.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.PARTEE_CONFIG={firebaseUrl:"${DB}"}` }));
+    await ctx.addInitScript(() => { localStorage.setItem("pubgolf.tip", "true"); localStorage.setItem("pubgolf.dev", '"hostdev1"'); localStorage.setItem("pubgolf.cer.nolagx", "true"); });
+    const p = await ctx.newPage(), errs = []; p.on("pageerror", e => errs.push(e.message));
+    await p.goto("http://localhost:8080/#g-nolagx"); await p.waitForTimeout(1500);
+    const tabs = await p.$$eval("[data-tab]", e => e.map(x => x.dataset.tab)), bad = [];
+    let award = false;
+    for (const t of tabs) {
+      await p.click(`[data-tab="${t}"]`); await p.waitForTimeout(800);
+      const txt = await p.evaluate(() => document.querySelector("#app").innerText + " " + (document.querySelector("#cta")?.innerText || ""));
+      { const m = (txt.match(/[^\n]*(Uten lag|Spillerne)[^\n]*/g) || []).filter(l => l.trim() !== "Spillerne"); // the tab label is fine
+      if (m.length) bad.push(t + ": " + m.slice(0, 3).join(" / ")); }
+      if (await p.$(".awards, [data-award]")) award = true;
+      if (st === "live" && t === "ref") check(/Alle klarte den/.test(txt) && !/Hele laget klarte/.test(txt), "live: dommerfanen sier «Alle klarte den»");
+    }
+    check(!bad.length, `${st}: ingen «Uten lag»/«Spillerne» i fanene${bad.length ? " (" + bad.join(", ") + ")" : ""}`);
+    check(!award, `${st}: ingen kåringsseksjon uten lag`);
+    if (st === "done") {
+      const txt = await p.evaluate(() => resultText(data.G));
+      check(!/Kåringer:|Uten lag|Spillerne/.test(txt), "resultText har ingen falske kåringsvinnere");
+      const fill = await p.evaluate(async () => { const out = []; const o = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (s, ...a) { out.push(String(s)); return o.call(this, s, ...a); }; await resultCanvas(data.G); CanvasRenderingContext2D.prototype.fillText = o; return out.join(" | "); });
+      check(!/Uten lag|Spillerne/.test(fill), "resultatbildet nevner ikke «Uten lag»");
+    }
+    check(!errs.length, `${st}: ingen feil på siden${errs.length ? " (" + errs[0] + ")" : ""}`);
+    await ctx.close();
+  }
+  await b.close();
+})();

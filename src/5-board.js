@@ -551,13 +551,14 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   // Four teams or more: the podium, then the wooden spoon for whoever came last.
   const lr = top.length >= 4 ? top[top.length - 1].rank : 0, spoonOn = lr > 3 && !tie;
   // A shared place is one line («Kari og Mia»), so nobody falls off the card when two tie for bronze. A shared win keeps a line per team.
-  const groups = []; top.forEach(r => { const g = r.rank > 1 && groups.find(x => x.rank === r.rank); if (g) g.tm = { ...g.tm, name: g.tm.name + " og " + r.tm.name }; else groups.push({ ...r, tm: { ...r.tm } }); });
+  const groups = []; top.forEach(r => { const g = r.rank > 1 && groups.find(x => x.rank === r.rank); if (g) { g.tm = { ...g.tm, name: g.tm.name + " og " + r.tm.name }; g.emos.push(r.tm.emoji); } else groups.push({ ...r, tm: { ...r.tm }, emos: [r.tm.emoji] }); });
   const list = spoonOn ? [...groups.filter(g => g.rank <= 3).slice(0, 3), { ...top.find(r => r.rank === lr), spoon: true }] : groups.slice(0, 4);
   list.forEach((r, k) => {
     x.textAlign = "left"; x.fillStyle = ink;
-    if (r.spoon) { x.font = emo(36); x.fillText("🥄", 156, y); } else { x.font = serif(40, 800, true); x.fillText(r.rank + ".", 160, y); }
+    if (r.spoon) { x.font = emo(36); x.fillText("🥄", 156, y); } else { x.font = serif(40, 800, true); x.fillText(r.rank + ".", 160, y); if (r.emos?.length > 1) { x.font = body(13, 800); x.fillStyle = "#6b6a5c"; spaced("DELT", 178, y + 22, 2); x.fillStyle = ink; } }
     const nx = r.solo ? 226 : 282; // players have no team mascot, so the name moves in
-    if (!r.solo) { x.font = emo(38); x.fillText(r.tm.emoji, 222, y + 2); }
+    // v406: a shared place shows every team's mascot, small and overlapping, not just the first one
+    if (!r.solo) { if (r.emos?.length > 1) { x.font = emo(26); r.emos.slice(0, 3).forEach((e, j) => x.fillText(e, 216 + j * 18, y - 8 + (j % 2) * 18)); } else { x.font = emo(38); x.fillText(r.tm.emoji, 222, y + 2); } }
     x.fillText(clip(r.tm.name, 38, 32, r.spoon ? 380 + 282 - nx : 520 + 282 - nx, px => serif(px, 700)), nx, y);
     if (r.spoon) { x.font = body(20, 800); x.fillStyle = "#8a6d1f"; spaced("TRESKJEEN", 770, y - 4, 3); x.fillStyle = ink; }
     x.textAlign = "right"; x.font = serif(46, 800); x.fillStyle = r.total < 0 ? green : r.total > 0 ? "#c03a25" : ink; x.fillText(fmtAvg(r.total).replace("−", "-"), 920, y + 2);

@@ -2402,6 +2402,9 @@ body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}
 /* v458: every pill (votes on the board, players on the teams tab) gets the extra tap area, not just the referee's */
 .camchip::after,.pen::after{content:"";position:absolute;inset:-4px;border-radius:inherit}
 #replaycer{min-height:40px}
+/* v459: the small underlined text buttons («Stengt eller fullt der? Bytt bar» and friends) look the same but catch a thumb 3 px further out */
+button.ghost.tiny{position:relative}
+button.ghost.tiny::after{content:"";position:absolute;inset:-3px 0}
 </style>
 </head>
 <body>

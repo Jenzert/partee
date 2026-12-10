@@ -253,6 +253,8 @@ function toast(msg, emo = "", kind = "") {
 }
 // A toast never blocks a button: taps go through it, and the first tap after it has been read slides it away.
 document.addEventListener("pointerdown", () => { const t = document.getElementById("toast"); if (t && !t.hidden && Date.now() - (toast.at || 0) > 700) { t.classList.add("out"); setTimeout(() => { t.hidden = true; t.classList.remove("out"); }, 180); clearTimeout(toastTimer); } }, { passive: true, capture: true });
+// v443: once the missing sips are in, the «X mangler» warning has nothing left to say.
+function dropMissingToast() { const t = document.getElementById("toast"); if (t && !t.hidden && /mangler/.test(t.textContent) && /Trykk igjen/.test(t.textContent)) toastHide(); }
 function toastHide() { clearTimeout(toastTimer); const t = document.getElementById("toast"); if (t) t.hidden = true; }
 function km(a, b) {
   const R = 6371, r = x => x * Math.PI / 180;

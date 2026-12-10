@@ -2632,6 +2632,8 @@ function toast(msg, emo = "", kind = "") {
 }
 // A toast never blocks a button: taps go through it, and the first tap after it has been read slides it away.
 document.addEventListener("pointerdown", () => { const t = document.getElementById("toast"); if (t && !t.hidden && Date.now() - (toast.at || 0) > 700) { t.classList.add("out"); setTimeout(() => { t.hidden = true; t.classList.remove("out"); }, 180); clearTimeout(toastTimer); } }, { passive: true, capture: true });
+// v443: once the missing sips are in, the «X mangler» warning has nothing left to say.
+function dropMissingToast() { const t = document.getElementById("toast"); if (t && !t.hidden && /mangler/.test(t.textContent) && /Trykk igjen/.test(t.textContent)) toastHide(); }
 function toastHide() { clearTimeout(toastTimer); const t = document.getElementById("toast"); if (t) t.hidden = true; }
 function km(a, b) {
   const R = 6371, r = x => x * Math.PI / 180;
@@ -4346,7 +4348,7 @@ function tabTeam(G) {
   else if (isNow && i > 0 && doneN === 0 && view.arrived !== `${tm.id}:${i}`) cta = `<button class="primary full" id="arrived">Vi er fremme 🍻</button>`; // on the way: nothing to finish yet
   else { // the moment the last player is in, the button gets one nudge so the team knows it can move on
     const all = tm.players.length && doneN === tm.players.length, key = `${tm.id}:${i}`, fresh = all && view.allIn !== key && view.allInWas === key;
-    if (fresh) view.allInAt = Date.now(); view.allInWas = all ? null : key; if (all) view.allIn = key;
+    if (fresh) view.allInAt = Date.now(); view.allInWas = all ? null : key; if (all) { view.allIn = key; dropMissingToast(); }
     const pop = all && Date.now() - (view.allInAt || 0) < 1000; // a redraw right after (sync echo) keeps the nudge going
     cta = `<button class="primary full${all ? " allin" : ""}${view.armed === i && !all ? " armed" : ""}${pop ? ` pop" style="--ap:-${Date.now() - view.allInAt}ms` : ""}" id="finish">${last ? (view.armed === i && doneN < tm.players.length ? `I mål likevel (${tm.players.length - doneN} mangler)` : "Vi er i mål! 🏁") : doneN < tm.players.length ? (view.armed === i ? `Videre likevel (${tm.players.length - doneN} mangler)` : `Ferdig med hull ${i + 1} (${doneN}/${tm.players.length})`) : `Ferdig, videre til hull ${i + 2}`}</button>`; }
   setCta(cta, true);
@@ -4656,6 +4658,7 @@ function tabRef(G) {
   if (!h) return `<section class="sheet"><p class="muted">Ruta har ingen hull ennå.</p></section>`;
   const doneN = players.filter(p => Number.isFinite(p.scores[i])).length;
   const last = i >= holes.length - 1;
+  if (doneN >= players.length) dropMissingToast();
   setCta(`<button class="primary full${view.refArmed === i && !last ? " armed" : ""}" id="refnext">${last ? "Se resultatet 🏁" : doneN < players.length ? (view.refArmed === i ? `Videre likevel (${players.length - doneN} mangler)` : `Neste hull (${doneN}/${players.length} ført)`) : `Ferdig, til hull ${i + 2}`}</button>`, true);
   const since = (i === (G.meta.current || 0)) ? (G.meta.holeAt || G.meta.startedAt || 0) : 0;
   return `${holeHead(G, i, { dotsDone: k => players.every(p => Number.isFinite(p.scores[k])), nowAt: G.meta.current, chips: since ? clockChip(since) + (players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : "") + (!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : "") : "" })}

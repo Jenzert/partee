@@ -2849,6 +2849,14 @@ function queueWrite(key, fn, seq = 0) {
     w.busy = false; setTimeout(() => { if (!writers[key]?.busy) dropPending(key); }, 1500);
   })();
 }
+// The server hands back {0:3,1:2} as [3,2] drops empty {} and may order keys its own way: compare what the data says, not how it is spelled.
+// v422: without this every referee tap drew the whole page a second time 1.5 s later.
+const canon = v => JSON.stringify((function c(x) {
+  if (Array.isArray(x)) x = Object.fromEntries(x.map((y, i) => [i, y]).filter(([, y]) => y != null));
+  if (!x || typeof x !== "object") return x ?? null;
+  const o = Object.fromEntries(Object.keys(x).sort().map(k => [k, c(x[k])]).filter(([, y]) => y != null));
+  return Object.keys(o).length ? o : null; // the server keeps no empty {}
+})(v));
 // When our own write settles, show what the server holds: someone else may have written the same doc after us.
 function dropPending(key) {
   const p = pending[key]; if (!p) return;
@@ -2857,7 +2865,7 @@ function dropPending(key) {
   const [g, rel] = key.split("|"); if (g !== view.gid) return;
   const [c, id] = rel ? rel.split("/") : [];
   const srv = rel ? data.raw[c]?.[id] : data.raw.meta;
-  if (JSON.stringify(srv ?? null) !== JSON.stringify(p.v)) { data.G = model(view.gid, data.raw); rerender(); }
+  if (canon(srv) !== canon(p.v)) { data.G = model(view.gid, data.raw); rerender(); }
 }
 const isNetErr = e => !e?.code || e.code === "http" || e.code === "unavailable" || e.name === "TypeError";
 function onWriteError(e) {

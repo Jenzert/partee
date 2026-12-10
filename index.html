@@ -5145,7 +5145,9 @@ function bindBoard(G) {
   app.querySelectorAll("[data-award]").forEach(el => el.onclick = () => {
     const awards = G.meta.awards.map(a => ({ ...a })), a = awards[+el.dataset.award];
     a.winner = a.winner === el.dataset.t ? "" : el.dataset.t; if (a.winner) { confetti(); buzz(); }
-    put(G.gid, "", { ...G.meta, awards }); refresh();
+    // v437: say what just happened, and that a second tap undoes it, so a slip of the thumb is easy to fix
+    if (put(G.gid, "", { ...G.meta, awards })) { const t = G.byId[el.dataset.t]; toast(a.winner ? `${t?.name || "Laget"} vant «${a.title}», −${+a.bonus || 0} slag. Trykk igjen for å angre` : `Ingen vinner i «${a.title}» ennå`, a.winner ? "🏆" : "↩️"); }
+    refresh();
   });
   // A photo opens big first: you vote on what you can actually see.
   app.querySelectorAll("[data-picview]").forEach(el => {

@@ -288,18 +288,22 @@ function openPic(G, k, dir = 0) {
     if (dir) { el.closest(".sheetbg")?.classList.add("paging"); el.querySelector(".resultimg")?.classList.add(dir > 0 ? "fromr" : "froml"); }
     el.querySelector("#picprev")?.addEventListener("click", () => openPic(G, k - 1, -1));
     el.querySelector("#picnext")?.addEventListener("click", () => openPic(G, k + 1, 1));
-    const img = el.querySelector(".resultimg"); let sx = null;
-    // v417: the photo follows the thumb while swiping (with a stiff edge at the first and last photo), and springs back if let go early.
-    const edge = dx => (dx > 0 && k === 0) || (dx < 0 && k === G.album.length - 1);
-    img?.addEventListener("touchstart", e => { sx = e.touches[0].clientX; img.style.transition = "none"; }, { passive: true });
-    img?.addEventListener("touchmove", e => { if (sx === null) return; const dx = e.touches[0].clientX - sx; img.style.transform = `translateX(${edge(dx) ? dx / 4 : dx}px) rotate(${(edge(dx) ? dx / 4 : dx) / 40}deg)`; }, { passive: true });
-    const settle = () => { img.style.transition = "transform .25s cubic-bezier(.3,1.4,.5,1)"; img.style.transform = ""; };
-    img?.addEventListener("touchcancel", () => { sx = null; settle(); });
-    img?.addEventListener("touchend", e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null;
-      if (dx < -50 && k < G.album.length - 1) openPic(G, k + 1, 1); else if (dx > 50 && k > 0) openPic(G, k - 1, -1); else settle(); });
+    const img = el.querySelector(".resultimg");
+    swipeFollow(img, d => d > 0 ? k < G.album.length - 1 : k > 0, d => openPic(G, k + d, d));
   });
 }
 // A team photo, big, wherever it was tapped. With a photo award running it doubles as the ballot.
+// v417/v418: a photo in a sheet follows the thumb while swiping (stiff at the ends), pages past 50 px and springs back otherwise.
+function swipeFollow(el, can, go) {
+  if (!el) return; let sx = null;
+  const off = dx => { const d = dx < 0 ? 1 : -1; return can(d) ? dx : dx / 4; };
+  const settle = () => { el.style.transition = "transform .25s cubic-bezier(.3,1.4,.5,1)"; el.style.transform = ""; };
+  el.addEventListener("touchstart", e => { sx = e.touches[0].clientX; el.style.transition = "none"; }, { passive: true });
+  el.addEventListener("touchmove", e => { if (sx === null) return; const x = off(e.touches[0].clientX - sx); el.style.transform = `translateX(${x}px) rotate(${x / 40}deg)`; }, { passive: true });
+  el.addEventListener("touchcancel", () => { sx = null; settle(); });
+  el.addEventListener("touchend", e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx, d = dx < 0 ? 1 : -1; sx = null;
+    if (Math.abs(dx) > 50 && can(d)) go(d); else settle(); });
+}
 function teamPicSheet(G, tid, i = (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title)), dir = 0) {
   const t = G.byId[tid], a = G.meta.awards?.[i]; if (!t?.photo) return;
   const myT = G.mode === "teams" ? myTeamId(G.gid) : null, can = !!a && G.mode === "teams" && myT && G.byId[myT] && t.id !== myT, mv = a && G.votes[myT]?.[i] === t.id;
@@ -316,9 +320,7 @@ function teamPicSheet(G, tid, i = (G.meta.awards || []).findIndex(a => /bilde/i.
     const go = d => { const n = all[k + d]; if (n) teamPicSheet(data.G || G, n.id, i, d); };
     sh.querySelector("#tpprev")?.addEventListener("click", () => go(-1));
     sh.querySelector("#tpnext")?.addEventListener("click", () => go(1));
-    const fig = sh.querySelector(".ppol"); let sx = null;
-    fig?.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
-    fig?.addEventListener("touchend", e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (dx < -50) go(1); else if (dx > 50) go(-1); });
+    swipeFollow(sh.querySelector(".ppol"), d => !!all[k + d], go);
     sh.querySelector("#picvote")?.addEventListener("click", () => {
       const gg = data.G || G, v = { ...(gg.votes[myT] || {}) };
       if (v[i] === t.id) delete v[i]; else { v[i] = t.id; buzz(20); view.voteAt = { k: i + ":" + t.id, at: Date.now() }; }

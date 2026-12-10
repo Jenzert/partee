@@ -2356,6 +2356,12 @@ body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}
 
 /* v434: on a 320px phone the player's team gets its own line instead of shrinking to «Bogeyba…» */
 @media (max-width:359px){.who .pmeta{white-space:normal}.who .pmeta .pt{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.who .pmeta .sep{display:none}}
+
+/* v435: the host's ✕ sits on the card's corner instead of taking a column, so on a 320px phone the team name keeps its room */
+@media (max-width:370px){
+  .lteam .xbtn{position:absolute;top:-9px;right:-7px;z-index:2;min-width:0;min-height:0;width:26px;height:26px;padding:0;border-radius:50%;background:var(--card);border:1.5px solid var(--ink);font-size:.7rem;line-height:1;display:grid;place-items:center}
+  .lteam .xbtn::after{inset:-9px}
+}
 </style>
 </head>
 <body>

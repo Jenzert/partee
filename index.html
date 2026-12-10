@@ -2286,6 +2286,13 @@ body.jul .awp.off .awck{background:transparent}
 @keyframes ppstamp{to{opacity:1;transform:rotate(-14deg) scale(1)}}
 @keyframes ppsend{to{transform:translateY(40px) rotate(6deg) scale(.82);opacity:.0}}
 .picprev ~ .row #picuse:disabled,#picuse:disabled{opacity:1;filter:none}
+/* v397: scorekortet på 320 px: smalere kolonner, så alle hullene og summen får plass uten å dra */
+@media (max-width:359px){
+  table.grid{font-size:.82rem}
+  table.grid td+td,table.grid th+th{min-width:27px;padding-left:2px;padding-right:2px}
+  table.grid td.pname{max-width:84px;padding-left:4px;padding-right:4px}
+  table.grid th:first-child{padding-left:4px;padding-right:4px}
+}
 </style>
 </head>
 <body>

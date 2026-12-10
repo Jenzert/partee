@@ -1702,3 +1702,9 @@ body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}
   .prices .price:last-child:nth-child(3) .emo{grid-row:1/3;margin:0;font-size:2rem}
   .prices .price:last-child:nth-child(3)[aria-pressed="true"]{transform:translateY(-3px) rotate(-.6deg)}
 }
+/* v457: on a 320 px referee phone the small head chips («Hvem bestiller?», «Stengt? Bytt bar») and the «Alle par» pills
+   get the same invisible extra tap area as the star and flag, so a thumb in a dark bar still hits them. */
+.camchip{position:relative}
+.pen[data-rpar],.pen[data-rteamch]{position:relative}
+.camchip::after,.pen[data-rpar]::after,.pen[data-rteamch]::after{content:"";position:absolute;inset:-4px;border-radius:inherit}
+#replaycer{min-height:40px}

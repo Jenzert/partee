@@ -14,6 +14,9 @@ const toastOn = p => p.evaluate(() => { const t = document.getElementById("toast
   const holes = [["Tilt", 3], ["Boca", 2]].map(([name, par]) => ({ name, drink: "Pils", par }));
   // Team: hole 3 of livexx, nobody has sips yet.
   let p = await page("livexx", "t1");
+  await p.click('[data-tab="route"]'); await p.waitForTimeout(700);
+  check(/På vei til Bar Boca/.test(await p.evaluate(() => document.querySelector(".wrow.me, .wrow:has(em)")?.innerText.replace(/\s+/g, " ") || document.querySelector("#app").innerText.replace(/\s+/g, " "))), "ruta: eget lag står «På vei til» før «Vi er fremme» (v448)");
+  await p.click('[data-tab="team"]'); await p.waitForTimeout(700);
   await p.click("#arrived"); await p.waitForTimeout(500);
   await p.click("#finish"); await p.waitForTimeout(400);
   check(await toastOn(p), "lag: «Jens, Ola mangler» vises på første trykk");

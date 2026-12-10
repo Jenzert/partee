@@ -169,8 +169,8 @@ function computeTitles(G, rows) {
     if (laps.length >= 2 && new Set(laps.map(x => x.tm.id)).size >= 2) {
       const fast = laps.reduce((a, b) => b.ms < a.ms ? b : a), slow = laps.reduce((a, b) => b.ms > a.ms ? b : a);
       const min = ms => Math.round(ms / 60000) + " min";
-      T.push({ e: "🚀", t: "Rakettlaget", who: [{ name: `${fast.tm.emoji} ${fast.tm.name}` }], val: `${min(fast.ms)} på ${G.holes[fast.i].name}` });
-      if (slow !== fast && slow.ms - fast.ms > 5 * 60000) T.push({ e: "🐌", t: "Sneglen", who: [{ name: `${slow.tm.emoji} ${slow.tm.name}` }], val: `${min(slow.ms)} på ${G.holes[slow.i].name}` });
+      T.push({ e: "🚀", t: "Rakettlaget", why: "kortest tid på én bar", who: [{ name: `${fast.tm.emoji} ${fast.tm.name}` }], val: `${min(fast.ms)} på ${G.holes[fast.i].name}` });
+      if (slow !== fast && slow.ms - fast.ms > 5 * 60000) T.push({ e: "🐌", t: "Sneglen", why: "lengst tid på én bar", who: [{ name: `${slow.tm.emoji} ${slow.tm.name}` }], val: `${min(slow.ms)} på ${G.holes[slow.i].name}` });
     }
   }
   return T;
@@ -203,7 +203,7 @@ function titlesBlock(G, rows) {
   const T = computeTitles(G, rows);
   if (!T.length) return "";
   return `<div class="lbl-row"><strong>Kveldens titler</strong><span>Tallene har talt</span></div>
-  <div class="titles">${T.map((x, k) => `<div class="titlecard" style="--nc:${tint(k + 1)}"><span class="te">${x.e}</span><strong>${esc(x.t)}</strong><span class="tw">${x.who.map(p => esc(p.name)).join(" og ")}</span><span class="tv">${esc(x.val)}</span></div>`).join("")}</div>`;
+  <div class="titles">${T.map((x, k) => `<div class="titlecard" style="--nc:${tint(k + 1)}"><span class="te">${x.e}</span><strong>${esc(x.t)}</strong>${x.why ? `<small class="twhy">${esc(x.why)}</small>` : ""}<span class="tw">${x.who.map(p => esc(p.name)).join(" og ")}</span><span class="tv">${esc(x.val)}</span></div>`).join("")}</div>`;
 }
 // If the host's phone is gone, a finished team can still end a round where the rest have gone quiet for 30 minutes.
 function stuckRound(G) {
@@ -244,7 +244,7 @@ function paceBlock(G) {
   const paths = lines.map(l => `<g class="ln"><path d="${l.pts.map((v, k) => (k ? "L" : "M") + x(k).toFixed(1) + " " + y(v).toFixed(1)).join("")}" stroke="${l.ink}"/>
     ${l.pts.slice(1).map((v, k) => `<circle cx="${x(k + 1)}" cy="${y(v)}" r="3.2" fill="${l.ink}"><title>${esc(l.t.name)} etter hull ${k + 1}: ${fmtAvg(v)}</title></circle>`).join("")}
     <text x="${x(l.pts.length - 1) + 7}" y="${y(l.pts.at(-1)) + 5}" class="em">${esc(l.t.emoji)}</text></g>`).join("");
-  return `<div class="lbl-row"><strong>Hull for hull</strong><span>${few ? few + " · opp er bedre" : "Snitt mot par · opp er bedre"}</span></div>
+  return `<div class="lbl-row hfh"><strong>Hull for hull</strong><span>${few ? few + "&nbsp;· opp er bedre" : "Snitt mot par&nbsp;· opp er bedre"}</span></div>
   <section class="sheet pace"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Lagenes snitt mot par etter hvert hull">${grid}${xs}${paths}</svg>
     <div class="legend">${lines.map(l => `<span><i style="background:${l.ink}"></i>${esc(l.t.emoji)} ${esc(l.t.name)}</span>`).join("")}</div></section>`;
 }

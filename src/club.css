@@ -1625,3 +1625,7 @@ body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}
   .stand .birds .bx{display:none}
 }
 .birds .bx{font-style:normal}
+/* v416: titlene sier hva de er gitt for, og «Hull for hull» holder seg på én linje på smal mobil */
+.titlecard .twhy{display:block;font:600 .7rem/1.25 var(--f-body);color:var(--ink-2);margin:-2px 0 4px;text-wrap:balance}
+.lbl-row.hfh strong{white-space:nowrap}
+.lbl-row.hfh span{text-align:right;text-wrap:balance}

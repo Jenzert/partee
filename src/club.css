@@ -1608,3 +1608,6 @@ body.jul .awp.off .awck{background:transparent}
 .lvl .cap{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s ease}
 .lvl .cap:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){.lvl .cap{transition:none}.lvl .cap:active{transform:none}}
+/* v402: lagkortet sier «Delt 2. plass» ved likt; på smal mobil får linjen bryte i stedet for å kutte «dere» og «bilde» */
+@media (max-width:359px){.lteam .mno{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}}
+.lteam .mno .nw{white-space:nowrap}

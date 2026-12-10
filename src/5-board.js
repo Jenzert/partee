@@ -728,13 +728,15 @@ function bindRoute(G) {
 // Mid-round the card says what matters now: the place on the board and whether the team is in the photo award.
 function teamTag(G, t, me) {
   const r = standings(G).teamRows.find(x => x.tm.id === t.id), started = r && (r.started || r.bonus);
-  const place = started ? `${r.rank}. plass` : "Ikke i gang";
+  // v402: two teams on the same score share the place, and the card says so
+  const tied = started && standings(G).teamRows.filter(x => x.rank === r.rank && (x.started || x.bonus)).length > 1;
+  const place = started ? `${tied ? "Delt " : ""}${r.rank}. plass` : "Ikke i gang";
   const mine = me && me.id === t.id;
   // Short enough for one line at 360 px, even next to the host's remove button.
   // The team ahead in the photo vote gets a gold «leder» instead of the plain «bilde», so the race shows here too.
   const pi = (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title)), lead = t.photo && pi >= 0 && awardResult(G, pi).winner === t.id;
-  const pic = t.photo ? ` · <span class="mpic${lead ? " lead" : ""}" title="${lead ? `Leder «${esc(G.meta.awards[pi].title)}»` : "Med i kåringen av beste lagbilde"}">${lead ? "🏆 bilde" : "📸 bilde"}</span>` : "";
-  return `${place}${mine ? " · dere" : ""}${pic}`;
+  const pic = t.photo ? `&nbsp;· <span class="nw"><span class="mpic${lead ? " lead" : ""}" title="${lead ? `Leder «${esc(G.meta.awards[pi].title)}»` : "Med i kåringen av beste lagbilde"}">${lead ? "🏆 bilde" : "📸 bilde"}</span></span>` : "";
+  return `${place}${mine ? `&nbsp;· <span class="nw">dere</span>` : ""}${pic}`;
 }
 function tabTeams(G) {
   const me = G.byId[myTeamId(G.gid)], host = G.meta.host === DEV;

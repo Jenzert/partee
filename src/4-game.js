@@ -662,7 +662,7 @@ const PEN_LINES = {
 function penaltySheet(G, i, p) {
   if (!p) return;
   const pen = p.pen[i] || 0;
-  openSheet(`<div class="shead"><span class="aemo">⚑</span><div><h3>Straff til ${esc(p.name)}</h3><p class="small muted">Hull ${i + 1} · hver straff er +1 slurk${pen ? ` · har +${pen} nå` : ""}</p></div></div>
+  openSheet(`<div class="shead"><span class="aemo">⚑</span><div><h3>Straff til ${esc(p.name)}</h3><p class="small muted">Hull ${i + 1} · hver straff er +1 slurk${pen ? ` <b class="penhas">Har +${pen} nå</b>` : ""}</p></div></div>
     <div class="pengrid">${PENALTIES.map(([e, t], k) => `<button data-pk="${k}"><span>${e}</span>${esc(t)}<i class="penplus" aria-hidden="true">+1</i></button>`).join("")}</div>
     ${pen ? `<button class="soft" id="penundo">Angre én straff</button>` : ""}`, el => {
     el.querySelectorAll("[data-pk]").forEach(b => b.onclick = () => {

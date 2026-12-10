@@ -122,10 +122,12 @@ function netNote() {
   const sp = document.querySelector("#netpill span"); if (!sp) return;
   const who = [...new Set(Object.values(outbox.all()).filter(e => /^players\//.test(e.rel || "") && e.v?.name).map(e => e.v.name))];
   // v427: a cheer, a vote or a photo waiting too gets named, so nobody taps it again
-  const rest = Object.values(outbox.all()).map(e => e.rel.split("/")[0]), extra = [rest.includes("feed") && "ropet", rest.includes("votes") && "stemmen", rest.includes("photos") && "bildet"].filter(Boolean);
+  const rest = Object.values(outbox.all()).map(e => e.v?.kind === "cheer" ? "cheer" : e.rel.split("/")[0]), extra = [rest.includes("cheer") && "ropet", rest.includes("votes") && "stemmen", rest.includes("photos") && "bildet"].filter(Boolean);
   const also = extra.length ? ` Det samme gjelder ${extra.join(extra.length > 2 ? ", " : " og ").replace(/, ([^,]*)$/, " og $1")}.` : "";
   sp.textContent = (who.length ? `Slurkene til ${who.length > 3 ? who.slice(0, 2).join(", ") + ` og ${who.length - 2} til` : who.join(who.length === 2 ? " og " : ", ").replace(/, ([^,]*)$/, " og $1")} er lagret her og sendes når nettet er tilbake.` : "Det dere fører, huskes og sendes når nettet er tilbake.") + also;
 }
+// v428: what a toast adds when the thing just saved is still waiting for the network.
+const offNote = () => online && navigator.onLine !== false ? "" : ". Sendes når nettet er tilbake";
 function net(ok) {
   if (ok === online) return; online = ok;
   const el = document.getElementById("netpill"); if (!el) return;

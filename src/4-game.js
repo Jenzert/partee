@@ -244,7 +244,7 @@ function takePhoto(G, tm, hole) { // no hole: the team photo; a hole number: a s
       if (url.length > 190000) return toast("Bildet ble for stort. Prøv igjen.", "📸");
       if (album) {
         const bar = G.holes[hole]?.name || "baren";
-        if (put(G.gid, "photos/" + tm.id + "~" + hole, { img: url, at: Date.now(), tid: tm.id, hole })) { feedPost(G.gid, `${tm.name} la ut et bilde fra ${bar}`, "📸", { team: tm.id }); confetti(30); toast("Bildet er med i kveldens album", "📸"); }
+        if (put(G.gid, "photos/" + tm.id + "~" + hole, { img: url, at: Date.now(), tid: tm.id, hole })) { feedPost(G.gid, `${tm.name} la ut et bilde fra ${bar}`, "📸", { team: tm.id }); confetti(30); toast("Bildet er med i kveldens album" + offNote(), "📸"); }
       } else return previewPhoto(G, tm, url);
       refresh();
     } catch { toast("Fikk ikke lest bildet. Ta det på nytt, eller velg et annet.", "📸"); }
@@ -408,7 +408,7 @@ function previewPhoto(G, tm, url) {
       // The print gets a stamp and tips into the pile before the sheet goes, so «sent» is something you see.
       buzz(30); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { el.querySelector(".ppol")?.classList.add("sent"); btn.textContent = "Lagt ut ✓"; await new Promise(r => setTimeout(r, 520)); }
       closeSheet(); view.picIn = { tid: t.id, at: Date.now() };
-      feedPost(g.gid, `${t.name} tok lagbilde!`, "📸", { team: t.id }); confetti(50); toast(aw ? "Lagbildet er med i kåringen" : "Lagbildet er lagt ut", "📸"); refresh();
+      feedPost(g.gid, `${t.name} tok lagbilde!`, "📸", { team: t.id }); confetti(50); toast((aw ? "Lagbildet er med i kåringen" : "Lagbildet er lagt ut") + offNote(), "📸"); refresh();
     };
   });
 }
@@ -902,7 +902,7 @@ function bindTeam(G) {
     feedPost(G.gid, `${tm.name}: ${t}`, e, { team: tm.id, kind: "cheer" }); floatEmoji(e, 8);
     b.parentElement.querySelectorAll(".sent").forEach(x => x.classList.remove("sent")); void b.offsetWidth; b.classList.add("sent"); buzz(25);
     const box = b.parentElement; box.classList.remove("cool"); box.style.removeProperty("--cd"); void box.offsetWidth; box.classList.add("cool");
-    setTimeout(() => app.querySelector(".cheers.cool")?.classList.remove("cool"), 4000); toast(online && navigator.onLine !== false ? "Sendt til de andre lagene" : "Ropet sendes når nettet er tilbake", e);
+    setTimeout(() => app.querySelector(".cheers.cool")?.classList.remove("cool"), 4000); toast(offNote() ? "Ropet sendes når nettet er tilbake" : "Sendt til de andre lagene", e);
   });
 }
 function finishHole(G, tm, i) {

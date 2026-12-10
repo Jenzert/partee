@@ -519,12 +519,13 @@ function ceremony(G) {
     at += 2300;
   }
   // The awards get their own moment before the medals: they decide strokes, and the best photo deserves to be seen big.
-  const awWins = solo ? [] : (G.meta.awards || []).map((a, i) => ({ a, t: G.byId[awardResult(G, i).winner] })).filter(x => x.t);
+  // The photo comes last of the awards: it is the one people played for, so it closes the round of awards as the big reveal.
+  const awWins = solo ? [] : (G.meta.awards || []).map((a, i) => ({ a, t: G.byId[awardResult(G, i).winner] })).filter(x => x.t).sort((x, y) => /bilde/i.test(x.a.title) - /bilde/i.test(y.a.title));
   if (awWins.length) {
     later(at, () => { awSeen = true; el.innerHTML = `<div class="reveal place awstep"><span class="tag">KÅRINGENE</span><div class="awlist">${awWins.map(({ a, t }, k) => {
       const pic = /bilde/i.test(a.title) && t.photo;
       return `<div class="awrow${pic ? " pic" : ""}" style="--k:${k}">${pic ? `<figure class="awpol"><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}"><figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption><i class="awstamp" aria-hidden="true">Vinner<em>−${a.bonus}</em></i></figure><span><b class="awpt">📸 ${esc(a.title)}</b><small>${G.mode === "teams" ? "Lagene stemte" : "Kåret"} <i class="nw">· −${a.bonus} slag</i></small></span>` : `<span class="awe">${AWARD_EMO[a.title] || "⭐"}</span><span><small>${esc(a.title)}</small><b>${esc(t.emoji)} ${esc(t.name)}</b></span><em class="awbon" title="${a.bonus} slag i trekk">−${a.bonus}</em>`}</div>`; }).join("")}</div></div>`; buzz(30); confetti(40); });
-    at += 1600 + awWins.length * 700;
+    at += 1600 + awWins.length * 700 + (awWins.some(({ a, t }) => /bilde/i.test(a.title) && t.photo) ? 1200 : 0); // the winning photo gets a beat to be looked at
   }
   pre.forEach(r => { later(at, () => showPlace(r)); at += 1900; });
   if (pre.length) later(at, () => { el.innerHTML = `<div class="drum"><span class="drumemo">🥁</span><h2>Og vinneren er …</h2></div>`; buzz(20); }), at += 1500;

@@ -1611,3 +1611,7 @@ body.jul .awp.off .awck{background:transparent}
 /* v402: lagkortet sier «Delt 2. plass» ved likt; på smal mobil får linjen bryte i stedet for å kutte «dere» og «bilde» */
 @media (max-width:359px){.lteam .mno{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}}
 .lteam .mno .nw{white-space:nowrap}
+/* v403: lag som står likt på tavla får en liten «delt»-lapp på plassen, likt med «Delt 2. plass» ellers i appen */
+.stand .rk{position:relative}
+.stand .rk .tie{position:absolute;top:-7px;right:-12px;padding:0 4px;border-radius:999px;background:var(--ink);color:var(--bg,#f6ecd6);font:800 .56rem/1.45 var(--f-body);letter-spacing:.04em;text-transform:uppercase;border:1.5px solid var(--bg,#f6ecd6)}
+body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}

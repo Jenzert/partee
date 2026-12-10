@@ -2304,6 +2304,10 @@ body.jul .awp.off .awck{background:transparent}
 /* v402: lagkortet sier «Delt 2. plass» ved likt; på smal mobil får linjen bryte i stedet for å kutte «dere» og «bilde» */
 @media (max-width:359px){.lteam .mno{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}}
 .lteam .mno .nw{white-space:nowrap}
+/* v403: lag som står likt på tavla får en liten «delt»-lapp på plassen, likt med «Delt 2. plass» ellers i appen */
+.stand .rk{position:relative}
+.stand .rk .tie{position:absolute;top:-7px;right:-12px;padding:0 4px;border-radius:999px;background:var(--ink);color:var(--bg,#f6ecd6);font:800 .56rem/1.45 var(--f-body);letter-spacing:.04em;text-transform:uppercase;border:1.5px solid var(--bg,#f6ecd6)}
+body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}
 </style>
 </head>
 <body>
@@ -4173,6 +4177,8 @@ function bindHoleHead(i, onGoto) {
 }
 
 /* ---------- team phone: "Vårt lag" ---------- */
+// v403: one way to say a place everywhere; two teams on the same score share it («Delt 2. plass»).
+const placeText = (rows, r) => `${rows.filter(x => x.rank === r.rank && (x.started || x.bonus)).length > 1 ? "Delt " : ""}${r.rank}. plass`;
 // A long team name is cut at a word, so the score after it still shows on a narrow phone.
 const shortName = (nm, max = 16) => { if (nm.length <= max) return nm; let out = ""; for (const w of nm.split(" ")) { if ((out + " " + w).trim().length > max) break; out = (out + " " + w).trim(); } return (out || nm.slice(0, max)) + "…"; };
 function rivalLine(G, tm) {
@@ -4188,7 +4194,7 @@ function rivalLine(G, tm) {
   const ahead = others.filter(t => pos(t) > pos(tm)).length, same = others.filter(t => pos(t) === pos(tm)).length, behind = others.length - ahead - same;
   // Leading on score while others are further along reads like a contradiction, so say what the lead is on.
   // The route line stays short ("På ruta: 1 foran · 1 her · 1 bak") so it fits one line at 360 px.
-  const txt = mine.rank === 1 ? (live.filter(r => r.rank === 1).length > 1 ? "Delt ledelse!" : ahead ? "Dere leder på snitt!" : "Dere leder!") : `${mine.rank}. plass · ${lead.tm.emoji} ${shortName(lead.tm.name)} leder på ${fmtAvg(lead.total)}`;
+  const txt = mine.rank === 1 ? (live.filter(r => r.rank === 1).length > 1 ? "Delt ledelse!" : ahead ? "Dere leder på snitt!" : "Dere leder!") : `${placeText(live, mine)} · ${lead.tm.emoji} ${shortName(lead.tm.name)} leder på ${fmtAvg(lead.total)}`;
   const where = others.length ? "På ruta: " + [ahead ? `${ahead} foran` : "", same ? `${same} her` : "", behind ? `${behind} bak` : ""].filter(Boolean).join(" · ") : "";
   // Pace: average time per finished hole and a rough finish time.
   const spent = Object.values(tm.times || {}).filter(v => v > 0);
@@ -4227,7 +4233,7 @@ function tabTeam(G) {
     const mine = teamRows.find(r => r.tm.id === tm.id);
     setCta(`<button class="primary full" data-go="board">${finished ? "Se hvem som vant" : "Følg tavla"}</button>`, true);
     return `<section class="winner done-card${Date.now() - (view.justDone || 0) < 1500 ? " fresh" : ""}">${MASCOT}<span class="tag">I MÅL</span><h1>${esc(tm.emoji)} ${esc(tm.name)}</h1>
-        <p><span>${mine ? `${mine.rank}. plass akkurat nå, <span class="nw">${fmtAvg(mine.total)} mot par</span>` : ""}</span><span>${finished ? "Alle lag er ferdige!" : `Venter på ${playing(G).filter(t => !t.done).length} lag til`}</span></p></section>
+        <p><span>${mine ? `${placeText(teamRows, mine)} akkurat nå, <span class="nw">${fmtAvg(mine.total)} mot par</span>` : ""}</span><span>${finished ? "Alle lag er ferdige!" : `Venter på ${playing(G).filter(t => !t.done).length} lag til`}</span></p></section>
       ${rivalLine(G, tm)}
       ${finished ? voteCall(G, tm) : waitingFor(G, tm)}
       ${finished ? "" : cheersBlock(G)}
@@ -4715,7 +4721,7 @@ function tabBoard(G) {
     <span class="topar ${parClass(pod[k].total)}">${fmtAvg(pod[k].total)}</span><div class="blk">${pod[k].rank}</div></div>` : "<div></div>").join("")}</div></section>` : ""}
   ${finished ? awardsBlock(G) : ""}
   ${(trend = teamTrend(G, teamRows), "")}${teamRows.length ? `<div class="lbl-row"><strong>Lagtavla</strong><span>Snitt mot par, minus bonus</span></div>
-  <section class="sheet" style="gap:0">${teamRows.map(t => { const on = t.started || t.bonus; return `<div data-fk="t:${esc(t.tm.id)}" class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}"><span class="rk">${on ? t.rank : "–"}${trend[t.tm.id] ? `<i class="trend ${trend[t.tm.id]}" aria-label="${trend[t.tm.id] === "up" ? "Klatret" : "Falt"} siden forrige hull">${trend[t.tm.id] === "up" ? "▲" : "▼"}</i>` : ""}</span>
+  <section class="sheet" style="gap:0">${teamRows.map(t => { const on = t.started || t.bonus; return `<div data-fk="t:${esc(t.tm.id)}" class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}"><span class="rk">${on ? t.rank : "–"}${on && teamRows.filter(x => x.rank === t.rank && (x.started || x.bonus)).length > 1 ? `<b class="tie">delt</b>` : ""}${trend[t.tm.id] ? `<i class="trend ${trend[t.tm.id]}" aria-label="${trend[t.tm.id] === "up" ? "Klatret" : "Falt"} siden forrige hull">${trend[t.tm.id] === "up" ? "▲" : "▼"}</i>` : ""}</span>
       <div class="who"><strong class="tn"><i aria-hidden="true">${esc(t.tm.emoji)}</i><em>${esc(t.tm.name)}</em></strong><span>${t.n} ${t.n === 1 ? "spiller" : "spillere"}${G.mode === "teams" ? ` · ${t.tm.done ? "i mål" : "hull " + (Math.min(t.tm.hole, holes.length - 1) + 1)}` : ""}${t.bonus ? ` · bonus −${t.bonus}` : ""}</span></div>
       <div class="sc"><span class="topar ${parClass(t.total)}" data-nk="t:${esc(t.tm.id)}">${on ? fmtAvg(t.total) : "–"}</span><span>${!t.started ? "ikke startet" : t.bonus ? "snitt " + fmtAvg(t.avg) : "mot par"}</span></div></div>`; }).join("")}</section>` : ""}
   ${feedBlock(G)}
@@ -5328,9 +5334,7 @@ function bindRoute(G) {
 // Mid-round the card says what matters now: the place on the board and whether the team is in the photo award.
 function teamTag(G, t, me) {
   const r = standings(G).teamRows.find(x => x.tm.id === t.id), started = r && (r.started || r.bonus);
-  // v402: two teams on the same score share the place, and the card says so
-  const tied = started && standings(G).teamRows.filter(x => x.rank === r.rank && (x.started || x.bonus)).length > 1;
-  const place = started ? `${tied ? "Delt " : ""}${r.rank}. plass` : "Ikke i gang";
+  const place = started ? placeText(standings(G).teamRows, r) : "Ikke i gang";
   const mine = me && me.id === t.id;
   // Short enough for one line at 360 px, even next to the host's remove button.
   // The team ahead in the photo vote gets a gold «leder» instead of the plain «bilde», so the race shows here too.

@@ -709,6 +709,8 @@ function bindHoleHead(i, onGoto) {
 }
 
 /* ---------- team phone: "Vårt lag" ---------- */
+// v403: one way to say a place everywhere; two teams on the same score share it («Delt 2. plass»).
+const placeText = (rows, r) => `${rows.filter(x => x.rank === r.rank && (x.started || x.bonus)).length > 1 ? "Delt " : ""}${r.rank}. plass`;
 // A long team name is cut at a word, so the score after it still shows on a narrow phone.
 const shortName = (nm, max = 16) => { if (nm.length <= max) return nm; let out = ""; for (const w of nm.split(" ")) { if ((out + " " + w).trim().length > max) break; out = (out + " " + w).trim(); } return (out || nm.slice(0, max)) + "…"; };
 function rivalLine(G, tm) {
@@ -724,7 +726,7 @@ function rivalLine(G, tm) {
   const ahead = others.filter(t => pos(t) > pos(tm)).length, same = others.filter(t => pos(t) === pos(tm)).length, behind = others.length - ahead - same;
   // Leading on score while others are further along reads like a contradiction, so say what the lead is on.
   // The route line stays short ("På ruta: 1 foran · 1 her · 1 bak") so it fits one line at 360 px.
-  const txt = mine.rank === 1 ? (live.filter(r => r.rank === 1).length > 1 ? "Delt ledelse!" : ahead ? "Dere leder på snitt!" : "Dere leder!") : `${mine.rank}. plass · ${lead.tm.emoji} ${shortName(lead.tm.name)} leder på ${fmtAvg(lead.total)}`;
+  const txt = mine.rank === 1 ? (live.filter(r => r.rank === 1).length > 1 ? "Delt ledelse!" : ahead ? "Dere leder på snitt!" : "Dere leder!") : `${placeText(live, mine)} · ${lead.tm.emoji} ${shortName(lead.tm.name)} leder på ${fmtAvg(lead.total)}`;
   const where = others.length ? "På ruta: " + [ahead ? `${ahead} foran` : "", same ? `${same} her` : "", behind ? `${behind} bak` : ""].filter(Boolean).join(" · ") : "";
   // Pace: average time per finished hole and a rough finish time.
   const spent = Object.values(tm.times || {}).filter(v => v > 0);
@@ -763,7 +765,7 @@ function tabTeam(G) {
     const mine = teamRows.find(r => r.tm.id === tm.id);
     setCta(`<button class="primary full" data-go="board">${finished ? "Se hvem som vant" : "Følg tavla"}</button>`, true);
     return `<section class="winner done-card${Date.now() - (view.justDone || 0) < 1500 ? " fresh" : ""}">${MASCOT}<span class="tag">I MÅL</span><h1>${esc(tm.emoji)} ${esc(tm.name)}</h1>
-        <p><span>${mine ? `${mine.rank}. plass akkurat nå, <span class="nw">${fmtAvg(mine.total)} mot par</span>` : ""}</span><span>${finished ? "Alle lag er ferdige!" : `Venter på ${playing(G).filter(t => !t.done).length} lag til`}</span></p></section>
+        <p><span>${mine ? `${placeText(teamRows, mine)} akkurat nå, <span class="nw">${fmtAvg(mine.total)} mot par</span>` : ""}</span><span>${finished ? "Alle lag er ferdige!" : `Venter på ${playing(G).filter(t => !t.done).length} lag til`}</span></p></section>
       ${rivalLine(G, tm)}
       ${finished ? voteCall(G, tm) : waitingFor(G, tm)}
       ${finished ? "" : cheersBlock(G)}

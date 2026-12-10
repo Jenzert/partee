@@ -9,7 +9,7 @@ function raceTrack(G) {
       <div class="lname"><strong>${esc(t.name)}</strong><span>${t.done ? "I mål 🏁" : "Hull " + (Math.min(t.hole, n - 1) + 1)}</span></div>
       <div class="track">${G.holes.map((_, k) => `<i style="left:calc(${k / n} * (100% - 40px) + 20px)" class="${k < t.hole || t.done ? "past" : ""}"></i>`).join("")}
         <span class="goal" aria-hidden="true">${JUL ? "🎄" : "⛳"}</span>
-        <span class="runner ${t.done ? "fin" : ""}" style="left:calc(${p} * (100% - 40px))">${esc(t.emoji)}</span></div>
+        <span class="runner ${t.done ? "fin" : ""}" data-rk="${esc(t.id)}" style="left:calc(${p} * (100% - 40px))">${esc(t.emoji)}</span></div>
     </div>`; }).join("")}</section>`;
 }
 function feedBlock(G, max = 8) {
@@ -367,7 +367,11 @@ function awardsBlock(G) {
 function flipRows() {
   const els = [...app.querySelectorAll("[data-fk]")], prev = view.flipPos, now = {};
   els.forEach(el => { now[el.dataset.fk] = { y: el.offsetTop, i: [...el.parentElement.children].indexOf(el) }; });
+  // Runners on «Løpet» walk from the hole they were on to the new one instead of popping there.
+  app.querySelectorAll(".runner[data-rk]").forEach(el => { now["r:" + el.dataset.rk] = { x: el.offsetLeft, i: -1 }; });
   view.flipPos = now;
+  if (prev && !matchMedia("(prefers-reduced-motion: reduce)").matches) app.querySelectorAll(".runner[data-rk]").forEach(el => { const a = prev["r:" + el.dataset.rk], dx = a ? a.x - el.offsetLeft : 0;
+    if (dx < -2) { el.animate([{ translate: `${dx}px 0` }, { translate: `${dx / 2}px -14px`, offset: .45 }, { translate: "0 0" }], { duration: 900, easing: "cubic-bezier(.3,.7,.3,1)" }); el.classList.remove("landed"); void el.offsetWidth; el.classList.add("landed"); } });
   if (!prev || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   els.forEach(el => { const a = prev[el.dataset.fk], b = now[el.dataset.fk]; if (!a || a.i === b.i) return;
     const dy = a.y - b.y; if (!dy) return;

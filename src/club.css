@@ -1629,3 +1629,8 @@ body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}
 .titlecard .twhy{display:block;font:600 .7rem/1.25 var(--f-body);color:var(--ink-2);margin:-2px 0 4px;text-wrap:balance}
 .lbl-row.hfh strong{white-space:nowrap}
 .lbl-row.hfh span{text-align:right;text-wrap:balance}
+
+/* v421: a runner that moved on lands with a small bounce and a ring on the track */
+.runner.landed::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--nc,var(--gold));animation:landring .7s .85s ease-out both;pointer-events:none}
+@keyframes landring{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.9)}}
+@media (prefers-reduced-motion: reduce){.runner.landed::after{animation:none;opacity:0}}

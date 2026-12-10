@@ -25,6 +25,10 @@ const base = mode => ({
       const txt = await p.evaluate(() => document.querySelector("#app").innerText);
       check(ok && !/undefined|NaN|\[object/.test(txt), `${mode}: ${tab} vises uten rare ord`);
     }
+    if (mode === "ref") { // the referee's «Neste hull» with players missing arms itself and says so (v419: it threw before)
+      await p.click('[data-tab="ref"]'); await p.waitForTimeout(400); await p.click("#refnext"); await p.waitForTimeout(400);
+      check(/likevel/.test(await p.textContent("#refnext")), "ref: «Neste hull» med manglende spillere blir «Videre likevel»");
+    }
     check(!errors.length, `${mode}: ingen feil på siden${errors.length ? " (" + errors[0] + ")" : ""}`);
     await ctx.close();
   }

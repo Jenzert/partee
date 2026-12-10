@@ -1129,7 +1129,7 @@ function bindRef(G) {
       rows[0]?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
       rows.forEach(r => { r.classList.remove("missing"); void r.offsetWidth; r.classList.add("missing"); });
       // The button itself says what a second tap does, not just the toast that fades.
-      const nb = document.getElementById("refnext"); if (nb) { nb.textContent = `${last ? "I mål likevel" : "Videre likevel"} (${missing.length} mangler)`; nb.classList.add("armed"); }
+      const nb = document.getElementById("refnext"); if (nb) { nb.textContent = `${i >= holes.length - 1 ? "I mål likevel" : "Videre likevel"} (${missing.length} mangler)`; nb.classList.add("armed"); }
       return; }
     view.refArmed = null; toastHide();
     // Last hole with everyone scored: the round is over, so the home list, the spectators and the paper stop calling it live.

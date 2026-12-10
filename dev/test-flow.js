@@ -19,6 +19,18 @@ const toastOn = p => p.evaluate(() => { const t = document.getElementById("toast
   await p.click('[data-rpar="t1"]'); await p.waitForTimeout(600);
   check(!(await toastOn(p)), "lag: varselet forsvinner når alle har slurker");
   check(/Ferdig, videre/.test(await p.textContent("#finish")), "lag: knappen sier «Ferdig, videre» igjen");
+  // Finish the night as a team; «Stem på beste lagbilde» lands on the vote (v444).
+  for (let h = 3; h <= 5; h++) {
+    if (await p.$("#arrived")) { await p.click("#arrived"); await p.waitForTimeout(400); }
+    await p.click('[data-rpar="t1"]'); await p.waitForTimeout(300); await p.click("#finish");
+    for (let k = 0; k < 12 && h < 5 && !(await p.$("#teego")); k++) await p.waitForTimeout(250);
+    if (h < 5) { await p.click("#teego"); await p.waitForTimeout(700); }
+  }
+  await p.waitForTimeout(900);
+  check(!/akkurat nå, akkurat/.test(await p.textContent("#app")), "i mål: ingen dobbel «akkurat»");
+  await p.click("text=Stem på beste lagbilde"); await p.waitForTimeout(900);
+  const top = await p.evaluate(() => document.getElementById("awardsec")?.getBoundingClientRect().top ?? -999);
+  check(top > 0 && top < 200, `«Stem på beste lagbilde» viser kåringene øverst (top ${Math.round(top)})`);
   // Referee: two players, hole 1 has no sips.
   const holes = [["Tilt", 3], ["Boca", 2]].map(([name, par]) => ({ name, drink: "Pils", par }));
   await put("games/flowx", { meta: { name: "Dommerkveld", createdAt: Date.now(), holes, mode: "ref", status: "live", startedAt: Date.now(), current: 0, host: "hostdev1", awards: [] }, players: { p0: { name: "Jens", tid: "", team: "", scores: {}, joinedAt: 0 }, p1: { name: "Ola", tid: "", team: "", scores: {}, joinedAt: 1 } } });

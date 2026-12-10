@@ -774,7 +774,7 @@ function tabTeam(G) {
     const mine = teamRows.find(r => r.tm.id === tm.id);
     setCta(`<button class="primary full" data-go="board">${finished ? "Se hvem som vant" : "Følg tavla"}</button>`, true);
     return `<section class="winner done-card${Date.now() - (view.justDone || 0) < 1500 ? " fresh" : ""}">${MASCOT}<span class="tag">I MÅL</span><h1>${esc(tm.emoji)} ${esc(tm.name)}</h1>
-        <p><span>${mine ? `${placeText(teamRows, mine)}${finished ? "," : " akkurat nå,"} <span class="nw">${fmtAvg(mine.total)} mot par</span>` : ""}</span><span>${finished ? "Alle lag er ferdige!" : `Venter på ${playing(G).filter(t => !t.done).length} lag til`}</span></p></section>
+        <p><span>${mine ? `${placeText(teamRows, mine)}${finished ? "," : " akkurat nå,"} <span class="nw">${fmtAvg(mine.total) === "E" ? (finished ? "akkurat på par" : "på par") : fmtAvg(mine.total) + " mot par"}</span>` : ""}</span><span>${finished ? "Alle lag er ferdige!" : `Venter på ${playing(G).filter(t => !t.done).length} lag til`}</span></p></section>
       ${rivalLine(G, tm)}
       ${finished ? voteCall(G, tm) : waitingFor(G, tm)}
       ${finished ? "" : cheersBlock(G)}
@@ -842,13 +842,15 @@ function voteCall(G, tm) {
     ${left ? `<button class="primary tiny" data-go="board">🗳️ Stem nå</button>` : `<p class="small">Nå venter vi bare på at dommeren deler ut premiene.</p>`}
   </section>`;
 }
+// v444: a button that opens another tab can point at a section there, so «Stem på beste lagbilde» lands on the vote.
+function goTo(id) { if (!id) return; const go = () => document.getElementById(id)?.scrollIntoView({ block: "start" }); requestAnimationFrame(go); setTimeout(go, 450); } // again once the tab has settled
 function waitingFor(G, tm) {
   const out = playing(G).filter(t => !t.done && t.id !== tm.id); if (!out.length) return "";
   const n = G.holes.length, pic = G.meta.awards.some(a => /bilde/i.test(a.title));
   return `<div class="lbl-row"><strong>Mens dere venter</strong><span>${out.length} lag på banen</span></div>
     <section class="sheet waitlist">${out.map((t, k) => { const at = Math.min(t.hole, n - 1);
       return `<div class="wrow" style="--nc:${tint(t.k)};--k:${k}"><span class="wemo" aria-hidden="true">${esc(t.emoji)}</span><span class="wname"><strong>${esc(t.name)}</strong><span>${whereLine(G, t, at)}</span></span><span class="wleft">${n - at === 1 ? "Siste hull" : `${n - at} hull igjen`}</span></div>`; }).join("")}
-    ${pic ? `<button class="soft tiny" data-go="board">📸 Stem på beste lagbilde</button>` : ""}</section>`;
+    ${pic ? `<button class="soft tiny" data-go="board" data-to="awardsec">📸 Stem på beste lagbilde</button>` : ""}</section>`;
 }
 function others(G, tm) {
   const rest = G.teams.filter(t => t.id !== tm.id && t.players.length);
@@ -858,7 +860,7 @@ function others(G, tm) {
 }
 function bindTeam(G) {
   tickNums(); pressEcho();
-  app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; buzz(); rerender(); window.scrollTo(0, 0); animateIn(); });
+  app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; buzz(); rerender(); window.scrollTo(0, 0); animateIn(); goTo(b.dataset.to); });
   ctaEl.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; buzz(); rerender(); window.scrollTo(0, 0); animateIn(); });
   const tm = G.byId[myTeamId(G.gid)];
   if (!tm) {
@@ -1113,7 +1115,7 @@ function tabRef(G) {
 }
 function bindRef(G) {
   pressEcho();
-  app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; buzz(); rerender(); window.scrollTo(0, 0); animateIn(); });
+  app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; buzz(); rerender(); window.scrollTo(0, 0); animateIn(); goTo(b.dataset.to); });
   document.getElementById("refaw")?.addEventListener("click", () => { view.tab = "board"; buzz(); rerender(); animateIn();
     requestAnimationFrame(() => { const f = [...app.querySelectorAll(".lbl-row strong")].find(x => x.textContent === "Kåringer")?.parentElement; f ? f.scrollIntoView({ block: "start" }) : window.scrollTo(0, 0); }); });
   const holes = G.holes, players = G.players, i = view.rhole, h = holes[i];

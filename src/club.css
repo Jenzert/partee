@@ -1674,3 +1674,5 @@ body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}
 .lteam .xbtn[data-armed]{position:absolute;top:-10px;right:-6px;z-index:3;width:auto;height:auto;min-height:30px;padding:4px 11px;border-radius:999px;background:#b3381f;color:#fff8e6;border:1.5px solid var(--ink);font:800 .72rem/1.1 var(--f-body);white-space:nowrap;box-shadow:0 2px 0 var(--ink);animation:xarm .25s cubic-bezier(.3,1.5,.6,1)}
 @keyframes xarm{from{transform:scale(.6)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.lteam .xbtn[data-armed]{animation:none}}
+/* v444: ventelista i mål klippet lange lagnavn midt i et ord («Skumtoppene me»). Navnet får to linjer i stedet. */
+.waitlist .wrow .wname strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;white-space:normal;overflow:hidden;text-wrap:balance;line-height:1.15}

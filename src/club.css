@@ -1676,3 +1676,5 @@ body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}
 @media (prefers-reduced-motion:reduce){.lteam .xbtn[data-armed]{animation:none}}
 /* v444: ventelista i mål klippet lange lagnavn midt i et ord («Skumtoppene me»). Navnet får to linjer i stedet. */
 .waitlist .wrow .wname strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;white-space:normal;overflow:hidden;text-wrap:balance;line-height:1.15}
+/* v445: «Deres stemme»-båndet dekket lagnavnet under bildet. Det sitter nå over navnet. */
+.photorow figure .myribbon{bottom:calc(1.75rem + 14px)}

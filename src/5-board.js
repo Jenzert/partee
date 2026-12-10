@@ -308,7 +308,7 @@ function teamPicSheet(G, tid, i = (G.meta.awards || []).findIndex(a => /bilde/i.
   const t = G.byId[tid], a = G.meta.awards?.[i]; if (!t?.photo) return;
   const myT = G.mode === "teams" ? myTeamId(G.gid) : null, can = !!a && G.mode === "teams" && myT && G.byId[myT] && t.id !== myT, mv = a && G.votes[myT]?.[i] === t.id;
   // Same order as the photo row, so you can flip through every team photo before you pick one.
-  const all = G.teams.filter(x => x.players.length && x.id !== "" && x.photo), k = all.findIndex(x => x.id === t.id);
+  const all = G.teams.filter(x => x.players.length && x.id !== "" && x.photo).sort((x, y) => (x.id === myT) - (y.id === myT)), k = all.findIndex(x => x.id === t.id);
   const nv = a ? Object.values(G.votes || {}).filter(v => v?.[i] === t.id).length : 0;
   openSheet(`<div class="picbig"><span class="label">${a ? `${AWARD_EMO[a.title] || "📸"} ${esc(a.title)}` : "📸 Lagbilde"}${all.length > 1 ? `<i class="pbpos">${k + 1} av ${all.length}${a && G.mode === "teams" ? ` · ${nv} ${nv === 1 ? "stemme" : "stemmer"}` : ""}</i>` : ""}</span>
     <figure class="ppol${dir ? (dir > 0 ? " fromr" : " froml") : ""}"><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}"><figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>
@@ -355,7 +355,7 @@ function awardsBlock(G) {
       <span class="aemo" aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</span>
       <div class="ab"><div class="spread"><strong>${esc(a.title)}</strong><span class="chip abon" title="Vinneren får ${a.bonus} slag i trekk">−${a.bonus}</span></div>
         ${photos.length ? `<div class="photorow">${photos.map(t => `<figure class="${winner === t.id ? "won" : ""} ${voting && mine && t.id !== myT ? "votable" : ""} ${voting && myVote === t.id ? "myvote" : ""}${voting && mine && t.id === myT ? " own" : ""}${view.voteAt && view.voteAt.k === i + ":" + t.id && Date.now() - view.voteAt.at < 900 ? " pop" : ""}" data-picview="${i}" data-t="${esc(t.id)}" role="button" tabindex="0" aria-label="Se lagbildet til ${esc(t.name)}${voting && mine && t.id !== myT ? " og stem" : ""}">${(va => va < 1400 ? `<i class="vdrop" aria-hidden="true" style="--vd:-${va}ms">🗳️</i>` : "")(view.voteAt && view.voteAt.k === i + ":" + t.id && myVote === t.id ? Date.now() - view.voteAt.at : 1e9)}${voting && myVote === t.id ? `<span class="myribbon">Deres stemme</span>` : ""}${voting && mine && t.id === myT ? `<span class="myribbon ownrib">Deres bilde</span>` : ""}<img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}" loading="lazy" decoding="async">${counts[t.id] ? `<b class="pvc">${counts[t.id]}</b>` : ""}<figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>`).join("")}</div>` : ""}
-        ${winner ? `<span class="small awin"${photos.length ? ` data-seewin="${esc(winner)}" role="button" tabindex="0" title="Vis bildet"` : ""}>🏆 ${esc(G.byId[winner].emoji)} ${esc(G.byId[winner].name)} <em>${G.status === "done" || !voting ? "vant" : `leder${counts[winner] ? ` med ${counts[winner]} ${counts[winner] === 1 ? "stemme" : "stemmer"}` : ""}`} · −${a.bonus} slag</em></span>` : (() => { // a shared top: say so, and that one more vote settles it
+        ${winner ? `<span class="small awin"${photos.length ? ` data-seewin="${esc(winner)}" role="button" tabindex="0" title="Vis bildet"` : ""}>🏆 ${esc(G.byId[winner].emoji)} ${esc(G.byId[winner].name)} <em>${!voting || a.winner || (G.status === "done" && teams.every(t => G.votes[t.id]?.[i] != null)) ? "vant" : `leder${counts[winner] ? ` med ${counts[winner]} ${counts[winner] === 1 ? "stemme" : "stemmer"}` : ""}`} · −${a.bonus} slag</em></span>` : (() => { // a shared top: say so, and that one more vote settles it
           const best = Math.max(0, ...Object.values(counts)), tied = Object.keys(counts).filter(k => counts[k] === best);
           return voting && best && tied.length > 1 ? `<span class="small atie">⚖️ Likt mellom ${tied.map(k => esc(G.byId[k].name)).join(" og ")}. Én stemme til avgjør.</span>` : ""; })()}
         ${picVote ? (photos.length ? (mine && photos.some(t => t.id !== myT) ? `<span class="small muted phint">Trykk på bildet dere liker best. Eget lag teller ikke.</span>` : "") : `<span class="small muted">Ingen lagbilder ennå. Det første laget som tar et, leder kåringen.</span>`) + (mine && !mine.photo && G.status !== "done" ? `<button class="soft picnudge" id="picnudge">📸 Dere er ikke med ennå. Ta lagbilde nå</button>` : "") : `<div class="row" style="gap:6px">${opts.length ? opts.map(t => voting
@@ -770,7 +770,7 @@ function bindTeams(G) {
     el.classList.add("lift"); setTimeout(() => { el.classList.remove("lift"); teamPicSheet(data.G || G, el.dataset.tpic); }, 170); };
     el.onclick = open; el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(e); } }; });
   app.querySelector("[data-rules]")?.addEventListener("click", rulesSheet);
-  app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; rerender(); window.scrollTo(0, 0); animateIn(); });
+  app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; rerender(); window.scrollTo(0, 0); animateIn(); goTo(b.dataset.to); });
 }
 
 /* ---------- players (referee games) ---------- */

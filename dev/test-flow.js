@@ -11,6 +11,7 @@ const toastOn = p => p.evaluate(() => { const t = document.getElementById("toast
     await ctx.addInitScript(([g, t]) => { localStorage.setItem("pubgolf.tip", "true"); localStorage.setItem("pubgolf.dev", '"hostdev1"'); if (t) localStorage.setItem("pubgolf.team." + g, JSON.stringify(t)); }, [gid, team]);
     const p = await ctx.newPage(); await p.goto("http://localhost:8080/#g-" + gid); await p.waitForTimeout(1400); return p;
   };
+  const holes = [["Tilt", 3], ["Boca", 2]].map(([name, par]) => ({ name, drink: "Pils", par }));
   // Team: hole 3 of livexx, nobody has sips yet.
   let p = await page("livexx", "t1");
   await p.click("#arrived"); await p.waitForTimeout(500);
@@ -31,8 +32,21 @@ const toastOn = p => p.evaluate(() => { const t = document.getElementById("toast
   await p.click("text=Stem på beste lagbilde"); await p.waitForTimeout(900);
   const top = await p.evaluate(() => document.getElementById("awardsec")?.getBoundingClientRect().top ?? -999);
   check(top > 0 && top < 200, `«Stem på beste lagbilde» viser kåringene øverst (top ${Math.round(top)})`);
+  // Done night, three team photos (v445): the sheet counts like the row, the ribbon leaves the name readable, one vote of three «leder».
+  {
+    const ph = c => "data:image/svg+xml;base64," + Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150"><rect width="200" height="150" fill="${c}"/></svg>`).toString("base64");
+    const T = { t1: ["Bogeybanden", "🐸", [2, 2], "#c84"], t2: ["Skumtoppene", "🦊", [3, 2], "#48c"], t3: ["Hole in Wine", "🐝", [3, 3], "#8c4"] }, teams = {}, players = {};
+    for (const [tid, [name, emoji, sc, c]] of Object.entries(T)) { teams[tid] = { name, emoji, joinedAt: 1, ready: true, hole: 2, done: true, photo: ph(c) }; players[tid + "p"] = { name: "Spiller " + tid, tid, team: name, scores: { ...sc }, joinedAt: 1 }; }
+    await put("games/votex", { meta: { name: "Lagkveld", createdAt: Date.now(), holes, mode: "teams", status: "done", startedAt: Date.now() - 3600e3, current: 1, host: "hostdev1", awards: [{ title: "Beste lagbilde", bonus: 2, winner: "" }] }, teams, players });
+    p = await page("votex", "t1"); await p.evaluate(() => localStorage.setItem("pubgolf.cer.votex", "true")); await p.reload(); await p.waitForTimeout(1400);
+    await p.click('figure[data-picview="0"][data-t="t2"]'); await p.waitForTimeout(700);
+    check(/^1 av 3/.test(await p.textContent(".pbpos")), "bildearket teller som rekka (første stembare bilde er 1 av 3)");
+    await p.click("#picvote"); await p.waitForTimeout(1100);
+    const ov = await p.evaluate(() => { const f = document.querySelector('figure[data-t="t2"]'), r = f.querySelector(".myribbon").getBoundingClientRect(), c = f.querySelector("figcaption").getBoundingClientRect(); return r.bottom > c.top + 1; });
+    check(!ov, "«Deres stemme» dekker ikke lagnavnet");
+    check(/leder med 1 stemme/.test(await p.textContent(".awin")), "én av tre stemmer: «leder», ikke «vant»");
+  }
   // Referee: two players, hole 1 has no sips.
-  const holes = [["Tilt", 3], ["Boca", 2]].map(([name, par]) => ({ name, drink: "Pils", par }));
   await put("games/flowx", { meta: { name: "Dommerkveld", createdAt: Date.now(), holes, mode: "ref", status: "live", startedAt: Date.now(), current: 0, host: "hostdev1", awards: [] }, players: { p0: { name: "Jens", tid: "", team: "", scores: {}, joinedAt: 0 }, p1: { name: "Ola", tid: "", team: "", scores: {}, joinedAt: 1 } } });
   p = await page("flowx");
   await p.click("#refnext"); await p.waitForTimeout(400);

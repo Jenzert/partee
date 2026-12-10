@@ -839,7 +839,7 @@ function voteCall(G, tm) {
     <span class="label">${left ? "Før premieutdelingen" : "Stemmene er inne"}</span>
     <h3>${left ? `Dere har ${left === 1 ? "én kåring" : left + " kåringer"} igjen å stemme på` : "Dere har stemt på alt ✓"}</h3>
     <div class="vchips">${aw.map((a, i) => `<span class="vchip${mv[i] != null ? " done" : ""}${/bilde/i.test(a.title) ? " pic" : ""}" style="--k:${i}">${AWARD_EMO[a.title] || "⭐"} ${esc(a.title)}${mv[i] != null ? " ✓" : ""}</span>`).join("")}</div>
-    ${left ? `<button class="primary tiny" data-go="board">🗳️ Stem nå</button>` : `<p class="small">Nå venter vi bare på at dommeren deler ut premiene.</p>`}
+    ${left ? `<button class="primary tiny" data-go="board" data-to="awardsec">🗳️ Stem nå</button>` : `<p class="small">Nå venter vi bare på at dommeren deler ut premiene.</p>`}
   </section>`;
 }
 // v444: a button that opens another tab can point at a section there, so «Stem på beste lagbilde» lands on the vote.
@@ -861,7 +861,7 @@ function others(G, tm) {
 function bindTeam(G) {
   tickNums(); pressEcho();
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; buzz(); rerender(); window.scrollTo(0, 0); animateIn(); goTo(b.dataset.to); });
-  ctaEl.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; buzz(); rerender(); window.scrollTo(0, 0); animateIn(); });
+  ctaEl.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view.tab = b.dataset.go; buzz(); rerender(); window.scrollTo(0, 0); animateIn(); goTo(b.dataset.to); });
   const tm = G.byId[myTeamId(G.gid)];
   if (!tm) {
     bindJoin(G);

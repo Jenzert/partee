@@ -207,8 +207,11 @@ const sortKey = () => Date.now().toString(36).padStart(9, "0") + (seq++ % 1296).
 const ls = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v) { try { v === null || v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  // v409: typed reads, so a value damaged by an old version or a hand edit gives the default instead of a crash.
+  obj(k) { const v = ls.get(k, null); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; },
+  str(k) { const v = ls.get(k, null); return typeof v === "string" && v ? v : null; },
 };
-const DEV = ls.get("pubgolf.dev", null) || (() => { const d = uid(8); ls.set("pubgolf.dev", d); return d; })();
+const DEV = ls.str("pubgolf.dev") || (() => { const d = uid(8); ls.set("pubgolf.dev", d); return d; })();
 let toastTimer;
 // A number that changed since the last render rolls in from the side it moved toward instead of just swapping.
 function tickNums() {

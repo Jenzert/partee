@@ -83,7 +83,7 @@ function localBackend() { // this phone only; other tabs on the same phone stay 
   const KEY = "pubgolf.local.v2", subs = new Set();
   const load = () => {
     let s = ls.get(KEY, null);
-    if (!s) { // carry over games from the earlier one-phone version
+    if (!s || typeof s !== "object" || !s.games || typeof s.games !== "object") { // carry over games from the earlier one-phone version
       s = { games: {} };
       const old = ls.get("pubgolf.local.v1", null);
       Object.entries(old?.games || {}).forEach(([gid, g]) => { if (g.game) s.games[gid] = { meta: g.game, players: g.players || {} }; });
@@ -120,7 +120,7 @@ let online = true;
 // While offline the pill names whose scores are waiting on this phone, so nobody types them in twice.
 function netNote() {
   const sp = document.querySelector("#netpill span"); if (!sp) return;
-  const who = [...new Set(Object.values(ls.get(OUTBOX, {}) || {}).filter(e => /^players\//.test(e.rel || "") && e.v?.name).map(e => e.v.name))];
+  const who = [...new Set(Object.values(outbox.all()).filter(e => /^players\//.test(e.rel || "") && e.v?.name).map(e => e.v.name))];
   sp.textContent = who.length ? `Slurkene til ${who.length > 3 ? who.slice(0, 2).join(", ") + ` og ${who.length - 2} til` : who.join(who.length === 2 ? " og " : ", ").replace(/, ([^,]*)$/, " og $1")} er lagret her og sendes når nettet er tilbake` : "Slurkene huskes og sendes når nettet er tilbake";
 }
 function net(ok) {
@@ -137,7 +137,7 @@ let readOnly = false;
 // Unsent writes also live in localStorage, so a score survives a dead battery, a killed tab or a long basement.
 const OUTBOX = "pubgolf.outbox";
 const outbox = {
-  all: () => ls.get(OUTBOX, {}),
+  all: () => Object.fromEntries(Object.entries(ls.obj(OUTBOX)).filter(([, e]) => e && typeof e === "object" && typeof e.gid === "string" && typeof e.rel === "string")),
   add(k, e) { if (backend.kind !== "rtdb") return 0; const o = outbox.all(); const seq = (o[k]?.seq || 0) + 1; o[k] = { ...e, seq, at: Date.now() }; ls.set(OUTBOX, o); netNote(); return seq; },
   done(k, seq) { const o = outbox.all(); if (o[k] && o[k].seq === seq) { delete o[k]; ls.set(OUTBOX, Object.keys(o).length ? o : null); netNote(); } },
 };

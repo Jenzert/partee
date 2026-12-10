@@ -46,7 +46,7 @@ function go(v) {
       const same = data.loaded && !data.fromSnap && Object.keys(pending).length && effSig(v.gid, data.raw) === effSig(v.gid, raw);
       data.sig = sig; data.raw = raw; data.loaded = true; if (data.fromSnap) { data.fromSnap = false; net(true); } if (!same) onGameData(); saveSnap(v.gid, raw); }));
     // No signal in the basement: show the last known state of the round instead of a spinner. Live data replaces it the moment it arrives.
-    const d = data, snap = backend.kind === "rtdb" && ls.get(SNAP, {})[v.gid];
+    const d = data, snap = backend.kind === "rtdb" && ls.obj(SNAP)[v.gid];
     if (snap) setTimeout(() => { if (data === d && !d.loaded) { d.raw = snap.raw; d.loaded = true; d.fromSnap = true; net(false); onGameData(); } }, navigator.onLine === false ? 0 : 2500);
   } else {
     try { history.replaceState(null, "", location.pathname + location.search); } catch {}
@@ -70,7 +70,7 @@ function saveSnap(gid, raw) {
     try {
       const teams = Object.fromEntries(Object.entries(raw.teams || {}).map(([k, t]) => [k, { ...t, photo: undefined }]));
       const feed = Object.fromEntries(Object.entries(raw.feed || {}).sort((a, b) => (b[1]?.at || 0) - (a[1]?.at || 0)).slice(0, 30));
-      const all = ls.get(SNAP, {}); all[gid] = { at: Date.now(), raw: clean({ ...raw, teams, feed, photos: null }) };
+      const all = ls.obj(SNAP); all[gid] = { at: Date.now(), raw: clean({ ...raw, teams, feed, photos: null }) };
       ls.set(SNAP, Object.fromEntries(Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, 3)));
     } catch {}
   }, 2000);
@@ -95,7 +95,7 @@ function announce(text) {
   el.textContent = ""; setTimeout(() => { el.textContent = text; }, 30);
 }
 const myTeamKey = gid => "pubgolf.team." + gid;
-const myTeamId = gid => ls.get(myTeamKey(gid), null);
+const myTeamId = gid => ls.str(myTeamKey(gid));
 
 /* ---------- home ---------- */
 // Rounds that have left the list leave nothing behind on the phone: team choice, ceremony flag and offline copy go too.
@@ -103,7 +103,7 @@ function sweepRounds() {
   try {
     const keep = new Set(mineList().map(g => g.id));
     Object.keys(localStorage).forEach(k => { const m = k.match(/^pubgolf\.(team|cer)\.(.+)$/); if (m && !keep.has(m[2])) localStorage.removeItem(k); });
-    const snap = ls.get(SNAP, null); if (snap) ls.set(SNAP, Object.fromEntries(Object.entries(snap).filter(([g]) => keep.has(g))));
+    const snap = ls.obj(SNAP); if (Object.keys(snap).length) ls.set(SNAP, Object.fromEntries(Object.entries(snap).filter(([g]) => keep.has(g))));
   } catch {}
 }
 let swept = false;

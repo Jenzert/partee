@@ -78,7 +78,7 @@ function renderGame() {
     // We were inside this round a moment ago and it is gone: the host deleted it. Say so, and drop it from the home list.
     closeSheet(); tabsEl.hidden = true; setCta(`<button class="primary full" id="tohome">Til forsiden</button>`);
     setBar({ title: "Runden er borte", back: () => go({ name: "home" }) });
-    ls.set(MINE, ls.get(MINE, []).filter(x => x.id !== view.gid));
+    ls.set(MINE, mineList().filter(x => x.id !== view.gid));
     app.innerHTML = `<section class="emptycard">${MASCOT}<div><h3>Runden finnes ikke lenger</h3>
       <p class="small">Verten har slettet runden ${esc(view.gid.toUpperCase())}. Start en ny, eller be verten om den nye koden.</p></div></section>`;
     document.getElementById("tohome").onclick = () => go({ name: "home" });
@@ -155,7 +155,7 @@ function joinCard(G) {
   if (j.pre && used.has(j.emo)) j.emo = pick(TEAM_EMOJI.filter(e => !used.has(e)));
   return `<form class="sheet joincard" id="joinform" autocomplete="off">
     ${view.jd.pre ? `<p class="prenote">🔁 Samme lag som sist? Vi har fylt inn navn, maskot og spillere. Endre det dere vil.</p>` : ""}
-    ${G.meta.host === DEV ? `<div><span class="label">Spiller du selv?</span><h2>Lag ditt lag</h2></div>` : `<div><span class="label">Du er invitert til</span><h2>${esc(G.meta.name)}</h2><p class="small invsub">${G.holes.length} hull${G.meta.area ? " på " + esc(G.meta.area) : ""} · ${G.teams.length ? G.teams.length + " lag er med" : "dere er først"}</p>${G.teams.length ? `<button type="button" class="toclaim" id="toclaim"><span class="temos" aria-hidden="true">${G.teams.slice(0, 4).map(t => esc(t.emoji)).join("")}</span><span>Har laget ditt meldt seg på? <b>Velg det</b></span><span aria-hidden="true">↓</span></button>` : ""}${ls.get(MINE, []).some(x => x.id !== G.gid) ? "" : `<p class="small firstnote">⛳ Pubgolf: én drink på hver bar, færrest slurker vinner. Fyll inn laget under, så er dere i gang på et minutt.</p>`}${IN_APP ? `<p class="small inappnote">📱 Du er i appens egen nettleser. Velg «Åpne i nettleser» i menyen, så husker mobilen laget ditt hele kvelden.</p>` : ""}</div>`}
+    ${G.meta.host === DEV ? `<div><span class="label">Spiller du selv?</span><h2>Lag ditt lag</h2></div>` : `<div><span class="label">Du er invitert til</span><h2>${esc(G.meta.name)}</h2><p class="small invsub">${G.holes.length} hull${G.meta.area ? " på " + esc(G.meta.area) : ""} · ${G.teams.length ? G.teams.length + " lag er med" : "dere er først"}</p>${G.teams.length ? `<button type="button" class="toclaim" id="toclaim"><span class="temos" aria-hidden="true">${G.teams.slice(0, 4).map(t => esc(t.emoji)).join("")}</span><span>Har laget ditt meldt seg på? <b>Velg det</b></span><span aria-hidden="true">↓</span></button>` : ""}${mineList().some(x => x.id !== G.gid) ? "" : `<p class="small firstnote">⛳ Pubgolf: én drink på hver bar, færrest slurker vinner. Fyll inn laget under, så er dere i gang på et minutt.</p>`}${IN_APP ? `<p class="small inappnote">📱 Du er i appens egen nettleser. Velg «Åpne i nettleser» i menyen, så husker mobilen laget ditt hele kvelden.</p>` : ""}</div>`}
     <div class="field"><span class="flabel">Lagnavn</span>
       <div class="row nowrap"><input id="in-tname" maxlength="24" placeholder="Lagnavn, eller trykk 🎲" aria-label="Lagnavn" value="${esc(j.name)}" enterkeyhint="${j.names.length ? "go" : "next"}" autocapitalize="words">
       <button type="button" class="soft dicebtn" id="dice" aria-label="Foreslå lagnavn">🎲</button></div></div>

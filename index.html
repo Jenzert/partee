@@ -2980,8 +2980,10 @@ function effSig(gid, raw) {
 }
 function clearSubs() { unsubs.forEach(u => { try { u(); } catch {} }); unsubs = []; }
 const MINE = "pubgolf.mine";
+// v408: a damaged list in storage (an old version, a hand edit) must never take the home screen down.
+const mineList = () => { const v = ls.get(MINE, []); return Array.isArray(v) ? v.filter(g => g && typeof g.id === "string" && g.id) : []; };
 function remember(gid, meta, badge = {}) {
-  const list = ls.get(MINE, []).filter(x => x.id !== gid);
+  const list = mineList().filter(x => x.id !== gid);
   list.unshift({ id: gid, name: meta.name, area: meta.area || "", n: (meta.holes || []).length, createdAt: meta.createdAt || Date.now(), mode: meta.mode || "ref", ...badge });
   ls.set(MINE, list.slice(0, 15));
 }
@@ -3063,7 +3065,7 @@ const myTeamId = gid => ls.get(myTeamKey(gid), null);
 // Rounds that have left the list leave nothing behind on the phone: team choice, ceremony flag and offline copy go too.
 function sweepRounds() {
   try {
-    const keep = new Set(ls.get(MINE, []).map(g => g.id));
+    const keep = new Set(mineList().map(g => g.id));
     Object.keys(localStorage).forEach(k => { const m = k.match(/^pubgolf\.(team|cer)\.(.+)$/); if (m && !keep.has(m[2])) localStorage.removeItem(k); });
     const snap = ls.get(SNAP, null); if (snap) ls.set(SNAP, Object.fromEntries(Object.entries(snap).filter(([g]) => keep.has(g))));
   } catch {}
@@ -3074,7 +3076,7 @@ function renderHome() {
   document.body.classList.toggle("jul", JUL);
   if (!swept) { swept = true; sweepRounds(); }
   tabsEl.hidden = true; setBar({}); setCta(`<button class="primary full" id="new">Start en ny runde</button>`);
-  const mine = ls.get(MINE, []);
+  const mine = mineList();
   const ids = new Set(mine.map(g => g.id));
   const all = [...mine, ...(data.recent || []).filter(g => !ids.has(g.id)).map(g => ({ id: g.id, name: g.name, area: g.area, n: (g.holes || []).length, createdAt: g.createdAt, mode: g.mode }))].slice(0, 20);
   // Tonight's rounds first; older ones fold away after a few so the list stays short.
@@ -3143,7 +3145,7 @@ function renderHome() {
   app.querySelectorAll("[data-forget]").forEach(b => b.onclick = () => {
     const row = b.closest(".gamerow"), id = b.dataset.forget; if (row.classList.contains("gone")) return;
     row.style.setProperty("--h", row.offsetHeight + "px"); row.classList.add("gone"); buzz();
-    setTimeout(() => { ls.set(MINE, ls.get(MINE, []).filter(x => x.id !== id)); sweepRounds(); data.recent = (data.recent || []).filter(x => x.id !== id); rerender(); }, calm ? 0 : 280);
+    setTimeout(() => { ls.set(MINE, mineList().filter(x => x.id !== id)); sweepRounds(); data.recent = (data.recent || []).filter(x => x.id !== id); rerender(); }, calm ? 0 : 280);
   });
 }
 const RULES = `<ol class="rules emo">
@@ -3195,7 +3197,7 @@ function renderCreate() {
     <section class="hero"><h1>Hvor skal dere <span class="hl">spille?</span></h1></section>
     <label class="inputcard">${ICON.pin}<input id="in-area" value="${esc(d.area)}" placeholder="Bydel eller startpub, f.eks. Løkka" aria-label="Område" enterkeyhint="search"></label>
     ${(() => { // Places this phone has played before, one tap away (only while the field is empty).
-      const seen = [...new Set(ls.get(MINE, []).map(g => (g.area || "").trim()).filter(Boolean))].slice(0, 3);
+      const seen = [...new Set(mineList().map(g => (g.area || "").trim()).filter(Boolean))].slice(0, 3);
       return seen.length && !d.area.trim() ? `<div class="areachips"><span class="small muted">Sist:</span>${seen.map(a => `<button class="camchip" data-area="${esc(a)}">📍 ${esc(a)}</button>`).join("")}</div>` : ""; })()}
     <div class="lbl-row"><strong>Antall hull</strong><span>3 til 18</span></div>
     <section class="sheet counter">
@@ -3549,7 +3551,7 @@ function renderGame() {
     // We were inside this round a moment ago and it is gone: the host deleted it. Say so, and drop it from the home list.
     closeSheet(); tabsEl.hidden = true; setCta(`<button class="primary full" id="tohome">Til forsiden</button>`);
     setBar({ title: "Runden er borte", back: () => go({ name: "home" }) });
-    ls.set(MINE, ls.get(MINE, []).filter(x => x.id !== view.gid));
+    ls.set(MINE, mineList().filter(x => x.id !== view.gid));
     app.innerHTML = `<section class="emptycard">${MASCOT}<div><h3>Runden finnes ikke lenger</h3>
       <p class="small">Verten har slettet runden ${esc(view.gid.toUpperCase())}. Start en ny, eller be verten om den nye koden.</p></div></section>`;
     document.getElementById("tohome").onclick = () => go({ name: "home" });
@@ -3626,7 +3628,7 @@ function joinCard(G) {
   if (j.pre && used.has(j.emo)) j.emo = pick(TEAM_EMOJI.filter(e => !used.has(e)));
   return `<form class="sheet joincard" id="joinform" autocomplete="off">
     ${view.jd.pre ? `<p class="prenote">🔁 Samme lag som sist? Vi har fylt inn navn, maskot og spillere. Endre det dere vil.</p>` : ""}
-    ${G.meta.host === DEV ? `<div><span class="label">Spiller du selv?</span><h2>Lag ditt lag</h2></div>` : `<div><span class="label">Du er invitert til</span><h2>${esc(G.meta.name)}</h2><p class="small invsub">${G.holes.length} hull${G.meta.area ? " på " + esc(G.meta.area) : ""} · ${G.teams.length ? G.teams.length + " lag er med" : "dere er først"}</p>${G.teams.length ? `<button type="button" class="toclaim" id="toclaim"><span class="temos" aria-hidden="true">${G.teams.slice(0, 4).map(t => esc(t.emoji)).join("")}</span><span>Har laget ditt meldt seg på? <b>Velg det</b></span><span aria-hidden="true">↓</span></button>` : ""}${ls.get(MINE, []).some(x => x.id !== G.gid) ? "" : `<p class="small firstnote">⛳ Pubgolf: én drink på hver bar, færrest slurker vinner. Fyll inn laget under, så er dere i gang på et minutt.</p>`}${IN_APP ? `<p class="small inappnote">📱 Du er i appens egen nettleser. Velg «Åpne i nettleser» i menyen, så husker mobilen laget ditt hele kvelden.</p>` : ""}</div>`}
+    ${G.meta.host === DEV ? `<div><span class="label">Spiller du selv?</span><h2>Lag ditt lag</h2></div>` : `<div><span class="label">Du er invitert til</span><h2>${esc(G.meta.name)}</h2><p class="small invsub">${G.holes.length} hull${G.meta.area ? " på " + esc(G.meta.area) : ""} · ${G.teams.length ? G.teams.length + " lag er med" : "dere er først"}</p>${G.teams.length ? `<button type="button" class="toclaim" id="toclaim"><span class="temos" aria-hidden="true">${G.teams.slice(0, 4).map(t => esc(t.emoji)).join("")}</span><span>Har laget ditt meldt seg på? <b>Velg det</b></span><span aria-hidden="true">↓</span></button>` : ""}${mineList().some(x => x.id !== G.gid) ? "" : `<p class="small firstnote">⛳ Pubgolf: én drink på hver bar, færrest slurker vinner. Fyll inn laget under, så er dere i gang på et minutt.</p>`}${IN_APP ? `<p class="small inappnote">📱 Du er i appens egen nettleser. Velg «Åpne i nettleser» i menyen, så husker mobilen laget ditt hele kvelden.</p>` : ""}</div>`}
     <div class="field"><span class="flabel">Lagnavn</span>
       <div class="row nowrap"><input id="in-tname" maxlength="24" placeholder="Lagnavn, eller trykk 🎲" aria-label="Lagnavn" value="${esc(j.name)}" enterkeyhint="${j.names.length ? "go" : "next"}" autocapitalize="words">
       <button type="button" class="soft dicebtn" id="dice" aria-label="Foreslå lagnavn">🎲</button></div></div>

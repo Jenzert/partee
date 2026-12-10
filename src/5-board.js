@@ -91,9 +91,9 @@ function tabBoard(G) {
   const nxt = nextGid ? `<button class="resume nextround" id="gorematch"><span class="rsdot" aria-hidden="true"></span><span class="rstxt"><small>Revansj er klar</small><strong>Kode ${esc(nextGid.toUpperCase())}</strong></span><span class="rsgo">Bli med <span aria-hidden="true">→</span></span></button>` : "";
   if (news && news.id !== data.newsId) { data.newsAt = data.newsId ? Date.now() : 0; data.newsId = news.id; } // the first one on screen comes in with the page
   return `${nxt}${news ? `<p class="newsline ${Date.now() - (data.newsAt || 0) < 500 ? "newnews" : ""}"><span class="nl">Siste nytt</span><span class="femo">${esc(news.emo || "•")}</span><span class="grow">${esc(news.text)}</span><span class="fago">${ago(news.at)}</span></p>` : ""}
-  ${finished && !scored.length && rows[0]?.thru ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !(rows[1]?.thru && rows[1].toPar === rows[0].toPar) ? "KVELDENS JULEMESTER" : "FERDIG SPILT"}</span><h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? "Uavgjort!" : esc(rows[0].p.name) + " vant!"}</h1>
+  ${finished && !scored.length && rows[0]?.thru ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !(rows[1]?.thru && rows[1].toPar === rows[0].toPar) ? "KVELDENS JULEMESTER" : "FERDIG SPILT"}</span><h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? "Uavgjort!" : esc(rows[0].p.name) + " vant!"}</h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? `<p class="wnames">${esc(listNames(rows.filter(r => r.thru && r.toPar === rows[0].toPar).map(r => r.p.name)))} deler seieren</p>` : ""}
     <p><span>${rows[0].toPar === 0 ? "Akkurat på par" : fmtPar(rows[0].toPar) + " mot par"}</span><span>${rows[0].strokes} slurker på ${holes.length} hull</span></p></section>` : ""}
-  ${finished && scored.length ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !tie ? "KVELDENS JULEMESTER" : "FERDIG SPILT"}</span><h1>${tie ? "Uavgjort!" : `${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} vant!`}</h1>
+  ${finished && scored.length ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !tie ? "KVELDENS JULEMESTER" : "FERDIG SPILT"}</span><h1>${tie ? "Uavgjort!" : `${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} vant!`}</h1>${tie ? `<p class="wnames">${esc(listNames(scored.filter(r => r.rank === 1).map(r => r.tm.name)))} deler seieren</p>` : ""}
     <p><span>${fmtAvg(scored[0].total) === "E" ? "Akkurat på par" : fmtAvg(scored[0].total) + " mot par"}</span>${bestP ? `<span>⭐ Kveldens golfer: ${esc(bestP.p.name)} (${fmtPar(bestP.toPar)})</span>` : ""}</p></section>`
     : finished && rows[0]?.thru ? "" : scored.length && !tie ? `<section class="hero"><h1${scored[0].tm.name.length > 16 ? ' class="longname"' : ""}>${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} <span class="hl">leder!</span></h1></section>` : `<section class="hero"><h1>Hvem <span class="hl">leder?</span></h1></section>`}
   ${finished && rows.some(r => r.thru) ? `<button class="primary sharebtn" id="shareresult">📸 Del resultatet</button><button class="ghost sharetext" id="sharetext">📋 Kopier som tekst til gruppechatten</button>` : ""}
@@ -204,7 +204,7 @@ function titlesBlock(G, rows) {
   const T = computeTitles(G, rows);
   if (!T.length) return "";
   return `<div class="lbl-row"><strong>Kveldens titler</strong><span>Tallene har talt</span></div>
-  <div class="titles">${T.map((x, k) => `<div class="titlecard" style="--nc:${tint(k + 1)}"><span class="te">${x.e}</span><strong>${esc(x.t)}</strong>${x.why ? `<small class="twhy">${esc(x.why)}</small>` : ""}<span class="tw">${x.who.map(p => esc(p.name)).join(" og ")}</span><span class="tv">${esc(x.val)}</span></div>`).join("")}</div>`;
+  <div class="titles">${T.map((x, k) => `<div class="titlecard" style="--nc:${tint(k + 1)}"><span class="te">${x.e}</span><strong>${esc(x.t)}</strong>${x.why ? `<small class="twhy">${esc(x.why)}</small>` : ""}<span class="tw">${esc(listNames(x.who.map(p => p.name)))}</span><span class="tv">${esc(x.val)}</span></div>`).join("")}</div>`;
 }
 // If the host's phone is gone, a finished team can still end a round where the rest have gone quiet for 30 minutes.
 function stuckRound(G) {
@@ -358,7 +358,7 @@ function awardsBlock(G) {
         ${photos.length ? `<div class="photorow">${photos.map(t => `<figure class="${winner === t.id ? "won" : ""} ${voting && mine && t.id !== myT ? "votable" : ""} ${voting && myVote === t.id ? "myvote" : ""}${voting && mine && t.id === myT ? " own" : ""}${view.voteAt && view.voteAt.k === i + ":" + t.id && Date.now() - view.voteAt.at < 900 ? " pop" : ""}" data-picview="${i}" data-t="${esc(t.id)}" role="button" tabindex="0" aria-label="Se lagbildet til ${esc(t.name)}${voting && mine && t.id !== myT ? " og stem" : ""}">${(va => va < 1400 ? `<i class="vdrop" aria-hidden="true" style="--vd:-${va}ms">🗳️</i>` : "")(view.voteAt && view.voteAt.k === i + ":" + t.id && myVote === t.id ? Date.now() - view.voteAt.at : 1e9)}${voting && myVote === t.id ? `<span class="myribbon">Deres stemme</span>` : ""}${voting && mine && t.id === myT ? `<span class="myribbon ownrib">Deres bilde</span>` : ""}<img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}" loading="lazy" decoding="async">${counts[t.id] ? `<b class="pvc">${counts[t.id]}</b>` : ""}<figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>`).join("")}</div>` : ""}
         ${winner ? `<span class="small awin"${photos.length ? ` data-seewin="${esc(winner)}" role="button" tabindex="0" title="Vis bildet"` : ""}>🏆 ${esc(G.byId[winner].emoji)} ${esc(G.byId[winner].name)} <em>${!voting || a.winner || (G.status === "done" && teams.every(t => G.votes[t.id]?.[i] != null)) ? "vant" : `leder${counts[winner] ? ` med ${counts[winner]} ${counts[winner] === 1 ? "stemme" : "stemmer"}` : ""}`} · −${a.bonus} slag</em></span>` : (() => { // a shared top: say so, and that one more vote settles it
           const best = Math.max(0, ...Object.values(counts)), tied = Object.keys(counts).filter(k => counts[k] === best);
-          return voting && best && tied.length > 1 && !a.winner ? `<span class="small atie">⚖️ Likt mellom ${tied.map(k => esc(G.byId[k].name)).join(" og ")}. Én stemme til avgjør${G.meta.host === DEV ? ", eller du som vert kan avgjøre:" : "."}</span>${G.meta.host === DEV ? `<div class="hostpick">${tied.map(k => `<button class="pen" data-award="${i}" data-t="${esc(k)}">${esc(G.byId[k].emoji)} ${esc(G.byId[k].name)}</button>`).join("")}</div>` : ""}` : ""; })()}${voting && a.winner && G.meta.host === DEV ? `<button class="ghost tiny hostundo" data-award="${i}" data-t="${esc(a.winner)}">↩ Angre vertens valg</button>` : ""}
+          return voting && best && tied.length > 1 && !a.winner ? `<span class="small atie">⚖️ Likt mellom ${esc(listNames(tied.map(k => G.byId[k].name)))}. Én stemme til avgjør${G.meta.host === DEV ? ", eller du som vert kan avgjøre:" : "."}</span>${G.meta.host === DEV ? `<div class="hostpick">${tied.map(k => `<button class="pen" data-award="${i}" data-t="${esc(k)}">${esc(G.byId[k].emoji)} ${esc(G.byId[k].name)}</button>`).join("")}</div>` : ""}` : ""; })()}${voting && a.winner && G.meta.host === DEV ? `<button class="ghost tiny hostundo" data-award="${i}" data-t="${esc(a.winner)}">↩ Angre vertens valg</button>` : ""}
         ${picVote ? (photos.length ? (mine && photos.some(t => t.id !== myT) ? `<span class="small muted phint">Trykk på bildet dere liker best. Eget lag teller ikke.</span>` : "") : `<span class="small muted">Ingen lagbilder ennå. Det første laget som tar et, leder kåringen.</span>`) + (mine && !mine.photo && G.status !== "done" ? `<button class="soft picnudge" id="picnudge">📸 Dere er ikke med ennå. Ta lagbilde nå</button>` : "") : `<div class="row" style="gap:6px">${opts.length ? opts.map(t => voting
           ? `<button class="pen ${myVote === t.id ? "won" : ""}${view.voteAt && view.voteAt.k === i + ":" + t.id && Date.now() - view.voteAt.at < 900 ? " pop" : ""}" data-vote="${i}" data-t="${esc(t.id)}" ${mine ? "" : "disabled"}>${(va => va < 1400 ? `<i class="vdrop" aria-hidden="true" style="--vd:-${va}ms">🗳️</i>` : "")(view.voteAt && view.voteAt.k === i + ":" + t.id && myVote === t.id ? Date.now() - view.voteAt.at : 1e9)}${esc(t.emoji)} ${esc(t.name)}${counts[t.id] ? ` <b class="vc">${counts[t.id]}</b>` : ""}</button>`
           : `<button class="pen ${winner === t.id ? "won" : ""}" data-award="${i}" data-t="${esc(t.id)}">${winner === t.id ? "🏆 " : ""}${esc(t.name)}</button>`).join("")
@@ -551,7 +551,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   const bw = Math.max(300, [...badge].reduce((a, ch) => a + x.measureText(ch).width + 4, -4) + 64); // room for the letters, whatever the font
   rr(W / 2 - bw / 2, cy + R - 6, bw, 58, 8, "#cf4630", ink, 4);
   x.fillStyle = cream; spaced(badge, W / 2, cy + R + 32, 4);
-  x.fillStyle = ink; const wname = win ? (tie ? top.filter(r => r.rank === 1).map(r => r.tm.name).join(" & ") : win.tm.name) : (rows[0]?.p.name || "");
+  x.fillStyle = ink; const wname = win ? (tie ? listNames(top.filter(r => r.rank === 1).map(r => r.tm.name)) : win.tm.name) : (rows[0]?.p.name || "");
   // A long winner's name goes on two lines instead of shrinking to nothing.
   let twoLine = false;
   if (fit(wname, 92, 820, px => serif(px, 800, true)) < 66 && wname.includes(" ")) {
@@ -568,7 +568,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   // Four teams or more: the podium, then the wooden spoon for whoever came last.
   const lr = top.length >= 4 ? top[top.length - 1].rank : 0, spoonOn = lr > 3 && !tie;
   // A shared place is one line («Kari og Mia»), so nobody falls off the card when two tie for bronze. A shared win keeps a line per team.
-  const groups = []; top.forEach(r => { const g = r.rank > 1 && groups.find(x => x.rank === r.rank); if (g) { g.tm = { ...g.tm, name: g.tm.name + " og " + r.tm.name }; g.emos.push(r.tm.emoji); } else groups.push({ ...r, tm: { ...r.tm }, emos: [r.tm.emoji] }); });
+  const groups = []; top.forEach(r => { const g = r.rank > 1 && groups.find(x => x.rank === r.rank); if (g) { g.names.push(r.tm.name); g.tm = { ...g.tm, name: listNames(g.names) }; g.emos.push(r.tm.emoji); } else groups.push({ ...r, tm: { ...r.tm }, emos: [r.tm.emoji], names: [r.tm.name] }); });
   const list = spoonOn ? [...groups.filter(g => g.rank <= 3).slice(0, 3), { ...top.find(r => r.rank === lr), spoon: true }] : groups.slice(0, 4);
   list.forEach((r, k) => {
     x.textAlign = "left"; x.fillStyle = ink;
@@ -588,7 +588,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   const T = [...awT.map(({ a, t }) => ({ e: AWARD_EMO[a.title] || "⭐", t: a.title, who: [{ name: (t.emoji ? t.emoji + " " : "") + t.name }] })), ...computeTitles(G, rows)].slice(0, 3);
   // Titles go under the scorecard as long as they clear the footer, also below a full four-line card.
   const fitT = Math.max(0, Math.min(T.length, Math.floor((H - 160 - (y + 14)) / 40) + 1));
-  if (fitT) { x.font = body(28, 700); x.fillStyle = ink; T.slice(0, fitT).forEach((t, k) => { const ln = `${t.e} ${t.t}: ${t.who.map(p => p.name).join(" og ")}`; x.fillText(clip(ln, 28, 22, 800, px => body(px, 700)), W / 2, y + 14 + k * 40); }); }
+  if (fitT) { x.font = body(28, 700); x.fillStyle = ink; T.slice(0, fitT).forEach((t, k) => { const ln = `${t.e} ${t.t}: ${listNames(t.who.map(p => p.name))}`; x.fillText(clip(ln, 28, 22, 800, px => body(px, 700)), W / 2, y + 14 + k * 40); }); }
   x.font = body(24, 700); x.fillStyle = "#55604f"; spaced((IN_CLAUDE ? "LAGET MED PARTEE" : (location.host + location.pathname).replace(/\/$/, "").toUpperCase()), W / 2, H - 108, 3);
   return c;
 }
@@ -605,7 +605,7 @@ function resultText(G) {
   const won = (G.meta.awards || []).map((a, i) => ({ a, w: awardResult(G, i).winner })).filter(x => x.w && G.byId[x.w]).sort((x, y) => /bilde/i.test(y.a.title) - /bilde/i.test(x.a.title));
   if (!solo && on.length) lines.push(won.some(x => x.a.bonus) ? "(snitt mot par per spiller, med slagene fra kåringene trukket fra)" : "(snitt mot par per spiller)");
   if (won.length) { lines.push("", "Kåringer:"); won.forEach(({ a, w }) => lines.push(`${AWARD_EMO[a.title] || "⭐"} ${a.title}: ${G.byId[w].emoji} ${G.byId[w].name}${a.bonus ? ` (−${a.bonus} slag)` : ""}`)); }
-  if (T.length) { lines.push("", "Kveldens titler:"); T.forEach(x => lines.push(`${x.e} ${x.t}: ${x.who.map(p => p.name).join(" og ")}`)); }
+  if (T.length) { lines.push("", "Kveldens titler:"); T.forEach(x => lines.push(`${x.e} ${x.t}: ${listNames(x.who.map(p => p.name))}`)); }
   const vs = vsItems(G);
   if (vs.length) { lines.push("", "Mot forrige runde:"); vs.forEach(x => lines.push(`${x.label}: ${vsWord(x).replace(/^[▲▼] /, "")}`)); }
   lines.push("", IN_CLAUDE ? "Spilt med Partee" : `Spilt med Partee · ${location.origin + location.pathname}`);

@@ -1689,3 +1689,4 @@ body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}
 /* v451: på 320 px ble gruppenavnet i dommervisningen «Spi…». Navnet får plass, og merkene flytter seg ned en linje når det er trangt. */
 .refteam .teamhead{flex-wrap:wrap;row-gap:6px}
 .refteam .teamhead strong{flex:1 1 7rem;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow-wrap:normal;hyphens:manual}
+.winner .wnames{margin:2px 0 6px;font-weight:700;text-wrap:balance;position:relative}

@@ -492,7 +492,7 @@ function ceremony(G) {
   const showPlace = rs => {
     const r = rs[0], one = rs.length === 1;
     el.innerHTML = `<div class="reveal place" data-rank="${r.rank}"><span class="pmed">${medal(r)}</span><span class="tag">${one ? "" : "DELT "}${r.rank}. PLASS</span>
-      ${one && r.tm.photo ? `<img class="pphoto" src="${r.tm.photo}" alt="">` : `<span class="pemo">${rs.map(x => esc(x.tm.emoji)).join(" ")}</span>`}<h2>${rs.map(x => esc(x.tm.name)).join(" og ")}</h2><p class="wsub">${vsPar(r)}</p></div>`;
+      ${one && r.tm.photo ? `<img class="pphoto" src="${r.tm.photo}" alt="">` : `<span class="pemo">${rs.map(x => esc(x.tm.emoji)).join(" ")}</span>`}<h2>${esc(listNames(rs.map(x => x.tm.name)))}</h2><p class="wsub">${vsPar(r)}</p></div>`;
     buzz(40); confetti(30);
   };
   let awSeen = false;
@@ -510,7 +510,7 @@ function ceremony(G) {
       ${rest.length ? `<div class="cerpod">${rest.map(r => `<span><b>${medal(r)}</b><em class="cpn">${esc(r.tm.emoji)} ${esc(r.tm.name)}</em><i>${esc(fmtAvg(r.total))}</i></span>`).join("")}</div>` : ""}
       ${mineLine}
       ${picWin ? `<div class="cerpic"><img src="${picWin.photo}" alt="Lagbildet til ${esc(picWin.name)}"><span><small>${esc(G.meta.awards[picI].title)}</small><b>${esc(picWin.emoji)} ${esc(picWin.name)}</b></span></div>` : ""}
-      ${titles.length ? `<div class="certitles"><span class="ctl">Kveldens titler</span>${titles.map(x => `<span class="ct"><b>${x.e}</b><strong>${esc(x.t)}</strong>${x.who.map(p => esc(p.name)).join(" og ")}</span>`).join("")}</div>` : ""}
+      ${titles.length ? `<div class="certitles"><span class="ctl">Kveldens titler</span>${titles.map(x => `<span class="ct"><b>${x.e}</b><strong>${esc(x.t)}</strong>${esc(listNames(x.who.map(p => p.name)))}</span>`).join("")}</div>` : ""}
       <button class="primary" id="cerclose">Se hele tavla</button><button class="ghost cershare" id="cershare">📸 Del resultatet som bilde</button></div>`;
     confetti(200); buzz(120); setTimeout(() => confetti(140), 900);
     el.querySelector("#cerclose").onclick = close;
@@ -518,7 +518,7 @@ function ceremony(G) {
   };
   let at = 1900;
   if (spoon.length) {
-    later(at, () => { el.innerHTML = `<div class="reveal place spoon"><span class="pmed">🥄</span><span class="tag">TRESKJEEN</span><span class="pemo">${spoon.map(x => esc(x.tm.emoji)).join(" ")}</span><h2>${spoon.map(x => esc(x.tm.name)).join(" og ")}</h2><p class="wsub">Sist, men ikke glemt. ${solo && spoon.length === 1 ? "Du spanderer" : "Dere spanderer"} neste runde?</p></div>`; buzz(30); });
+    later(at, () => { el.innerHTML = `<div class="reveal place spoon"><span class="pmed">🥄</span><span class="tag">TRESKJEEN</span><span class="pemo">${spoon.map(x => esc(x.tm.emoji)).join(" ")}</span><h2>${esc(listNames(spoon.map(x => x.tm.name)))}</h2><p class="wsub">Sist, men ikke glemt. ${solo && spoon.length === 1 ? "Du spanderer" : "Dere spanderer"} neste runde?</p></div>`; buzz(30); });
     at += 2300;
   }
   // The awards get their own moment before the medals: they decide strokes, and the best photo deserves to be seen big.

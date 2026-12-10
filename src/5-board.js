@@ -801,7 +801,7 @@ function startFromHash() {
   go(m ? { name: "game", gid: m[1].toLowerCase() } : { name: "home" });
 }
 addEventListener("hashchange", () => { const m = location.hash.match(/^#g-([a-z0-9]{4,12})$/i); if (m && m[1].toLowerCase() !== view.gid) startFromHash(); });
-document.body.insertAdjacentHTML("beforeend", `<div class="netpill" id="netpill" hidden><b>Mistet nettet</b><span>Slurkene huskes og sendes når nettet er tilbake</span></div>`);
+document.body.insertAdjacentHTML("beforeend", `<div class="netpill" id="netpill" role="status" aria-live="polite" hidden><b>Mistet nettet</b><span>Slurkene huskes og sendes når nettet er tilbake</span></div>`);
 startFromHash();
 const fallBack = () => { if (backend.kind === "wait") { backend = localBackend(); go(view.name === "create" ? view : { ...view }); } };
 if (IN_CLAUDE) setTimeout(fallBack, 11000);

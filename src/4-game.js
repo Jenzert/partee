@@ -634,12 +634,13 @@ function bindScoring(G, i) {
     });
     if (ok && said) announce(said);
   });
-  app.querySelectorAll("[data-rch]").forEach(b => b.onclick = () => savePlayers(G, [b.dataset.rch], np => { if (np.ch[i]) delete np.ch[i]; else np.ch[i] = 1; }));
+  app.querySelectorAll("[data-rch]").forEach(b => b.onclick = () => { let said = ""; // a screen reader hears the star land, like it hears the sips
+    if (savePlayers(G, [b.dataset.rch], np => { if (np.ch[i]) { delete np.ch[i]; said = `${np.name}: utfordringen er tatt bort`; } else { np.ch[i] = 1; said = `${np.name} klarte utfordringen, minus én`; } }) && said) announce(said); });
   app.querySelectorAll("[data-rpen]").forEach(b => b.onclick = () => penaltySheet(G, i, byId(b.dataset.rpen)));
   const teamIds = tid => (G.byId[tid]?.players || []).map(p => p.id);
   // One tap for the whole gang: everyone not yet logged on this hole gets par, the referee then fixes the few who didn't.
-  document.getElementById("allpar")?.addEventListener("click", () => savePlayers(G, G.players.map(p => p.id), np => { if (!Number.isFinite(np.scores[i])) np.scores[i] = h.par; }));
-  app.querySelectorAll("[data-rpar]").forEach(b => b.onclick = () => savePlayers(G, teamIds(b.dataset.rpar), np => { if (!Number.isFinite(np.scores[i])) np.scores[i] = h.par; }));
+  document.getElementById("allpar")?.addEventListener("click", () => { if (savePlayers(G, G.players.map(p => p.id), np => { if (!Number.isFinite(np.scores[i])) np.scores[i] = h.par; })) announce(`Par satt for alle som ikke var ført, ${h.par} slurker`); });
+  app.querySelectorAll("[data-rpar]").forEach(b => b.onclick = () => { if (savePlayers(G, teamIds(b.dataset.rpar), np => { if (!Number.isFinite(np.scores[i])) np.scores[i] = h.par; })) announce(`Par for ${G.byId[b.dataset.rpar]?.name || "laget"}, ${h.par} slurker`); });
   app.querySelectorAll("[data-rteamch]").forEach(b => b.onclick = () => {
     const tm = G.byId[b.dataset.rteamch], all = tm.players.every(p => p.ch[i]);
     if (savePlayers(G, teamIds(tm.id), np => { if (all) delete np.ch[i]; else np.ch[i] = 1; }) && !all) {

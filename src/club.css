@@ -1615,3 +1615,6 @@ body.jul .awp.off .awck{background:transparent}
 .stand .rk{position:relative}
 .stand .rk .tie{position:absolute;top:-7px;right:-12px;padding:0 4px;border-radius:999px;background:var(--ink);color:var(--bg,#f6ecd6);font:800 .56rem/1.45 var(--f-body);letter-spacing:.04em;text-transform:uppercase;border:1.5px solid var(--bg,#f6ecd6)}
 body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}
+/* v404: delt plass på pallen står under tallet, og I mål-kortet sier ikke «akkurat nå» når alle er ferdige */
+.podium .blk{align-content:start}
+.podium .blk .pdelt{display:block;font:800 .58rem/1 var(--f-body);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin-top:2px}

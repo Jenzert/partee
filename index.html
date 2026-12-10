@@ -2308,6 +2308,9 @@ body.jul .awp.off .awck{background:transparent}
 .stand .rk{position:relative}
 .stand .rk .tie{position:absolute;top:-7px;right:-12px;padding:0 4px;border-radius:999px;background:var(--ink);color:var(--bg,#f6ecd6);font:800 .56rem/1.45 var(--f-body);letter-spacing:.04em;text-transform:uppercase;border:1.5px solid var(--bg,#f6ecd6)}
 body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}
+/* v404: delt plass på pallen står under tallet, og I mål-kortet sier ikke «akkurat nå» når alle er ferdige */
+.podium .blk{align-content:start}
+.podium .blk .pdelt{display:block;font:800 .58rem/1 var(--f-body);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin-top:2px}
 </style>
 </head>
 <body>
@@ -4233,7 +4236,7 @@ function tabTeam(G) {
     const mine = teamRows.find(r => r.tm.id === tm.id);
     setCta(`<button class="primary full" data-go="board">${finished ? "Se hvem som vant" : "Følg tavla"}</button>`, true);
     return `<section class="winner done-card${Date.now() - (view.justDone || 0) < 1500 ? " fresh" : ""}">${MASCOT}<span class="tag">I MÅL</span><h1>${esc(tm.emoji)} ${esc(tm.name)}</h1>
-        <p><span>${mine ? `${placeText(teamRows, mine)} akkurat nå, <span class="nw">${fmtAvg(mine.total)} mot par</span>` : ""}</span><span>${finished ? "Alle lag er ferdige!" : `Venter på ${playing(G).filter(t => !t.done).length} lag til`}</span></p></section>
+        <p><span>${mine ? `${placeText(teamRows, mine)}${finished ? "," : " akkurat nå,"} <span class="nw">${fmtAvg(mine.total)} mot par</span>` : ""}</span><span>${finished ? "Alle lag er ferdige!" : `Venter på ${playing(G).filter(t => !t.done).length} lag til`}</span></p></section>
       ${rivalLine(G, tm)}
       ${finished ? voteCall(G, tm) : waitingFor(G, tm)}
       ${finished ? "" : cheersBlock(G)}
@@ -4718,7 +4721,7 @@ function tabBoard(G) {
   ${G.mode === "teams" && G.status === "live" && !myT && !readOnly ? `<button class="specjoin" data-go="team"><span class="sjemo" aria-hidden="true">🏌️</span><span class="grow"><b>Lyst til å bli med?</b><small>Lag et nytt lag, eller velg laget ditt hvis det allerede er med.</small></span><span class="sjgo" aria-hidden="true">→</span></button>` : ""}
   ${(pod = podium(G), "")}${pod.length > 1 && (finished || G.mode === "ref") ? `<div class="lbl-row"><strong>Pallen</strong><span>${finished ? "Sluttresultat" : "Akkurat nå"}</span></div>
   <section class="sheet"><div class="podium">${[1, 0, 2].map(k => pod[k] ? `<div class="pl p${Math.min(pod[k].rank, 3)}">${pod[k].rank === 1 ? `<span class="crown">👑</span>` : ""}<span class="pemo">${esc(pod[k].tm.emoji)}</span><strong>${esc(pod[k].tm.name)}</strong>
-    <span class="topar ${parClass(pod[k].total)}">${fmtAvg(pod[k].total)}</span><div class="blk">${pod[k].rank}</div></div>` : "<div></div>").join("")}</div></section>` : ""}
+    <span class="topar ${parClass(pod[k].total)}">${fmtAvg(pod[k].total)}</span><div class="blk">${pod[k].rank}${pod.filter(x => x.rank === pod[k].rank).length > 1 ? `<small class="pdelt">delt</small>` : ""}</div></div>` : "<div></div>").join("")}</div></section>` : ""}
   ${finished ? awardsBlock(G) : ""}
   ${(trend = teamTrend(G, teamRows), "")}${teamRows.length ? `<div class="lbl-row"><strong>Lagtavla</strong><span>Snitt mot par, minus bonus</span></div>
   <section class="sheet" style="gap:0">${teamRows.map(t => { const on = t.started || t.bonus; return `<div data-fk="t:${esc(t.tm.id)}" class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}"><span class="rk">${on ? t.rank : "–"}${on && teamRows.filter(x => x.rank === t.rank && (x.started || x.bonus)).length > 1 ? `<b class="tie">delt</b>` : ""}${trend[t.tm.id] ? `<i class="trend ${trend[t.tm.id]}" aria-label="${trend[t.tm.id] === "up" ? "Klatret" : "Falt"} siden forrige hull">${trend[t.tm.id] === "up" ? "▲" : "▼"}</i>` : ""}</span>

@@ -2327,6 +2327,12 @@ body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}
 .runner.landed::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--nc,var(--gold));animation:landring .7s .85s ease-out both;pointer-events:none}
 @keyframes landring{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.9)}}
 @media (prefers-reduced-motion: reduce){.runner.landed::after{animation:none;opacity:0}}
+
+/* v424: «Løpet» marks your own lane like the route does; a clean sheet of no penalties is not shown in red */
+.lane .lname em{flex:none;margin-right:auto;font:800 .62rem/1 var(--f-body);font-style:normal;text-transform:uppercase;letter-spacing:.12em;background:var(--gold);color:var(--ink);border-radius:6px;padding:3px 5px}
+.lane .lname strong{min-width:0}
+.lane.me .track{box-shadow:0 0 0 2px var(--gold)}
+.tnight span.none b{color:var(--ink-2);opacity:.6}
 </style>
 </head>
 <body>
@@ -4546,7 +4552,7 @@ function teamNight(G, tm) {
   tm.players.forEach(p => G.holes.forEach((h, i) => { if (!Number.isFinite(p.scores[i])) return; any = true; sips += p.scores[i]; if (holeTotal(p, i) < h.par) birdies++; }));
   tm.players.forEach(p => { pens += Object.values(p.pen).reduce((a, v) => a + (+v || 0), 0); chs += Object.keys(p.ch).length; });
   if (!any) return "";
-  return `<div class="tnight" aria-label="Lagets kveld så langt"><span><b data-nk="n:sips">${sips}</b>slurker</span><span><b data-nk="n:bird">${birdies}</b>${birdies === 1 ? "birdie" : "birdies"}</span><span><b>${chs}</b>utfordr.</span><span><b>${pens}</b>${pens === 1 ? "straff" : "straffer"}</span></div>`;
+  return `<div class="tnight" aria-label="Lagets kveld så langt"><span><b data-nk="n:sips">${sips}</b>slurker</span><span><b data-nk="n:bird">${birdies}</b>${birdies === 1 ? "birdie" : "birdies"}</span><span><b>${chs}</b>utfordr.</span><span${pens ? "" : ' class="none"'}><b>${pens}</b>${pens === 1 ? "straff" : "straffer"}</span></div>`;
 }
 // A team that tapped «Ferdig» too early can step back, as long as nobody has scored the new hole yet.
 const canUndo = (tm, k) => !!tm && !tm.done && tm.hole === k && k > 0 && tm.players.every(p => !Number.isFinite(p.scores[k]));
@@ -4660,9 +4666,9 @@ function raceTrack(G) {
   if (!n || !G.teams.length) return "";
   return `<div class="lbl-row"><strong>Løpet</strong><span>Hvor lagene er nå</span></div>
   <section class="sheet race">${G.teams.filter(t => t.players.length).map(t => {
-    const p = t.done ? 1 : Math.min(t.hole, n - 1) / n;
-    return `<div class="lane" style="--nc:${tint(t.k)}">
-      <div class="lname"><strong>${esc(t.name)}</strong><span>${t.done ? "I mål 🏁" : "Hull " + (Math.min(t.hole, n - 1) + 1)}</span></div>
+    const p = t.done ? 1 : Math.min(t.hole, n - 1) / n, me = t.id === myTeamId(G.gid);
+    return `<div class="lane${me ? " me" : ""}" style="--nc:${tint(t.k)}">
+      <div class="lname"><strong>${esc(t.name)}</strong>${me ? "<em>dere</em>" : ""}<span>${t.done ? "I mål 🏁" : "Hull " + (Math.min(t.hole, n - 1) + 1)}</span></div>
       <div class="track">${G.holes.map((_, k) => `<i style="left:calc(${k / n} * (100% - 40px) + 20px)" class="${k < t.hole || t.done ? "past" : ""}"></i>`).join("")}
         <span class="goal" aria-hidden="true">${JUL ? "🎄" : "⛳"}</span>
         <span class="runner ${t.done ? "fin" : ""}" data-rk="${esc(t.id)}" style="left:calc(${p} * (100% - 40px))">${esc(t.emoji)}</span></div>

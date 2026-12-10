@@ -1634,3 +1634,9 @@ body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}
 .runner.landed::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--nc,var(--gold));animation:landring .7s .85s ease-out both;pointer-events:none}
 @keyframes landring{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.9)}}
 @media (prefers-reduced-motion: reduce){.runner.landed::after{animation:none;opacity:0}}
+
+/* v424: «Løpet» marks your own lane like the route does; a clean sheet of no penalties is not shown in red */
+.lane .lname em{flex:none;margin-right:auto;font:800 .62rem/1 var(--f-body);font-style:normal;text-transform:uppercase;letter-spacing:.12em;background:var(--gold);color:var(--ink);border-radius:6px;padding:3px 5px}
+.lane .lname strong{min-width:0}
+.lane.me .track{box-shadow:0 0 0 2px var(--gold)}
+.tnight span.none b{color:var(--ink-2);opacity:.6}

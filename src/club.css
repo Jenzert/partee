@@ -1643,3 +1643,8 @@ body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}
 
 /* v425: «legg inn barene selv» reads as a link you can tap, not as a caption */
 #manual{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px;text-decoration-color:var(--gold);padding:10px 14px}
+
+/* v426: your own team photo in the vote says so and steps back, so the strip reads "vote on these" */
+.photorow figure.own{opacity:.78;transform:rotate(1.5deg) scale(.96)}
+.photorow figure.own img{filter:saturate(.7)}
+.myribbon.ownrib{background:var(--card);color:var(--ink);border:1.5px solid var(--ink);transform:translateX(-50%) rotate(2deg)}

@@ -927,10 +927,10 @@ function finishHole(G, tm, i) {
   if (!put(G.gid, "teams/" + tm.id, { ...teamDoc(tm), hole: last ? i : i + 1, done: last, holeAt: now, times })) return;
   toastHide(); // the "… mangler, trykk igjen" warning has been answered; don't let it sit over the next tee
   const word = best ? golfTerm(best.d, best.p.scores[i])[0] : "";
-  if (best && best.d < 0) feedPost(G.gid, oneOf([`${best.p.name} fikk ${word.replace("!", "").toLowerCase()} på ${h.name}!`, `${word.replace("!", "")} til ${best.p.name} på hull ${i + 1}`, `${best.p.name} slo til med ${word.replace("!", "").toLowerCase()} på ${h.name}`]), best.d <= -2 ? "🦅" : "🐦", { team: tm.id });
-  else if (!last) feedPost(G.gid, oneOf([`${tm.name} er ferdige på ${h.name}`, `${tm.name} tømte glassene på ${h.name}`, `${tm.name} forlater ${h.name}`, `${tm.name} har spilt hull ${i + 1}`]), tm.emoji, { team: tm.id });
+  if (best && best.d < 0) feedPost(G.gid, oneOf([`${best.p.name} fikk ${word.replace("!", "").toLowerCase()} på ${h.name}!`, `${word.replace("!", "")} til ${best.p.name} på hull ${i + 1}`, `${best.p.name} slo til med ${word.replace("!", "").toLowerCase()} på ${h.name}`]), best.d <= -2 ? "🦅" : "🐦", { team: tm.id, once: `${tm.id}:${i}` });
+  else if (!last) feedPost(G.gid, oneOf([`${tm.name} er ferdige på ${h.name}`, `${tm.name} tømte glassene på ${h.name}`, `${tm.name} forlater ${h.name}`, `${tm.name} har spilt hull ${i + 1}`]), tm.emoji, { team: tm.id, once: `${tm.id}:${i}` });
   if (last) {
-    feedPost(G.gid, oneOf([`${tm.name} er i mål!`, `${tm.name} er i mål og venter på applaus`, `${tm.name} spilte siste hull og er i mål`]), "🏁", { team: tm.id });
+    feedPost(G.gid, oneOf([`${tm.name} er i mål!`, `${tm.name} er i mål og venter på applaus`, `${tm.name} spilte siste hull og er i mål`]), "🏁", { team: tm.id, once: `${tm.id}:end` });
     const allDone = playing(G).every(t => t.id === tm.id || t.done);
     if (allDone) put(G.gid, "", { ...G.meta, status: "done", endedAt: Date.now() });
     confetti(160); buzz(80); view.justDone = Date.now();

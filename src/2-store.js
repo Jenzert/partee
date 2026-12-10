@@ -278,7 +278,9 @@ function model(gid, raw) {
   teams.forEach((tm, k) => { tm.k = k; tm.emoji ||= teamEmoji(tm.name); tm.players = players.filter(p => p.tkey === tm.id); });
   const byId = Object.fromEntries(teams.map(tm => [tm.id, tm]));
   players.forEach(p => { p.teamObj = byId[p.tkey]; });
-  const feed = Object.entries(t.feed).filter(([, f]) => txt(f.text)).map(([id, f]) => ({ ...f, id, text: txt(f.text), emo: txt(f.emo), at: +f.at || 0 })).sort((a, b) => (a.id < b.id ? 1 : -1));
+  const feed = Object.entries(t.feed).filter(([, f]) => txt(f.text)).map(([id, f]) => ({ ...f, id, text: txt(f.text), emo: txt(f.emo), at: +f.at || 0 })).sort((a, b) => (a.id < b.id ? 1 : -1))
+    // v454: two phones on one team can tap «Ferdig» in the same second; both post, but the paper shows the first one only.
+    .reverse().filter(function (f) { return !f.once || (this.has(f.once) ? false : this.add(f.once)); }, new Set()).reverse();
   const votes = Object.fromEntries(Object.entries(t.votes).map(([tid, v]) => [tid, asObj(v)]));
   teams.forEach(tm => { const ph = picUrl(t.photos[tm.id]?.img); if (ph) tm.photo = ph; });
   // Snapshots from the bars live next to the team photos, keyed "<team>~<hole>".

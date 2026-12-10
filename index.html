@@ -4041,7 +4041,10 @@ function savePlayers(G, ids, mut) {
   let ok = true;
   changed.forEach(np => { ok = put(G.gid, "players/" + np.id, playerDoc(np)) && ok; });
   if (ok) buzz();
+  // v399: the tapped row stays under the thumb; the first sip at a bar folds the walk card away above it
+  const sel = `.refrow[data-pid="${CSS.escape(ids[0] || "")}"]`, y0 = app.querySelector(sel)?.getBoundingClientRect().top;
   refresh();
+  const nr = y0 != null && app.querySelector(sel); if (nr) { const dy = nr.getBoundingClientRect().top - y0; if (Math.abs(dy) > 2) window.scrollBy(0, dy); }
   return ok;
 }
 function teamAvgChip(G, tm) {

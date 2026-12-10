@@ -477,7 +477,7 @@ function ceremony(G) {
   const vsPar = r => fmtAvg(r.total) === "E" ? "Akkurat på par" : fmtAvg(r.total) + " mot par";
   const medal = r => r.rank === 1 ? "🥇" : r.rank === 2 ? "🥈" : "🥉";
   // Third, then second, get their own moment before the winner. Skipped when the top is shared.
-  const below = win && !tie ? top.slice(1, 3) : [];
+  const below = win && !tie ? top.filter(r => r.rank > 1 && r.rank <= 3).slice(0, 4) : []; // a shared bronze is revealed together (v440)
   const pre = [...new Set(below.map(r => r.rank))].sort((a, b) => b - a).map(k => below.filter(r => r.rank === k));
   const titles = computeTitles(G, rows).slice(0, 3);
   // Four teams or more: the last one gets the wooden spoon first, before the medals.

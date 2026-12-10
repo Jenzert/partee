@@ -34,5 +34,20 @@ const put = (p, v) => fetch(`${DB}/${p}.json`, { method: "PUT", body: JSON.strin
     check(!errs.length, `${st}: ingen feil på siden${errs.length ? " (" + errs[0] + ")" : ""}`);
     await ctx.close();
   }
+  // Five players, two share bronze: both are revealed together, and the last one gets the spoon (v440).
+  {
+    const pl = {}; ["Jens", "Ola", "Kari", "Mia", "Per"].forEach((n, i) => pl["p" + i] = { name: n, tid: "", team: "", scores: { 0: 2 + i % 3, 1: 2 + i % 2, 2: 2 + i }, pen: {}, ch: {}, joinedAt: i });
+    await put("games/nolagc", { meta: { name: "Solokveld", createdAt: Date.now(), holes, mode: "ref", status: "done", startedAt: Date.now() - 3600e3, current: 2, host: "hostdev1", awards: [] }, players: pl });
+    const ctx = await b.newContext({ viewport: { width: 320, height: 640 }, isMobile: true });
+    await ctx.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.PARTEE_CONFIG={firebaseUrl:"${DB}"}` }));
+    await ctx.addInitScript(() => { localStorage.setItem("pubgolf.tip", "true"); localStorage.setItem("pubgolf.dev", '"hostdev1"'); });
+    const p = await ctx.newPage(), seen = new Set(); await p.goto("http://localhost:8080/#g-nolagc");
+    for (let k = 0; k < 34; k++) { await p.waitForTimeout(400); const t = await p.evaluate(() => document.querySelector(".ceremony")?.innerText.replace(/\s+/g, " ") || ""); seen.add(t); }
+    const all = [...seen].join(" | ");
+    check(/TRESKJEEN[^|]*Per/.test(all), "seremoni uten lag: Per får treskjeen");
+    check(/DELT 3\. PLASS[^|]*Kari og Mia/.test(all), "seremoni uten lag: delt bronse vises samlet");
+    check(/VINNER[^|]*Jens/.test(all), "seremoni uten lag: Jens vinner");
+    await ctx.close();
+  }
   await b.close();
 })();

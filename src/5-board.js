@@ -812,7 +812,10 @@ const backGuard = () => { if (view?.name !== "home" && !history.state?.pt) try {
 addEventListener("popstate", () => {
   if (history.state?.pt) { if (view?.name === "home") history.back(); return; } // a stale guard from an earlier screen: step past it
   const hm = location.hash.match(/^#g-([a-z0-9]{4,12})$/i); if (hm && hm[1].toLowerCase() !== view?.gid) return; // a link to another round: hashchange opens it
-  if (document.getElementById("sheetbg")) closeSheet();
+  const cer = document.querySelector(".ceremony:not(.out)"), cd = document.querySelector(".countdown:not(.out)");
+  if (cer?.onback) cer.onback();
+  else if (cd) cd.click();
+  else if (document.getElementById("sheetbg")) closeSheet();
   else if (view?.name !== "home" && typeof setBar.back === "function") setBar.back();
   backGuard();
 });

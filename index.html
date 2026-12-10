@@ -4018,6 +4018,7 @@ function ceremony(G) {
   // Leaving: the ceremony lifts like a curtain while the board rises in underneath, instead of a fade the old screen shows through.
   const close = () => { timers.forEach(clearTimeout); el.classList.add("out"); setTimeout(() => el.remove(), 480); view.tab = "board"; rerender(); window.scrollTo(0, 0); app.classList.remove("fromcer"); void app.offsetWidth; app.classList.add("fromcer"); setTimeout(() => app.classList.remove("fromcer"), 900); };
   el.addEventListener("click", e => { if (!final) return showWinner(); if (e.target === el) close(); });
+  el.onback = () => final ? close() : showWinner(); // the phone's back button: first jump to the winner, then leave to the board
 }
 
 /* ---------- bottom sheet ---------- */
@@ -5440,7 +5441,10 @@ const backGuard = () => { if (view?.name !== "home" && !history.state?.pt) try {
 addEventListener("popstate", () => {
   if (history.state?.pt) { if (view?.name === "home") history.back(); return; } // a stale guard from an earlier screen: step past it
   const hm = location.hash.match(/^#g-([a-z0-9]{4,12})$/i); if (hm && hm[1].toLowerCase() !== view?.gid) return; // a link to another round: hashchange opens it
-  if (document.getElementById("sheetbg")) closeSheet();
+  const cer = document.querySelector(".ceremony:not(.out)"), cd = document.querySelector(".countdown:not(.out)");
+  if (cer?.onback) cer.onback();
+  else if (cd) cd.click();
+  else if (document.getElementById("sheetbg")) closeSheet();
   else if (view?.name !== "home" && typeof setBar.back === "function") setBar.back();
   backGuard();
 });

@@ -2458,6 +2458,7 @@ function setBar({ title = "", sub = "", back = null, right = "", step = "" } = {
   const mid = title ? `<div class="bartitle"><strong>${esc(title)}</strong>${sub ? `<span>${esc(sub)}</span>` : ""}</div>` : `<div class="bartitle"><span class="brand">Partee</span><span class="club">Golf- &amp; pilsklubb</span></div>`;
   barEl.innerHTML = lead + mid + `<div class="barright">${step ? `<div class="steps" aria-label="Steg ${step} av 3">${[1, 2, 3].map(k => `<i class="${k <= step ? "on" : ""}${k === step && step > (setBar.step || 0) ? " grow" : ""}"></i>`).join("")}</div>` : right}</div>`;
   setBar.step = step || 0; // a step forward fills its pill from the left; going back just drops it
+  setBar.back = back; // the phone's own back button runs the same step back (see the popstate guard)
   if (back) document.getElementById("barback").onclick = back;
 }
 function setCta(html, above = false) { ctaEl.hidden = !html; ctaEl.innerHTML = html || ""; ctaEl.classList.toggle("above", !!html && above); }
@@ -3027,6 +3028,7 @@ function go(v) {
     if (v.name === "home" && backend.recent) unsubs.push(backend.recent(gs => { data.recent = gs; rerender(); }));
   }
   rerender(); window.scrollTo(0, 0); if (first || !dir) animateIn(); else slideIn(dir);
+  if (typeof backGuard === "function") backGuard();
 }
 // The entrance class comes off once it has played, or every live update would replay it on the whole page.
 // Once it has played, the page is "calm": live redraws no longer replay one-shot entrances (walk card, news line, code tiles).
@@ -3205,7 +3207,7 @@ function renderCreate() {
     setCta(`<button class="primary full" id="suggest" ${d.busy ? "disabled" : ""}>${d.busy ? `Finner barer … <span class="spinner"></span>` : "Finn ruta mi"}</button>`);
     app.innerHTML = `
     <section class="hero"><h1>Hvor skal dere <span class="hl">spille?</span></h1></section>
-    <label class="inputcard">${ICON.pin}<input id="in-area" value="${esc(d.area)}" placeholder="Bydel eller startpub, f.eks. Løkka" aria-label="Område" enterkeyhint="search"></label>
+    <label class="inputcard">${ICON.pin}<input id="in-area" value="${esc(d.area)}" placeholder="F.eks. Løkka eller en pub" aria-label="Område" enterkeyhint="search"></label>
     ${(() => { // Places this phone has played before, one tap away (only while the field is empty).
       const seen = [...new Set(mineList().map(g => (g.area || "").trim()).filter(Boolean))].slice(0, 3);
       return seen.length && !d.area.trim() ? `<div class="areachips"><span class="small muted">Sist:</span>${seen.map(a => `<button class="camchip" data-area="${esc(a)}">📍 ${esc(a)}</button>`).join("")}</div>` : ""; })()}
@@ -5432,7 +5434,17 @@ function startFromHash() {
   const m = location.hash.match(/^#g-([a-z0-9]{4,12})$/i);
   go(m ? { name: "game", gid: m[1].toLowerCase() } : { name: "home" });
 }
-addEventListener("hashchange", () => { const m = location.hash.match(/^#g-([a-z0-9]{4,12})$/i); if (m && m[1].toLowerCase() !== view.gid) startFromHash(); });
+// v412: the phone's back button (or a swipe back) walks back inside the app, one step at a time, instead of leaving it:
+// a sheet closes first, then the same step back as the arrow in the bar. A guard entry in history catches the press.
+const backGuard = () => { if (view?.name !== "home" && !history.state?.pt) try { history.pushState({ pt: 1 }, "", location.href); } catch {} };
+addEventListener("popstate", () => {
+  if (history.state?.pt) { if (view?.name === "home") history.back(); return; } // a stale guard from an earlier screen: step past it
+  const hm = location.hash.match(/^#g-([a-z0-9]{4,12})$/i); if (hm && hm[1].toLowerCase() !== view?.gid) return; // a link to another round: hashchange opens it
+  if (document.getElementById("sheetbg")) closeSheet();
+  else if (view?.name !== "home" && typeof setBar.back === "function") setBar.back();
+  backGuard();
+});
+addEventListener("hashchange", () => { if (history.state?.pt) return; const m = location.hash.match(/^#g-([a-z0-9]{4,12})$/i); if (m && m[1].toLowerCase() !== view.gid) startFromHash(); });
 document.body.insertAdjacentHTML("beforeend", `<div class="netpill" id="netpill" role="status" aria-live="polite" hidden><b>Mistet nettet</b><span>Slurkene huskes og sendes når nettet er tilbake</span></div>`);
 startFromHash();
 const fallBack = () => { if (backend.kind === "wait") { backend = localBackend(); go(view.name === "create" ? view : { ...view }); } };

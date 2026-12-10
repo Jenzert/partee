@@ -53,6 +53,7 @@ function go(v) {
     if (v.name === "home" && backend.recent) unsubs.push(backend.recent(gs => { data.recent = gs; rerender(); }));
   }
   rerender(); window.scrollTo(0, 0); if (first || !dir) animateIn(); else slideIn(dir);
+  if (typeof backGuard === "function") backGuard();
 }
 // The entrance class comes off once it has played, or every live update would replay it on the whole page.
 // Once it has played, the page is "calm": live redraws no longer replay one-shot entrances (walk card, news line, code tiles).
@@ -231,7 +232,7 @@ function renderCreate() {
     setCta(`<button class="primary full" id="suggest" ${d.busy ? "disabled" : ""}>${d.busy ? `Finner barer … <span class="spinner"></span>` : "Finn ruta mi"}</button>`);
     app.innerHTML = `
     <section class="hero"><h1>Hvor skal dere <span class="hl">spille?</span></h1></section>
-    <label class="inputcard">${ICON.pin}<input id="in-area" value="${esc(d.area)}" placeholder="Bydel eller startpub, f.eks. Løkka" aria-label="Område" enterkeyhint="search"></label>
+    <label class="inputcard">${ICON.pin}<input id="in-area" value="${esc(d.area)}" placeholder="F.eks. Løkka eller en pub" aria-label="Område" enterkeyhint="search"></label>
     ${(() => { // Places this phone has played before, one tap away (only while the field is empty).
       const seen = [...new Set(mineList().map(g => (g.area || "").trim()).filter(Boolean))].slice(0, 3);
       return seen.length && !d.area.trim() ? `<div class="areachips"><span class="small muted">Sist:</span>${seen.map(a => `<button class="camchip" data-area="${esc(a)}">📍 ${esc(a)}</button>`).join("")}</div>` : ""; })()}

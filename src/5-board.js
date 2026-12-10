@@ -806,7 +806,17 @@ function startFromHash() {
   const m = location.hash.match(/^#g-([a-z0-9]{4,12})$/i);
   go(m ? { name: "game", gid: m[1].toLowerCase() } : { name: "home" });
 }
-addEventListener("hashchange", () => { const m = location.hash.match(/^#g-([a-z0-9]{4,12})$/i); if (m && m[1].toLowerCase() !== view.gid) startFromHash(); });
+// v412: the phone's back button (or a swipe back) walks back inside the app, one step at a time, instead of leaving it:
+// a sheet closes first, then the same step back as the arrow in the bar. A guard entry in history catches the press.
+const backGuard = () => { if (view?.name !== "home" && !history.state?.pt) try { history.pushState({ pt: 1 }, "", location.href); } catch {} };
+addEventListener("popstate", () => {
+  if (history.state?.pt) { if (view?.name === "home") history.back(); return; } // a stale guard from an earlier screen: step past it
+  const hm = location.hash.match(/^#g-([a-z0-9]{4,12})$/i); if (hm && hm[1].toLowerCase() !== view?.gid) return; // a link to another round: hashchange opens it
+  if (document.getElementById("sheetbg")) closeSheet();
+  else if (view?.name !== "home" && typeof setBar.back === "function") setBar.back();
+  backGuard();
+});
+addEventListener("hashchange", () => { if (history.state?.pt) return; const m = location.hash.match(/^#g-([a-z0-9]{4,12})$/i); if (m && m[1].toLowerCase() !== view.gid) startFromHash(); });
 document.body.insertAdjacentHTML("beforeend", `<div class="netpill" id="netpill" role="status" aria-live="polite" hidden><b>Mistet nettet</b><span>Slurkene huskes og sendes når nettet er tilbake</span></div>`);
 startFromHash();
 const fallBack = () => { if (backend.kind === "wait") { backend = localBackend(); go(view.name === "create" ? view : { ...view }); } };

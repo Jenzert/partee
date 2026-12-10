@@ -2311,6 +2311,13 @@ body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}
 /* v404: delt plass på pallen står under tallet, og I mål-kortet sier ikke «akkurat nå» når alle er ferdige */
 .podium .blk{align-content:start}
 .podium .blk .pdelt{display:block;font:800 .58rem/1 var(--f-body);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin-top:2px}
+/* v415: spillerlista på smal mobil: birdie-merket krymper til «🐦1», og lange navn som Ingrid-Marie bryter ved bindestreken i stedet for å kuttes */
+@media (max-width:359px){
+  .stand .who strong>.birds{padding:2px 4px;font-size:.62rem;margin-left:3px;border-width:1.5px;letter-spacing:-.02em}
+  .stand .who .pn{hyphens:manual;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.1}
+  .stand .birds .bx{display:none}
+}
+.birds .bx{font-style:normal}
 </style>
 </head>
 <body>
@@ -4757,7 +4764,7 @@ function tabBoard(G) {
     <div class="plchips">${G.teams.filter(t => t.players.length && t.id !== "").map(t => `<span class="plteam" style="--nc:${tint(t.k)}"><b>${esc(t.emoji)}</b>${t.players.map(p => `<i>${esc(p.name)}</i>`).join("")}</span>`).join("")}${rows.filter(r => !r.p.teamObj || r.p.tkey === "").map(r => `<span class="plteam"><i>${esc(r.p.name)}</i></span>`).join("")}</div>
   </section>` : `<section class="sheet lazy" style="gap:0">
     ${rows.length ? rows.slice(0, rows.length > 10 && view.plAll !== G.gid ? 8 : 999).map(r => { const rk = 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length; const b = holes.filter((h, i) => Number.isFinite(r.p.scores[i]) && holeTotal(r.p, i) < h.par).length; return `<div data-fk="p:${esc(r.p.id)}" class="stand tappable ${r.thru ? "m" + Math.min(rk, 4) : "ns"} ${rk === 1 && r.thru ? "lead" : ""}" data-pl="${esc(r.p.id)}" role="button" tabindex="0" aria-label="Scorekortet til ${esc(r.p.name)}"><span class="rk">${r.thru ? rk : "–"}</span>
-      <div class="who"><strong><span class="pn">${esc(r.p.name)}</span>${b ? ` <span class="birds" title="Hull under par">🐦×${b}</span>` : ""}</strong><span class="pmeta">${r.thru}/${holes.length} hull${r.p.teamObj && r.p.tkey !== "" ? " · " + esc(r.p.teamObj.emoji) + " " + esc(r.p.teamObj.name) : ""}</span></div>
+      <div class="who"><strong><span class="pn">${esc(r.p.name)}</span>${b ? ` <span class="birds" title="Hull under par" aria-label="${b} hull under par">🐦<i class="bx">×</i>${b}</span>` : ""}</strong><span class="pmeta">${r.thru}/${holes.length} hull${r.p.teamObj && r.p.tkey !== "" ? " · " + esc(r.p.teamObj.emoji) + " " + esc(r.p.teamObj.name) : ""}</span></div>
       <div class="sc"><span class="topar ${parClass(r.toPar)}">${r.thru ? fmtPar(r.toPar) : "–"}</span><span>${r.thru ? r.strokes + " slurker" : "ikke startet"}</span></div></div>`; }).join("")
       : `<p class="muted">Ingen spillere ennå.</p>`}
     ${rows.length > 10 && view.plAll !== G.gid ? `<button class="ghost tiny feedmore" id="plmore">Vis alle ${rows.length} spillerne</button>` : ""}

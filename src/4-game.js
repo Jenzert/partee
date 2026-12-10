@@ -625,7 +625,7 @@ function scoreGroup(G, tm, i, h, bare = false) {
   const ga = full && view.grpAt?.[gk] ? Date.now() - view.grpAt[gk] : 1e9, land = ga < 900;
   return `<section class="teamcard refteam ${bare ? "bare" : ""}${full ? " allscored" : ""}" style="--nc:${tint(tm.k)}${land ? `;--gl:-${ga}ms` : ""}">
     ${bare ? "" : `<div class="teamhead"><span class="badge">${esc(tm.emoji)}</span><strong>${esc(tm.name)}</strong>${full ? `<span class="gstamp${land ? " land" : ""}" aria-label="Alle på laget er ført">✓ Ført</span>` : ""}${teamAvgChip(G, tm)}</div>`}
-    ${tm.players.length > 1 || h.challenge ? `<span class="row" style="gap:6px">${tm.players.length > 1 ? `<button class="pen" data-rpar="${esc(tm.id)}" title="Sett par for dem som mangler">Alle par</button>` : ""}${h.challenge && tm.players.length ? `<button class="pen ${all ? "won" : ""}" data-rteamch="${esc(tm.id)}">${all ? "✓ Hele laget klarte den" : "★ Hele laget klarte den"}</button>` : ""}</span>` : ""}
+    ${tm.players.length > 1 || h.challenge ? `<span class="row" style="gap:6px">${tm.players.length > 1 ? `<button class="pen" data-rpar="${esc(tm.id)}" title="Sett par for dem som mangler">Alle par</button>` : ""}${h.challenge && tm.players.length ? `<button class="pen ${all ? "won" : ""}" data-rteamch="${esc(tm.id)}">${(w => all ? `✓ ${w} klarte den` : `★ ${w} klarte den`)(tm.id === "" ? "Alle" : "Hele laget")}</button>` : ""}</span>` : ""}
     ${tm.players.map(p => scoreRow(G, p, i, h)).join("") || `<p class="small muted">Ingen spillere på laget.</p>`}
   </section>`;
 }
@@ -651,7 +651,7 @@ function bindScoring(G, i) {
   app.querySelectorAll("[data-rteamch]").forEach(b => b.onclick = () => {
     const tm = G.byId[b.dataset.rteamch], all = tm.players.every(p => p.ch[i]);
     if (savePlayers(G, teamIds(tm.id), np => { if (all) delete np.ch[i]; else np.ch[i] = 1; }) && !all) {
-      confetti(70); feedPost(G.gid, oneOf([`${tm.name} klarte utfordringen på ${G.holes[i].name}`, `${tm.name} fikk til utfordringen på hull ${i + 1}`]), "🎯");
+      confetti(70); const who = tm.id === "" ? "Alle" : tm.name; feedPost(G.gid, oneOf([`${who} klarte utfordringen på ${G.holes[i].name}`, `${who} fikk til utfordringen på hull ${i + 1}`]), "🎯");
     }
   });
 }

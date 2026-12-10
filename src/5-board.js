@@ -335,6 +335,8 @@ function awardsBlock(G) {
   if (!awards.length) return "";
   const voting = G.mode === "teams", myT = voting ? myTeamId(G.gid) : null, mine = myT && G.byId[myT];
   const teams = G.teams.filter(t => t.players.length && t.id !== "");
+  // v438: a referee round with no teams has nobody to give an award to, so the section stays away instead of saying «Legg til lag først»
+  if (!voting && !teams.length) return "";
   const canAdd = !voting || G.meta.host === DEV;
   const voted = voting ? teams.filter(t => Object.keys(G.votes[t.id] || {}).length).length : 0;
   const ideas = canAdd ? (JUL ? [...JUL_AWARD_IDEAS, ...AWARD_IDEAS] : AWARD_IDEAS).filter(x => !awards.some(a => a.title.toLowerCase() === x.toLowerCase())).slice(0, 4) : [];
@@ -518,7 +520,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   if (!drawn) { x.fillStyle = cream; x.beginPath(); x.arc(W / 2, cy, R, 0, Math.PI * 2); x.fill(); const co = top.filter(r => r.rank === 1), nT = tie ? Math.min(co.length, 3) : 1; // three sharing first all fit in the ring; more than that, a trophy
     x.font = emo(tie ? (co.length > 3 ? 130 : nT === 3 ? 70 : 96) : 130); x.fillText(win ? (tie ? (co.length > 3 ? "🏆" : co.map(r => r.tm.emoji).join("")) : win.tm.emoji) : "🏆", W / 2, cy + (tie ? (co.length > 3 ? 46 : nT === 3 ? 25 : 34) : 46)); }
   // The best team photo gets pinned to the certificate like a print, on the right of the medallion.
-  const pI = (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title)), pT = pI >= 0 ? G.byId[awardResult(G, pI).winner] : null;
+  const pI = (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title)), pT = pI >= 0 ? G.byId[awardResult(G, pI).winner || "\u0000"] : null; // v438: no winner is "", and "" is the id of the no-team group
   if (pT?.photo && !(drawn && win.tm.id === pT.id)) { // not twice: the overall winner's photo already fills the medallion
     const im = new Image(); im.src = pT.photo;
     try { await im.decode();
@@ -580,7 +582,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   });
   x.textAlign = "center";
   // Award winners first (the voted ones count for strokes), then the evening's titles.
-  const awT = (G.meta.awards || []).map((a, i) => ({ a, t: G.byId[awardResult(G, i).winner] })).filter(o => o.t).sort((p, q) => /bilde/i.test(q.a.title) - /bilde/i.test(p.a.title));
+  const awT = (G.meta.awards || []).map((a, i) => ({ a, t: G.byId[awardResult(G, i).winner || "\u0000"] })).filter(o => o.t).sort((p, q) => /bilde/i.test(q.a.title) - /bilde/i.test(p.a.title));
   const T = [...awT.map(({ a, t }) => ({ e: AWARD_EMO[a.title] || "⭐", t: a.title, who: [{ name: (t.emoji ? t.emoji + " " : "") + t.name }] })), ...computeTitles(G, rows)].slice(0, 3);
   // Titles go under the scorecard as long as they clear the footer, also below a full four-line card.
   const fitT = Math.max(0, Math.min(T.length, Math.floor((H - 160 - (y + 14)) / 40) + 1));

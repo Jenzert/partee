@@ -273,7 +273,7 @@ function model(gid, raw) {
     players.forEach(p => { p.tkey = p.team || ""; });
     const names = [...new Set(players.map(p => p.tkey))].sort((a, b) => (a === "") - (b === ""));
     const emos = teamEmojis(names);
-    teams = names.map((n, k) => ({ id: n, name: n || "Uten lag", emoji: emos[k], hole: meta.current || 0 }));
+    teams = names.map((n, k) => ({ id: n, name: n || (names.length === 1 ? "Spillerne" : "Uten lag"), emoji: emos[k], hole: meta.current || 0 }));
   }
   teams.forEach((tm, k) => { tm.k = k; tm.emoji ||= teamEmoji(tm.name); tm.players = players.filter(p => p.tkey === tm.id); });
   const byId = Object.fromEntries(teams.map(tm => [tm.id, tm]));

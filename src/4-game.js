@@ -954,9 +954,10 @@ function holeRecap(G, tm, i) {
   const others = G.teams.filter(t => t.id !== tm.id && (t.done || t.hole > i)).map(avgOn).filter(v => v !== null);
   const place = 1 + others.filter(v => v < mine - 1e-9).length, n = others.length + 1;
   const verdict = n < 2 ? "Dere er først gjennom denne baren" : place === 1 ? `Beste lag på ${esc(h.name)} så langt` : `${place}. av ${n} lag på ${esc(h.name)} så langt`;
-  return `<div class="recap"><div class="rchead"><span class="label">Hull ${i + 1} ferdig</span><span class="ravg ${parClass(mine)}">${fmtAvg(mine)}</span></div>
-    <div class="rcards">${tm.players.filter(p => Number.isFinite(p.scores[i])).map(p => { const t = holeTotal(p, i); return `<span class="rc"><span class="mk ${parClass(t - h.par)}" data-m="${Math.max(-2, Math.min(2, t - h.par))}">${t}</span><small>${esc(p.name)}</small></span>`; }).join("")}</div>
-    <p class="rverdict">${place === 1 && n > 1 ? "🏅 " : ""}${verdict}</p></div>`;
+  const top = place === 1 && n > 1, birdie = tm.players.some(p => Number.isFinite(p.scores[i]) && holeTotal(p, i) < h.par);
+  return `<div class="recap${top ? " top" : ""}${birdie ? " bird" : ""}"><div class="rchead"><span class="label">Hull ${i + 1} ferdig</span><span class="ravg ${parClass(mine)}">${fmtAvg(mine)}</span></div>
+    <div class="rcards">${tm.players.filter(p => Number.isFinite(p.scores[i])).map((p, k) => { const t = holeTotal(p, i); return `<span class="rc" style="--k:${k}"><span class="mk ${parClass(t - h.par)}" data-m="${Math.max(-2, Math.min(2, t - h.par))}">${t}</span><small>${esc(p.name)}</small></span>`; }).join("")}</div>
+    <p class="rverdict">${top ? `<span class="rmedal" aria-hidden="true">🏅</span> ` : ""}${verdict}</p></div>`;
 }
 // Someone has to go to the bar. Let the phone pick, slot-machine style, and tell the paper.
 function whoOrders(G, tm, i) {

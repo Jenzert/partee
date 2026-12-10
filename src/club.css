@@ -1580,3 +1580,8 @@ input,select,textarea{scroll-margin-top:96px;scroll-margin-bottom:128px}
 body.jul .awp .awck{background:#c8312f}
 body.jul .awp.off .awck{background:transparent}
 @media (prefers-reduced-motion:reduce){.awp .awck{animation:none!important}}
+/* v392: lobbyen viser hvilke lag som har tatt lagbilde */
+.readymeter i{position:relative}
+.readymeter i.pic::after{content:"📸";position:absolute;right:-5px;bottom:-5px;font-size:.62rem;line-height:1;background:var(--card);border:1px solid var(--ink);border-radius:50%;width:14px;height:14px;display:grid;place-items:center;animation:rpic .4s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes rpic{0%{transform:scale(0)}}
+@media (prefers-reduced-motion:reduce){.readymeter i.pic::after{animation:none}}

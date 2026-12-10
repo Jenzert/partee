@@ -902,7 +902,7 @@ function bindTeam(G) {
     feedPost(G.gid, `${tm.name}: ${t}`, e, { team: tm.id, kind: "cheer" }); floatEmoji(e, 8);
     b.parentElement.querySelectorAll(".sent").forEach(x => x.classList.remove("sent")); void b.offsetWidth; b.classList.add("sent"); buzz(25);
     const box = b.parentElement; box.classList.remove("cool"); box.style.removeProperty("--cd"); void box.offsetWidth; box.classList.add("cool");
-    setTimeout(() => app.querySelector(".cheers.cool")?.classList.remove("cool"), 4000); toast("Sendt til de andre lagene", e);
+    setTimeout(() => app.querySelector(".cheers.cool")?.classList.remove("cool"), 4000); toast(online && navigator.onLine !== false ? "Sendt til de andre lagene" : "Ropet sendes når nettet er tilbake", e);
   });
 }
 function finishHole(G, tm, i) {

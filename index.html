@@ -2353,6 +2353,9 @@ body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}
 .recap.bird .rc .mk.under{animation:rcglow 1.2s .6s ease-out both;border-radius:50%}
 @keyframes rcglow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 80%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
 @media (prefers-reduced-motion:reduce){.recap .rc,.recap .rmedal,.recap.bird .rc .mk.under{animation:none}}
+
+/* v434: on a 320px phone the player's team gets its own line instead of shrinking to «Bogeyba…» */
+@media (max-width:359px){.who .pmeta{white-space:normal}.who .pmeta .pt{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.who .pmeta .sep{display:none}}
 </style>
 </head>
 <body>
@@ -4819,7 +4822,7 @@ function tabBoard(G) {
     <div class="plchips">${G.teams.filter(t => t.players.length && t.id !== "").map(t => `<span class="plteam" style="--nc:${tint(t.k)}"><b>${esc(t.emoji)}</b>${t.players.map(p => `<i>${esc(p.name)}</i>`).join("")}</span>`).join("")}${rows.filter(r => !r.p.teamObj || r.p.tkey === "").map(r => `<span class="plteam"><i>${esc(r.p.name)}</i></span>`).join("")}</div>
   </section>` : `<section class="sheet lazy" style="gap:0">
     ${rows.length ? rows.slice(0, rows.length > 10 && view.plAll !== G.gid ? 8 : 999).map(r => { const rk = 1 + rows.filter(x => x.thru && x.toPar < r.toPar).length; const b = holes.filter((h, i) => Number.isFinite(r.p.scores[i]) && holeTotal(r.p, i) < h.par).length; return `<div data-fk="p:${esc(r.p.id)}" class="stand tappable ${r.thru ? "m" + Math.min(rk, 4) : "ns"} ${rk === 1 && r.thru ? "lead" : ""}" data-pl="${esc(r.p.id)}" role="button" tabindex="0" aria-label="Scorekortet til ${esc(r.p.name)}"><span class="rk">${r.thru ? rk : "–"}</span>
-      <div class="who"><strong><span class="pn">${esc(r.p.name)}</span>${b ? ` <span class="birds" title="Hull under par" aria-label="${b} hull under par">🐦<i class="bx">×</i>${b}</span>` : ""}</strong><span class="pmeta">${r.thru}/${holes.length} hull${r.p.teamObj && r.p.tkey !== "" ? " · " + esc(r.p.teamObj.emoji) + " " + esc(r.p.teamObj.name) : ""}</span></div>
+      <div class="who"><strong><span class="pn">${esc(r.p.name)}</span>${b ? ` <span class="birds" title="Hull under par" aria-label="${b} hull under par">🐦<i class="bx">×</i>${b}</span>` : ""}</strong><span class="pmeta">${r.thru}/${holes.length} hull${r.p.teamObj && r.p.tkey !== "" ? `<span class="pt"><span class="sep"> · </span>${esc(r.p.teamObj.emoji)} ${esc(r.p.teamObj.name)}</span>` : ""}</span></div>
       <div class="sc"><span class="topar ${parClass(r.toPar)}">${r.thru ? fmtPar(r.toPar) : "–"}</span><span>${r.thru ? r.strokes + " slurker" : "ikke startet"}</span></div></div>`; }).join("")
       : `<p class="muted">Ingen spillere ennå.</p>`}
     ${rows.length > 10 && view.plAll !== G.gid ? `<button class="ghost tiny feedmore" id="plmore">Vis alle ${rows.length} spillerne</button>` : ""}
@@ -5478,7 +5481,7 @@ function tabPlayers(G) {
   <section class="sheet">
     <form class="stack" id="addp">
       <div class="row" style="flex-wrap:nowrap"><input id="in-pname" placeholder="Navn" aria-label="Navn" required maxlength="30">
-        <input id="in-pteam" placeholder="Lagnavn" aria-label="Lagnavn" list="teamlist" style="max-width:46%" maxlength="24"></div>
+        <input id="in-pteam" placeholder="Lag" aria-label="Lagnavn" list="teamlist" style="max-width:46%" maxlength="24"></div>
       <datalist id="teamlist">${teams.map(t => `<option value="${esc(t)}">`).join("")}</datalist>
       <button class="soft" type="submit">Legg til spiller</button>
     </form>

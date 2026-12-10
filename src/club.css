@@ -1660,3 +1660,6 @@ body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}
 .recap.bird .rc .mk.under{animation:rcglow 1.2s .6s ease-out both;border-radius:50%}
 @keyframes rcglow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 80%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
 @media (prefers-reduced-motion:reduce){.recap .rc,.recap .rmedal,.recap.bird .rc .mk.under{animation:none}}
+
+/* v434: on a 320px phone the player's team gets its own line instead of shrinking to «Bogeyba…» */
+@media (max-width:359px){.who .pmeta{white-space:normal}.who .pmeta .pt{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.who .pmeta .sep{display:none}}

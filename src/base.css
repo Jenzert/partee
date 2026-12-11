@@ -37,7 +37,7 @@ p{margin:0}a{color:inherit}
 /* ---------- buttons ---------- */
 button,.btn{font:800 1rem/1.1 var(--f-body);color:var(--ink);background:var(--card);border:var(--bw) solid var(--ink);border-radius:var(--r-s);
   padding:10px 16px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none;
-  box-shadow:var(--sh-s);transition:transform .08s,box-shadow .08s,background .15s;touch-action:manipulation;user-select:none}
+  box-shadow:var(--sh-s);transition:transform .08s,box-shadow .08s,background .15s;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 button:active:not(:disabled),.btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sky);outline-offset:2px}

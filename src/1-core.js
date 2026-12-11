@@ -209,6 +209,11 @@ const NB_FMT = {};
 const nbDate = (t, opts) => { const k = JSON.stringify(opts); return (NB_FMT[k] ||= new Intl.DateTimeFormat("nb-NO", opts)).format(new Date(t)); };
 const NB_DAY = { weekday: "long", day: "numeric", month: "long" }, NB_HM = { hour: "2-digit", minute: "2-digit" }, NB_DM = { day: "numeric", month: "short" }; // list dates never break as "4." / "des."
 // Build the common ones while the phone is idle, so the first board render does not pay for it.
+// v474: older iPhones (iOS 15) have no canvas roundRect; the share picture draws with it, so give it a plain version.
+if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+  r = Math.max(0, Math.min(+(Array.isArray(r) ? r[0] : r) || 0, Math.abs(w) / 2, Math.abs(h) / 2));
+  this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath();
+};
 (window.requestIdleCallback || setTimeout)(() => { nbDate(0, NB_DAY); nbDate(0, NB_HM); });
 const gameCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), b => CODE_ALPHA[b % CODE_ALPHA.length]).join("");
 let seq = 0;

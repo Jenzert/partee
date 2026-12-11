@@ -236,7 +236,9 @@ function takePhoto(G, tm, hole) { // no hole: the team photo; a hole number: a s
     // A 12-megapixel photo takes a moment to shrink on an older phone: say so, so the tap doesn't feel lost.
     const slow = setTimeout(() => toast("Gjør bildet klart …", "📸"), 250);
     try {
-      const img = await createImageBitmap(f, { imageOrientation: "from-image" }).catch(() => createImageBitmap(f));
+      // v474: no createImageBitmap (older Safari) falls back to a plain <img>, which iOS already turns the right way up
+      const viaImg = () => new Promise((ok, no) => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { URL.revokeObjectURL(u); ok(im); }; im.onerror = () => { URL.revokeObjectURL(u); no(new Error("img")); }; im.src = u; });
+      const img = typeof createImageBitmap === "function" ? await createImageBitmap(f, { imageOrientation: "from-image" }).catch(() => createImageBitmap(f)).catch(viaImg) : await viaImg();
       // v466: a panorama is cut to at most 2:1 around the middle, so it still fills the round badge and the medallion.
       let sx = 0, sy = 0, sw = img.width, sh = img.height;
       if (sw > sh * 2) { sx = (sw - sh * 2) / 2; sw = sh * 2; } else if (sh > sw * 2) { sy = (sh - sw * 2) / 2; sh = sw * 2; }

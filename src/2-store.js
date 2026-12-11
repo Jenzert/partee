@@ -259,7 +259,7 @@ function model(gid, raw) {
   const isO = v => v && typeof v === "object" && !Array.isArray(v), txt = (v, d = "") => typeof v === "string" ? v : typeof v === "number" ? String(v) : d;
   COLLS.forEach(c => { t[c] = Object.fromEntries(Object.entries(t[c]).filter(([, v]) => isO(v) || (c === "votes" && v))); });
   if (!isO(t.meta)) return null;
-  const meta = { ...t.meta, name: txt(t.meta.name, "Pubgolf"), area: txt(t.meta.area),
+  const meta = { ...t.meta, name: txt(t.meta.name, t.meta?.jul ? "Julepubgolf" : "Pubgolf"), area: txt(t.meta.area),
     holes: asArr(t.meta.holes).map(h => isO(h) ? h : {}).map((h, k) => ({ ...h, name: txt(h.name, `Bar ${k + 1}`), drink: txt(h.drink, "Valgfri"), par: Math.min(9, Math.max(1, Math.round(+h.par) || 3)) })),
     awards: asArr(t.meta.awards).map(a => isO(a) ? a : {}).map(a => ({ ...a, title: txt(a.title).trim() || "Kåring", bonus: Math.max(0, Math.round(+a.bonus) || 0) })) };
   const mode = meta.mode === "teams" ? "teams" : "ref";

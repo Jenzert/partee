@@ -2549,7 +2549,9 @@ function withChallenges(holes, reroll = -1) {
     let c = h.challenge;
     // A challenge someone wrote themselves stays put when bars move; only the last bar has to keep it on the bar.
     if (c?.custom && i !== reroll) { c = i === holes.length - 1 && c.type === "vei" ? { ...c, type: "bar" } : c; used.push(c.text); return { ...h, challenge: c }; }
-    if (i === reroll || !c || c.type !== want) c = { type: want, text: pick(JUL ? [...JUL_CHALLENGES[want], ...JUL_CHALLENGES[want], ...CHALLENGES[want]] : CHALLENGES[want], [...used, c?.text]) };
+    // v464: in julemodus two of every three holes get a Christmas challenge for sure (while unused ones last), the third may be any.
+    const julLeft = JUL_CHALLENGES[want].filter(t => !used.includes(t) && t !== c?.text);
+    if (i === reroll || !c || c.type !== want) c = { type: want, text: pick(JUL ? (i % 3 !== 2 && julLeft.length ? julLeft : [...JUL_CHALLENGES[want], ...JUL_CHALLENGES[want], ...CHALLENGES[want]]) : CHALLENGES[want], [...used, c?.text]) };
     used.push(c.text);
     return { ...h, challenge: c };
   });
@@ -3030,7 +3032,7 @@ function model(gid, raw) {
   const isO = v => v && typeof v === "object" && !Array.isArray(v), txt = (v, d = "") => typeof v === "string" ? v : typeof v === "number" ? String(v) : d;
   COLLS.forEach(c => { t[c] = Object.fromEntries(Object.entries(t[c]).filter(([, v]) => isO(v) || (c === "votes" && v))); });
   if (!isO(t.meta)) return null;
-  const meta = { ...t.meta, name: txt(t.meta.name, "Pubgolf"), area: txt(t.meta.area),
+  const meta = { ...t.meta, name: txt(t.meta.name, t.meta?.jul ? "Julepubgolf" : "Pubgolf"), area: txt(t.meta.area),
     holes: asArr(t.meta.holes).map(h => isO(h) ? h : {}).map((h, k) => ({ ...h, name: txt(h.name, `Bar ${k + 1}`), drink: txt(h.drink, "Valgfri"), par: Math.min(9, Math.max(1, Math.round(+h.par) || 3)) })),
     awards: asArr(t.meta.awards).map(a => isO(a) ? a : {}).map(a => ({ ...a, title: txt(a.title).trim() || "Kåring", bonus: Math.max(0, Math.round(+a.bonus) || 0) })) };
   const mode = meta.mode === "teams" ? "teams" : "ref";
@@ -3457,7 +3459,7 @@ function renderCreate() {
     if (!d.holes.length) { d.step = 2; return rerender(); }
     let gid = gameCode();
     for (let k = 0; k < 3 && backend.exists && await backend.exists(gid); k++) gid = gameCode();
-    const meta = { name: d.name.trim() || "Pubgolf " + new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long" }), area: d.area.trim(), price: d.price, holes: withChallenges(d.holes), current: 0, createdAt: Date.now(), awards: (d.jul ? DEFAULT_AWARDS.map(a => a.title === "Beste antrekk" ? { ...a, title: "Beste julegenser" } : a) : DEFAULT_AWARDS).filter(a => /bilde/i.test(a.title) || !(d.awOff || []).includes(a.title)).map(a => ({ ...a, winner: "" })), mode: d.mode, status: d.mode === "teams" ? "lobby" : "live", ...(d.jul ? { jul: true } : {}), ...(d.mode === "teams" ? {} : { startedAt: Date.now() }), host: DEV, ...(d.prev ? { prev: d.prev } : {}) };
+    const meta = { name: d.name.trim() || (d.jul ? "Julepubgolf " : "Pubgolf ") + new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long" }), area: d.area.trim(), price: d.price, holes: withChallenges(d.holes), current: 0, createdAt: Date.now(), awards: (d.jul ? DEFAULT_AWARDS.map(a => a.title === "Beste antrekk" ? { ...a, title: "Beste julegenser" } : a) : DEFAULT_AWARDS).filter(a => /bilde/i.test(a.title) || !(d.awOff || []).includes(a.title)).map(a => ({ ...a, winner: "" })), mode: d.mode, status: d.mode === "teams" ? "lobby" : "live", ...(d.jul ? { jul: true } : {}), ...(d.mode === "teams" ? {} : { startedAt: Date.now() }), host: DEV, ...(d.prev ? { prev: d.prev } : {}) };
     put(gid, "", meta); remember(gid, meta);
     // A rematch leaves a signpost in the old round, so everyone on the finished board can follow.
     if (d.from) feedPost(d.from, `Revansj! Ny runde med samme barer, kode ${gid.toUpperCase()}`, "🔁", { kind: "rematch", next: gid });

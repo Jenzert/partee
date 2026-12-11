@@ -119,7 +119,9 @@ function withChallenges(holes, reroll = -1) {
     let c = h.challenge;
     // A challenge someone wrote themselves stays put when bars move; only the last bar has to keep it on the bar.
     if (c?.custom && i !== reroll) { c = i === holes.length - 1 && c.type === "vei" ? { ...c, type: "bar" } : c; used.push(c.text); return { ...h, challenge: c }; }
-    if (i === reroll || !c || c.type !== want) c = { type: want, text: pick(JUL ? [...JUL_CHALLENGES[want], ...JUL_CHALLENGES[want], ...CHALLENGES[want]] : CHALLENGES[want], [...used, c?.text]) };
+    // v464: in julemodus two of every three holes get a Christmas challenge for sure (while unused ones last), the third may be any.
+    const julLeft = JUL_CHALLENGES[want].filter(t => !used.includes(t) && t !== c?.text);
+    if (i === reroll || !c || c.type !== want) c = { type: want, text: pick(JUL ? (i % 3 !== 2 && julLeft.length ? julLeft : [...JUL_CHALLENGES[want], ...JUL_CHALLENGES[want], ...CHALLENGES[want]]) : CHALLENGES[want], [...used, c?.text]) };
     used.push(c.text);
     return { ...h, challenge: c };
   });

@@ -3928,9 +3928,10 @@ function renderLobby(G) {
     buzz(20); refresh();
   });
   document.getElementById("clearstart")?.addEventListener("click", () => { const m = { ...G.meta }; delete m.startAt; put(G.gid, "", m); refresh(); });
-  const start = () => {
+  const start = (take) => {
     if (!G.teams.length) return;
-    if (put(G.gid, "", { ...G.meta, status: "live", startedAt: Date.now() })) feedPost(G.gid, "Runden er i gang. Lykke til!", "⛳");
+    // v469: a team that starts for a missing host becomes the host, so someone can still end the round and settle ties
+    if (put(G.gid, "", { ...G.meta, status: "live", startedAt: Date.now(), ...(take && me ? { host: DEV } : {}) })) { if (take && me) feedPost(G.gid, `${me.name} tok over som vert`, "🎩"); feedPost(G.gid, "Runden er i gang. Lykke til!", "⛳"); }
     refresh();
   };
   // Teams that are not ready yet: one more tap to be sure, so nobody starts the round by accident.
@@ -3942,7 +3943,7 @@ function renderLobby(G) {
     setTimeout(() => { if (btn.isConnected && btn.dataset.armed) { delete btn.dataset.armed; btn.innerHTML = startLabel(G); } }, 5000);
   });
   document.getElementById("forcestart")?.addEventListener("click", e => {
-    if (e.target.dataset.armed) return start();
+    if (e.target.dataset.armed) return start(true);
     e.target.dataset.armed = 1; e.target.textContent = "Sikker? Trykk igjen for å starte for alle";
   });
   document.getElementById("ready")?.addEventListener("click", () => { put(G.gid, "teams/" + me.id, { ...teamDoc(me), ready: !me.ready }); if (!me.ready) { view.readyAt = { id: me.id, at: Date.now() }; feedPost(G.gid, `${me.name} er klare!`, me.emoji); confetti(40); } buzz(20); refresh(); });
@@ -4928,6 +4929,7 @@ function tabBoard(G) {
   ${albumBlock(G)}
   ${finished ? "" : awardsBlock(G)}
   ${G.mode === "teams" && G.status === "live" && (G.meta.host === DEV || stuckRound(G)) ? `<button class="ghost tiny endbtn" id="endgame">Har noen lag gitt opp? Avslutt runden for alle</button>` : ""}
+  ${takeHostBtn(G)}
   ${rows.length && holes.length ? `<div class="lbl-row"><strong>Scorekort</strong><span>○ under par · □ over par</span></div><section class="sheet lazy"><div class="table-wrap"><table class="grid">
     <thead><tr><th>Spiller</th>${holes.map((_, i) => `<th>${i + 1}</th>`).join("")}<th>Tot</th></tr>
     <tr><td class="muted small">Par</td>${holes.map(h => `<td class="muted">${h.par}</td>`).join("")}<td class="muted">${holes.reduce((s, h) => s + h.par, 0)}</td></tr></thead>
@@ -4998,6 +5000,17 @@ function titlesBlock(G, rows) {
   <div class="titles">${T.map((x, k) => `<div class="titlecard" style="--nc:${tint(k + 1)}"><span class="te">${x.e}</span><strong>${esc(x.t)}</strong>${x.why ? `<small class="twhy">${esc(x.why)}</small>` : ""}<span class="tw">${esc(listNames(x.who.map(p => p.name)))}</span><span class="tv">${esc(x.val)}</span></div>`).join("")}</div>`;
 }
 // If the host's phone is gone, a finished team can still end a round where the rest have gone quiet for 30 minutes.
+// v469: the host's phone can die mid-evening. Any team can step in as host, in the open: the paper says who did it.
+// While the round runs it is always there; after the finish only while a tied award is still waiting for the host.
+function tiedOpen(G) {
+  return (G.meta.awards || []).some((a, i) => { if (a.winner && G.byId[a.winner]) return false; const c = Object.values(awardResult(G, i).counts), best = Math.max(0, ...c); return best > 0 && c.filter(x => x === best).length > 1; });
+}
+function takeHostBtn(G) {
+  const me = G.byId[myTeamId(G.gid)];
+  if (G.mode !== "teams" || !me || G.meta.host === DEV) return "";
+  if (!(G.status === "live" || ((G.status === "done" || standings(G).finished) && tiedOpen(G)))) return "";
+  return `<button class="ghost tiny endbtn" id="takehost">Verten borte? Ta over som vert</button>`;
+}
 function stuckRound(G) {
   const mine = G.byId[myTeamId(G.gid)];
   if (!mine?.done) return false;
@@ -5149,7 +5162,7 @@ function awardsBlock(G) {
         ${photos.length ? `<div class="photorow">${photos.map(t => `<figure class="${winner === t.id ? "won" : ""} ${voting && mine && t.id !== myT ? "votable" : ""} ${voting && myVote === t.id ? "myvote" : ""}${voting && mine && t.id === myT ? " own" : ""}${view.voteAt && view.voteAt.k === i + ":" + t.id && Date.now() - view.voteAt.at < 900 ? " pop" : ""}" data-picview="${i}" data-t="${esc(t.id)}" role="button" tabindex="0" aria-label="Se lagbildet til ${esc(t.name)}${voting && mine && t.id !== myT ? " og stem" : ""}">${(va => va < 1400 ? `<i class="vdrop" aria-hidden="true" style="--vd:-${va}ms">🗳️</i>` : "")(view.voteAt && view.voteAt.k === i + ":" + t.id && myVote === t.id ? Date.now() - view.voteAt.at : 1e9)}${voting && myVote === t.id ? `<span class="myribbon">Deres stemme</span>` : ""}${voting && mine && t.id === myT ? `<span class="myribbon ownrib">Deres bilde</span>` : ""}<img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}" loading="lazy" decoding="async">${counts[t.id] ? `<b class="pvc">${counts[t.id]}</b>` : ""}<figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>`).join("")}</div>` : ""}
         ${winner ? `<span class="small awin"${photos.length ? ` data-seewin="${esc(winner)}" role="button" tabindex="0" title="Vis bildet"` : ""}>🏆 ${esc(G.byId[winner].emoji)} ${esc(G.byId[winner].name)} <em><span class="nw">${!voting || a.winner || (G.status === "done" && teams.every(t => G.votes[t.id]?.[i] != null)) ? "vant" : `leder${counts[winner] ? ` med ${counts[winner]} ${counts[winner] === 1 ? "stemme" : "stemmer"}` : ""}`}</span> <span class="nw">· −${a.bonus} slag</span></em></span>` : (() => { // a shared top: say so, and that one more vote settles it
           const best = Math.max(0, ...Object.values(counts)), tied = Object.keys(counts).filter(k => counts[k] === best);
-          return voting && best && tied.length > 1 && !a.winner ? `<span class="small atie">⚖️ ${tied.length > 3 ? `${tied.length} lag har ${best} ${best === 1 ? "stemme" : "stemmer"} hver` : `Likt mellom ${esc(listNames(tied.map(k => G.byId[k].name)))}`}. Én stemme til avgjør${G.meta.host === DEV ? ", eller du som vert kan avgjøre:" : "."}</span>${G.meta.host === DEV ? `<div class="hostpick">${tied.map(k => `<button class="pen" data-award="${i}" data-t="${esc(k)}">${esc(G.byId[k].emoji)} ${esc(G.byId[k].name)}</button>`).join("")}</div>` : ""}` : ""; })()}${voting && a.winner && G.meta.host === DEV ? `<button class="ghost tiny hostundo" data-award="${i}" data-t="${esc(a.winner)}">↩ Angre vertens valg</button>` : ""}
+          return voting && best && tied.length > 1 && !a.winner ? `<span class="small atie">⚖️ ${tied.length > 3 ? `${tied.length} lag har ${best} ${best === 1 ? "stemme" : "stemmer"} hver` : `Likt mellom ${esc(listNames(tied.map(k => G.byId[k].name)))}`}. ${G.status === "done" && teams.every(t => G.votes[t.id]?.[i] != null) ? (G.meta.host === DEV ? "Alle har stemt. Du som vert avgjør:" : "Alle har stemt, så verten avgjør.") : `Én stemme til avgjør${G.meta.host === DEV ? ", eller du som vert kan avgjøre:" : "."}`}</span>${G.meta.host === DEV ? `<div class="hostpick">${tied.map(k => `<button class="pen" data-award="${i}" data-t="${esc(k)}">${esc(G.byId[k].emoji)} ${esc(G.byId[k].name)}</button>`).join("")}</div>` : ""}` : ""; })()}${voting && a.winner && G.meta.host === DEV ? `<button class="ghost tiny hostundo" data-award="${i}" data-t="${esc(a.winner)}">↩ Angre vertens valg</button>` : ""}
         ${picVote ? (photos.length ? (mine && photos.some(t => t.id !== myT) ? `<span class="small muted phint">Trykk på bildet dere liker best. Eget lag teller ikke.</span>` : "") : `<span class="small muted">Ingen lagbilder ennå. Det første laget som tar et, leder kåringen.</span>`) + (mine && !mine.photo && G.status !== "done" ? `<button class="soft picnudge" id="picnudge">📸 Dere er ikke med ennå. Ta lagbilde nå</button>` : "") : `<div class="row" style="gap:6px">${opts.length ? opts.map(t => voting
           ? `<button class="pen ${myVote === t.id ? "won" : ""}${view.voteAt && view.voteAt.k === i + ":" + t.id && Date.now() - view.voteAt.at < 900 ? " pop" : ""}" data-vote="${i}" data-t="${esc(t.id)}" ${mine ? "" : "disabled"}>${(va => va < 1400 ? `<i class="vdrop" aria-hidden="true" style="--vd:-${va}ms">🗳️</i>` : "")(view.voteAt && view.voteAt.k === i + ":" + t.id && myVote === t.id ? Date.now() - view.voteAt.at : 1e9)}${esc(t.emoji)} ${esc(t.name)}${counts[t.id] ? ` <b class="vc">${counts[t.id]}</b>` : ""}</button>`
           : `<button class="pen ${winner === t.id ? "won" : ""}" data-award="${i}" data-t="${esc(t.id)}">${winner === t.id ? "🏆 " : ""}${esc(t.name)}</button>`).join("")
@@ -5218,6 +5231,17 @@ function bindBoard(G) {
   document.getElementById("feedmore")?.addEventListener("click", () => { view.feedAll = G.gid; buzz(); rerender(); });
   // A long player list shows the top eight; the rest open in place.
   document.getElementById("plmore")?.addEventListener("click", () => { view.plAll = G.gid; buzz(); rerender(); });
+  document.getElementById("takehost")?.addEventListener("click", e => {
+    const btn = e.currentTarget, me = G.byId[myTeamId(G.gid)]; if (!me) return;
+    if (!btn.dataset.armed) {
+      btn.dataset.armed = 1; btn.classList.add("armed"); buzz(20);
+      btn.textContent = "Trykk igjen for å bli vert. Det står i avisa";
+      setTimeout(() => { if (btn.isConnected && btn.dataset.armed) { delete btn.dataset.armed; btn.classList.remove("armed"); btn.textContent = "Verten borte? Ta over som vert"; } }, 5000);
+      return;
+    }
+    if (put(G.gid, "", { ...G.meta, host: DEV })) { feedPost(G.gid, `${me.name} tok over som vert`, "🎩"); toast("Nå er dere vert. Dere kan avslutte runden og avgjøre likt i kåringene", "🎩"); }
+    buzz(40); refresh();
+  });
   document.getElementById("endgame")?.addEventListener("click", e => {
     const btn = e.currentTarget, out = playing(G).filter(t => !t.done).length;
     if (!btn.dataset.armed) { // first tap arms it and says what ending now means; it calms down again if nobody follows up

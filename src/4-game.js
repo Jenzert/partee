@@ -300,9 +300,10 @@ function renderLobby(G) {
     buzz(20); refresh();
   });
   document.getElementById("clearstart")?.addEventListener("click", () => { const m = { ...G.meta }; delete m.startAt; put(G.gid, "", m); refresh(); });
-  const start = () => {
+  const start = (take) => {
     if (!G.teams.length) return;
-    if (put(G.gid, "", { ...G.meta, status: "live", startedAt: Date.now() })) feedPost(G.gid, "Runden er i gang. Lykke til!", "⛳");
+    // v469: a team that starts for a missing host becomes the host, so someone can still end the round and settle ties
+    if (put(G.gid, "", { ...G.meta, status: "live", startedAt: Date.now(), ...(take && me ? { host: DEV } : {}) })) { if (take && me) feedPost(G.gid, `${me.name} tok over som vert`, "🎩"); feedPost(G.gid, "Runden er i gang. Lykke til!", "⛳"); }
     refresh();
   };
   // Teams that are not ready yet: one more tap to be sure, so nobody starts the round by accident.
@@ -314,7 +315,7 @@ function renderLobby(G) {
     setTimeout(() => { if (btn.isConnected && btn.dataset.armed) { delete btn.dataset.armed; btn.innerHTML = startLabel(G); } }, 5000);
   });
   document.getElementById("forcestart")?.addEventListener("click", e => {
-    if (e.target.dataset.armed) return start();
+    if (e.target.dataset.armed) return start(true);
     e.target.dataset.armed = 1; e.target.textContent = "Sikker? Trykk igjen for å starte for alle";
   });
   document.getElementById("ready")?.addEventListener("click", () => { put(G.gid, "teams/" + me.id, { ...teamDoc(me), ready: !me.ready }); if (!me.ready) { view.readyAt = { id: me.id, at: Date.now() }; feedPost(G.gid, `${me.name} er klare!`, me.emoji); confetti(40); } buzz(20); refresh(); });

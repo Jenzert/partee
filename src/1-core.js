@@ -338,5 +338,11 @@ async function shareGame(gid, name, meta = {}) {
   const when = meta.startAt && meta.startAt > Date.now() ? ` Første tee kl. ${new Date(meta.startAt).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" })}.` : "";
   const text = `${meta.jul ? "🎄 Bli med på julepubgolf" : "⛳ Bli med på pubgolf"}: ${name || "Pubgolf"}!${n ? ` ${n} hull${meta.area ? " på " + meta.area : ""}.` : ""}${when} Kode: ${gid.toUpperCase()}`;
   if (navigator.share && !IN_CLAUDE) { try { await navigator.share({ title: name || "Pubgolf", text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
-  try { await navigator.clipboard.writeText(text + "\n" + url); toast("Invitasjonen er kopiert. Lim den inn i gruppechatten.", "🔗"); } catch { toast("Kode: " + gid.toUpperCase()); }
+  try { await navigator.clipboard.writeText(text + "\n" + url); toast("Invitasjonen er kopiert. Lim den inn i gruppechatten.", "🔗"); }
+  catch { // v467: in-app browsers (Instagram, Messenger) often refuse both; give the text to copy by hand instead of just the code
+    if (typeof openSheet !== "function") return toast("Kode: " + gid.toUpperCase());
+    openSheet(`<span class="label">Kopier invitasjonen</span><p class="small muted">Mobilen lot oss ikke kopiere. Trykk lenge i feltet og velg «Kopier».</p>
+      <textarea class="invtext" readonly rows="4" aria-label="Invitasjonen">${esc(text + "\n" + url)}</textarea><p class="small">Eller gi dem koden: <strong class="nw">${esc(gid.toUpperCase())}</strong></p>`,
+      el => { const ta = el.querySelector(".invtext"); ta.addEventListener("focus", () => ta.select()); setTimeout(() => { try { ta.focus({ preventScroll: true }); ta.select(); } catch {} }, 60); });
+  }
 }

@@ -1725,3 +1725,6 @@ button.ghost.tiny::after{content:"";position:absolute;inset:-3px 0}
   .ceremony .reveal .wemo.small{font-size:min(2.6rem,11vh)}
   .ceremony .reveal h1{font-size:min(2.4rem,10vh)}
 }
+
+/* v467: the invitation to copy by hand when the in-app browser refuses the clipboard */
+.bsheet .invtext{width:100%;font:600 .92rem/1.35 var(--f-body);color:var(--ink);background:var(--card);border:1.5px solid var(--ink);border-radius:12px;padding:10px 12px;resize:none;margin:8px 0 4px}

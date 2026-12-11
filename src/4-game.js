@@ -632,7 +632,7 @@ function teamAvgChip(G, tm) {
   const rs = tm.players.map(p => stats(p, G.holes)).filter(r => r.thru);
   if (!rs.length) return "";
   const v = rs.reduce((a, r) => a + r.toPar, 0) / rs.length;
-  return `<span class="tscore ${parClass(v)}" title="Lagets snitt mot par">${fmtAvg(v)}</span>`;
+  return `<span class="tscore ${parClass(v)}" title="Lagets snitt mot par"><span aria-hidden="true">${fmtAvg(v)}</span><span class="sr-only">, snitt ${parWords(v)}</span></span>`;
 }
 function scoreRow(G, p, i, h) {
   const s = p.scores[i], done = Number.isFinite(s), pen = p.pen[i] || 0, ch = !!p.ch[i];
@@ -728,9 +728,9 @@ function holeHead(G, i, { dotsDone, nowAt, extra = "", chips = "" }) {
     <section class="refhead${swapAge(i) < 1200 ? " swapped" : ""}" id="refhead" style="--nc:${tint(i)}${swapAge(i) < 1200 ? `;--sw:-${swapAge(i)}ms` : ""}">
       <div class="holeno" aria-label="Hull ${i + 1} av ${G.holes.length}"><small>Hull</small><b>${i + 1}</b><small>av ${G.holes.length}</small></div>
       <div class="hinfo"><h2${longWord(h.name) >= 11 ? ` class="longname" style="--hl:${longWord(h.name)}"` : ""}>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span>${extra}</div>
-      <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsSearch(h))}">Kart ↗</a>
+      <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsSearch(h))}" aria-label="Vis ${esc(h.name)} på kartet">Kart ↗</a>
       ${chips ? `<div class="hchips wide">${chips}</div>` : ""}
-      <div class="dots" id="rdots">${G.holes.map((_, k) => `<button class="dot ${dotsDone(k) ? "done" : ""} ${k === nowAt ? "now" : ""} ${k === i ? "on" : ""}${jd(k)}" data-rgoto="${k}" aria-label="Hull ${k + 1}">${k + 1}</button>`).join("")}</div>
+      <div class="dots" id="rdots">${G.holes.map((_, k) => `<button class="dot ${dotsDone(k) ? "done" : ""} ${k === nowAt ? "now" : ""} ${k === i ? "on" : ""}${jd(k)}" data-rgoto="${k}" aria-label="Hull ${k + 1}${dotsDone(k) ? ", ført" : ""}${k === nowAt && k !== i ? ", runden er her" : ""}"${k === i ? ` aria-current="step"` : ""}>${k + 1}</button>`).join("")}</div>
     </section>`;
 }
 let refIO = null;
@@ -787,7 +787,8 @@ function rivalLine(G, tm) {
   // A new place gets a short moment: the medal flips in and the line glows (up) or settles (down).
   const pr = view.rivalRank?.[tm.id], moved = pr && pr !== mine.rank ? (mine.rank < pr ? "up" : "down") : "";
   (view.rivalRank ||= {})[tm.id] = mine.rank;
-  return `<button class="rival${moved ? " rmove " + moved : ""}" data-go="board"><span class="medal">${medal}</span><span class="grow"><span class="rtxt">${esc(fin || txt)}</span>${hunt || where ? `<small class="rwhere${hunt ? " rhunt" : ""}">${hunt || esc(where)}</small>` : ""}${pace ? `<small class="rwhere rpace">${esc(pace)}</small>` : ""}</span><span class="tscore ${parClass(mine.total)}" data-nk="n:rival">${fmtAvg(mine.total)}</span></button>`;
+  const say = [fin || txt, hunt ? `${left} hull igjen, ${num(mine.total - up.total)} slag opp til ${shortName(up.tm.name)}` : allIn ? gap : tm.done ? where : others.length ? [ahead ? `${ahead} lag foran dere` : "", same ? `${same} på samme bar` : "", behind ? `${behind} bak` : ""].filter(Boolean).join(", ") : "", `Laget står ${parWords(mine.total)}`, pace].filter(Boolean).concat("Åpner tavla").reduce((a, x) => a ? a + (/[.!?]$/.test(a) ? " " : ". ") + x : x, "") + ".";
+  return `<button class="rival${moved ? " rmove " + moved : ""}" data-go="board" aria-label="${esc(say)}"><span class="medal">${medal}</span><span class="grow"><span class="rtxt">${esc(fin || txt)}</span>${hunt || where ? `<small class="rwhere${hunt ? " rhunt" : ""}">${hunt || esc(where)}</small>` : ""}${pace ? `<small class="rwhere rpace">${esc(pace)}</small>` : ""}</span><span class="tscore ${parClass(mine.total)}" data-nk="n:rival">${fmtAvg(mine.total)}</span></button>`;
 }
 function tabTeam(G) {
   const tm = G.byId[myTeamId(G.gid)];
@@ -1084,7 +1085,7 @@ function teamNight(G, tm) {
   tm.players.forEach(p => G.holes.forEach((h, i) => { if (!Number.isFinite(p.scores[i])) return; any = true; sips += p.scores[i]; if (holeTotal(p, i) < h.par) birdies++; }));
   tm.players.forEach(p => { pens += Object.values(p.pen).reduce((a, v) => a + (+v || 0), 0); chs += Object.keys(p.ch).length; });
   if (!any) return "";
-  return `<div class="tnight" aria-label="Lagets kveld så langt"><span><b data-nk="n:sips">${sips}</b>slurker</span><span><b data-nk="n:bird">${birdies}</b>${birdies === 1 ? "birdie" : "birdies"}</span><span><b>${chs}</b>utfordr.</span><span${pens ? "" : ' class="none"'}><b>${pens}</b>${pens === 1 ? "straff" : "straffer"}</span></div>`;
+  return `<div class="tnight" aria-label="Lagets kveld så langt"><span><b data-nk="n:sips">${sips}</b>slurker</span><span><b data-nk="n:bird">${birdies}</b>${birdies === 1 ? "birdie" : "birdies"}</span><span><b>${chs}</b><i aria-hidden="true">utfordr.</i><i class="sr-only">${chs === 1 ? "utfordring" : "utfordringer"}</i></span><span${pens ? "" : ' class="none"'}><b>${pens}</b>${pens === 1 ? "straff" : "straffer"}</span></div>`;
 }
 // A team that tapped «Ferdig» too early can step back, as long as nobody has scored the new hole yet.
 const canUndo = (tm, k) => !!tm && !tm.done && tm.hole === k && k > 0 && tm.players.every(p => !Number.isFinite(p.scores[k]));

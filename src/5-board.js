@@ -800,13 +800,19 @@ function teamTag(G, t, me) {
   const pic = lead ? `&nbsp;· <span class="nw"><span class="mpic lead" title="Leder «${esc(G.meta.awards[pi].title)}»">🏆 bilde</span></span>` : "";
   return `${place}${mine ? `&nbsp;· <span class="nw">dere</span>` : ""}${pic}`;
 }
+// v499: each card says its place, so the list runs in that order: 1. plass first, ties in the order they joined.
+function teamsByPlace(G) {
+  if (G.status === "lobby") return G.teams;
+  const rank = new Map(standings(G).teamRows.map(r => [r.tm.id, r.started || r.bonus ? r.rank : 1e3]));
+  return G.teams.map((t, k) => [t, k]).sort((a, b) => (rank.get(a[0].id) ?? 1e3) - (rank.get(b[0].id) ?? 1e3) || a[1] - b[1]).map(x => x[0]);
+}
 function tabTeams(G) {
   const me = G.byId[myTeamId(G.gid)], host = G.meta.host === DEV;
   return `<section class="hero"><h1>Lagene <span class="hl coral">i kveld</span></h1><p class="muted">Kommer det flere? Gi dem koden, så kan de bli med midt i runden også.</p></section>
     ${ticket(G, { qrOpen: !!view.qr })}
     ${me ? myTeamCard(G, me) : ""}
     <div class="lbl-row"><strong>${G.teams.length} lag</strong><span>${G.players.length} spillere</span></div>
-    <div class="lteams">${G.teams.map(t => lobbyTeam(G, t, me, host, true)).join("")}</div>
+    <div class="lteams">${teamsByPlace(G).map(t => lobbyTeam(G, t, me, host, true)).join("")}</div>
     ${!me ? `<button class="soft" data-go="team">Bli med som lag</button>` : ""}
     <button class="soft" data-rules>📜 Reglene</button>`;
 }

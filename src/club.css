@@ -1813,3 +1813,6 @@ body.jul .camchip.lbchip{border-color:#c8312f;background:#fde4e1}
 .refhint b{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;border:1.5px solid var(--ink);border-radius:50%;font-size:.8rem;margin:0 1px;background:var(--card)}
 /* v498: rute-fanen midt i runden: tallene viser kvelden så langt */
 .statrow.live .stat b small{font-size:.55em;opacity:.85;margin-left:1px}
+/* v499: en kode lengre enn fem tegn (eldre runder) holder seg inne i billetten */
+.codetiles.long{gap:4px;padding:0 10px}
+.codetiles.long span{flex:1 1 0;min-width:0;max-width:40px;width:auto;height:50px;font-size:1.4rem}

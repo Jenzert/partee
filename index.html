@@ -2506,6 +2506,9 @@ body.jul .camchip.lbchip{border-color:#c8312f;background:#fde4e1}
 .refhint b{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;border:1.5px solid var(--ink);border-radius:50%;font-size:.8rem;margin:0 1px;background:var(--card)}
 /* v498: rute-fanen midt i runden: tallene viser kvelden så langt */
 .statrow.live .stat b small{font-size:.55em;opacity:.85;margin-left:1px}
+/* v499: en kode lengre enn fem tegn (eldre runder) holder seg inne i billetten */
+.codetiles.long{gap:4px;padding:0 10px}
+.codetiles.long span{flex:1 1 0;min-width:0;max-width:40px;width:auto;height:50px;font-size:1.4rem}
 </style>
 </head>
 <body>
@@ -3869,7 +3872,7 @@ function ticket(G, { qrOpen }) {
   const link = shareLink(G.gid), qr = qrOpen ? qrSvg(link, 6) : "";
   return `<section class="ticket">
     <span class="label">Koden til runden</span>
-    <div class="codetiles" role="img" aria-label="Kode ${esc(G.gid.toUpperCase().split("").join(" "))}">${[...G.gid.toUpperCase()].map((c, k) => `<span style="--d:${k * .06}s">${esc(c)}</span>`).join("")}</div>
+    <div class="codetiles${G.gid.length > 5 ? " long" : ""}" role="img" aria-label="Kode ${esc(G.gid.toUpperCase().split("").join(" "))}">${[...G.gid.toUpperCase()].map((c, k) => `<span style="--d:${k * .06}s">${esc(c)}</span>`).join("")}</div>
     ${qr ? `<div class="qr">${qr}</div><p class="small qrhint">Skann med kameraet, så åpnes runden</p>` : ""}
     <div class="ticketrow"><button class="soft" id="sharebtn">${ICON.share} Del lenken</button>${window.qrcode ? `<button class="soft" id="qrbtn">${qrOpen ? "Skjul QR" : "Vis QR"}</button>` : ""}</div>
   </section>`;
@@ -5727,13 +5730,19 @@ function teamTag(G, t, me) {
   const pic = lead ? `&nbsp;· <span class="nw"><span class="mpic lead" title="Leder «${esc(G.meta.awards[pi].title)}»">🏆 bilde</span></span>` : "";
   return `${place}${mine ? `&nbsp;· <span class="nw">dere</span>` : ""}${pic}`;
 }
+// v499: each card says its place, so the list runs in that order: 1. plass first, ties in the order they joined.
+function teamsByPlace(G) {
+  if (G.status === "lobby") return G.teams;
+  const rank = new Map(standings(G).teamRows.map(r => [r.tm.id, r.started || r.bonus ? r.rank : 1e3]));
+  return G.teams.map((t, k) => [t, k]).sort((a, b) => (rank.get(a[0].id) ?? 1e3) - (rank.get(b[0].id) ?? 1e3) || a[1] - b[1]).map(x => x[0]);
+}
 function tabTeams(G) {
   const me = G.byId[myTeamId(G.gid)], host = G.meta.host === DEV;
   return `<section class="hero"><h1>Lagene <span class="hl coral">i kveld</span></h1><p class="muted">Kommer det flere? Gi dem koden, så kan de bli med midt i runden også.</p></section>
     ${ticket(G, { qrOpen: !!view.qr })}
     ${me ? myTeamCard(G, me) : ""}
     <div class="lbl-row"><strong>${G.teams.length} lag</strong><span>${G.players.length} spillere</span></div>
-    <div class="lteams">${G.teams.map(t => lobbyTeam(G, t, me, host, true)).join("")}</div>
+    <div class="lteams">${teamsByPlace(G).map(t => lobbyTeam(G, t, me, host, true)).join("")}</div>
     ${!me ? `<button class="soft" data-go="team">Bli med som lag</button>` : ""}
     <button class="soft" data-rules>📜 Reglene</button>`;
 }

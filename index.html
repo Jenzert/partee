@@ -4520,7 +4520,8 @@ function bindTeam(G) {
   bindHoleHead(i, k => { view.thole = k; view.reviewing = true; view.armed = null; rerender(); });
   bindScoring(G, i);
   document.getElementById("tonow")?.addEventListener("click", () => { view.thole = at; view.reviewing = false; buzz(); rerender(); window.scrollTo(0, 0); slideIn(at - i); });
-  document.getElementById("finish")?.addEventListener("click", () => finishHole(G, tm, i));
+  // v470: a double tap (or a second tap while a slow net catches up) must not carry the team past the next hole too
+  document.getElementById("finish")?.addEventListener("click", () => { if (view.finAt && Date.now() - view.finAt.at < 1200 && view.finAt.i !== i) return; finishHole(G, tm, i); });
   document.getElementById("arrived")?.addEventListener("click", () => { view.arrived = `${tm.id}:${i}`; buzz(); rerender(); { const bh = G.holes[i]; toast(`${bh.name}: ${bh.drink}, par ${bh.par}`, "🍻"); } const sl = app.querySelector(".refhead ~ .lbl-row"); if (sl) window.scrollTo({ top: scrollY + sl.getBoundingClientRect().top - 128, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }); // land on the score list, below the sticky header
   document.getElementById("holecam")?.addEventListener("click", () => takePhoto(G, tm, i));
   document.getElementById("picnow")?.addEventListener("click", () => takePhoto(G, tm));
@@ -4565,6 +4566,7 @@ function finishHole(G, tm, i) {
   const now = Date.now(), began = holeStart(G, tm), times = { ...tm.times };
   if (began && !times[i]) times[i] = Math.max(0, now - began);
   if (!put(G.gid, "teams/" + tm.id, { ...teamDoc(tm), hole: last ? i : i + 1, done: last, holeAt: now, times })) return;
+  view.finAt = { i, at: now };
   toastHide(); // the "… mangler, trykk igjen" warning has been answered; don't let it sit over the next tee
   const word = best ? golfTerm(best.d, best.p.scores[i])[0] : "";
   if (best && best.d < 0) feedPost(G.gid, oneOf([`${best.p.name} fikk ${word.replace("!", "").toLowerCase()} på ${h.name}!`, `${word.replace("!", "")} til ${best.p.name} på hull ${i + 1}`, `${best.p.name} slo til med ${word.replace("!", "").toLowerCase()} på ${h.name}`]), best.d <= -2 ? "🦅" : "🐦", { team: tm.id, once: `${tm.id}:${i}` });
@@ -4767,6 +4769,7 @@ function bindRef(G) {
   document.getElementById("whoorders")?.addEventListener("click", () => whoOrders(G, { id: "", name: "gjengen", players: G.players }, i));
   document.getElementById("in-ref")?.addEventListener("change", e => { put(G.gid, "", { ...G.meta, ref: e.target.value }); toast(players.find(p => p.id === e.target.value)?.name + " er dommer", "🧑‍⚖️"); refresh(); });
   document.getElementById("refnext")?.addEventListener("click", () => {
+    if (view.finAt && Date.now() - view.finAt.at < 1200 && view.finAt.i !== i) return; // v470: a double tap moves one hole, not two
     const missing = players.filter(p => !Number.isFinite(p.scores[i]));
     if (missing.length && view.refArmed !== i) { view.refArmed = i; buzz(30); toast(missing.length > 3 ? `${missing.length} spillere mangler slurker. Trykk igjen for å gå videre likevel.` : `${missing.map(p => p.name).join(", ")} mangler. Trykk igjen for å gå videre.`, "✋");
       // Show where they are: scroll to the first one and make every missing row blink once.
@@ -4784,7 +4787,7 @@ function bindRef(G) {
       showTerm(best.d, best.p.scores[i], res.length === 1 ? best.p.name : tied.length === res.length ? "Alle sammen" : tied.length === 2 ? tied.map(r => r.p.name).join(" og ") : tied.length > 2 ? `${tied.length} spillere` : "Beste: " + best.p.name); }
     if (best && best.d < 0) feedPost(G.gid, `${best.p.name} fikk ${golfTerm(best.d, best.p.scores[i])[0].replace("!", "").toLowerCase()} på hull ${i + 1}!`, "🐦");
     if (i >= (G.meta.current || 0)) put(G.gid, "", { ...G.meta, current: i + 1, holeAt: Date.now() });
-    view.rhole = i + 1; buzz(); refresh(); window.scrollTo(0, 0); slideIn(1);
+    view.finAt = { i, at: Date.now() }; view.rhole = i + 1; buzz(); refresh(); window.scrollTo(0, 0); slideIn(1);
     { const nx = holes[i + 1]; if (nx) setTimeout(() => announce(`Videre til hull ${i + 2}: ${nx.name}. ${nx.drink}, par ${nx.par}.`), best ? 1600 : 300); }
     setTimeout(() => { if (view.name === "game" && view.gid === G.gid && view.rhole === i + 1 && !document.getElementById("sheetbg")) nextTee(G.gid, null, i + 1); }, best ? 1500 : 250);
   });

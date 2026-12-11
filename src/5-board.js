@@ -715,7 +715,7 @@ function routeLeft(G) {
   return `<section class="leftbar"><div class="lbtxt"><span class="label">${tm ? (walking ? "Dere er på vei til" : "Dere er på") : "Gjengen er på"} hull ${at + 1} av ${n}</span>
       <strong>${left ? `${left} ${left === 1 ? "bar" : "barer"} igjen${d ? ` · ca. ${fmtKm(d)} å gå` : ""}` : "Siste hull!"}</strong></div>
     <div class="lbmeter" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${at}" aria-label="Hull spilt"><i style="width:${Math.round(at / n * 100)}%"></i></div>
-    ${left ? `<p class="lbnext">Neste: <b>${esc(rest[1].name)}</b></p><div class="row lbbtns"><a class="btn soft tiny" target="_blank" rel="noopener" href="${esc(mapsRoute(rest.slice(0, 2)))}">Gå dit ↗</a>${rest.length > 2 ? `<a class="btn ghost tiny" target="_blank" rel="noopener" href="${esc(mapsRoute(rest))}">Hele resten ↗</a>` : ""}</div>` : ""}</section>`;
+    ${left ? `<p class="lbnext">Neste: <b>${esc(rest[1].name)}</b>${hasPos(rest[0]) && hasPos(rest[1]) ? (leg => ` <span class="lbleg">🚶 ${fmtKm(leg)} · ca. ${walkMin(leg)} min</span>`)(km(rest[0], rest[1])) : ""}</p><div class="row lbbtns"><a class="btn soft tiny" target="_blank" rel="noopener" href="${esc(mapsRoute(rest.slice(0, 2)))}">Gå dit ↗</a>${rest.length > 2 ? `<a class="btn ghost tiny" target="_blank" rel="noopener" href="${esc(mapsRoute(rest))}">Hele resten ↗</a>` : ""}</div>` : ""}</section>`;
 }
 // «På vei til» while nobody on the team has a score on the hole yet, otherwise how long they've sat at the bar.
 function whereLine(G, t, k) {

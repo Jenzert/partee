@@ -1,0 +1,31 @@
+// The Rute tab mid-round, four teams spread over five bars, 360 px: where each team is, which bar is next and how far, clear map links.
+const { chromium } = require("/opt/node-tools/node_modules/playwright");
+const DB = "http://localhost:9000", wait = ms => new Promise(r => setTimeout(r, ms));
+const put = (p, v) => fetch(`${DB}/${p}.json`, { method: "PUT", body: JSON.stringify(v) });
+let fails = 0; const check = (c, m) => { console.log(c ? "✓" : "✗", m); if (!c) fails++; };
+(async () => {
+  const holes = [["Tilt", 59.9225, 10.7572], ["Boca", 59.9230, 10.7590], ["Kniven", 59.9241, 10.7601], ["Schouskjelleren", 59.9182, 10.7605], ["Bar Boca", 59.9215, 10.7559]].map(([name, lat, lon]) => ({ name, drink: "Pils", par: 3, lat, lon }));
+  const T = [["Bogeybanden", "🐸", 2], ["Skumtoppene", "🦊", 1], ["Hole in Wine", "🐝", 1], ["Tørste Tigre", "🐯", 3]];
+  const teams = {}, players = {}; T.forEach(([name, emoji, hole], k) => { const tid = "t" + (k + 1); teams[tid] = { name, emoji, joinedAt: k, ready: true, hole, holeAt: Date.now() - 4e5 }; players[tid + "p"] = { name: "P" + k, tid, team: name, scores: Object.fromEntries([...Array(hole)].map((_, i) => [i, 3])), joinedAt: 1 }; });
+  await put("games/rutexx", { meta: { name: "Fredagsgolf", createdAt: Date.now(), holes, mode: "teams", status: "live", startedAt: Date.now() - 3600e3, host: "hostdev", awards: [] }, teams, players });
+  const b = await chromium.launch(), errs = [];
+  const ctx = await b.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
+  await ctx.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.PARTEE_CONFIG={firebaseUrl:"${DB}"}` }));
+  await ctx.addInitScript(() => { localStorage.setItem("pubgolf.tip", "true"); localStorage.setItem("pubgolf.team.rutexx", '"t1"'); });
+  const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message));
+  await p.goto("http://localhost:8080/#g-rutexx"); await wait(1500); await p.click('[data-tab="route"]'); await wait(1200);
+  const next = (await p.locator(".lbnext").innerText()).replace(/\s+/g, " ");
+  check(/Neste: Kniven/.test(next) && /🚶 \d+ m · ca\. \d+ min/.test(next), "neste bar står med gangavstand: «" + next + "»");
+  const nb = await p.locator(".lbnext").boundingBox();
+  check(nb && nb.height < 30, "neste bar og avstanden står på én linje");
+  const links = await p.$$eval(".leftbar a", as => as.map(a => ({ t: a.textContent.trim(), h: a.href, tgt: a.target })));
+  check(links.length === 2 && links.every(l => /google\.[a-z]+\/maps/.test(l.h) && l.tgt === "_blank" && /↗/.test(l.t)), "kartlenkene går til Google Maps i ny fane og viser ↗");
+  const order = await p.$$eval(".whereteam, [data-where], .wteam", els => els.map(e => e.textContent.replace(/\s+/g, " ").trim()));
+  const list = order.length ? order : await p.evaluate(() => { const h = [...document.querySelectorAll(".lbl-row")].find(e => /Hvor lagene er/.test(e.textContent)); const sec = h?.nextElementSibling; return sec ? [...sec.children].map(e => e.textContent.replace(/\s+/g, " ").trim()) : []; });
+  check(list.length === 4 && /Tørste Tigre/.test(list[0]), "«Hvor lagene er» viser alle fire, lengst kommet først: " + list.map(x => x.slice(0, 14)).join(" / "));
+  check(list.some(x => /Bogeybanden/.test(x) && /DERE|dere/i.test(x)), "eget lag er merket");
+  const over = await p.evaluate(() => [...document.querySelectorAll("#app *")].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 1 && !e.closest("svg"); }).map(e => e.className).slice(0, 3));
+  check(!over.length, "ingenting går utenfor skjermen " + over.join(" | "));
+  check(!errs.length, "ingen feil " + errs.join(" | "));
+  await b.close(); process.exit(fails ? 1 : 0);
+})();

@@ -1754,3 +1754,5 @@ button.ghost.tiny::after{content:"";position:absolute;inset:-3px 0}
 .lteam .tstat .chip.moved{animation:holemv 1.3s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--mv,0ms)}
 @keyframes holemv{0%{transform:translateX(-10px) scale(.9);background:var(--gold);opacity:.3}30%{transform:scale(1.12);background:var(--gold);opacity:1}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.lteam .tstat .chip.moved{animation:none}}
+/* v481: the walk to the next bar, right by its name */
+.leftbar .lbleg{display:inline-block;margin-left:4px;font-size:.82rem;font-weight:700;color:#f4e7c4;opacity:.85;white-space:nowrap}

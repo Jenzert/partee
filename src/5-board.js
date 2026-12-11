@@ -661,7 +661,7 @@ async function shareResult(G) {
     const url = URL.createObjectURL(blob);
     // Inside Claude a plain download link does nothing; the page has to ask the viewer through the downloads capability.
     const dl = IN_CLAUDE ? await window.claude.use("downloads").catch(() => null) : null;
-    openSheet(`<div class="shead"><span class="aemo">📸</span><div><h3>Resultatet</h3><p class="small muted">${(IN_CLAUDE && !dl) || IN_APP ? "Trykk lenge på bildet for å lagre det" : "Lagre bildet og del det i gruppechatten"}</p></div></div><img class="resultimg printin" src="${url}" alt="Resultatet som bilde">${dl ? `<button class="primary" id="savepng">Lagre bildet</button>` : IN_CLAUDE || IN_APP ? "" : `<a class="btn soft" id="dlpng" href="${url}" download="${slugName(G.meta.name)}.png">Last ned bildet</a>`}`, el => {
+    openSheet(`<div class="shead"><span class="aemo">📸</span><div><h3>Resultatet</h3><p class="small muted">${(IN_CLAUDE && !dl) || IN_APP || NATIVE ? "Trykk lenge på bildet for å lagre det" : "Lagre bildet og del det i gruppechatten"}</p></div></div><img class="resultimg printin" src="${url}" alt="Resultatet som bilde">${dl ? `<button class="primary" id="savepng">Lagre bildet</button>` : IN_CLAUDE || IN_APP || NATIVE ? "" : `<a class="btn soft" id="dlpng" href="${url}" download="${slugName(G.meta.name)}.png">Last ned bildet</a>`}`, el => {
       el.querySelector("#dlpng")?.addEventListener("click", e => { const a = e.currentTarget; buzz(30); setTimeout(() => { a.textContent = "Lastet ned ✓"; a.classList.add("done"); toast("Bildet ligger i nedlastingene", "📸"); }, 150); });
       el.querySelector("#savepng")?.addEventListener("click", async e => {
         const btn = e.currentTarget; btn.disabled = true;

@@ -15,7 +15,9 @@ function raceTrack(G) {
 function feedBlock(G, max = 8) {
   if (!G.feed.length) return G.status === "live" && !standings(G).finished && !G.teams.filter(t => t.players.length).every(t => t.done) ? `<div class="lbl-row"><strong>Klubbavisa</strong><span class="chip livechip">Live</span></div>
   <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>${JUL ? "Juleutgave" : "Første utgave"}</i></div><p class="fempty">Ingen nyheter ennå. Første birdie havner på forsiden.</p></section>` : "";
-  const all = view.feedAll === G.gid, [lead, ...rest] = G.feed.slice(0, all ? 200 : max);
+  // v482: the front page goes to real news (a birdie, a photo, a team in), not to a shout between teams; the shouts follow below.
+  const all = view.feedAll === G.gid, pool = G.feed.slice(0, all ? 200 : max), li = pool.findIndex(f => f.kind !== "cheer");
+  const [lead, ...rest] = li > 0 && li < 6 ? [pool[li], ...pool.slice(0, li), ...pool.slice(li + 1)] : pool;
   // Photo news carries the photo: the team picture opens big, an album shot opens in the album.
   const thumb = f => { if (f.emo !== "📸" || !f.team) return ""; const t = G.byId[f.team]; if (!t) return "";
     if (/lagbilde/i.test(f.text)) return t.photo ? `<span class="fthumb" data-tpic="${esc(t.id)}" role="button" tabindex="0" aria-label="Se lagbildet til ${esc(t.name)}"><img src="${t.photo}" alt="" loading="lazy" decoding="async"></span>` : "";

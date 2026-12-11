@@ -1796,3 +1796,15 @@ body.jul .camchip.lbchip{border-color:#c8312f;background:#fde4e1}
 @media (prefers-reduced-motion:reduce){.agegate{animation:none}.agegate.out{transition:none}}
 .homelegal{text-align:center;font-size:.8rem;color:var(--muted,#55604f);margin:18px 0 6px}
 .homelegal a{color:inherit;font-weight:700}
+/* v489: iOS-appen tegner under hjemlinja, så hovedknappen over fanelinja, luften under innholdet og nettvarselet regner med den */
+@media not ((orientation:landscape) and (max-height:500px)){
+  .ctabar.above{bottom:calc(var(--tabs-h) + env(safe-area-inset-bottom,0px))}
+  body:has(#tabs:not([hidden])){padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+  body:has(.ctabar.above:not([hidden])),body:has(#tabs:not([hidden])):has(.ctabar.above:not([hidden])){padding-bottom:calc(210px + env(safe-area-inset-bottom,0px))}
+}
+.netpill{bottom:calc(var(--tabs-h,68px) + 70px + env(safe-area-inset-bottom,0px))}
+/* v489: premieutdelingen og alderssjekken holder seg unna hakket og hjemlinja når innholdet er høyt nok til å rulle */
+.ceremony{padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.agegate{padding-top:calc(24px + env(safe-area-inset-top,0px))}
+/* v489: et høyt ark går aldri opp under hakket; blir det høyere enn skjermen, ruller det inni seg selv */
+.bsheet{max-height:calc(100dvh - 12px - env(safe-area-inset-top,0px));overflow-y:auto}

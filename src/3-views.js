@@ -145,7 +145,8 @@ function renderHome() {
         <span><strong>${esc(g.name)}</strong><span class="muted small">${[g.area, (g.n || 0) + "\u00a0hull", g.mode === "teams" ? "" : "med\u00a0dommer", g.createdAt ? (fresh(g) ? "i\u00a0kveld" : nbDate(g.createdAt, NB_DM).replace(/ /g, "\u00a0")) : ""].filter(Boolean).map(esc).join(" · ")}</span>${g.win ? `<span class="gwin">🏆 ${esc(g.win)}</span>` : ""}</span>
         <span class="gstat">${g.st === "live" ? `<span class="chip livechip">Pågår</span>` : g.st === "lobby" ? `<span class="chip">Lobby</span>` : g.st === "done" ? `<span class="chip donechip">Ferdig</span>` : ""}<span class="chip num codechip">${esc(g.id.toUpperCase())}</span></span>
       </button></div>`).join("")}${older.length > shownOld.length ? `<button class="ghost tiny moregames" id="moregames">Vis alle ${all.length} rundene</button>` : ""}</div>` : ""}
-  <details class="sheet"><summary>Første gang? Slik spiller dere</summary>${RULES}</details>`;
+  <details class="sheet"><summary>Første gang? Slik spiller dere</summary>${RULES}</details>
+  ${IN_CLAUDE ? "" : `<p class="homelegal"><a href="${WEB_URL}personvern.html" target="_blank" rel="noopener">Personvern og hjelp</a> · Drikk med vett</p>`}`;
   document.getElementById("new").onclick = () => go({ name: "create" });
   // «Én runde til?» opens the finished round on the board, with the rematch button in view.
   app.querySelector("[data-again]")?.addEventListener("click", e => { buzz(); go({ name: "game", gid: e.currentTarget.dataset.again, tab: "board", again: true }); });

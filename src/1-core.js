@@ -3,6 +3,9 @@
 const ARTIFACT_URL = "https://claude.ai/artifact/AMnkSoa91Kq831acgToiST";
 const CFG = window.PARTEE_CONFIG || {};
 const IN_CLAUDE = !!window.claude?.use && !CFG.firebaseUrl;
+// v488: inside the iOS app the page lives at capacitor://localhost, so invites point at the public web app instead.
+const NATIVE = location.protocol === "capacitor:" || !!window.Capacitor?.isNativePlatform?.();
+const WEB_URL = CFG.webUrl || "https://jenzert.github.io/partee/";
 // Messenger, Instagram, Snapchat and friends open links in their own browser, which forgets the team if the link is later opened in Safari or Chrome.
 const IN_APP = /FBAN|FBAV|FB_IAB|Instagram|Snapchat|Line\/|MicroMessenger|musical_ly|TikTok|LinkedInApp|GSA\//.test(navigator.userAgent);
 
@@ -331,6 +334,7 @@ function withDrinks(holes, priceMode) {
 }
 function shareLink(gid) {
   if (IN_CLAUDE) return ARTIFACT_URL + "#g-" + gid;
+  if (NATIVE) return WEB_URL + "#g-" + gid;
   return location.origin + location.pathname + "#g-" + gid;
 }
 function qrSvg(text, cell = 5) {

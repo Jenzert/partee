@@ -623,7 +623,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   // Titles go under the scorecard as long as they clear the footer, also below a full four-line card.
   const fitT = Math.max(0, Math.min(T.length, Math.floor((H - 160 - (y + 14)) / 40) + 1));
   if (fitT) { x.font = body(28, 700); x.fillStyle = ink; T.slice(0, fitT).forEach((t, k) => { const ln = `${t.e} ${t.t}: ${listNames(t.who.map(p => p.name))}`; x.fillText(clip(ln, 28, 22, 800, px => body(px, 700)), W / 2, y + 14 + k * 40); }); }
-  x.font = body(24, 700); x.fillStyle = "#55604f"; spaced((IN_CLAUDE ? "LAGET MED PARTEE" : (location.host + location.pathname).replace(/\/$/, "").toUpperCase()), W / 2, H - 108, 3);
+  x.font = body(24, 700); x.fillStyle = "#55604f"; spaced((IN_CLAUDE ? "LAGET MED PARTEE" : (NATIVE ? WEB_URL.replace(/^https?:\/\//, "") : location.host + location.pathname).replace(/\/$/, "").toUpperCase()), W / 2, H - 108, 3);
   return c;
 }
 const slugName = n => ("partee-" + String(n || "resultat").toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "o").replace(/å/g, "a").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).slice(0, 60);
@@ -642,7 +642,7 @@ function resultText(G) {
   if (T.length) { lines.push("", "Kveldens titler:"); T.forEach(x => lines.push(`${x.e} ${x.t}: ${listNames(x.who.map(p => p.name))}`)); }
   const vs = vsItems(G);
   if (vs.length) { lines.push("", "Mot forrige runde:"); vs.forEach(x => lines.push(`${x.label}: ${vsWord(x).replace(/^[▲▼] /, "")}`)); }
-  lines.push("", IN_CLAUDE ? "Spilt med Partee" : `Spilt med Partee · ${location.origin + location.pathname}`);
+  lines.push("", IN_CLAUDE ? "Spilt med Partee" : `Spilt med Partee · ${NATIVE ? WEB_URL : location.origin + location.pathname}`);
   return lines.join("\n");
 }
 async function shareText(G) {
@@ -888,3 +888,13 @@ if (IN_CLAUDE) window.claude.use("db").then(async db => {
 // Any team photo badge opens the photo big, on every tab. Team cards on «Lagene» lift first and open themselves.
 app.addEventListener("click", e => { const b = e.target.closest("[data-tpic]"); if (!b || !data.G || b.classList.contains("lteam")) return; e.stopPropagation(); buzz(8); teamPicSheet(data.G, b.dataset.tpic); });
 app.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const b = e.target.closest?.("[data-tpic]"); if (!b || !data.G || b.classList.contains("lteam")) return; e.preventDefault(); teamPicSheet(data.G, b.dataset.tpic); });
+// v488: the iOS app asks once that the player is 18 or older and reminds them to drink sensibly (App Store guideline 1.4.3).
+// The web app stays as it is. A «no» keeps the gate up with a short note instead of closing the app.
+function ageGate() {
+  if (!NATIVE || ls.get("pubgolf.age18", false)) return;
+  document.body.insertAdjacentHTML("beforeend", `<div class="agegate" id="agegate" role="dialog" aria-modal="true" aria-labelledby="agett"><div class="agecard"><span class="ageflag" aria-hidden="true">⛳</span><h2 id="agett">Velkommen til klubbhuset</h2><p>Partee er pubgolf for voksne. Du må være over 18 år for å spille.</p><p class="agevett">Drikk med vett, ta det i ditt eget tempo, og kom deg trygt hjem.</p><button class="primary" id="age18">Jeg er over 18 år</button><button class="ghost" id="ageno">Jeg er under 18</button><p class="ageout" id="ageout" hidden>Da må du vente litt med Partee. Velkommen tilbake når du har fylt 18!</p></div></div>`);
+  const g = document.getElementById("agegate"); document.getElementById("age18").focus();
+  document.getElementById("age18").addEventListener("click", () => { ls.set("pubgolf.age18", true); buzz(20); g.classList.add("out"); setTimeout(() => g.remove(), 300); });
+  document.getElementById("ageno").addEventListener("click", () => { document.getElementById("ageout").hidden = false; document.getElementById("age18").hidden = true; document.getElementById("ageno").hidden = true; });
+}
+ageGate();

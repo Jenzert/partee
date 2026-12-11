@@ -1037,7 +1037,7 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 @keyframes rowfold{0%{max-height:var(--h);opacity:1}40%{opacity:0;transform:translateX(30px)}100%{max-height:0;opacity:0;margin-top:-10px;transform:translateX(30px)}}
 @media (prefers-reduced-motion:reduce){.gamerow .list-btn.opening{transform:none;transition:none}.gamerow.gone{animation:none}}
 /* v275: straff – flagget slås ned på raden når straffen kommer, og vipper bort når den angres */
-.rt.penhit{animation:penhit .7s cubic-bezier(.3,1.6,.5,1) both}
+.rt.penhit{animation:penhit .7s cubic-bezier(.3,1.6,.5,1) backwards}
 .rt.penoff{animation:penoff .5s ease-out both}
 @keyframes penhit{0%{transform:translateY(-22px) rotate(-25deg) scale(1.4);box-shadow:0 0 0 0 var(--over)}55%{transform:none;box-shadow:0 0 0 6px color-mix(in srgb,var(--over) 35%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
 @keyframes penoff{0%{transform:rotate(0)}35%{transform:rotate(18deg) scale(.85)}100%{transform:none}}
@@ -1050,7 +1050,7 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 /* v277: egen utfordring – teksten skrives inn på kortet, og et lite stempel bekrefter at den er lagret */
 .challenge.inked{position:relative}
 .challenge.inked > :not(.label){animation:inkwrite .8s steps(12,end) both}
-.challenge.inked::after{content:"✍️ Lagt inn";position:absolute;right:8px;bottom:-9px;font:800 .6rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--green);border:1.5px solid var(--green);border-radius:6px;padding:3px 5px;background:var(--card);transform:rotate(-6deg);animation:inkstamp 1.4s cubic-bezier(.3,1.6,.5,1) both}
+.challenge.inked::after{content:"✍️ Lagt inn";position:absolute;right:8px;bottom:-9px;font:800 .6rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--green);border:1.5px solid var(--green);border-radius:6px;padding:3px 5px;background:var(--card);transform:rotate(-6deg);animation:inkstamp 1.4s cubic-bezier(.3,1.6,.5,1) backwards}
 @keyframes inkwrite{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes inkstamp{0%{transform:scale(2) rotate(-14deg);opacity:0}20%{transform:rotate(-6deg);opacity:1}80%{opacity:1}100%{opacity:0;transform:rotate(-6deg)}}
 /* v278: dommerens spillerliste bruker de samme navnelappene som lagkortet, og nye spillere spretter inn */
@@ -1582,7 +1582,7 @@ body.jul .awp.off .awck{background:transparent}
 @media (prefers-reduced-motion:reduce){.awp .awck{animation:none!important}}
 /* v392: lobbyen viser hvilke lag som har tatt lagbilde */
 .readymeter i{position:relative}
-.readymeter i.pic::after{content:"📸";position:absolute;right:-5px;bottom:-5px;font-size:.62rem;line-height:1;background:var(--card);border:1px solid var(--ink);border-radius:50%;width:14px;height:14px;display:grid;place-items:center;animation:rpic .4s cubic-bezier(.3,1.6,.5,1) both}
+.readymeter i.pic::after{content:"📸";position:absolute;right:-5px;bottom:-5px;font-size:.62rem;line-height:1;background:var(--card);border:1px solid var(--ink);border-radius:50%;width:14px;height:14px;display:grid;place-items:center;animation:rpic .4s cubic-bezier(.3,1.6,.5,1) backwards}
 @keyframes rpic{0%{transform:scale(0)}}
 @media (prefers-reduced-motion:reduce){.readymeter i.pic::after{animation:none}}
 /* v393: «Bruk bildet» stempler bildet og vipper det ned før arket lukkes */
@@ -1760,7 +1760,7 @@ button.ghost.tiny::after{content:"";position:absolute;inset:-3px 0}
 .feed .fitem:has(.fthumb){grid-template-columns:32px minmax(0,1fr) auto auto}
 /* v483: in the photo sheet, the picture you voted for wears a ribbon, and moving a vote says where it was */
 .ppol{position:relative}
-.ppol .pvrib{position:absolute;z-index:2;top:10px;left:-6px;background:var(--gold);color:var(--ink);font:800 .7rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;border:2px solid var(--ink);border-radius:4px;transform:rotate(-4deg);box-shadow:0 3px 0 rgba(22,41,31,.3);animation:awstamp .4s cubic-bezier(.3,1.6,.5,1) both}
+.ppol .pvrib{position:absolute;z-index:2;top:10px;left:-6px;background:var(--gold);color:var(--ink);font:800 .7rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;border:2px solid var(--ink);border-radius:4px;transform:rotate(-4deg);box-shadow:0 3px 0 rgba(22,41,31,.3);animation:awstamp .4s cubic-bezier(.3,1.6,.5,1) backwards}
 .pvnow{text-align:center;margin:-4px 0 0}
 @media (prefers-reduced-motion:reduce){.ppol .pvrib{animation:none}}
 /* v485: jul – nedtellingen får den samme stille snøen som premieutdelingen, og TEE OFF-skiltet en rød kant i stedet for gull */
@@ -1777,3 +1777,22 @@ body.jul .countdown span.go{box-shadow:inset 0 0 0 5px #fbf3dc,inset 0 0 0 6.5px
 .camchip.lbchip{border-style:dashed;border-color:var(--gold-d,#a8802a);background:color-mix(in srgb,var(--gold) 14%,var(--card))}
 .camchip.lbchip{gap:5px}.camchip.lbchip b{font-weight:800}
 body.jul .camchip.lbchip{border-color:#c8312f;background:#fde4e1}
+/* v488: hullprikkene viser flyttet: det ferdige hullet fylles med et lite sprett, det neste får én gullring */
+.dots .dot.justdone{animation:dotfill .45s var(--jd,0ms) cubic-bezier(.3,1.6,.5,1) backwards}
+.dots .dot.arrive{animation:dotarrive .9s calc(var(--jd,0ms) + .18s) ease-out}
+@keyframes dotfill{0%{transform:scale(.7);filter:brightness(1.6)}100%{transform:none;filter:none}}
+@keyframes dotarrive{0%{box-shadow:0 0 0 0 rgba(224,174,53,.75)}100%{box-shadow:0 0 0 12px rgba(224,174,53,0)}}
+@media (prefers-reduced-motion:reduce){.dots .dot.justdone,.dots .dot.arrive{animation:none}}
+/* v488: alderssjekken i iOS-appen: et kremkort på fairway-grønt, samme stil som resten av klubbhuset */
+.agegate{position:fixed;inset:0;z-index:200;background:var(--argyle),var(--green);display:grid;place-items:center;padding:24px 18px calc(24px + env(safe-area-inset-bottom));animation:fadein .25s}
+.agegate.out{opacity:0;transition:opacity .28s}
+.agecard{background:var(--card);border:1.5px solid var(--ink);border-radius:22px;box-shadow:inset 0 0 0 5px var(--card),inset 0 0 0 6.5px var(--gold),0 8px 0 var(--green-d);padding:28px 22px 22px;max-width:360px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px}
+.agecard .ageflag{font-size:2.4rem;line-height:1}
+.agecard h2{font:800 1.6rem/1.15 var(--f-head);margin:2px 0 0}
+.agecard p{margin:0;font-size:.98rem;line-height:1.4}
+.agecard .agevett{font-weight:700;color:var(--green)}
+.agecard .primary{margin-top:8px}
+.agecard .ageout{font-weight:700}
+@media (prefers-reduced-motion:reduce){.agegate{animation:none}.agegate.out{transition:none}}
+.homelegal{text-align:center;font-size:.8rem;color:var(--muted,#55604f);margin:18px 0 6px}
+.homelegal a{color:inherit;font-weight:700}

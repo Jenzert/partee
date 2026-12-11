@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Partee · personvern og hjelp</title>
+<link rel="icon" href="icon.png">
+<style>
+  :root{--bg:#f2e8d0;--card:#fbf3dc;--ink:#1c2a20;--green:#1f6b45;--gold:#e0ae35}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:680px;margin:0 auto;padding:32px 16px 64px}
+  .card{background:var(--card);border:1.5px solid var(--ink);border-radius:18px;padding:22px 20px;box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5.5px var(--gold)}
+  h1{font:800 2rem/1.15 Georgia,serif;color:var(--green);margin:0 0 4px}
+  h2{font:700 1.15rem/1.3 Georgia,serif;margin:26px 0 6px;color:var(--green)}
+  p,li{margin:0 0 10px}
+  small{color:#55604f}
+  a{color:var(--green)}
+</style>
+</head>
+<body>
+<main><div class="card">
+<h1>Partee</h1>
+<p><small>Personvern og hjelp · sist oppdatert 11. desember 2026</small></p>
+
+<h2>Kort fortalt</h2>
+<p>Partee har ingen kontoer, ingen annonser og ingen sporing. Det du legger inn i en runde, deles bare med dem som har koden til runden.</p>
+
+<h2>Hva som lagres</h2>
+<ul>
+  <li><b>Runden:</b> navnet på runden, barene, drinkene og parene, lagnavn, maskot, kallenavnene til spillerne og slurkene dere fører.</li>
+  <li><b>Bilder:</b> lagbilder og bilder fra barene som dere selv tar eller velger. De vises for alle med koden til runden.</li>
+  <li><b>På mobilen din:</b> hvilket lag du er på og et tilfeldig enhetsnummer, så appen husker deg. Dette ligger bare lokalt på mobilen.</li>
+</ul>
+<p>Rundene lagres i Google Firebase (Realtime Database) i EU.</p>
+
+<h2>Posisjon</h2>
+<p>Ber du om barer i nærheten eller veien til neste hull, bruker appen posisjonen din der og da. Den sendes til OpenStreetMap (Nominatim og Overpass) for å finne barer. Posisjonen lagres ikke i runden, og den deles ikke med de andre spillerne.</p>
+
+<h2>Kamera og bilder</h2>
+<p>Appen bruker kameraet og bildene dine bare når du trykker på en knapp for å ta eller velge et bilde. Bildet blir gjort mindre på mobilen før det lastes opp.</p>
+
+<h2>Alder</h2>
+<p>Partee er for deg som er over 18 år. Drikk med vett, ta det i ditt eget tempo, og kom deg trygt hjem.</p>
+
+<h2>Slette en runde</h2>
+<p>Vil du ha en runde eller et bilde slettet, kan du skrive til oss med koden til runden. Vi sletter den så fort vi kan.</p>
+
+<h2>Hjelp og kontakt</h2>
+<p>Spørsmål, feil eller ønsker om sletting: <a href="https://github.com/Jenzert/partee/issues">skriv til oss her</a>.</p>
+</div></main>
+</body>
+</html>

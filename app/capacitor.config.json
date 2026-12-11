@@ -1,0 +1,11 @@
+{
+  "appId": "no.partee.app",
+  "appName": "Partee",
+  "webDir": "www",
+  "backgroundColor": "#f2e8d0",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#f2e8d0",
+    "scheme": "Partee"
+  }
+}

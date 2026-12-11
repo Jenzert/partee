@@ -1730,7 +1730,7 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 @keyframes rowfold{0%{max-height:var(--h);opacity:1}40%{opacity:0;transform:translateX(30px)}100%{max-height:0;opacity:0;margin-top:-10px;transform:translateX(30px)}}
 @media (prefers-reduced-motion:reduce){.gamerow .list-btn.opening{transform:none;transition:none}.gamerow.gone{animation:none}}
 /* v275: straff – flagget slås ned på raden når straffen kommer, og vipper bort når den angres */
-.rt.penhit{animation:penhit .7s cubic-bezier(.3,1.6,.5,1) both}
+.rt.penhit{animation:penhit .7s cubic-bezier(.3,1.6,.5,1) backwards}
 .rt.penoff{animation:penoff .5s ease-out both}
 @keyframes penhit{0%{transform:translateY(-22px) rotate(-25deg) scale(1.4);box-shadow:0 0 0 0 var(--over)}55%{transform:none;box-shadow:0 0 0 6px color-mix(in srgb,var(--over) 35%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
 @keyframes penoff{0%{transform:rotate(0)}35%{transform:rotate(18deg) scale(.85)}100%{transform:none}}
@@ -1743,7 +1743,7 @@ body.jul .codetiles span::before{content:"";position:absolute;left:-2px;right:-2
 /* v277: egen utfordring – teksten skrives inn på kortet, og et lite stempel bekrefter at den er lagret */
 .challenge.inked{position:relative}
 .challenge.inked > :not(.label){animation:inkwrite .8s steps(12,end) both}
-.challenge.inked::after{content:"✍️ Lagt inn";position:absolute;right:8px;bottom:-9px;font:800 .6rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--green);border:1.5px solid var(--green);border-radius:6px;padding:3px 5px;background:var(--card);transform:rotate(-6deg);animation:inkstamp 1.4s cubic-bezier(.3,1.6,.5,1) both}
+.challenge.inked::after{content:"✍️ Lagt inn";position:absolute;right:8px;bottom:-9px;font:800 .6rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--green);border:1.5px solid var(--green);border-radius:6px;padding:3px 5px;background:var(--card);transform:rotate(-6deg);animation:inkstamp 1.4s cubic-bezier(.3,1.6,.5,1) backwards}
 @keyframes inkwrite{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes inkstamp{0%{transform:scale(2) rotate(-14deg);opacity:0}20%{transform:rotate(-6deg);opacity:1}80%{opacity:1}100%{opacity:0;transform:rotate(-6deg)}}
 /* v278: dommerens spillerliste bruker de samme navnelappene som lagkortet, og nye spillere spretter inn */
@@ -2275,7 +2275,7 @@ body.jul .awp.off .awck{background:transparent}
 @media (prefers-reduced-motion:reduce){.awp .awck{animation:none!important}}
 /* v392: lobbyen viser hvilke lag som har tatt lagbilde */
 .readymeter i{position:relative}
-.readymeter i.pic::after{content:"📸";position:absolute;right:-5px;bottom:-5px;font-size:.62rem;line-height:1;background:var(--card);border:1px solid var(--ink);border-radius:50%;width:14px;height:14px;display:grid;place-items:center;animation:rpic .4s cubic-bezier(.3,1.6,.5,1) both}
+.readymeter i.pic::after{content:"📸";position:absolute;right:-5px;bottom:-5px;font-size:.62rem;line-height:1;background:var(--card);border:1px solid var(--ink);border-radius:50%;width:14px;height:14px;display:grid;place-items:center;animation:rpic .4s cubic-bezier(.3,1.6,.5,1) backwards}
 @keyframes rpic{0%{transform:scale(0)}}
 @media (prefers-reduced-motion:reduce){.readymeter i.pic::after{animation:none}}
 /* v393: «Bruk bildet» stempler bildet og vipper det ned før arket lukkes */
@@ -2453,7 +2453,7 @@ button.ghost.tiny::after{content:"";position:absolute;inset:-3px 0}
 .feed .fitem:has(.fthumb){grid-template-columns:32px minmax(0,1fr) auto auto}
 /* v483: in the photo sheet, the picture you voted for wears a ribbon, and moving a vote says where it was */
 .ppol{position:relative}
-.ppol .pvrib{position:absolute;z-index:2;top:10px;left:-6px;background:var(--gold);color:var(--ink);font:800 .7rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;border:2px solid var(--ink);border-radius:4px;transform:rotate(-4deg);box-shadow:0 3px 0 rgba(22,41,31,.3);animation:awstamp .4s cubic-bezier(.3,1.6,.5,1) both}
+.ppol .pvrib{position:absolute;z-index:2;top:10px;left:-6px;background:var(--gold);color:var(--ink);font:800 .7rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;border:2px solid var(--ink);border-radius:4px;transform:rotate(-4deg);box-shadow:0 3px 0 rgba(22,41,31,.3);animation:awstamp .4s cubic-bezier(.3,1.6,.5,1) backwards}
 .pvnow{text-align:center;margin:-4px 0 0}
 @media (prefers-reduced-motion:reduce){.ppol .pvrib{animation:none}}
 /* v485: jul – nedtellingen får den samme stille snøen som premieutdelingen, og TEE OFF-skiltet en rød kant i stedet for gull */
@@ -2470,6 +2470,25 @@ body.jul .countdown span.go{box-shadow:inset 0 0 0 5px #fbf3dc,inset 0 0 0 6.5px
 .camchip.lbchip{border-style:dashed;border-color:var(--gold-d,#a8802a);background:color-mix(in srgb,var(--gold) 14%,var(--card))}
 .camchip.lbchip{gap:5px}.camchip.lbchip b{font-weight:800}
 body.jul .camchip.lbchip{border-color:#c8312f;background:#fde4e1}
+/* v488: hullprikkene viser flyttet: det ferdige hullet fylles med et lite sprett, det neste får én gullring */
+.dots .dot.justdone{animation:dotfill .45s var(--jd,0ms) cubic-bezier(.3,1.6,.5,1) backwards}
+.dots .dot.arrive{animation:dotarrive .9s calc(var(--jd,0ms) + .18s) ease-out}
+@keyframes dotfill{0%{transform:scale(.7);filter:brightness(1.6)}100%{transform:none;filter:none}}
+@keyframes dotarrive{0%{box-shadow:0 0 0 0 rgba(224,174,53,.75)}100%{box-shadow:0 0 0 12px rgba(224,174,53,0)}}
+@media (prefers-reduced-motion:reduce){.dots .dot.justdone,.dots .dot.arrive{animation:none}}
+/* v488: alderssjekken i iOS-appen: et kremkort på fairway-grønt, samme stil som resten av klubbhuset */
+.agegate{position:fixed;inset:0;z-index:200;background:var(--argyle),var(--green);display:grid;place-items:center;padding:24px 18px calc(24px + env(safe-area-inset-bottom));animation:fadein .25s}
+.agegate.out{opacity:0;transition:opacity .28s}
+.agecard{background:var(--card);border:1.5px solid var(--ink);border-radius:22px;box-shadow:inset 0 0 0 5px var(--card),inset 0 0 0 6.5px var(--gold),0 8px 0 var(--green-d);padding:28px 22px 22px;max-width:360px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px}
+.agecard .ageflag{font-size:2.4rem;line-height:1}
+.agecard h2{font:800 1.6rem/1.15 var(--f-head);margin:2px 0 0}
+.agecard p{margin:0;font-size:.98rem;line-height:1.4}
+.agecard .agevett{font-weight:700;color:var(--green)}
+.agecard .primary{margin-top:8px}
+.agecard .ageout{font-weight:700}
+@media (prefers-reduced-motion:reduce){.agegate{animation:none}.agegate.out{transition:none}}
+.homelegal{text-align:center;font-size:.8rem;color:var(--muted,#55604f);margin:18px 0 6px}
+.homelegal a{color:inherit;font-weight:700}
 </style>
 </head>
 <body>
@@ -2485,6 +2504,9 @@ body.jul .camchip.lbchip{border-color:#c8312f;background:#fde4e1}
 const ARTIFACT_URL = "https://claude.ai/artifact/AMnkSoa91Kq831acgToiST";
 const CFG = window.PARTEE_CONFIG || {};
 const IN_CLAUDE = !!window.claude?.use && !CFG.firebaseUrl;
+// v488: inside the iOS app the page lives at capacitor://localhost, so invites point at the public web app instead.
+const NATIVE = location.protocol === "capacitor:" || !!window.Capacitor?.isNativePlatform?.();
+const WEB_URL = CFG.webUrl || "https://jenzert.github.io/partee/";
 // Messenger, Instagram, Snapchat and friends open links in their own browser, which forgets the team if the link is later opened in Safari or Chrome.
 const IN_APP = /FBAN|FBAV|FB_IAB|Instagram|Snapchat|Line\/|MicroMessenger|musical_ly|TikTok|LinkedInApp|GSA\//.test(navigator.userAgent);
 
@@ -2813,6 +2835,7 @@ function withDrinks(holes, priceMode) {
 }
 function shareLink(gid) {
   if (IN_CLAUDE) return ARTIFACT_URL + "#g-" + gid;
+  if (NATIVE) return WEB_URL + "#g-" + gid;
   return location.origin + location.pathname + "#g-" + gid;
 }
 function qrSvg(text, cell = 5) {
@@ -3317,7 +3340,8 @@ function renderHome() {
         <span><strong>${esc(g.name)}</strong><span class="muted small">${[g.area, (g.n || 0) + "\u00a0hull", g.mode === "teams" ? "" : "med\u00a0dommer", g.createdAt ? (fresh(g) ? "i\u00a0kveld" : nbDate(g.createdAt, NB_DM).replace(/ /g, "\u00a0")) : ""].filter(Boolean).map(esc).join(" · ")}</span>${g.win ? `<span class="gwin">🏆 ${esc(g.win)}</span>` : ""}</span>
         <span class="gstat">${g.st === "live" ? `<span class="chip livechip">Pågår</span>` : g.st === "lobby" ? `<span class="chip">Lobby</span>` : g.st === "done" ? `<span class="chip donechip">Ferdig</span>` : ""}<span class="chip num codechip">${esc(g.id.toUpperCase())}</span></span>
       </button></div>`).join("")}${older.length > shownOld.length ? `<button class="ghost tiny moregames" id="moregames">Vis alle ${all.length} rundene</button>` : ""}</div>` : ""}
-  <details class="sheet"><summary>Første gang? Slik spiller dere</summary>${RULES}</details>`;
+  <details class="sheet"><summary>Første gang? Slik spiller dere</summary>${RULES}</details>
+  ${IN_CLAUDE ? "" : `<p class="homelegal"><a href="${WEB_URL}personvern.html" target="_blank" rel="noopener">Personvern og hjelp</a> · Drikk med vett</p>`}`;
   document.getElementById("new").onclick = () => go({ name: "create" });
   // «Én runde til?» opens the finished round on the board, with the rematch button in view.
   app.querySelector("[data-again]")?.addEventListener("click", e => { buzz(); go({ name: "game", gid: e.currentTarget.dataset.again, tab: "board", again: true }); });
@@ -4402,6 +4426,9 @@ function penaltySheet(G, i, p) {
 const longWord = n => Math.max(0, ...String(n || "").split(/\s+/).map(w => w.length));
 const swapAge = i => view.swapAt?.i === i ? Date.now() - view.swapAt.at : 1e9;
 function holeHead(G, i, { dotsDone, nowAt, extra = "", chips = "" }) {
+  // v488: right after «Vi er fremme» the finished hole's dot fills with a pop and the next one rings once, so the move along the route is visible.
+  // A re-render mid-way keeps the timing (negative delay) instead of replaying it.
+  const fa = view.finAt, fe = fa ? Date.now() - fa.at : 1e9, jd = k => fe < 1100 && fa && (k === fa.i || k === fa.i + 1) ? `${k === fa.i ? " justdone" : " arrive"}" style="--jd:-${fe}ms` : "";
   const h = G.holes[i];
   return `<div class="refmini" id="refmini" aria-hidden="true"><span class="no">${i + 1}</span><strong>${esc(h.name)}</strong><span><i class="mdr">${esc(h.drink)} · </i>par ${h.par}</span></div>
     <section class="refhead${swapAge(i) < 1200 ? " swapped" : ""}" id="refhead" style="--nc:${tint(i)}${swapAge(i) < 1200 ? `;--sw:-${swapAge(i)}ms` : ""}">
@@ -4409,7 +4436,7 @@ function holeHead(G, i, { dotsDone, nowAt, extra = "", chips = "" }) {
       <div class="hinfo"><h2${longWord(h.name) >= 11 ? ` class="longname" style="--hl:${longWord(h.name)}"` : ""}>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span>${extra}</div>
       <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsSearch(h))}">Kart ↗</a>
       ${chips ? `<div class="hchips wide">${chips}</div>` : ""}
-      <div class="dots" id="rdots">${G.holes.map((_, k) => `<button class="dot ${dotsDone(k) ? "done" : ""} ${k === nowAt ? "now" : ""} ${k === i ? "on" : ""}" data-rgoto="${k}" aria-label="Hull ${k + 1}">${k + 1}</button>`).join("")}</div>
+      <div class="dots" id="rdots">${G.holes.map((_, k) => `<button class="dot ${dotsDone(k) ? "done" : ""} ${k === nowAt ? "now" : ""} ${k === i ? "on" : ""}${jd(k)}" data-rgoto="${k}" aria-label="Hull ${k + 1}">${k + 1}</button>`).join("")}</div>
     </section>`;
 }
 let refIO = null;
@@ -5498,7 +5525,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   // Titles go under the scorecard as long as they clear the footer, also below a full four-line card.
   const fitT = Math.max(0, Math.min(T.length, Math.floor((H - 160 - (y + 14)) / 40) + 1));
   if (fitT) { x.font = body(28, 700); x.fillStyle = ink; T.slice(0, fitT).forEach((t, k) => { const ln = `${t.e} ${t.t}: ${listNames(t.who.map(p => p.name))}`; x.fillText(clip(ln, 28, 22, 800, px => body(px, 700)), W / 2, y + 14 + k * 40); }); }
-  x.font = body(24, 700); x.fillStyle = "#55604f"; spaced((IN_CLAUDE ? "LAGET MED PARTEE" : (location.host + location.pathname).replace(/\/$/, "").toUpperCase()), W / 2, H - 108, 3);
+  x.font = body(24, 700); x.fillStyle = "#55604f"; spaced((IN_CLAUDE ? "LAGET MED PARTEE" : (NATIVE ? WEB_URL.replace(/^https?:\/\//, "") : location.host + location.pathname).replace(/\/$/, "").toUpperCase()), W / 2, H - 108, 3);
   return c;
 }
 const slugName = n => ("partee-" + String(n || "resultat").toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "o").replace(/å/g, "a").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).slice(0, 60);
@@ -5517,7 +5544,7 @@ function resultText(G) {
   if (T.length) { lines.push("", "Kveldens titler:"); T.forEach(x => lines.push(`${x.e} ${x.t}: ${listNames(x.who.map(p => p.name))}`)); }
   const vs = vsItems(G);
   if (vs.length) { lines.push("", "Mot forrige runde:"); vs.forEach(x => lines.push(`${x.label}: ${vsWord(x).replace(/^[▲▼] /, "")}`)); }
-  lines.push("", IN_CLAUDE ? "Spilt med Partee" : `Spilt med Partee · ${location.origin + location.pathname}`);
+  lines.push("", IN_CLAUDE ? "Spilt med Partee" : `Spilt med Partee · ${NATIVE ? WEB_URL : location.origin + location.pathname}`);
   return lines.join("\n");
 }
 async function shareText(G) {
@@ -5763,6 +5790,16 @@ if (IN_CLAUDE) window.claude.use("db").then(async db => {
 // Any team photo badge opens the photo big, on every tab. Team cards on «Lagene» lift first and open themselves.
 app.addEventListener("click", e => { const b = e.target.closest("[data-tpic]"); if (!b || !data.G || b.classList.contains("lteam")) return; e.stopPropagation(); buzz(8); teamPicSheet(data.G, b.dataset.tpic); });
 app.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const b = e.target.closest?.("[data-tpic]"); if (!b || !data.G || b.classList.contains("lteam")) return; e.preventDefault(); teamPicSheet(data.G, b.dataset.tpic); });
+// v488: the iOS app asks once that the player is 18 or older and reminds them to drink sensibly (App Store guideline 1.4.3).
+// The web app stays as it is. A «no» keeps the gate up with a short note instead of closing the app.
+function ageGate() {
+  if (!NATIVE || ls.get("pubgolf.age18", false)) return;
+  document.body.insertAdjacentHTML("beforeend", `<div class="agegate" id="agegate" role="dialog" aria-modal="true" aria-labelledby="agett"><div class="agecard"><span class="ageflag" aria-hidden="true">⛳</span><h2 id="agett">Velkommen til klubbhuset</h2><p>Partee er pubgolf for voksne. Du må være over 18 år for å spille.</p><p class="agevett">Drikk med vett, ta det i ditt eget tempo, og kom deg trygt hjem.</p><button class="primary" id="age18">Jeg er over 18 år</button><button class="ghost" id="ageno">Jeg er under 18</button><p class="ageout" id="ageout" hidden>Da må du vente litt med Partee. Velkommen tilbake når du har fylt 18!</p></div></div>`);
+  const g = document.getElementById("agegate"); document.getElementById("age18").focus();
+  document.getElementById("age18").addEventListener("click", () => { ls.set("pubgolf.age18", true); buzz(20); g.classList.add("out"); setTimeout(() => g.remove(), 300); });
+  document.getElementById("ageno").addEventListener("click", () => { document.getElementById("ageout").hidden = false; document.getElementById("age18").hidden = true; document.getElementById("ageno").hidden = true; });
+}
+ageGate();
 
 </script>
 <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>

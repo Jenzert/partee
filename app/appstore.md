@@ -1,0 +1,50 @@
+# Tekst til App Store Connect
+
+**Navn** (maks 30 tegn): Partee: pubgolf med gjengen
+
+**Undertittel** (maks 30 tegn): Barrunde med lag og live tavle
+
+**Kategori:** Underholdning (sekundær: Sosiale nettverk)
+
+**Aldersgrense:** I spørreskjemaet svarer du «Hyppig/intenst» på alkohol, tabakk eller narkotika. Da blir appen 18+.
+
+**Nøkkelord** (maks 100 tegn):
+pubgolf,barrunde,vorspiel,lag,poengtavle,utdrikningslag,julebord,golf,venner,konkurranse,kåring
+
+**Reklametekst** (maks 170 tegn, kan endres uten ny vurdering):
+Sett opp ruta, del koden, og la tavla gjøre resten. Lagbilde, kåringer og premieutdeling når siste lag er i mål.
+
+**Beskrivelse:**
+
+Partee er pubgolf for gjengen. Hver bar er et hull, hvert lag fører på sin egen mobil, og tavla oppdaterer seg live hos alle.
+
+SETT OPP RUNDEN PÅ ET MINUTT
+Velg barer i nærheten eller legg dem inn selv. Appen foreslår drink og par for hvert hull. Del koden eller QR-koden, så er de andre med.
+
+LAGENE
+Hvert lag får navn, maskot og lagbilde. Lagbildene konkurrerer om «Beste lagbilde», og lagene stemmer på hverandres bilder.
+
+UNDERVEIS
+Se hvor de andre lagene er på ruta, hvem som leder, og hva som skal til for å ta dem igjen. Utfordringer på veien kan gi trekk i poengsummen, og nyhetsstripa forteller hva som skjer på de andre barene.
+
+PREMIEUTDELINGEN
+Når siste lag er i mål, kommer 3. plass, 2. plass og vinneren, med kåringene til slutt. Resultatet kan deles som bilde i gruppechatten.
+
+DOMMERMODUS
+Vil dere heller ha én som fører for alle, går det også, og da trengs det ikke nett.
+
+JULEMODUS
+Til julebordet er det egne utfordringer, snø og «Kveldens julemester».
+
+Partee er for deg som er over 18 år. Drikk med vett, ta det i ditt eget tempo, og kom deg trygt hjem.
+
+**Nettadresse for støtte:** https://jenzert.github.io/partee/personvern.html
+**Nettadresse for personvern:** https://jenzert.github.io/partee/personvern.html
+
+**Personvern i App Store Connect («App Privacy»):**
+- Data som samles inn: Bilder (brukerinnhold) og Navn (kallenavn i runden). Begge brukes til appens funksjoner, er ikke knyttet til identiteten din, og brukes ikke til sporing.
+- Posisjon: grov eller nøyaktig, bare til appens funksjoner. Ikke knyttet til deg, ikke sporing.
+- Ingen sporing, ingen annonser, ingen analyse.
+
+**Merknad til vurderingen (App Review Notes):**
+Partee er et sosialt spill for voksne vennegjenger på barrunde. Det trengs ingen innlogging. For å prøve alene: trykk «Start en ny runde», følg stegene, og velg at én dommer fører alt. Appen spør om alder ved første åpning og minner om å drikke med vett.

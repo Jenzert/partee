@@ -720,6 +720,9 @@ function penaltySheet(G, i, p) {
 const longWord = n => Math.max(0, ...String(n || "").split(/\s+/).map(w => w.length));
 const swapAge = i => view.swapAt?.i === i ? Date.now() - view.swapAt.at : 1e9;
 function holeHead(G, i, { dotsDone, nowAt, extra = "", chips = "" }) {
+  // v488: right after «Vi er fremme» the finished hole's dot fills with a pop and the next one rings once, so the move along the route is visible.
+  // A re-render mid-way keeps the timing (negative delay) instead of replaying it.
+  const fa = view.finAt, fe = fa ? Date.now() - fa.at : 1e9, jd = k => fe < 1100 && fa && (k === fa.i || k === fa.i + 1) ? `${k === fa.i ? " justdone" : " arrive"}" style="--jd:-${fe}ms` : "";
   const h = G.holes[i];
   return `<div class="refmini" id="refmini" aria-hidden="true"><span class="no">${i + 1}</span><strong>${esc(h.name)}</strong><span><i class="mdr">${esc(h.drink)} · </i>par ${h.par}</span></div>
     <section class="refhead${swapAge(i) < 1200 ? " swapped" : ""}" id="refhead" style="--nc:${tint(i)}${swapAge(i) < 1200 ? `;--sw:-${swapAge(i)}ms` : ""}">
@@ -727,7 +730,7 @@ function holeHead(G, i, { dotsDone, nowAt, extra = "", chips = "" }) {
       <div class="hinfo"><h2${longWord(h.name) >= 11 ? ` class="longname" style="--hl:${longWord(h.name)}"` : ""}>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span>${extra}</div>
       <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsSearch(h))}">Kart ↗</a>
       ${chips ? `<div class="hchips wide">${chips}</div>` : ""}
-      <div class="dots" id="rdots">${G.holes.map((_, k) => `<button class="dot ${dotsDone(k) ? "done" : ""} ${k === nowAt ? "now" : ""} ${k === i ? "on" : ""}" data-rgoto="${k}" aria-label="Hull ${k + 1}">${k + 1}</button>`).join("")}</div>
+      <div class="dots" id="rdots">${G.holes.map((_, k) => `<button class="dot ${dotsDone(k) ? "done" : ""} ${k === nowAt ? "now" : ""} ${k === i ? "on" : ""}${jd(k)}" data-rgoto="${k}" aria-label="Hull ${k + 1}">${k + 1}</button>`).join("")}</div>
     </section>`;
 }
 let refIO = null;

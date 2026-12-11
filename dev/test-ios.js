@@ -1,0 +1,34 @@
+// iOS-appen (Capacitor): alderssjekk første gang, ikke på nettet, invitasjoner peker på nettadressen, og app/ har det Apple krever.
+const { chromium } = require("/opt/node-tools/node_modules/playwright");
+const fs = require("fs"), path = require("path");
+const DB = "http://localhost:9000", wait = ms => new Promise(r => setTimeout(r, ms));
+let fails = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fails++; };
+(async () => {
+  const b = await chromium.launch(), W = +(process.env.VW || 360);
+  const mk = async native => { const ctx = await b.newContext({ viewport: { width: W, height: 740 }, isMobile: true, hasTouch: true });
+    await ctx.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.PARTEE_CONFIG={firebaseUrl:"${DB}"}` }));
+    if (native) await ctx.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true }; });
+    return ctx; };
+  let ctx = await mk(false), p = await ctx.newPage(); await p.goto("http://localhost:8080/"); await wait(1200);
+  ok(!(await p.$("#agegate")), "nettversjonen viser ingen alderssjekk");
+  ok(await p.evaluate(() => /personvern\.html$/.test(document.querySelector(".homelegal a")?.href || "")), "forsiden lenker til personvern og hjelp");
+  ok(fs.existsSync(path.join(__dirname, "..", "personvern.html")), "personvern.html finnes for App Store-lenken"); await ctx.close();
+  ctx = await mk(true); p = await ctx.newPage(); await p.goto("http://localhost:8080/"); await wait(1200);
+  const g = await p.evaluate(() => { const c = document.querySelector(".agecard"); return c && { t: c.innerText, over: c.scrollWidth > c.clientWidth || document.documentElement.scrollWidth > innerWidth, focus: document.activeElement?.id }; });
+  ok(g && /over 18/.test(g.t) && /Drikk med vett/.test(g.t), "appen spør om alder og minner om å drikke med vett");
+  ok(g && !g.over && g.focus === "age18", "kortet får plass, og fokus står på «Jeg er over 18 år»");
+  await p.click("#ageno"); await wait(200);
+  ok(await p.evaluate(() => !document.getElementById("ageout").hidden && !!document.getElementById("agegate")), "«under 18» holder sjekken oppe med en vennlig beskjed");
+  await p.reload(); await wait(1000); await p.click("#age18"); await wait(500);
+  ok(!(await p.$("#agegate")), "«over 18» slipper deg inn");
+  await p.reload(); await wait(1000); ok(!(await p.$("#agegate")), "sjekken kommer ikke igjen");
+  const link = await p.evaluate(() => shareLink("abcd")); ok(link === "https://jenzert.github.io/partee/#g-abcd", `invitasjonen peker på nettadressen (${link})`);
+  await ctx.close(); await b.close();
+  const A = path.join(__dirname, "..", "app"), plist = fs.readFileSync(A + "/ios/App/App/Info.plist", "utf8");
+  ok(["NSCameraUsageDescription", "NSPhotoLibraryUsageDescription", "NSLocationWhenInUseUsageDescription", "ITSAppUsesNonExemptEncryption"].every(k => plist.includes(k)), "Info.plist forklarer kamera, bilder og posisjon på norsk");
+  const pbx = fs.readFileSync(A + "/ios/App/App.xcodeproj/project.pbxproj", "utf8");
+  ok(/TARGETED_DEVICE_FAMILY = 1;/.test(pbx) && !/UIInterfaceOrientationLandscape/.test(plist.split("~ipad")[0]), "bare iPhone, bare stående");
+  const png = fs.readFileSync(A + "/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png");
+  ok(png.readUInt32BE(16) === 1024 && png[25] === 2, "app-ikonet er 1024 px uten gjennomsiktighet");
+  console.log(fails ? `${fails} feil` : "alt ok"); process.exit(fails ? 1 : 0);
+})();

@@ -1750,3 +1750,7 @@ button.ghost.tiny::after{content:"";position:absolute;inset:-3px 0}
 @keyframes awcap{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
 @keyframes awglow{0%{opacity:0;transform:scale(.8)}35%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
 @media (prefers-reduced-motion:reduce){.awrow.pic .awpol img,.awrow.pic .awpol figcaption,.awrow.pic>span{animation:none}.awrow.pic .awpol::after{display:none}}
+/* v477: on the Lag tab a team that just moved to its next bar gets its hole chip bumped in gold */
+.lteam .tstat .chip.moved{animation:holemv 1.3s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--mv,0ms)}
+@keyframes holemv{0%{transform:translateX(-10px) scale(.9);background:var(--gold);opacity:.3}30%{transform:scale(1.12);background:var(--gold);opacity:1}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.lteam .tstat .chip.moved{animation:none}}

@@ -785,7 +785,8 @@ function teamTag(G, t, me) {
   // Short enough for one line at 360 px, even next to the host's remove button.
   // The team ahead in the photo vote gets a gold «leder» instead of the plain «bilde», so the race shows here too.
   const pi = (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title)), lead = t.photo && pi >= 0 && awardResult(G, pi).winner === t.id;
-  const pic = t.photo ? `&nbsp;· <span class="nw"><span class="mpic${lead ? " lead" : ""}" title="${lead ? `Leder «${esc(G.meta.awards[pi].title)}»` : "Med i kåringen av beste lagbilde"}">${lead ? "🏆 bilde" : "📸 bilde"}</span></span>` : "";
+  // v477: the photo itself is on the card already, so only the leader in the vote gets a word for it
+  const pic = lead ? `&nbsp;· <span class="nw"><span class="mpic lead" title="Leder «${esc(G.meta.awards[pi].title)}»">🏆 bilde</span></span>` : "";
   return `${place}${mine ? `&nbsp;· <span class="nw">dere</span>` : ""}${pic}`;
 }
 function tabTeams(G) {

@@ -2443,6 +2443,10 @@ button.ghost.tiny::after{content:"";position:absolute;inset:-3px 0}
 @keyframes awcap{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
 @keyframes awglow{0%{opacity:0;transform:scale(.8)}35%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
 @media (prefers-reduced-motion:reduce){.awrow.pic .awpol img,.awrow.pic .awpol figcaption,.awrow.pic>span{animation:none}.awrow.pic .awpol::after{display:none}}
+/* v477: on the Lag tab a team that just moved to its next bar gets its hole chip bumped in gold */
+.lteam .tstat .chip.moved{animation:holemv 1.3s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--mv,0ms)}
+@keyframes holemv{0%{transform:translateX(-10px) scale(.9);background:var(--gold);opacity:.3}30%{transform:scale(1.12);background:var(--gold);opacity:1}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.lteam .tstat .chip.moved{animation:none}}
 </style>
 </head>
 <body>
@@ -4054,10 +4058,14 @@ function lobbyFresh(G, t) {
 // live: the same card on the «Lagene» tab during the round, with place and hole instead of readiness.
 function lobbyTeam(G, t, me, host, live = false) {
   const mine = me && me.id === t.id, f = lobbyFresh(G, t);
+  // v477: a team that moves on to the next bar gets its hole chip bumped, so the Lag tab shows who just moved
+  const hk = G.gid + ":" + t.id, hs = (view.lagHole ||= {}), now = (t.done ? 99 : t.hole) | 0;
+  if (live && hk in hs && hs[hk].h !== now) hs[hk] = { h: now, at: Date.now() }; else if (!(hk in hs)) hs[hk] = { h: now, at: 0 };
+  const mv = live && hs[hk].at ? Date.now() - hs[hk].at : 1e9;
   return `<div class="lteam ${t.ready ? "ready" : ""} ${mine ? "mine" : ""} ${f.join >= 0 ? "fresh" : ""} ${f.ready >= 0 ? "justready" : ""}${live && t.photo ? " haspic" : ""}" style="--nc:${tint(t.k)};--ej:${Math.max(0, f.join)}ms;--er:${Math.max(0, f.ready)}ms"${live && t.photo ? ` data-tpic="${esc(t.id)}" role="button" tabindex="0" aria-label="Se lagbildet til ${esc(t.name)}"` : ""}>
     ${teamBadge(t, "big")}
     <div class="grow"><span class="mno">${live ? teamTag(G, t, me) : `Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}`}</span><strong class="tnm${longWord(t.name) >= 10 ? " lw" : ""}" title="${esc(t.name)}"><span class="tnw" style="--lw:${longWord(t.name)}">${esc(t.name)}</span></strong><span class="small">${nameList(t.players) || "Ingen spillere ennå"}</span></div>
-    ${live ? `<span class="tstat"><span class="chip">${t.done ? "🏁 I mål" : "Hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</span>${teamAvgChip(G, t)}</span>` : t.ready ? `<span class="readytag" aria-label="Klare">Klare<i>✓</i></span>` : `<span class="waitklar"><span class="dots3" aria-hidden="true"><i></i><i></i><i></i></span><small>ikke klare</small></span>`}
+    ${live ? `<span class="tstat"><span class="chip${mv < 1400 ? ` moved" style="--mv:-${mv}ms` : ""}">${t.done ? "🏁 I mål" : "Hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</span>${teamAvgChip(G, t)}</span>` : t.ready ? `<span class="readytag" aria-label="Klare">Klare<i>✓</i></span>` : `<span class="waitklar"><span class="dots3" aria-hidden="true"><i></i><i></i><i></i></span><small>ikke klare</small></span>`}
     ${host && !mine ? `<button class="ghost xbtn" data-rmteam="${esc(t.id)}" aria-label="Fjern ${esc(t.name)}">✕</button>` : ""}
   </div>`;
 }
@@ -5623,7 +5631,8 @@ function teamTag(G, t, me) {
   // Short enough for one line at 360 px, even next to the host's remove button.
   // The team ahead in the photo vote gets a gold «leder» instead of the plain «bilde», so the race shows here too.
   const pi = (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title)), lead = t.photo && pi >= 0 && awardResult(G, pi).winner === t.id;
-  const pic = t.photo ? `&nbsp;· <span class="nw"><span class="mpic${lead ? " lead" : ""}" title="${lead ? `Leder «${esc(G.meta.awards[pi].title)}»` : "Med i kåringen av beste lagbilde"}">${lead ? "🏆 bilde" : "📸 bilde"}</span></span>` : "";
+  // v477: the photo itself is on the card already, so only the leader in the vote gets a word for it
+  const pic = lead ? `&nbsp;· <span class="nw"><span class="mpic lead" title="Leder «${esc(G.meta.awards[pi].title)}»">🏆 bilde</span></span>` : "";
   return `${place}${mine ? `&nbsp;· <span class="nw">dere</span>` : ""}${pic}`;
 }
 function tabTeams(G) {

@@ -1728,3 +1728,7 @@ button.ghost.tiny::after{content:"";position:absolute;inset:-3px 0}
 
 /* v467: the invitation to copy by hand when the in-app browser refuses the clipboard */
 .bsheet .invtext{width:100%;font:600 .92rem/1.35 var(--f-body);color:var(--ink);background:var(--card);border:1.5px solid var(--ink);border-radius:12px;padding:10px 12px;resize:none;margin:8px 0 4px}
+/* v472: a late guest sees at once that the round is already on: a small pulsing dot by the label */
+.livedot{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#b3381f;margin-right:.45em;vertical-align:.08em;animation:livedot 1.6s ease-in-out infinite}
+@keyframes livedot{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,#b3381f 55%,transparent)}50%{box-shadow:0 0 0 .35em transparent}}
+@media (prefers-reduced-motion:reduce){.livedot{animation:none}}

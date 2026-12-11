@@ -233,7 +233,7 @@ function takePhoto(G, tm, hole) { // no hole: the team photo; a hole number: a s
     const f = inp.files?.[0]; if (!f) return; // cancelled: nothing to say
     if (f.type && !/^image\//.test(f.type)) return toast("Det der er ikke et bilde. Velg et bilde.", "📸");
     // A 12-megapixel photo takes a moment to shrink on an older phone: say so, so the tap doesn't feel lost.
-    const slow = setTimeout(() => toast("Gjør klart bildet …", "📸"), 250);
+    const slow = setTimeout(() => toast("Gjør bildet klart …", "📸"), 250);
     try {
       const img = await createImageBitmap(f, { imageOrientation: "from-image" }).catch(() => createImageBitmap(f));
       const k = Math.min(1, side / Math.max(img.width, img.height)), c = document.createElement("canvas");
@@ -248,7 +248,7 @@ function takePhoto(G, tm, hole) { // no hole: the team photo; a hole number: a s
       } else return previewPhoto(G, tm, url);
       refresh();
     } catch { toast("Fikk ikke lest bildet. Ta det på nytt, eller velg et annet.", "📸"); }
-    finally { clearTimeout(slow); if (/Gjør klart bildet/.test(document.getElementById("toast")?.textContent || "")) toastHide(); }
+    finally { clearTimeout(slow); if (/Gjør bildet klart/.test(document.getElementById("toast")?.textContent || "")) toastHide(); }
   };
   inp.click();
 }

@@ -3477,7 +3477,7 @@ async function suggest() {
   let li = 0; const ticker = setInterval(() => { const el = document.getElementById("busytxt"); if (el) el.textContent = lines[++li % lines.length]; }, 1400);
   try {
     const res = sample ? await claudeSuggest(sample, d) : await osmSuggest(d);
-    if (!res.pubs.length) d.note = res.empty || "Fant ingen barer der. Prøv et mer kjent område eller legg til selv.";
+    if (!res.pubs.length) d.note = res.empty || "Fant ingen barer der. Prøv et mer kjent område, eller legg inn barene selv.";
     else { d.holes = withDrinks(orderRoute(res.pubs), d.price); d.step = 2; window.scrollTo(0, 0); d.note = res.note; }
   } catch (e) {
     d.note = e?.code === "rate_limited" ? "For mange forespørsler nå. Vent litt og prøv igjen." : e?.code === "not_granted" ? "Forslag er slått av for denne siden. Legg til barer selv." : e?.code === "noplace" ? "Fant ikke det stedet. Prøv f.eks. «Grünerløkka, Oslo»." : "Fikk ikke hentet barer akkurat nå. Prøv igjen, eller legg dem inn selv.";
@@ -3510,7 +3510,7 @@ Return only JSON: {"pubs":[{"name":"","address":"","lat":0,"lon":0,"pils":null,"
     drink: String(p.drink || "").slice(0, 40), why: String(p.why || "").slice(0, 80),
     par: num(p.par) && Math.min(6, Math.max(1, Math.round(+p.par))),
   }));
-  return { pubs, note: (res?.comment ? res.comment + " " : "") + "Forslagene kommer fra Claude. Sjekk i kartet at stedene finnes og er åpne.", empty: "Fant ingen barer jeg er sikker på der. Prøv et mer kjent område eller legg til selv." };
+  return { pubs, note: (res?.comment ? res.comment + " " : "") + "Forslagene kommer fra Claude. Sjekk i kartet at stedene finnes og er åpne.", empty: "Fant ingen barer med sikre treff der. Prøv et mer kjent område, eller legg inn barene selv." };
 }
 // Outside claude.ai: real bars from OpenStreetMap, nearest first, drinks that fit the kind of place.
 async function osmSuggest(d) {
@@ -3850,7 +3850,7 @@ function takePhoto(G, tm, hole) { // no hole: the team photo; a hole number: a s
     const f = inp.files?.[0]; if (!f) return; // cancelled: nothing to say
     if (f.type && !/^image\//.test(f.type)) return toast("Det der er ikke et bilde. Velg et bilde.", "📸");
     // A 12-megapixel photo takes a moment to shrink on an older phone: say so, so the tap doesn't feel lost.
-    const slow = setTimeout(() => toast("Gjør klart bildet …", "📸"), 250);
+    const slow = setTimeout(() => toast("Gjør bildet klart …", "📸"), 250);
     try {
       const img = await createImageBitmap(f, { imageOrientation: "from-image" }).catch(() => createImageBitmap(f));
       const k = Math.min(1, side / Math.max(img.width, img.height)), c = document.createElement("canvas");
@@ -3865,7 +3865,7 @@ function takePhoto(G, tm, hole) { // no hole: the team photo; a hole number: a s
       } else return previewPhoto(G, tm, url);
       refresh();
     } catch { toast("Fikk ikke lest bildet. Ta det på nytt, eller velg et annet.", "📸"); }
-    finally { clearTimeout(slow); if (/Gjør klart bildet/.test(document.getElementById("toast")?.textContent || "")) toastHide(); }
+    finally { clearTimeout(slow); if (/Gjør bildet klart/.test(document.getElementById("toast")?.textContent || "")) toastHide(); }
   };
   inp.click();
 }
@@ -5084,7 +5084,7 @@ function teamPicSheet(G, tid, i = (G.meta.awards || []).findIndex(a => /bilde/i.
     <figure class="ppol${dir ? (dir > 0 ? " fromr" : " froml") : ""}"><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}"><figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>
     ${all.length > 1 ? `<div class="pbnav"><button class="ghost tiny" id="tpprev" aria-label="Forrige lagbilde"${k > 0 ? "" : " disabled"}>← Forrige</button><button class="ghost tiny" id="tpnext" aria-label="Neste lagbilde"${k < all.length - 1 ? "" : " disabled"}>Neste →</button></div>` : ""}
 </div>
-    ${a && myT === t.id && G.mode === "teams" ? `<button class="soft full ownpic" disabled>Eget bilde, kan ikke stemmes på</button>` : ""}
+    ${a && myT === t.id && G.mode === "teams" ? `<button class="soft full ownpic" disabled>Deres eget bilde. Stem på et av de andre</button>` : ""}
     ${can ? `<button class="${mv ? "soft" : "primary"} full" id="picvote">${mv ? "✓ Dere har stemt på dette · angre" : "Stem på dette bildet 🗳️"}</button>` : ""}`, sh => {
     if (dir) sh.closest(".sheetbg")?.classList.add("paging");
     const go = d => { const n = all[k + d]; if (n) teamPicSheet(data.G || G, n.id, i, d); };

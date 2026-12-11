@@ -370,7 +370,7 @@ async function suggest() {
   let li = 0; const ticker = setInterval(() => { const el = document.getElementById("busytxt"); if (el) el.textContent = lines[++li % lines.length]; }, 1400);
   try {
     const res = sample ? await claudeSuggest(sample, d) : await osmSuggest(d);
-    if (!res.pubs.length) d.note = res.empty || "Fant ingen barer der. Prøv et mer kjent område eller legg til selv.";
+    if (!res.pubs.length) d.note = res.empty || "Fant ingen barer der. Prøv et mer kjent område, eller legg inn barene selv.";
     else { d.holes = withDrinks(orderRoute(res.pubs), d.price); d.step = 2; window.scrollTo(0, 0); d.note = res.note; }
   } catch (e) {
     d.note = e?.code === "rate_limited" ? "For mange forespørsler nå. Vent litt og prøv igjen." : e?.code === "not_granted" ? "Forslag er slått av for denne siden. Legg til barer selv." : e?.code === "noplace" ? "Fant ikke det stedet. Prøv f.eks. «Grünerløkka, Oslo»." : "Fikk ikke hentet barer akkurat nå. Prøv igjen, eller legg dem inn selv.";
@@ -403,7 +403,7 @@ Return only JSON: {"pubs":[{"name":"","address":"","lat":0,"lon":0,"pils":null,"
     drink: String(p.drink || "").slice(0, 40), why: String(p.why || "").slice(0, 80),
     par: num(p.par) && Math.min(6, Math.max(1, Math.round(+p.par))),
   }));
-  return { pubs, note: (res?.comment ? res.comment + " " : "") + "Forslagene kommer fra Claude. Sjekk i kartet at stedene finnes og er åpne.", empty: "Fant ingen barer jeg er sikker på der. Prøv et mer kjent område eller legg til selv." };
+  return { pubs, note: (res?.comment ? res.comment + " " : "") + "Forslagene kommer fra Claude. Sjekk i kartet at stedene finnes og er åpne.", empty: "Fant ingen barer med sikre treff der. Prøv et mer kjent område, eller legg inn barene selv." };
 }
 // Outside claude.ai: real bars from OpenStreetMap, nearest first, drinks that fit the kind of place.
 async function osmSuggest(d) {

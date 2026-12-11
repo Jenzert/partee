@@ -315,7 +315,7 @@ function teamPicSheet(G, tid, i = (G.meta.awards || []).findIndex(a => /bilde/i.
     <figure class="ppol${dir ? (dir > 0 ? " fromr" : " froml") : ""}"><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}"><figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>
     ${all.length > 1 ? `<div class="pbnav"><button class="ghost tiny" id="tpprev" aria-label="Forrige lagbilde"${k > 0 ? "" : " disabled"}>← Forrige</button><button class="ghost tiny" id="tpnext" aria-label="Neste lagbilde"${k < all.length - 1 ? "" : " disabled"}>Neste →</button></div>` : ""}
 </div>
-    ${a && myT === t.id && G.mode === "teams" ? `<button class="soft full ownpic" disabled>Eget bilde, kan ikke stemmes på</button>` : ""}
+    ${a && myT === t.id && G.mode === "teams" ? `<button class="soft full ownpic" disabled>Deres eget bilde. Stem på et av de andre</button>` : ""}
     ${can ? `<button class="${mv ? "soft" : "primary"} full" id="picvote">${mv ? "✓ Dere har stemt på dette · angre" : "Stem på dette bildet 🗳️"}</button>` : ""}`, sh => {
     if (dir) sh.closest(".sheetbg")?.classList.add("paging");
     const go = d => { const n = all[k + d]; if (n) teamPicSheet(data.G || G, n.id, i, d); };

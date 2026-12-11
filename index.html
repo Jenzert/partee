@@ -2411,6 +2411,13 @@ button.ghost.tiny::after{content:"";position:absolute;inset:-3px 0}
 .lteam .grow{container-type:inline-size}
 .lteam .tnw{font-size:min(1em,calc(100cqi / (var(--lw,8) * .68)))}
 .masthead{flex-wrap:wrap;row-gap:2px}
+/* v462: a phone on its side: the winner's photo and mascot shrink so the name shows without scrolling */
+@media (orientation:landscape) and (max-height:500px){
+  .ceremony .wphoto{width:min(150px,34vh);height:min(150px,34vh)}
+  .ceremony .reveal .wemo{font-size:min(3.6rem,15vh)}
+  .ceremony .reveal .wemo.small{font-size:min(2.6rem,11vh)}
+  .ceremony .reveal h1{font-size:min(2.4rem,10vh)}
+}
 </style>
 </head>
 <body>

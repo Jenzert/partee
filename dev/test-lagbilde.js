@@ -10,7 +10,7 @@ const cut = p => p.evaluate(() => {
     const r = el.getBoundingClientRect(); if (!r.width || getComputedStyle(el).visibility === "hidden") continue;
     if (r.right > W + 1 && !el.closest(".photorow, .hscroll, [class*=scroll]")) out.push("bred: " + (el.className || el.tagName) + " " + Math.round(r.right));
     const cs = getComputedStyle(el);
-    if (el.children.length === 0 && el.textContent.trim() && el.scrollWidth > el.clientWidth + 1 && cs.overflow !== "visible" && cs.textOverflow !== "ellipsis" && !cs.webkitLineClamp?.match(/\d/)) out.push("kuttet: " + (el.className || el.tagName) + " «" + el.textContent.trim().slice(0, 30) + "»");
+    if (!el.closest(".sr-only") && el.children.length === 0 && el.textContent.trim() && el.scrollWidth > el.clientWidth + 1 && cs.overflow !== "visible" && cs.textOverflow !== "ellipsis" && !cs.webkitLineClamp?.match(/\d/)) out.push("kuttet: " + (el.className || el.tagName) + " «" + el.textContent.trim().slice(0, 30) + "»");
   }
   return [...new Set(out)].slice(0, 6);
 });

@@ -492,7 +492,7 @@ function ceremony(G) {
   // Four teams or more: the last one gets the wooden spoon first, before the medals.
   const lastRank = top.length ? top[top.length - 1].rank : 0;
   const spoon = win && !tie && top.length >= 4 && lastRank > 3 ? top.filter(r => r.rank === lastRank) : [];
-  const el = document.createElement("div"); el.className = "ceremony"; el.setAttribute("role", "dialog"); el.setAttribute("aria-live", "polite");
+  const el = document.createElement("div"); el.className = "ceremony"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Premieutdeling"); el.setAttribute("aria-live", "polite");
   if (G.meta.jul) el.classList.add("jul"); // snow falls behind the prize-giving
   el.innerHTML = `<div class="drum"><span class="drumemo">${G.meta.jul ? "🔔" : "🥁"}</span><h2>${pre.length ? "Premieutdeling!" : "Og vinneren er …"}</h2><p class="small">Trykk for å hoppe rett til vinneren</p></div>`;
   document.body.appendChild(el); buzz(20);
@@ -523,6 +523,8 @@ function ceremony(G) {
       <button class="primary" id="cerclose">Se hele tavla</button><button class="ghost cershare" id="cershare">📸 Del resultatet som bilde</button></div>`;
     confetti(200); buzz(120); setTimeout(() => confetti(140), 900);
     el.querySelector("#cerclose").onclick = close;
+    // v468: a keyboard or screen reader user lands on «Se hele tavla» once the winner is out
+    setTimeout(() => { const b = el.isConnected && el.querySelector("#cerclose"); if (b && !el.contains(document.activeElement)) b.focus({ preventScroll: true }); }, 400);
     el.querySelector("#cershare").onclick = () => { close(); setTimeout(() => { toast("Lager bildet …", "📸"); shareResult(data.G || G); }, 400); };
   };
   let at = 1900;

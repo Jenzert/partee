@@ -232,22 +232,31 @@ function takePhoto(G, tm, hole) { // no hole: the team photo; a hole number: a s
   inp.onchange = async () => {
     const f = inp.files?.[0]; if (!f) return; // cancelled: nothing to say
     if (f.type && !/^image\//.test(f.type)) return toast("Det der er ikke et bilde. Velg et bilde.", "📸");
+    const heic = /hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name || "");
     // A 12-megapixel photo takes a moment to shrink on an older phone: say so, so the tap doesn't feel lost.
     const slow = setTimeout(() => toast("Gjør bildet klart …", "📸"), 250);
     try {
       const img = await createImageBitmap(f, { imageOrientation: "from-image" }).catch(() => createImageBitmap(f));
-      const k = Math.min(1, side / Math.max(img.width, img.height)), c = document.createElement("canvas");
-      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      let url = c.toDataURL("image/jpeg", .72);
-      if (url.length > 140000) url = c.toDataURL("image/jpeg", .5);
-      if (url.length > 190000) return toast("Bildet ble for stort. Prøv igjen.", "📸");
+      // v466: a panorama is cut to at most 2:1 around the middle, so it still fills the round badge and the medallion.
+      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+      if (sw > sh * 2) { sx = (sw - sh * 2) / 2; sw = sh * 2; } else if (sh > sw * 2) { sy = (sh - sw * 2) / 2; sh = sw * 2; }
+      // A busy picture that stays too heavy is made smaller instead of refused.
+      let url = "";
+      for (const s of [side, side * .75, side * .55]) {
+        const k = Math.min(1, s / Math.max(sw, sh)), c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(sw * k)); c.height = Math.max(1, Math.round(sh * k));
+        c.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+        url = c.toDataURL("image/jpeg", .72);
+        if (url.length > 140000) url = c.toDataURL("image/jpeg", .5);
+        if (url.length <= 190000) break;
+      }
+      if (url.length > 190000) return toast("Bildet ble for stort. Prøv et annet.", "📸");
       if (album) {
         const bar = G.holes[hole]?.name || "baren";
         if (put(G.gid, "photos/" + tm.id + "~" + hole, { img: url, at: Date.now(), tid: tm.id, hole })) { feedPost(G.gid, `${tm.name} la ut et bilde fra ${bar}`, "📸", { team: tm.id }); confetti(30); toast("Bildet er med i kveldens album" + offNote(), "📸"); }
       } else return previewPhoto(G, tm, url);
       refresh();
-    } catch { toast("Fikk ikke lest bildet. Ta det på nytt, eller velg et annet.", "📸"); }
+    } catch { toast(heic ? "Mobilen har lagret bildet som HEIC, og det kan ikke leses her. Ta bildet med kameraet i stedet." : "Fikk ikke lest bildet. Ta det på nytt, eller velg et annet.", "📸"); }
     finally { clearTimeout(slow); if (/Gjør bildet klart/.test(document.getElementById("toast")?.textContent || "")) toastHide(); }
   };
   inp.click();

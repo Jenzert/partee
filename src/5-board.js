@@ -334,20 +334,20 @@ function teamPicSheet(G, tid, i = (G.meta.awards || []).findIndex(a => /bilde/i.
   const all = G.teams.filter(x => x.players.length && x.id !== "" && x.photo).sort((x, y) => (x.id === myT) - (y.id === myT)), k = all.findIndex(x => x.id === t.id);
   const nv = a ? Object.values(G.votes || {}).filter(v => v?.[i] === t.id).length : 0;
   openSheet(`<div class="picbig"><span class="label">${a ? `${AWARD_EMO[a.title] || "📸"} ${esc(a.title)}` : "📸 Lagbilde"}${all.length > 1 ? `<i class="pbpos">${k + 1} av ${all.length}${a && G.mode === "teams" ? ` · ${nv} ${nv === 1 ? "stemme" : "stemmer"}` : ""}</i>` : ""}</span>
-    <figure class="ppol${dir ? (dir > 0 ? " fromr" : " froml") : ""}"><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}"><figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>
+    <figure class="ppol${dir ? (dir > 0 ? " fromr" : " froml") : ""}${mv ? " myvote" : ""}">${mv ? `<span class="pvrib">Deres stemme</span>` : ""}<img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}"><figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption></figure>
     ${all.length > 1 ? `<div class="pbnav"><button class="ghost tiny" id="tpprev" aria-label="Forrige lagbilde"${k > 0 ? "" : " disabled"}>← Forrige</button><button class="ghost tiny" id="tpnext" aria-label="Neste lagbilde"${k < all.length - 1 ? "" : " disabled"}>Neste →</button></div>` : ""}
 </div>
     ${a && myT === t.id && G.mode === "teams" ? `<button class="soft full ownpic" disabled>Deres eget bilde. Stem på et av de andre</button>` : ""}
-    ${can ? `<button class="${mv ? "soft" : "primary"} full" id="picvote">${mv ? "✓ Dere har stemt på dette · angre" : "Stem på dette bildet 🗳️"}</button>` : ""}`, sh => {
+    ${can ? (prev => `<button class="${mv ? "soft" : "primary"} full" id="picvote">${mv ? "✓ Dere har stemt på dette · angre" : prev ? "Flytt stemmen hit 🗳️" : "Stem på dette bildet 🗳️"}</button>${!mv && prev ? `<p class="small muted pvnow">Nå har dere stemt på ${esc(prev.emoji)} ${esc(prev.name)}</p>` : ""}`)(!mv && G.byId[G.votes[myT]?.[i]]) : ""}`, sh => {
     if (dir) sh.closest(".sheetbg")?.classList.add("paging");
     const go = d => { const n = all[k + d]; if (n) teamPicSheet(data.G || G, n.id, i, d); };
     sh.querySelector("#tpprev")?.addEventListener("click", () => go(-1));
     sh.querySelector("#tpnext")?.addEventListener("click", () => go(1));
     swipeFollow(sh.querySelector(".ppol"), d => !!all[k + d], go);
     sh.querySelector("#picvote")?.addEventListener("click", () => {
-      const gg = data.G || G, v = { ...(gg.votes[myT] || {}) };
+      const gg = data.G || G, v = { ...(gg.votes[myT] || {}) }, was = gg.byId[v[i]];
       if (v[i] === t.id) delete v[i]; else { v[i] = t.id; buzz(20); view.voteAt = { k: i + ":" + t.id, at: Date.now() }; }
-      put(gg.gid, "votes/" + myT, v); closeSheet(); toast(v[i] ? `Stemme lagt på ${t.name}` : "Stemmen er trukket", v[i] ? "🗳️" : "↩️"); refresh();
+      put(gg.gid, "votes/" + myT, v); closeSheet(); toast(v[i] ? (was && was.id !== t.id ? `Stemmen er flyttet fra ${was.name} til ${t.name}` : `Stemme lagt på ${t.name}`) : "Stemmen er trukket", v[i] ? "🗳️" : "↩️"); refresh();
       // Back on the board: slide the photo you just voted for into view, so you see the ballot land on it.
       if (v[i]) requestAnimationFrame(() => { const f = app.querySelector(`.photorow figure[data-picview="${i}"][data-t="${CSS.escape(t.id)}"]`), r = f?.parentElement; if (r) r.scrollTo({ left: f.offsetLeft - (r.clientWidth - f.offsetWidth) / 2, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); }); // sideways only, the page stays put
     });

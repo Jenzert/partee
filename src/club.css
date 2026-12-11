@@ -1758,3 +1758,8 @@ button.ghost.tiny::after{content:"";position:absolute;inset:-3px 0}
 .leftbar .lbleg{display:inline-block;margin-left:4px;font-size:.82rem;font-weight:700;color:#f4e7c4;opacity:.85;white-space:nowrap}
 /* v482: a news item with a photo keeps its time on the same line, next to the picture */
 .feed .fitem:has(.fthumb){grid-template-columns:32px minmax(0,1fr) auto auto}
+/* v483: in the photo sheet, the picture you voted for wears a ribbon, and moving a vote says where it was */
+.ppol{position:relative}
+.ppol .pvrib{position:absolute;z-index:2;top:10px;left:-6px;background:var(--gold);color:var(--ink);font:800 .7rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;border:2px solid var(--ink);border-radius:4px;transform:rotate(-4deg);box-shadow:0 3px 0 rgba(22,41,31,.3);animation:awstamp .4s cubic-bezier(.3,1.6,.5,1) both}
+.pvnow{text-align:center;margin:-4px 0 0}
+@media (prefers-reduced-motion:reduce){.ppol .pvrib{animation:none}}

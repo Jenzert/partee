@@ -705,6 +705,15 @@ function drawTrail() { // a dotted trail through the level nodes, like a game ma
   path.insertAdjacentHTML("afterbegin", `<svg class="trail" width="${box.width}" height="${box.height}" aria-hidden="true">${segs.join("")}</svg>`);
 }
 // Mid-round: how much is left of the night, and the way there from where you stand.
+// v498: mid-round the three numbers on top tell the evening so far (holes done, km walked, time out) instead of repeating
+// the route plan, which the card under them already counts down.
+function liveStats(G) {
+  const n = G.holes.length, tm = G.mode === "teams" ? G.byId[myTeamId(G.gid)] : null;
+  const at = Math.min(tm ? tm.hole : G.meta.current || 0, n - 1), walking = !!tm && at > 0 && tm.players.every(p => !Number.isFinite(p.scores[at]));
+  const done = at, walked = G.holes.slice(0, walking ? at : at + 1).filter(hasPos).length >= 2 ? routeKm(G.holes.slice(0, walking ? at : at + 1)) : 0;
+  const mins = Math.max(0, Math.round((Date.now() - (G.meta.startedAt || Date.now())) / 60000)), out = mins < 60 ? `${mins} min` : `${Math.floor(mins / 60)} t ${String(mins % 60).padStart(2, "0")}`;
+  return `<div class="statrow live"><div class="stat"><b>${done}<small>/${n}</small></b><span>hull spilt</span></div><div class="stat"><b>${walked ? fmtKm(walked) : "–"}</b><span>gått</span></div><div class="stat"><b>${out}</b><span>ute</span></div></div>`;
+}
 function routeLeft(G) {
   if (G.status !== "live") return "";
   const n = G.holes.length, tm = G.mode === "teams" ? G.byId[myTeamId(G.gid)] : null;
@@ -749,7 +758,7 @@ function barSheet(G, k) {
 function tabRoute(G) {
   const holes = G.holes;
   return `<section class="hero"><h1>Banen <span class="hl sky">i kveld.</span></h1></section>
-  ${(left => `${holes.length > 1 ? statRow(holes, !left) : ""}${left}`)(routeLeft(G))}
+  ${(left => `${holes.length > 1 ? (left ? liveStats(G) : statRow(holes, true)) : ""}${left}`)(routeLeft(G))}
   ${whereTeams(G)}
   ${levelPath(G)}
   ${canEditRoute(G) ? `<button class="soft" id="editroute">${view.editRoute ? "Ferdig med å endre" : "✏️ Endre ruta"}</button>` : ""}

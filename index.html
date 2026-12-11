@@ -1534,7 +1534,7 @@ body:has(.refmini.show) .appbar .bartitle{opacity:0}
 @keyframes netin{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
 .note.hole [data-reroll].armed{color:var(--coral);font-weight:800}
 /* Shortcut from the invite card down to teams already in the game */
-.toclaim{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:9px 12px;border:1.5px dashed var(--ink);border-radius:12px;background:var(--paper,#fffaf0);color:var(--ink);font:inherit;font-size:.92rem;font-weight:600;text-align:left;cursor:pointer;box-shadow:none;min-height:44px}
+.toclaim{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:9px 12px;border:1.5px dashed var(--ink);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:.92rem;font-weight:600;text-align:left;cursor:pointer;box-shadow:none;min-height:44px}
 .toclaim .temos{flex:none;letter-spacing:-.15em;font-size:1.1rem}
 .toclaim span:nth-child(2){flex:1;min-width:0}
 .toclaim b{color:var(--green,#1f6b45);text-decoration:underline;text-underline-offset:2px}
@@ -1545,7 +1545,7 @@ body:has(.refmini.show) .appbar .bartitle{opacity:0}
 @keyframes claimnudge{0%{transform:none}30%{transform:translateX(6px);box-shadow:0 0 0 3px var(--gold,#e0ae35)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.stack.nudge>.list-btn{animation:none}}
 /* Host with a full lobby: the join form folds into one line */
-.hostjoin{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1.5px dashed var(--ink);border-radius:14px;background:var(--paper,#fffaf0);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:none;min-height:56px}
+.hostjoin{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1.5px dashed var(--ink);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:none;min-height:56px}
 .hostjoin .hjico{font-size:1.5rem;flex:none}
 .hostjoin b{display:block;font-size:1rem}
 .hostjoin small{display:block;color:var(--ink-2);font-weight:600}
@@ -2425,6 +2425,14 @@ button.ghost.tiny::after{content:"";position:absolute;inset:-3px 0}
 .livedot{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#b3381f;margin-right:.45em;vertical-align:.08em;animation:livedot 1.6s ease-in-out infinite}
 @keyframes livedot{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,#b3381f 55%,transparent)}50%{box-shadow:0 0 0 .35em transparent}}
 @media (prefers-reduced-motion:reduce){.livedot{animation:none}}
+/* v473: the photo award right under the winner card, so the morning after it is the first thing you see */
+.wpic{display:flex;align-items:center;gap:12px;width:100%;margin:-4px 0 12px;padding:8px 14px 8px 8px;border-radius:16px;border:2px solid var(--ink);background:var(--card);color:var(--ink);text-align:left;font:inherit;cursor:pointer;min-height:56px;box-shadow:0 3px 0 var(--ink)}
+.wpic img,.wpic .wpe{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none;display:grid;place-items:center;font-size:1.5rem;border:1.5px solid var(--ink)}
+.wpic>span:not(.wpe):not(:last-child){flex:1;min-width:0;display:flex;flex-direction:column}
+.wpic small{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--green,#1f7a4a);font-weight:800}
+.wpic b{font-weight:800;font-size:1.02rem}
+.wpic:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+@media (prefers-reduced-motion:reduce){.wpic:active{transform:none}}
 </style>
 </head>
 <body>
@@ -4907,7 +4915,7 @@ function tabBoard(G) {
   ${finished && !scored.length && rows[0]?.thru ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !(rows[1]?.thru && rows[1].toPar === rows[0].toPar) ? "KVELDENS JULEMESTER" : "FERDIG SPILT"}</span><h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? "Uavgjort!" : esc(rows[0].p.name) + " vant!"}</h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? `<p class="wnames">${esc(listNames(rows.filter(r => r.thru && r.toPar === rows[0].toPar).map(r => r.p.name)))} deler seieren</p>` : ""}
     <p><span>${rows[0].toPar === 0 ? "Akkurat på par" : fmtPar(rows[0].toPar) + " mot par"}</span><span>${rows[0].strokes} slurker på ${holes.length} hull</span></p></section>` : ""}
   ${finished && scored.length ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !tie ? "KVELDENS JULEMESTER" : "FERDIG SPILT"}</span><h1>${tie ? "Uavgjort!" : `${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} vant!`}</h1>${tie ? `<p class="wnames">${esc(listNames(scored.filter(r => r.rank === 1).map(r => r.tm.name)))} deler seieren</p>` : ""}
-    <p><span>${fmtAvg(scored[0].total) === "E" ? "Akkurat på par" : fmtAvg(scored[0].total) + " mot par"}</span>${bestP ? `<span>⭐ Kveldens golfer: ${esc(bestP.p.name)} (${fmtPar(bestP.toPar)})</span>` : ""}</p></section>`
+    <p><span>${fmtAvg(scored[0].total) === "E" ? "Akkurat på par" : fmtAvg(scored[0].total) + " mot par"}</span>${bestP ? `<span>⭐ Kveldens golfer: ${esc(bestP.p.name)} (${fmtPar(bestP.toPar)})</span>` : ""}</p></section>${picHero(G)}`
     : finished && rows[0]?.thru ? "" : scored.length && !tie ? `<section class="hero"><h1${scored[0].tm.name.length > 16 ? ' class="longname"' : ""}>${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} <span class="hl">leder!</span></h1></section>` : `<section class="hero"><h1>Hvem <span class="hl">leder?</span></h1></section>`}
   ${finished && rows.some(r => r.thru) ? `<button class="primary sharebtn" id="shareresult">📸 Del resultatet</button><button class="ghost sharetext" id="sharetext">📋 Kopier som tekst til gruppechatten</button>` : ""}
   ${G.meta.prev && rows.some(r => r.thru) ? vsLast(G, teamRows, rows, finished) : ""}
@@ -5031,6 +5039,14 @@ function takeHostBtn(G) {
   if (G.mode !== "teams" || !me || G.meta.host === DEV) return "";
   if (!(G.status === "live" || ((G.status === "done" || standings(G).finished) && tiedOpen(G)))) return "";
   return `<button class="ghost tiny endbtn" id="takehost">Verten borte? Ta over som vert</button>`;
+}
+// v473: «Beste lagbilde» belongs on the front page once the round is over, with the winning photo. Tapping it goes to the award.
+function picHero(G) {
+  if (G.mode !== "teams") return "";
+  const i = (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title)); if (i < 0) return "";
+  const { winner } = awardResult(G, i), tm = winner && G.byId[winner]; if (!tm) return "";
+  const settled = G.meta.awards[i].winner || G.teams.every(t => G.votes[t.id]?.[i] != null);
+  return `<button class="wpic" id="wpic">${tm.photo ? `<img src="${tm.photo}" alt="" loading="lazy" decoding="async">` : `<span class="wpe" aria-hidden="true">📸</span>`}<span><small>Beste lagbilde</small><b>${esc(tm.emoji)} ${esc(tm.name)} ${settled ? "vant" : "leder"}</b></span><span aria-hidden="true">→</span></button>`;
 }
 function stuckRound(G) {
   const mine = G.byId[myTeamId(G.gid)];
@@ -5252,6 +5268,7 @@ function bindBoard(G) {
   document.getElementById("feedmore")?.addEventListener("click", () => { view.feedAll = G.gid; buzz(); rerender(); });
   // A long player list shows the top eight; the rest open in place.
   document.getElementById("plmore")?.addEventListener("click", () => { view.plAll = G.gid; buzz(); rerender(); });
+  document.getElementById("wpic")?.addEventListener("click", () => { buzz(); document.getElementById("awardsec")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); });
   document.getElementById("takehost")?.addEventListener("click", e => {
     const btn = e.currentTarget, me = G.byId[myTeamId(G.gid)]; if (!me) return;
     if (!btn.dataset.armed) {

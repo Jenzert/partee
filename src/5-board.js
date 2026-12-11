@@ -94,7 +94,7 @@ function tabBoard(G) {
   ${finished && !scored.length && rows[0]?.thru ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !(rows[1]?.thru && rows[1].toPar === rows[0].toPar) ? "KVELDENS JULEMESTER" : "FERDIG SPILT"}</span><h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? "Uavgjort!" : esc(rows[0].p.name) + " vant!"}</h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? `<p class="wnames">${esc(listNames(rows.filter(r => r.thru && r.toPar === rows[0].toPar).map(r => r.p.name)))} deler seieren</p>` : ""}
     <p><span>${rows[0].toPar === 0 ? "Akkurat på par" : fmtPar(rows[0].toPar) + " mot par"}</span><span>${rows[0].strokes} slurker på ${holes.length} hull</span></p></section>` : ""}
   ${finished && scored.length ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !tie ? "KVELDENS JULEMESTER" : "FERDIG SPILT"}</span><h1>${tie ? "Uavgjort!" : `${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} vant!`}</h1>${tie ? `<p class="wnames">${esc(listNames(scored.filter(r => r.rank === 1).map(r => r.tm.name)))} deler seieren</p>` : ""}
-    <p><span>${fmtAvg(scored[0].total) === "E" ? "Akkurat på par" : fmtAvg(scored[0].total) + " mot par"}</span>${bestP ? `<span>⭐ Kveldens golfer: ${esc(bestP.p.name)} (${fmtPar(bestP.toPar)})</span>` : ""}</p></section>`
+    <p><span>${fmtAvg(scored[0].total) === "E" ? "Akkurat på par" : fmtAvg(scored[0].total) + " mot par"}</span>${bestP ? `<span>⭐ Kveldens golfer: ${esc(bestP.p.name)} (${fmtPar(bestP.toPar)})</span>` : ""}</p></section>${picHero(G)}`
     : finished && rows[0]?.thru ? "" : scored.length && !tie ? `<section class="hero"><h1${scored[0].tm.name.length > 16 ? ' class="longname"' : ""}>${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} <span class="hl">leder!</span></h1></section>` : `<section class="hero"><h1>Hvem <span class="hl">leder?</span></h1></section>`}
   ${finished && rows.some(r => r.thru) ? `<button class="primary sharebtn" id="shareresult">📸 Del resultatet</button><button class="ghost sharetext" id="sharetext">📋 Kopier som tekst til gruppechatten</button>` : ""}
   ${G.meta.prev && rows.some(r => r.thru) ? vsLast(G, teamRows, rows, finished) : ""}
@@ -218,6 +218,14 @@ function takeHostBtn(G) {
   if (G.mode !== "teams" || !me || G.meta.host === DEV) return "";
   if (!(G.status === "live" || ((G.status === "done" || standings(G).finished) && tiedOpen(G)))) return "";
   return `<button class="ghost tiny endbtn" id="takehost">Verten borte? Ta over som vert</button>`;
+}
+// v473: «Beste lagbilde» belongs on the front page once the round is over, with the winning photo. Tapping it goes to the award.
+function picHero(G) {
+  if (G.mode !== "teams") return "";
+  const i = (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title)); if (i < 0) return "";
+  const { winner } = awardResult(G, i), tm = winner && G.byId[winner]; if (!tm) return "";
+  const settled = G.meta.awards[i].winner || G.teams.every(t => G.votes[t.id]?.[i] != null);
+  return `<button class="wpic" id="wpic">${tm.photo ? `<img src="${tm.photo}" alt="" loading="lazy" decoding="async">` : `<span class="wpe" aria-hidden="true">📸</span>`}<span><small>Beste lagbilde</small><b>${esc(tm.emoji)} ${esc(tm.name)} ${settled ? "vant" : "leder"}</b></span><span aria-hidden="true">→</span></button>`;
 }
 function stuckRound(G) {
   const mine = G.byId[myTeamId(G.gid)];
@@ -439,6 +447,7 @@ function bindBoard(G) {
   document.getElementById("feedmore")?.addEventListener("click", () => { view.feedAll = G.gid; buzz(); rerender(); });
   // A long player list shows the top eight; the rest open in place.
   document.getElementById("plmore")?.addEventListener("click", () => { view.plAll = G.gid; buzz(); rerender(); });
+  document.getElementById("wpic")?.addEventListener("click", () => { buzz(); document.getElementById("awardsec")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); });
   document.getElementById("takehost")?.addEventListener("click", e => {
     const btn = e.currentTarget, me = G.byId[myTeamId(G.gid)]; if (!me) return;
     if (!btn.dataset.armed) {

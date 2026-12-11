@@ -841,7 +841,7 @@ body:has(.refmini.show) .appbar .bartitle{opacity:0}
 @keyframes netin{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
 .note.hole [data-reroll].armed{color:var(--coral);font-weight:800}
 /* Shortcut from the invite card down to teams already in the game */
-.toclaim{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:9px 12px;border:1.5px dashed var(--ink);border-radius:12px;background:var(--paper,#fffaf0);color:var(--ink);font:inherit;font-size:.92rem;font-weight:600;text-align:left;cursor:pointer;box-shadow:none;min-height:44px}
+.toclaim{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:9px 12px;border:1.5px dashed var(--ink);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:.92rem;font-weight:600;text-align:left;cursor:pointer;box-shadow:none;min-height:44px}
 .toclaim .temos{flex:none;letter-spacing:-.15em;font-size:1.1rem}
 .toclaim span:nth-child(2){flex:1;min-width:0}
 .toclaim b{color:var(--green,#1f6b45);text-decoration:underline;text-underline-offset:2px}
@@ -852,7 +852,7 @@ body:has(.refmini.show) .appbar .bartitle{opacity:0}
 @keyframes claimnudge{0%{transform:none}30%{transform:translateX(6px);box-shadow:0 0 0 3px var(--gold,#e0ae35)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.stack.nudge>.list-btn{animation:none}}
 /* Host with a full lobby: the join form folds into one line */
-.hostjoin{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1.5px dashed var(--ink);border-radius:14px;background:var(--paper,#fffaf0);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:none;min-height:56px}
+.hostjoin{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1.5px dashed var(--ink);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:none;min-height:56px}
 .hostjoin .hjico{font-size:1.5rem;flex:none}
 .hostjoin b{display:block;font-size:1rem}
 .hostjoin small{display:block;color:var(--ink-2);font-weight:600}
@@ -1732,3 +1732,11 @@ button.ghost.tiny::after{content:"";position:absolute;inset:-3px 0}
 .livedot{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#b3381f;margin-right:.45em;vertical-align:.08em;animation:livedot 1.6s ease-in-out infinite}
 @keyframes livedot{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,#b3381f 55%,transparent)}50%{box-shadow:0 0 0 .35em transparent}}
 @media (prefers-reduced-motion:reduce){.livedot{animation:none}}
+/* v473: the photo award right under the winner card, so the morning after it is the first thing you see */
+.wpic{display:flex;align-items:center;gap:12px;width:100%;margin:-4px 0 12px;padding:8px 14px 8px 8px;border-radius:16px;border:2px solid var(--ink);background:var(--card);color:var(--ink);text-align:left;font:inherit;cursor:pointer;min-height:56px;box-shadow:0 3px 0 var(--ink)}
+.wpic img,.wpic .wpe{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none;display:grid;place-items:center;font-size:1.5rem;border:1.5px solid var(--ink)}
+.wpic>span:not(.wpe):not(:last-child){flex:1;min-width:0;display:flex;flex-direction:column}
+.wpic small{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--green,#1f7a4a);font-weight:800}
+.wpic b{font-weight:800;font-size:1.02rem}
+.wpic:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+@media (prefers-reduced-motion:reduce){.wpic:active{transform:none}}

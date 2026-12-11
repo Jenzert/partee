@@ -21,11 +21,11 @@ function game(status, hole, extra = {}) {
   return { meta: { name: "Fredagsrunden", area: "Grünerløkka", createdAt: Date.now(), holes, mode: "teams", status, startedAt: Date.now() - 5400e3, host: "hostdev", awards: [{ title: "Beste lagbilde", bonus: 2, winner: status === "done" ? "t2" : "" }, { title: "Beste antrekk", bonus: 1, winner: status === "done" ? "t3" : "" }], ...extra }, teams, players, votes: { t1: { 0: "t2" }, t3: { 0: "t2" } } };
 }
 const shots = [
-  { cap: "Del koden.\nResten ordner seg.", gid: "shlob", data: () => { const g = game("lobby", 0); for (const t of Object.values(g.teams)) t.hole = 0; g.teams.t4.ready = false; for (const p of Object.values(g.players)) p.scores = {}; return g; }, go: async p => {} },
+  { cap: "Pubgolf med gjengen.\nTavla er live hos alle.", gid: "shtav", data: () => game("live", 4), go: async p => { await p.click('[data-tab="board"]'); await wait(1500); } },
   { cap: "Hvert lag fører\npå sin egen mobil.", gid: "shlag", data: () => game("live", 3), go: async p => {} },
-  { cap: "Tavla er live\nhos alle.", gid: "shtav", data: () => game("live", 4), go: async p => { await p.click('[data-tab="board"]'); await wait(1500); } },
   { cap: "Lagbildet kan\ngi −2 slag.", gid: "shpic", data: () => game("live", 4), go: async p => { await p.click('[data-tab="board"]'); await wait(1200); await p.evaluate(() => { const a = document.querySelector("#awardsec"); if (a) window.scrollTo(0, a.getBoundingClientRect().top + scrollY - 90); }); await wait(1200); } },
   { cap: "Premieutdeling når\nsiste lag er i mål.", gid: "shcer", data: () => game("done", 6), go: async p => { await p.evaluate(() => ceremony(data.G)); for (let k = 0; k < 14 && !(await p.$("#cerclose")); k++) { await p.locator(".ceremony").click({ position: { x: 195, y: 500 }, force: true }).catch(() => {}); await wait(800); } await wait(2200); } },
+  { cap: "Del koden.\nSå er alle med.", gid: "shlob", data: () => { const g = game("lobby", 0); for (const t of Object.values(g.teams)) t.hole = 0; g.teams.t4.ready = false; for (const p of Object.values(g.players)) p.scores = {}; return g; }, go: async p => {} },
 ];
 (async () => {
   const b = await chromium.launch();

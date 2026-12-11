@@ -176,6 +176,9 @@ function renderHome() {
   });
   // Opening a round: the card lifts for a beat so the tap reads before the screen changes.
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // v491: the iOS app is often closed by the phone mid-round. A cold start with a round on tonight goes straight back to it.
+  if (NATIVE && !coldStart.done && on && on.st === "live" && on.hole !== "mål") { coldStart.done = true; return go({ name: "game", gid: on.id }); }
+  coldStart.done = true;
   app.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { if (b.classList.contains("opening")) return; b.classList.add("opening"); buzz(); setTimeout(() => go({ name: "game", gid: b.dataset.open }), calm ? 0 : 160); });
   document.getElementById("moregames")?.addEventListener("click", () => { view.allGames = true; buzz(); rerender(); });
   document.getElementById("tidy")?.addEventListener("click", () => { view.tidy = !view.tidy; rerender(); });

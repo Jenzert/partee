@@ -202,7 +202,11 @@ function floatEmoji(e, n = 12) {
     floatLayer().appendChild(s); setTimeout(() => s.remove(), 2600);
   }
 }
-const buzz = (ms = 8) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(ms); } catch {} };
+const coldStart = { done: false };
+// v491: in the iOS app buzz() becomes real haptics (iPhones ignore navigator.vibrate). A short tap is light, a longer one medium,
+// and a pattern (a celebration) is the success feedback. Without the plugin it falls back to the old vibrate.
+const HAPTICS = () => window.Capacitor?.Plugins?.Haptics;
+const buzz = (ms = 8) => { try { const h = NATIVE && HAPTICS(); if (h) { Promise.resolve(Array.isArray(ms) || ms >= 100 ? h.notification({ type: "SUCCESS" }) : h.impact({ style: ms <= 15 ? "LIGHT" : ms <= 45 ? "MEDIUM" : "HEAVY" })).catch(() => {}); return; } if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(ms); } catch {} };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ALPHA = "abcdefghjkmnpqrstuvwxyz23456789";
 const uid = (n = 6) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ALPHA[b % 31]).join("");

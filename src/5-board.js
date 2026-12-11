@@ -898,3 +898,11 @@ function ageGate() {
   document.getElementById("ageno").addEventListener("click", () => { document.getElementById("ageout").hidden = false; document.getElementById("age18").hidden = true; document.getElementById("ageno").hidden = true; });
 }
 ageGate();
+// v491: the iOS status bar follows the screen: dark text on the cream pages, light text over the green full-screen moments
+// (countdown, prize-giving, age check). Only in the app, and only when the plugin is there.
+(function statusBar() {
+  const sb = NATIVE && window.Capacitor?.Plugins?.StatusBar; if (!sb) return;
+  let last = "";
+  const set = () => { const dark = !!document.querySelector(".ceremony, .countdown, .agegate"), want = dark ? "DARK" : "LIGHT"; if (want === last) return; last = want; Promise.resolve(sb.setStyle({ style: want })).catch(() => {}); };
+  new MutationObserver(set).observe(document.body, { childList: true }); set();
+})();

@@ -2715,7 +2715,11 @@ function floatEmoji(e, n = 12) {
     floatLayer().appendChild(s); setTimeout(() => s.remove(), 2600);
   }
 }
-const buzz = (ms = 8) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(ms); } catch {} };
+const coldStart = { done: false };
+// v491: in the iOS app buzz() becomes real haptics (iPhones ignore navigator.vibrate). A short tap is light, a longer one medium,
+// and a pattern (a celebration) is the success feedback. Without the plugin it falls back to the old vibrate.
+const HAPTICS = () => window.Capacitor?.Plugins?.Haptics;
+const buzz = (ms = 8) => { try { const h = NATIVE && HAPTICS(); if (h) { Promise.resolve(Array.isArray(ms) || ms >= 100 ? h.notification({ type: "SUCCESS" }) : h.impact({ style: ms <= 15 ? "LIGHT" : ms <= 45 ? "MEDIUM" : "HEAVY" })).catch(() => {}); return; } if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(ms); } catch {} };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ALPHA = "abcdefghjkmnpqrstuvwxyz23456789";
 const uid = (n = 6) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ALPHA[b % 31]).join("");
@@ -3383,6 +3387,9 @@ function renderHome() {
   });
   // Opening a round: the card lifts for a beat so the tap reads before the screen changes.
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // v491: the iOS app is often closed by the phone mid-round. A cold start with a round on tonight goes straight back to it.
+  if (NATIVE && !coldStart.done && on && on.st === "live" && on.hole !== "mål") { coldStart.done = true; return go({ name: "game", gid: on.id }); }
+  coldStart.done = true;
   app.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { if (b.classList.contains("opening")) return; b.classList.add("opening"); buzz(); setTimeout(() => go({ name: "game", gid: b.dataset.open }), calm ? 0 : 160); });
   document.getElementById("moregames")?.addEventListener("click", () => { view.allGames = true; buzz(); rerender(); });
   document.getElementById("tidy")?.addEventListener("click", () => { view.tidy = !view.tidy; rerender(); });
@@ -5812,6 +5819,14 @@ function ageGate() {
   document.getElementById("ageno").addEventListener("click", () => { document.getElementById("ageout").hidden = false; document.getElementById("age18").hidden = true; document.getElementById("ageno").hidden = true; });
 }
 ageGate();
+// v491: the iOS status bar follows the screen: dark text on the cream pages, light text over the green full-screen moments
+// (countdown, prize-giving, age check). Only in the app, and only when the plugin is there.
+(function statusBar() {
+  const sb = NATIVE && window.Capacitor?.Plugins?.StatusBar; if (!sb) return;
+  let last = "";
+  const set = () => { const dark = !!document.querySelector(".ceremony, .countdown, .agegate"), want = dark ? "DARK" : "LIGHT"; if (want === last) return; last = want; Promise.resolve(sb.setStyle({ style: want })).catch(() => {}); };
+  new MutationObserver(set).observe(document.body, { childList: true }); set();
+})();
 
 </script>
 <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>

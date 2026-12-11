@@ -1712,3 +1712,9 @@ body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}
 /* v459: the small underlined text buttons («Stengt eller fullt der? Bytt bar» and friends) look the same but catch a thumb 3 px further out */
 button.ghost.tiny{position:relative}
 button.ghost.tiny::after{content:"";position:absolute;inset:-3px 0}
+
+/* v461: with the phone's text size turned up, a long team name («Bogeybanden») shrinks to fit its line instead of breaking mid-word,
+   and the paper's masthead puts the date under the title when both don't fit. */
+.lteam .grow{container-type:inline-size}
+.lteam .tnw{font-size:min(1em,calc(100cqi / (var(--lw,8) * .68)))}
+.masthead{flex-wrap:wrap;row-gap:2px}

@@ -2405,6 +2405,12 @@ body.jul .stand .rk .tie{background:#c8312f;color:#fbf3dc}
 /* v459: the small underlined text buttons («Stengt eller fullt der? Bytt bar» and friends) look the same but catch a thumb 3 px further out */
 button.ghost.tiny{position:relative}
 button.ghost.tiny::after{content:"";position:absolute;inset:-3px 0}
+
+/* v461: with the phone's text size turned up, a long team name («Bogeybanden») shrinks to fit its line instead of breaking mid-word,
+   and the paper's masthead puts the date under the title when both don't fit. */
+.lteam .grow{container-type:inline-size}
+.lteam .tnw{font-size:min(1em,calc(100cqi / (var(--lw,8) * .68)))}
+.masthead{flex-wrap:wrap;row-gap:2px}
 </style>
 </head>
 <body>
@@ -3979,7 +3985,7 @@ function lobbyTeam(G, t, me, host, live = false) {
   const mine = me && me.id === t.id, f = lobbyFresh(G, t);
   return `<div class="lteam ${t.ready ? "ready" : ""} ${mine ? "mine" : ""} ${f.join >= 0 ? "fresh" : ""} ${f.ready >= 0 ? "justready" : ""}${live && t.photo ? " haspic" : ""}" style="--nc:${tint(t.k)};--ej:${Math.max(0, f.join)}ms;--er:${Math.max(0, f.ready)}ms"${live && t.photo ? ` data-tpic="${esc(t.id)}" role="button" tabindex="0" aria-label="Se lagbildet til ${esc(t.name)}"` : ""}>
     ${teamBadge(t, "big")}
-    <div class="grow"><span class="mno">${live ? teamTag(G, t, me) : `Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}`}</span><strong class="tnm${longWord(t.name) >= 10 ? " lw" : ""}" title="${esc(t.name)}">${esc(t.name)}</strong><span class="small">${nameList(t.players) || "Ingen spillere ennå"}</span></div>
+    <div class="grow"><span class="mno">${live ? teamTag(G, t, me) : `Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}`}</span><strong class="tnm${longWord(t.name) >= 10 ? " lw" : ""}" title="${esc(t.name)}"><span class="tnw" style="--lw:${longWord(t.name)}">${esc(t.name)}</span></strong><span class="small">${nameList(t.players) || "Ingen spillere ennå"}</span></div>
     ${live ? `<span class="tstat"><span class="chip">${t.done ? "🏁 I mål" : "Hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</span>${teamAvgChip(G, t)}</span>` : t.ready ? `<span class="readytag" aria-label="Klare">Klare<i>✓</i></span>` : `<span class="waitklar"><span class="dots3" aria-hidden="true"><i></i><i></i><i></i></span><small>ikke klare</small></span>`}
     ${host && !mine ? `<button class="ghost xbtn" data-rmteam="${esc(t.id)}" aria-label="Fjern ${esc(t.name)}">✕</button>` : ""}
   </div>`;

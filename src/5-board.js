@@ -837,6 +837,12 @@ function tabPlayers(G) {
 }
 function bindPlayers(G) {
   if (backend.live) bindTicket(G);
+  // v493: with players in, the way on is one button, not a guess at the «Dommer» tab (Apple's reviewer tries the app alone).
+  if (G.players.length && !readOnly && !standings(G).finished) {
+    const started = G.players.some(p => Object.keys(p.scores || {}).length), h = G.holes[Math.min(G.meta.current || 0, G.holes.length - 1)];
+    setCta(`<button class="primary full" id="toref">${started ? "Tilbake til føringen" : `Start på hull 1${h ? ": " + esc(h.name) : ""}`}</button>`, true);
+    document.getElementById("toref").onclick = () => { buzz(); view.tab = "ref"; rerender(); window.scrollTo(0, 0); slideIn(-1); };
+  }
   app.querySelector("[data-rules]")?.addEventListener("click", rulesSheet);
   app.querySelectorAll("[data-del]").forEach(b => {
     b.onclick = () => {

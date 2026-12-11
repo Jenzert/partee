@@ -1816,3 +1816,8 @@ body.jul .camchip.lbchip{border-color:#c8312f;background:#fde4e1}
 /* v499: en kode lengre enn fem tegn (eldre runder) holder seg inne i billetten */
 .codetiles.long{gap:4px;padding:0 10px}
 .codetiles.long span{flex:1 1 0;min-width:0;max-width:40px;width:auto;height:50px;font-size:1.4rem}
+/* v500: kåringslisten på smale skjermer: tittelen går ikke inn under bonusmerket, lange lagnavn krymper i stedet for å deles midt i ordet */
+.awrow:has(.awbon) small{padding-right:34px}
+.awrow b.lw{font-size:clamp(.92rem,calc(15.5rem / var(--lw)),1.15rem)}
+.awrow span:has(>b.lw){flex:1 1 0;container-type:inline-size}
+@supports (width:1cqi){.awrow b.lw{font-size:clamp(.8rem,calc(100cqi / ((var(--lw) + 2) * .58)),1.15rem)}}

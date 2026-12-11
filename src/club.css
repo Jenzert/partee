@@ -1770,3 +1770,6 @@ body.jul .countdown::before{content:"";position:absolute;inset:-40px 0 0;pointer
 body.jul .countdown>*{position:relative}
 body.jul .countdown span.go{box-shadow:inset 0 0 0 5px #fbf3dc,inset 0 0 0 6.5px #c8312f,0 10px 0 var(--green-d)}
 @media (prefers-reduced-motion:reduce){body.jul .countdown::before{animation:none}}
+/* v486: sistelaget får et mål å jakte på, i gull så det leses som et mål og ikke som en dom */
+.rival .rwhere.rhunt{opacity:1;color:var(--gold-hi);font-weight:700}
+@media (max-width:359px){.rival .rhunt .hleft{display:none}}

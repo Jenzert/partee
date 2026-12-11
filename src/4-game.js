@@ -769,6 +769,9 @@ function rivalLine(G, tm) {
   const fin = !allIn ? "" : mine.rank === 1 ? (live.filter(r => r.rank === 1).length > 1 ? "Delt seier!" : "Dere vant!") : `${placeText(live, mine)} av ${live.length}`;
   const gap = nb && Math.abs(nb.total - mine.total) >= 0.05 ? `${num(nb.total - mine.total)} slag ${mine.rank === 1 ? "foran" : "bak"} ${live.filter(r => r.rank === nb.rank).length > 1 ? `nr. ${nb.rank}` : `${nb.tm.emoji} ${shortName(nb.tm.name)}`}` : "";
   const where = allIn ? gap : tm.done ? `${G.teams.filter(t => t.done).length} av ${G.teams.length} lag i mål` : others.length ? "På ruta: " + [ahead ? `${ahead} foran` : "", same ? `${same} her` : "", behind ? `${behind} bak` : ""].filter(Boolean).join(" · ") : "";
+  // v486: the team in last place gets a target instead of a route count: the gap up to the team just ahead and the holes left to take it back.
+  const last = !allIn && !tm.done && mine.rank > 1 && !live.some(r => r.rank > mine.rank), up = last ? [...live].reverse().find(r => r.rank < mine.rank) : null, left = n - tm.hole;
+  const hunt = up && left > 0 && up.total < mine.total - .04 ? `<span class="hleft">${left} hull igjen · </span>${esc(`${num(mine.total - up.total)} slag til ${up.tm.emoji} ${shortName(up.tm.name)}`)}` : "";
   // Pace: average time per finished hole and a rough finish time.
   const spent = Object.values(tm.times || {}).filter(v => v > 0);
   let pace = "";
@@ -781,7 +784,7 @@ function rivalLine(G, tm) {
   // A new place gets a short moment: the medal flips in and the line glows (up) or settles (down).
   const pr = view.rivalRank?.[tm.id], moved = pr && pr !== mine.rank ? (mine.rank < pr ? "up" : "down") : "";
   (view.rivalRank ||= {})[tm.id] = mine.rank;
-  return `<button class="rival${moved ? " rmove " + moved : ""}" data-go="board"><span class="medal">${medal}</span><span class="grow"><span class="rtxt">${esc(fin || txt)}</span>${where ? `<small class="rwhere">${esc(where)}</small>` : ""}${pace ? `<small class="rwhere rpace">${esc(pace)}</small>` : ""}</span><span class="tscore ${parClass(mine.total)}" data-nk="n:rival">${fmtAvg(mine.total)}</span></button>`;
+  return `<button class="rival${moved ? " rmove " + moved : ""}" data-go="board"><span class="medal">${medal}</span><span class="grow"><span class="rtxt">${esc(fin || txt)}</span>${hunt || where ? `<small class="rwhere${hunt ? " rhunt" : ""}">${hunt || esc(where)}</small>` : ""}${pace ? `<small class="rwhere rpace">${esc(pace)}</small>` : ""}</span><span class="tscore ${parClass(mine.total)}" data-nk="n:rival">${fmtAvg(mine.total)}</span></button>`;
 }
 function tabTeam(G) {
   const tm = G.byId[myTeamId(G.gid)];

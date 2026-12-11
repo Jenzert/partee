@@ -2456,6 +2456,13 @@ button.ghost.tiny::after{content:"";position:absolute;inset:-3px 0}
 .ppol .pvrib{position:absolute;z-index:2;top:10px;left:-6px;background:var(--gold);color:var(--ink);font:800 .7rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;border:2px solid var(--ink);border-radius:4px;transform:rotate(-4deg);box-shadow:0 3px 0 rgba(22,41,31,.3);animation:awstamp .4s cubic-bezier(.3,1.6,.5,1) both}
 .pvnow{text-align:center;margin:-4px 0 0}
 @media (prefers-reduced-motion:reduce){.ppol .pvrib{animation:none}}
+/* v485: jul – nedtellingen får den samme stille snøen som premieutdelingen, og TEE OFF-skiltet en rød kant i stedet for gull */
+body.jul .countdown::before{content:"";position:absolute;inset:-40px 0 0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(circle,#fff 0 1.6px,transparent 2.2px),radial-gradient(circle,#fff 0 1px,transparent 1.6px);
+  background-size:90px 110px,57px 70px;background-position:0 0,23px 31px;animation:snowfall 9s linear infinite}
+body.jul .countdown>*{position:relative}
+body.jul .countdown span.go{box-shadow:inset 0 0 0 5px #fbf3dc,inset 0 0 0 6.5px #c8312f,0 10px 0 var(--green-d)}
+@media (prefers-reduced-motion:reduce){body.jul .countdown::before{animation:none}}
 </style>
 </head>
 <body>

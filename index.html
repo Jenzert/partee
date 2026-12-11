@@ -3483,8 +3483,8 @@ function renderCreate() {
     app.querySelectorAll("[data-area]").forEach(b => b.onclick = () => { d.area = b.dataset.area; buzz(8); const ia = $("in-area"); ia.value = d.area; ia.dispatchEvent(new Event("input")); });
     $("in-area").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); suggest(); } };
     d.bump = false;
-    $("cminus").onclick = () => { d.count = Math.max(3, d.count - 1); d.bump = "dn"; buzz(); rerender(); };
-    $("cplus").onclick = () => { d.count = Math.min(18, d.count + 1); d.bump = "up"; buzz(); rerender(); };
+    $("cminus").onclick = () => { d.count = Math.max(3, d.count - 1); d.bump = "dn"; buzz(); rerender(); announce(d.count + " hull"); };
+    $("cplus").onclick = () => { d.count = Math.min(18, d.count + 1); d.bump = "up"; buzz(); rerender(); announce(d.count + " hull"); };
     app.querySelectorAll("[data-price]").forEach(b => b.onclick = () => { d.price = b.dataset.price; buzz(); rerender(); });
     $("suggest").onclick = suggest;
     $("manual").onclick = () => { d.step = 2; rerender(); slideIn(1); stepFocus(); };
@@ -3690,11 +3690,11 @@ function holeEditor(holes, ns, current = -1) {
           <button class="ghost wide" data-rm="${i}" style="color:var(--over)">Fjern denne baren</button>
         </div>` : ""}
         <div class="tools">
-          <button class="ghost" data-mv="-1" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="Flytt opp">↑</button>
-          <button class="ghost" data-mv="1" data-i="${i}" ${i === holes.length - 1 ? "disabled" : ""} aria-label="Flytt ned">↓</button>
-          <button class="ghost${view.editing?.has(ns + i) ? " editdone" : ""}" data-edit="${ns + i}">${view.editing?.has(ns + i) ? "✓ Ferdig" : "Endre"}</button>
-          <button class="ghost" data-reroll="${i}" aria-label="Trekk en ny utfordring">🎲 Ny</button>
-          ${view.editing?.has(ns + i) ? "" : `<button class="ghost" data-own="${ns + i}" data-i="${i}" aria-label="Skriv egen utfordring">✏️ Egen</button>`}
+          <button class="ghost" data-mv="-1" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="Flytt ${esc(h.name)} opp">↑</button>
+          <button class="ghost" data-mv="1" data-i="${i}" ${i === holes.length - 1 ? "disabled" : ""} aria-label="Flytt ${esc(h.name)} ned">↓</button>
+          <button class="ghost${view.editing?.has(ns + i) ? " editdone" : ""}" data-edit="${ns + i}" aria-label="${view.editing?.has(ns + i) ? "Ferdig med" : "Endre"} ${esc(h.name)}">${view.editing?.has(ns + i) ? "✓ Ferdig" : "Endre"}</button>
+          <button class="ghost" data-reroll="${i}" aria-label="Ny utfordring på ${esc(h.name)}">🎲 Ny</button>
+          ${view.editing?.has(ns + i) ? "" : `<button class="ghost" data-own="${ns + i}" data-i="${i}" aria-label="Skriv egen utfordring på ${esc(h.name)}">✏️ Egen</button>`}
         </div>
       </div>
     </div>`).join("")}</div>`;

@@ -24,7 +24,11 @@ const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = 
     await Promise.all([A.locator("[data-rs=p1][data-d='1']").click(), B.locator("[data-rs=p2][data-d='1']").click()]);
     await wait(1200);
     check(await vals(A) === await vals(B) && !(await vals(A)).includes("–"), `hull ${h + 1}: begge mobilene ser begge slurkene (${await vals(A)} / ${await vals(B)})`);
-    await Promise.all([A.click("#finish"), B.click("#finish")]);
+    // Both press at once. If the other phone's finish lands first, this phone's button is gone: the team has already moved on,
+    // which is right, so a vanished button is not a failure. What matters is checked below: one hole forward, both sips kept.
+    const press = p => p.click("#finish", { timeout: 4000 }).then(() => 1, () => 0);
+    const pressed = (await Promise.all([press(A), press(B)])).reduce((a, b) => a + b, 0);
+    if (!pressed) check(false, `hull ${h + 1}: ingen av mobilene fikk trykket «Ferdig»`);
     await wait(2500);
     const t = await get("teams/t1"), ps = await get("players");
     check(t.hole === h + 1, `hull ${h + 1}: laget gikk nøyaktig ett hull videre (hole=${t.hole})`);

@@ -839,6 +839,8 @@ function tabTeam(G) {
     </section>` : "";
   // Early in the evening, a team without a photo is reminded once per hole that it is out of the photo award.
   const picAward = (G.meta.awards || []).findIndex(a => /bilde/i.test(a.title));
+  // v487: later in the round (or once the big card is dismissed) the reminder shrinks to one quiet chip by the bar's other chips.
+  const picChip = picAward >= 0 && !tm.photo && !G.meta.awards[picAward].winner && !tm.done ? `<button class="camchip lbchip" id="lbchip">🏆 Lagbilde <b>−${G.meta.awards[picAward].bonus}</b></button>` : "";
   const picNudge = picAward >= 0 && !tm.photo && isNow && i <= 1 && view.picNudgeOff !== tm.id && (ls.get("pubgolf.tip", false) || tm.hole > 0) /* one card at a time: «Slik fører dere» first */ ? `<section class="picremind"><span class="prico" aria-hidden="true">📸</span><div class="grow"><strong>${view.freshTeam?.id === tm.id && Date.now() - view.freshTeam.at < 60000 ? `Velkommen, ${esc(tm.name)}!` : "Ingen lagbilde ennå"}</strong><span class="small">${view.freshTeam?.id === tm.id && Date.now() - view.freshTeam.at < 60000 ? `Ta lagbildet først. Det kan gi −${G.meta.awards[picAward].bonus} i «${esc(G.meta.awards[picAward].title)}»` : (n => n ? `${n} av ${G.teams.length - 1} andre lag har tatt sitt. Vinneren får −${G.meta.awards[picAward].bonus}` : `Kan gi −${G.meta.awards[picAward].bonus} i «${esc(G.meta.awards[picAward].title)}»`)(G.teams.filter(t => t.id !== tm.id && t.photo).length)}</span></div><button class="soft" id="picnow">Ta lagbilde</button><button class="ghost xbtn" id="picoff" aria-label="Skjul">✕</button></section>` : "";
   // Right after the photo is in, the reminder turns into a small thank-you with the picture, then folds away.
   const pd = tm.photo && picAward >= 0 && view.picIn?.tid === tm.id ? Date.now() - view.picIn.at : 1e9;
@@ -851,7 +853,7 @@ function tabTeam(G) {
   return `${rivalLine(G, tm)}
     ${tip}${picNudge || picDone}
     ${walk}
-    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek${i < at ? " fixing" : ""}">${i < at ? "✏️ Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
+    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek${i < at ? " fixing" : ""}">${i < at ? "✏️ Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${picNudge ? "" : picChip}${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
     ${chCard(tm, i, h)}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
     ${scoreGroup(G, tm, i, h, true)}
@@ -920,6 +922,7 @@ function bindTeam(G) {
   document.getElementById("arrived")?.addEventListener("click", () => { view.arrived = `${tm.id}:${i}`; buzz(); rerender(); { const bh = G.holes[i]; toast(`${bh.name}: ${bh.drink}, par ${bh.par}`, "🍻"); } const sl = app.querySelector(".refhead ~ .lbl-row"); if (sl) window.scrollTo({ top: scrollY + sl.getBoundingClientRect().top - 128, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }); // land on the score list, below the sticky header
   document.getElementById("holecam")?.addEventListener("click", () => takePhoto(G, tm, i));
   document.getElementById("picnow")?.addEventListener("click", () => takePhoto(G, tm));
+  document.getElementById("lbchip")?.addEventListener("click", () => takePhoto(G, tm));
   document.getElementById("picoff")?.addEventListener("click", () => { view.picNudgeOff = tm.id; rerender(); });
   document.getElementById("gotit")?.addEventListener("click", () => { ls.set("pubgolf.tip", true); buzz(); rerender(); });
   document.getElementById("walkch")?.addEventListener("click", () => {

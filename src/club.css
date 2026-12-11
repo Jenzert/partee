@@ -1773,3 +1773,7 @@ body.jul .countdown span.go{box-shadow:inset 0 0 0 5px #fbf3dc,inset 0 0 0 6.5px
 /* v486: sistelaget får et mål å jakte på, i gull så det leses som et mål og ikke som en dom */
 .rival .rwhere.rhunt{opacity:1;color:var(--gold-hi);font-weight:700}
 @media (max-width:359px){.rival .rhunt .hleft{display:none}}
+/* v487: lagbilde-påminnelsen senere i runden er bare en rolig chip med stiplet gullkant */
+.camchip.lbchip{border-style:dashed;border-color:var(--gold-d,#a8802a);background:color-mix(in srgb,var(--gold) 14%,var(--card))}
+.camchip.lbchip{gap:5px}.camchip.lbchip b{font-weight:800}
+body.jul .camchip.lbchip{border-color:#c8312f;background:#fde4e1}

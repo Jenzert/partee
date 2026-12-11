@@ -2433,6 +2433,16 @@ button.ghost.tiny::after{content:"";position:absolute;inset:-3px 0}
 .wpic b{font-weight:800;font-size:1.02rem}
 .wpic:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 @media (prefers-reduced-motion:reduce){.wpic:active{transform:none}}
+/* v475: «Beste lagbilde» is revealed like a polaroid developing: the picture comes up out of the dark first,
+   then the team name is written under it, then the stamp lands with a warm glow. Text never comes before the photo. */
+.awrow.pic .awpol img{animation:awdev 1.5s cubic-bezier(.3,.1,.3,1) backwards;animation-delay:calc(.35s + var(--k,0) * .7s)}
+.awrow.pic .awpol figcaption,.awrow.pic>span{animation:awcap .5s ease-out both;animation-delay:calc(1.45s + var(--k,0) * .7s)}
+.awrow.pic .awstamp{animation-delay:calc(1.95s + var(--k,0) * .7s)}
+.awrow.pic .awpol::after{content:"";position:absolute;inset:-14px;z-index:-1;border-radius:24px;background:radial-gradient(closest-side,rgba(232,190,80,.55),transparent);opacity:0;animation:awglow 1.6s ease-out both;animation-delay:calc(1.95s + var(--k,0) * .7s);pointer-events:none}
+@keyframes awdev{0%{filter:brightness(.08) sepia(.9) blur(6px);opacity:.6}55%{filter:brightness(.7) sepia(.4) blur(1.5px);opacity:1}100%{filter:none;opacity:1}}
+@keyframes awcap{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+@keyframes awglow{0%{opacity:0;transform:scale(.8)}35%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.awrow.pic .awpol img,.awrow.pic .awpol figcaption,.awrow.pic>span{animation:none}.awrow.pic .awpol::after{display:none}}
 </style>
 </head>
 <body>
@@ -4201,7 +4211,7 @@ function ceremony(G) {
     later(at, () => { awSeen = true; el.innerHTML = `<div class="reveal place awstep"><span class="tag">KÅRINGENE</span><div class="awlist">${awWins.map(({ a, t }, k) => {
       const pic = /bilde/i.test(a.title) && t.photo;
       return `<div class="awrow${pic ? " pic" : ""}" style="--k:${k}">${pic ? `<figure class="awpol"><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}"><figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption><i class="awstamp" aria-hidden="true">Vinner<em>−${a.bonus}</em></i></figure><span><b class="awpt">📸 ${esc(a.title)}</b><small>${G.mode === "teams" ? "Lagene stemte" : "Kåret"} <i class="nw">· −${a.bonus} slag</i></small></span>` : `<span class="awe">${AWARD_EMO[a.title] || "⭐"}</span><span><small>${esc(a.title)}</small><b>${esc(t.emoji)} ${esc(t.name)}</b></span><em class="awbon" title="${a.bonus} slag i trekk">−${a.bonus}</em>`}</div>`; }).join("")}</div></div>`; buzz(30); confetti(40); });
-    at += 1600 + awWins.length * 700 + (awWins.some(({ a, t }) => /bilde/i.test(a.title) && t.photo) ? 1200 : 0); // the winning photo gets a beat to be looked at
+    at += 1600 + awWins.length * 700 + (awWins.some(({ a, t }) => /bilde/i.test(a.title) && t.photo) ? (matchMedia("(prefers-reduced-motion: reduce)").matches ? 1200 : 2200) : 0); // the winning photo gets a beat to be looked at, longer while it develops (v475)
   }
   pre.forEach(r => { later(at, () => showPlace(r)); at += 1900; });
   if (pre.length) later(at, () => { el.innerHTML = `<div class="drum"><span class="drumemo">🥁</span><h2>Og vinneren er …</h2></div>`; buzz(20); }), at += 1500;

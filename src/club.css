@@ -1851,3 +1851,8 @@ body.jul .camchip.lbchip{border-color:#c8312f;background:#fde4e1}
 .rules li{grid-template-columns:max(30px,1.875rem) 1fr}
 .rules li::before{width:max(30px,1.875rem);height:max(30px,1.875rem)}
 .aemo{font-size:min(1.4rem,28px);flex:0 0 auto}
+/* v512: dommerkortene med stor tekst: lagnavnet krymper så det får plass ved siden av snittet i stedet for å kuttes */
+.refteam .teamhead{container-type:inline-size}
+.refteam .teamhead strong{flex-basis:min(7rem,45%)}
+@supports (width:1cqi){.refteam .teamhead strong{font-size:min(1.2rem,calc(60cqi / (var(--lw,8) * .7)))}}
+.badge{font-size:min(1.5rem,30px)}

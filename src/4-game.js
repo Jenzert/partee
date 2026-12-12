@@ -656,7 +656,7 @@ function scoreGroup(G, tm, i, h, bare = false) {
   if (gk in gd && !gd[gk] && full) (view.grpAt ||= {})[gk] = Date.now(); gd[gk] = full;
   const ga = full && view.grpAt?.[gk] ? Date.now() - view.grpAt[gk] : 1e9, land = ga < 900;
   return `<section class="teamcard refteam ${bare ? "bare" : ""}${full ? " allscored" : ""}" style="--nc:${tint(tm.k)}${land ? `;--gl:-${ga}ms` : ""}">
-    ${bare ? "" : `<div class="teamhead"><span class="badge">${esc(tm.emoji)}</span><strong>${esc(tm.name)}</strong>${full ? `<span class="gstamp${land ? " land" : ""}" aria-label="Alle på laget er ført">✓ Ført</span>` : ""}${teamAvgChip(G, tm)}</div>`}
+    ${bare ? "" : `<div class="teamhead"><span class="badge">${esc(tm.emoji)}</span><strong style="--lw:${Math.max(6, longWord(tm.name))}">${esc(tm.name)}</strong>${full ? `<span class="gstamp${land ? " land" : ""}" aria-label="Alle på laget er ført">✓ Ført</span>` : ""}${teamAvgChip(G, tm)}</div>`}
     ${tm.players.length > 1 || h.challenge ? `<span class="row" style="gap:6px">${tm.players.length > 1 ? `<button class="pen" data-rpar="${esc(tm.id)}" title="Sett par for dem som mangler">Alle par</button>` : ""}${h.challenge && tm.players.length ? `<button class="pen ${all ? "won" : ""}" data-rteamch="${esc(tm.id)}">${(w => all ? `✓ ${w} klarte den` : `★ ${w} klarte den`)(tm.id === "" ? "Alle" : "Hele laget")}</button>` : ""}</span>` : ""}
     ${tm.players.map(p => scoreRow(G, p, i, h)).join("") || `<p class="small muted">Ingen spillere på laget.</p>`}
   </section>`;

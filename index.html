@@ -2630,6 +2630,8 @@ nav.tabs button{font-size:min(.7rem,13px)}
 .masthead{overflow-wrap:break-word}
 .masthead span{font-size:min(1.25rem,26px)}
 @media (max-width:359px){.masthead span{font-size:min(1.12rem,24px)}}
+/* v524: haken på valgte kort er pynt — VoiceOver sier allerede «valgt» */
+.modecard[aria-pressed="true"]::after,.price[aria-pressed="true"]::after,.cheers.cool button.sent::after{content:"✓"/""}
 </style>
 </head>
 <body>
@@ -3592,7 +3594,7 @@ function renderCreate() {
       <div class="dash" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i class="${i < d.count ? "on" : ""}${d.bump && i === (d.bump === "dn" ? d.count : d.count - 1) ? " dpop" : ""}"></i>`).join("")}</div>
     </section>
     <div class="lbl-row"><strong>Hvor dyrt?</strong><span></span></div>
-    <div class="prices">${Object.entries(PRICE_CARDS).map(([k, [e, t, sub]]) => `<button class="price" data-price="${k}" aria-pressed="${d.price === k}"><span class="emo">${e}</span><strong>${t}</strong><small>${sub}</small></button>`).join("")}</div>
+    <div class="prices" role="group" aria-label="Hvor dyrt?">${Object.entries(PRICE_CARDS).map(([k, [e, t, sub]]) => `<button class="price" data-price="${k}" aria-pressed="${d.price === k}"><span class="emo" aria-hidden="true">${e}</span><strong>${t}</strong><small>${sub}</small></button>`).join("")}</div>
     ${d.busy ? `<section class="emptycard busycard">${MASCOT}<div><h3>Leter etter barer …</h3><p class="small busyline" id="busytxt">Teller barkrakker …</p></div></section>` : ""}
     ${d.note ? `<p class="small muted">${esc(d.note)}</p>` : ""}
     <button class="ghost" id="manual" style="align-self:center">Jeg vil legge inn barene selv</button>`;
@@ -3602,7 +3604,7 @@ function renderCreate() {
     d.bump = false;
     $("cminus").onclick = () => { d.count = Math.max(3, d.count - 1); d.bump = "dn"; buzz(); rerender(); announce(d.count + " hull"); };
     $("cplus").onclick = () => { d.count = Math.min(18, d.count + 1); d.bump = "up"; buzz(); rerender(); announce(d.count + " hull"); };
-    app.querySelectorAll("[data-price]").forEach(b => b.onclick = () => { d.price = b.dataset.price; buzz(); rerender(); });
+    app.querySelectorAll("[data-price]").forEach(b => b.onclick = () => { d.price = b.dataset.price; buzz(); rerender(); app.querySelector(`[data-price="${d.price}"]`)?.focus({ preventScroll: true }); });
     $("suggest").onclick = suggest;
     $("manual").onclick = () => { d.step = 2; rerender(); slideIn(1); stepFocus(); };
     return;
@@ -3634,18 +3636,18 @@ function renderCreate() {
   setCta(`<button class="primary full" id="start">${ref ? "Start runden" : "Åpne lobbyen"}</button>`);
   app.innerHTML = `
   <section class="hero"><h1>Hvem <span class="hl coral">fører?</span></h1></section>
-  <div class="modes">
+  <div class="modes" role="group" aria-label="Hvem fører?">
     <button class="modecard" data-mode="teams" aria-pressed="${!ref}" ${backend.live ? "" : "disabled"}>
-      <span class="memo">📱</span><span class="mtxt"><strong>Hvert lag på sin mobil</strong><small>${backend.live ? "Lagene blir med via kode og fører selv. Alle ser tavla live." : "Trenger nett-synk. Se veiledningen for å skru den på."}</small></span>
+      <span class="memo" aria-hidden="true">📱</span><span class="mtxt"><strong>Hvert lag på sin mobil</strong><small>${backend.live ? "Lagene blir med via kode og fører selv. Alle ser tavla live." : "Trenger nett-synk. Se veiledningen for å skru den på."}</small></span>
       ${backend.live ? `<span class="rec">Anbefalt</span>` : ""}
     </button>
     <button class="modecard" data-mode="ref" aria-pressed="${ref}">
-      <span class="memo">🧑‍⚖️</span><span class="mtxt"><strong>Én dommer fører alt</strong><small>Én mobil holder styr på alle. Ingen andre trenger appen.</small></span>
+      <span class="memo" aria-hidden="true">🧑‍⚖️</span><span class="mtxt"><strong>Én dommer fører alt</strong><small>Én mobil holder styr på alle. Ingen andre trenger appen.</small></span>
     </button>
   </div>
   <div class="lbl-row"><strong>Navn på kvelden</strong><span>Valgfritt</span></div>
   <label class="inputcard"><input id="in-name" value="${esc(d.name)}" placeholder="Fredagsgolf på Løkka" aria-label="Navn på kvelden"></label>
-  <button class="modecard julbtn" id="jul" aria-pressed="${!!d.jul}"><span class="memo">🎄</span><span class="mtxt"><strong>Julemodus</strong><small>Juleutfordringer og konfetti i rødt og grønt.</small></span><span class="sw" aria-hidden="true"><i></i></span></button>
+  <button class="modecard julbtn" id="jul" aria-pressed="${!!d.jul}"><span class="memo" aria-hidden="true">🎄</span><span class="mtxt"><strong>Julemodus</strong><small>Juleutfordringer og konfetti i rødt og grønt.</small></span><span class="sw" aria-hidden="true"><i></i></span></button>
   ${(aws => `<div class="lbl-row"><strong>Kveldens kåringer</strong><span>${ref ? "Dommeren kårer" : "Lagene stemmer"}</span></div>
   <section class="sheet awprev${d.awSeen ? "" : " in"}"><div class="awpchips">${[...aws].sort((x, y) => /bilde/i.test(y.title) - /bilde/i.test(x.title)).map((a, k) => /bilde/i.test(a.title) ? `<span class="awp pic" style="--k:${k}"><b aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</b><span>${esc(a.title)}<small class="awfix">Alltid med</small></span><i>−${a.bonus}</i></span>`
       : (off => `<button type="button" class="awp${off ? " off" : ""}" data-awt="${esc(a.title)}" aria-pressed="${!off}" style="--k:${k}"><em class="awck" aria-hidden="true">${off ? "" : "✓"}</em><b aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</b><span>${esc(a.title)}</span><i>${off ? "av" : "−" + a.bonus}</i></button>`)((d.awOff || []).includes(a.title))).join("")}</div>
@@ -3673,7 +3675,7 @@ function renderCreate() {
   app.querySelectorAll("[data-awt]").forEach(b => b.onclick = () => { const t = b.dataset.awt, off = new Set(d.awOff || []); off.has(t) ? off.delete(t) : off.add(t); d.awOff = [...off]; buzz(8);
     const on = !off.has(t); b.classList.toggle("off", !on); b.setAttribute("aria-pressed", on); b.querySelector("i").textContent = on ? "−" + (DEFAULT_AWARDS.find(a => a.title === t)?.bonus || 1) : "av"; b.classList.remove("flip"); void b.offsetWidth; b.classList.add("flip"); });
   $("in-name").oninput = e => d.name = e.target.value;
-  app.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { if (b.disabled) return; d.mode = b.dataset.mode; d.modeTouched = true; buzz(); rerender(); });
+  app.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { if (b.disabled) return; d.mode = b.dataset.mode; d.modeTouched = true; buzz(); rerender(); app.querySelector(`[data-mode="${d.mode}"]`)?.focus({ preventScroll: true }); });
   if (ref) {
     $("in-pteam").oninput = e => d.teamDraft = e.target.value;
     $("in-pname").oninput = e => d.pnameDraft = e.target.value;
@@ -3691,7 +3693,7 @@ function renderCreate() {
     // Redraw the drawn challenges in the new spirit; ones the host wrote stay.
     d.holes = withChallenges(d.holes.map(h => h.challenge?.custom ? h : { ...h, challenge: undefined }));
     if (d.jul) { confetti(60); toast("Julemodus er på. Utfordringene er byttet ut.", "🎄"); }
-    rerender();
+    rerender(); $("jul")?.focus({ preventScroll: true });
   });
   $("start").onclick = async () => {
     if (readOnly) return toast("Du har bare lesetilgang.", "🔒");

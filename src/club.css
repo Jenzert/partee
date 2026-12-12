@@ -1875,3 +1875,10 @@ body.jul .camchip.lbchip{border-color:#c8312f;background:#fde4e1}
 form#addmate{flex-wrap:wrap}
 form#addmate input{flex:1 1 6.5em;min-width:0}
 form#addmate button{flex:0 0 auto}
+/* v517: nedtellingen med stor tekst — tallene og «TEE OFF!» vokser ikke ut av skjermen, og første hull holder seg synlig */
+.countdown{overflow-y:auto;overscroll-behavior:contain}
+.countdown span:not(.go){font-size:min(11rem,176px,48vw)}
+.countdown span.go{font-size:min(4.6rem,74px,19vw);max-width:calc(100vw - 48px)}
+.countdown .cdfirst{font-size:min(.7rem,14px)}
+.countdown .cdfirst b{font-size:min(1.7rem,34px)}
+.countdown .cdfirst i{font-size:min(.9rem,18px)}

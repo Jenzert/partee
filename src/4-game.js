@@ -140,8 +140,8 @@ function ticket(G, { qrOpen }) {
   return `<section class="ticket">
     <span class="label">Koden til runden</span>
     <div class="codetiles${G.gid.length > 5 ? " long" : ""}" role="img" aria-label="Kode ${esc(G.gid.toUpperCase().split("").join(" "))}">${[...G.gid.toUpperCase()].map((c, k) => `<span style="--d:${k * .06}s">${esc(c)}</span>`).join("")}</div>
-    ${qr ? `<div class="qr">${qr}</div><p class="small qrhint">Skann med kameraet, så åpnes runden</p>` : ""}
-    <div class="ticketrow"><button class="soft" id="sharebtn">${ICON.share} Del lenken</button>${window.qrcode ? `<button class="soft" id="qrbtn">${qrOpen ? "Skjul QR" : "Vis QR"}</button>` : ""}</div>
+    ${qr ? `<div class="qr" role="img" aria-label="QR-kode til runden">${qr}</div><p class="small qrhint">Skann med kameraet, så åpnes runden</p>` : ""}
+    <div class="ticketrow"><button class="soft" id="sharebtn">${ICON.share} Del lenken</button>${window.qrcode ? `<button class="soft" id="qrbtn" aria-expanded="${!!qr}">${qrOpen ? "Skjul QR" : "Vis QR"}</button>` : ""}</div>
   </section>`;
 }
 function bindTicket(G) {

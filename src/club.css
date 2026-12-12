@@ -1998,3 +1998,11 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
   .wkco.first .wcf i{animation:wcbob 2.4s ease-in-out infinite}
 }
 @keyframes wcbob{0%,100%{transform:none}50%{transform:translateY(-3px)}}
+/* v533: Rute tab. While the team walks, a little walker rides the tip of the progress bar; without map positions the next bar shows its drink and par instead of nothing. */
+.lbmeter:has(.lbwalker){position:relative;overflow:visible;margin-top:24px}
+.lbwalker{position:absolute;bottom:2px;transform:translateX(-50%) scaleX(-1);font-size:min(1.4rem,28px);line-height:1;pointer-events:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,.35))}
+.leftbar .lbleg.lbdrink{white-space:normal}
+@media (prefers-reduced-motion:no-preference){
+  .lbwalker{animation:lbstep .9s ease-in-out infinite}
+}
+@keyframes lbstep{0%,100%{transform:translateX(-50%) scaleX(-1) translateY(0) rotate(-4deg)}50%{transform:translateX(-50%) scaleX(-1) translateY(-3px) rotate(4deg)}}

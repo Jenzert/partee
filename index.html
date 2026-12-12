@@ -2691,6 +2691,14 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
   .wkco.first .wcf i{animation:wcbob 2.4s ease-in-out infinite}
 }
 @keyframes wcbob{0%,100%{transform:none}50%{transform:translateY(-3px)}}
+/* v533: Rute tab. While the team walks, a little walker rides the tip of the progress bar; without map positions the next bar shows its drink and par instead of nothing. */
+.lbmeter:has(.lbwalker){position:relative;overflow:visible;margin-top:24px}
+.lbwalker{position:absolute;bottom:2px;transform:translateX(-50%) scaleX(-1);font-size:min(1.4rem,28px);line-height:1;pointer-events:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,.35))}
+.leftbar .lbleg.lbdrink{white-space:normal}
+@media (prefers-reduced-motion:no-preference){
+  .lbwalker{animation:lbstep .9s ease-in-out infinite}
+}
+@keyframes lbstep{0%,100%{transform:translateX(-50%) scaleX(-1) translateY(0) rotate(-4deg)}50%{transform:translateX(-50%) scaleX(-1) translateY(-3px) rotate(4deg)}}
 </style>
 </head>
 <body>
@@ -5873,8 +5881,8 @@ function routeLeft(G) {
   const d = rest.filter(hasPos).length >= 2 ? routeKm(rest) : 0;
   return `<section class="leftbar"><div class="lbtxt"><span class="label">${tm ? (walking ? "Dere er på vei til" : "Dere er på") : "Gjengen er på"} hull ${at + 1} av ${n}</span>
       <strong>${left ? `${left} ${left === 1 ? "bar" : "barer"} igjen${d ? ` · ca. ${fmtKm(d)} å gå` : ""}` : "Siste hull!"}</strong></div>
-    <div class="lbmeter" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${at}" aria-label="Hull spilt"><i style="width:${Math.round(at / n * 100)}%"></i></div>
-    ${left ? `<p class="lbnext">Neste: <b>${esc(rest[1].name)}</b>${hasPos(rest[0]) && hasPos(rest[1]) ? (leg => ` <span class="lbleg">🚶 ${fmtKm(leg)} · ca. ${walkMin(leg)} min</span>`)(km(rest[0], rest[1])) : ""}</p><div class="row lbbtns"><a class="btn soft tiny" target="_blank" rel="noopener" href="${esc(mapsRoute(rest.slice(0, 2)))}">Gå dit ↗</a>${rest.length > 2 ? `<a class="btn ghost tiny" target="_blank" rel="noopener" href="${esc(mapsRoute(rest))}">Hele resten ↗</a>` : ""}</div>` : ""}</section>`;
+    <div class="lbmeter" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${at}" aria-label="Hull spilt"><i style="width:${Math.round(at / n * 100)}%"></i>${walking ? `<span class="lbwalker" aria-hidden="true" style="left:${Math.round(at / n * 100)}%">🚶</span>` : ""}</div>
+    ${left ? `<p class="lbnext">Neste: <b>${esc(rest[1].name)}</b>${hasPos(rest[0]) && hasPos(rest[1]) ? (leg => ` <span class="lbleg">🚶 ${fmtKm(leg)} · ca. ${walkMin(leg)} min</span>`)(km(rest[0], rest[1])) : ` <span class="lbleg lbdrink">${esc(rest[1].drink || "")}${rest[1].drink ? " · " : ""}par ${rest[1].par}</span>`}</p><div class="row lbbtns"><a class="btn soft tiny" target="_blank" rel="noopener" href="${esc(mapsRoute(rest.slice(0, 2)))}">Gå dit ↗</a>${rest.length > 2 ? `<a class="btn ghost tiny" target="_blank" rel="noopener" href="${esc(mapsRoute(rest))}">Hele resten ↗</a>` : ""}</div>` : ""}</section>`;
 }
 // «På vei til» while nobody on the team has a score on the hole yet, otherwise how long they've sat at the bar.
 function whereLine(G, t, k) {

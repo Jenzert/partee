@@ -1909,3 +1909,14 @@ form#addmate button{flex:0 0 auto}
 .tnight b{font-size:min(1.4rem,28px)}
 nav.tabs button{font-size:min(.7rem,13px)}
 #ctabar .primary{font-size:min(1.12rem,22px)}
+/* v520: scorekortet med stor tekst — tallene legger seg i flere rader i stedet for å kuttes, og lange barnavn brytes i stedet for å få «…» */
+.pstats{flex:0 0 auto;grid-template-columns:repeat(auto-fit,minmax(max(52px,min(3.4rem,84px)),1fr))}
+.pstats span{min-width:0;overflow-wrap:break-word;border-bottom:1px solid rgba(22,41,31,.14);margin-bottom:-1px}
+.pstats b{font-size:min(1.3rem,26px)}
+.prow{grid-template-columns:max(30px,min(1.875rem,40px)) 1fr auto}
+.prow .pb strong{white-space:normal;overflow-wrap:break-word;text-wrap:balance}
+.prow{gap:8px}
+.prow .pv{min-width:max(56px,min(3.5rem,60px))}
+.prow .pb small,.prow .pv small{font-size:min(.74rem,15px)}
+.prow .pv .mk{font-size:min(1.15rem,24px)}
+.prow .pn{font-size:min(1rem,20px)}

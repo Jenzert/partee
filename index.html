@@ -2602,6 +2602,17 @@ form#addmate button{flex:0 0 auto}
 .tnight b{font-size:min(1.4rem,28px)}
 nav.tabs button{font-size:min(.7rem,13px)}
 #ctabar .primary{font-size:min(1.12rem,22px)}
+/* v520: scorekortet med stor tekst — tallene legger seg i flere rader i stedet for å kuttes, og lange barnavn brytes i stedet for å få «…» */
+.pstats{flex:0 0 auto;grid-template-columns:repeat(auto-fit,minmax(max(52px,min(3.4rem,84px)),1fr))}
+.pstats span{min-width:0;overflow-wrap:break-word;border-bottom:1px solid rgba(22,41,31,.14);margin-bottom:-1px}
+.pstats b{font-size:min(1.3rem,26px)}
+.prow{grid-template-columns:max(30px,min(1.875rem,40px)) 1fr auto}
+.prow .pb strong{white-space:normal;overflow-wrap:break-word;text-wrap:balance}
+.prow{gap:8px}
+.prow .pv{min-width:max(56px,min(3.5rem,60px))}
+.prow .pb small,.prow .pv small{font-size:min(.74rem,15px)}
+.prow .pv .mk{font-size:min(1.15rem,24px)}
+.prow .pn{font-size:min(1rem,20px)}
 </style>
 </head>
 <body>
@@ -4695,7 +4706,7 @@ function tabTeam(G) {
 }
 // The shout buttons: on the hole card, and for a team that finished first and has time to rub it in.
 const cheersBlock = G => G.teams.length > 1 ? `<div class="lbl-row"><strong>Rop til de andre</strong><span>Til alle lagene</span></div>
-    ${(cd => `<div class="cheers${cd < 4000 ? ` cool" style="--cd:-${cd}ms` : ""}">`)(Date.now() - (view.lastCheer || 0))}${cheers().map(([e, t], k) => `<button data-cheer="${k}"><span>${e}</span>${esc(t)}</button>`).join("")}</div>
+    ${(cd => `<div class="cheers${cd < 4000 ? ` cool" style="--cd:-${cd}ms` : ""}">`)(Date.now() - (view.lastCheer || 0))}${cheers().map(([e, t], k) => `<button data-cheer="${k}"><span aria-hidden="true">${e}</span>${esc(t)}</button>`).join("")}</div>
     ${G.meta.host === DEV ? `<button class="soft hostcall" id="hostcall">⏰ Si fra: 10 min til neste bar</button>` : ""}` : "";
 // A team in the clubhouse early: who is still out on the course, and where, plus the photo vote while there is time.
 // Everyone is in, the host has not ended it yet: the gap where teams should vote, so say it loud.
@@ -5302,11 +5313,13 @@ function playerSheet(G, pid) {
   const st = stats(p, G.holes), holes = G.holes;
   const birds = holes.filter((h, i) => Number.isFinite(p.scores[i]) && holeTotal(p, i) < h.par).length;
   const pens = Object.values(p.pen).reduce((a, v) => a + (+v || 0), 0), chs = Object.keys(p.ch).length;
-  openSheet(`<div class="shead"><span class="aemo">${esc(p.teamObj?.emoji || "⛳")}</span><div><h3>${esc(p.name)}</h3><p class="small muted">${p.teamObj && p.tkey !== "" ? esc(p.teamObj.name) + " · " : ""}${st.thru}/${holes.length} hull</p></div></div>
-    <div class="pstats"><span><b class="${parClass(st.toPar)}">${st.thru ? fmtPar(st.toPar) : "–"}</b>mot par</span><span><b>${st.strokes || 0}</b>slurker</span><span><b>${birds}</b>🐦 birdies</span><span><b>${chs}</b>★ klart</span><span><b>${pens}</b>⚑ straff</span></div>
-    <div class="pcard">${holes.map((h, i) => { const s = p.scores[i], done = Number.isFinite(s), t = done ? holeTotal(p, i) : 0;
-      return `<div class="prow ${done ? "" : "todo"}"><span class="pn">${i + 1}</span><span class="pb"><strong>${esc(h.name)}</strong><small>${esc(h.drink)} · par ${h.par}${p.ch[i] ? " · ★ −1" : ""}${p.pen[i] ? ` · ⚑ +${p.pen[i]}` : ""}</small></span>
-        <span class="pv">${done ? `<span class="mk ${parClass(t - h.par)}" data-m="${Math.max(-2, Math.min(2, t - h.par))}">${t}</span><small>${esc(golfTerm(t - h.par, s)[0])}</small>` : "<small>–</small>"}</span></div>`; }).join("")}</div>`, () => {});
+  openSheet(`<div class="shead"><span class="aemo" aria-hidden="true">${esc(p.teamObj?.emoji || "⛳")}</span><div><h3>${esc(p.name)}</h3><p class="small muted">${p.teamObj && p.tkey !== "" ? esc(p.teamObj.name) + " · " : ""}${st.thru}/${holes.length} hull</p></div></div>
+    <p class="sr-only">${st.thru ? (w => w[0].toUpperCase() + w.slice(1))(parWords(st.toPar, fmtPar)) : "Ikke startet"}, ${st.strokes || 0} slurker, ${birds} ${birds === 1 ? "birdie" : "birdies"}, ${chs} ${chs === 1 ? "utfordring" : "utfordringer"} klart, ${pens} straffeslag.</p>
+    <div class="pstats" aria-hidden="true"><span><b class="${parClass(st.toPar)}">${st.thru ? fmtPar(st.toPar) : "–"}</b>mot par</span><span><b>${st.strokes || 0}</b>slurker</span><span><b>${birds}</b>🐦 birdies</span><span><b>${chs}</b>★ klart</span><span><b>${pens}</b>⚑ straff</span></div>
+    <div class="pcard" role="list" aria-label="Hull for hull">${holes.map((h, i) => { const s = p.scores[i], done = Number.isFinite(s), t = done ? holeTotal(p, i) : 0;
+      const say = `Hull ${i + 1}, ${h.name}, ${h.drink}, par ${h.par}: ${done ? `${s} ${s === 1 ? "slurk" : "slurker"}, ${golfTerm(t - h.par, s)[0].replace(/!$/, "").toLowerCase()}` : "ikke spilt"}${p.ch[i] ? ", utfordringen klart" : ""}${p.pen[i] ? `, ${p.pen[i]} straffeslag` : ""}${done && t !== s ? `, teller ${t}` : ""}.`;
+      return `<div class="prow ${done ? "" : "todo"}" role="listitem"><span class="sr-only">${esc(say)}</span><span class="pn" aria-hidden="true">${i + 1}</span><span class="pb" aria-hidden="true"><strong>${esc(h.name)}</strong><small>${esc(h.drink)} · par ${h.par}${p.ch[i] ? " · ★ −1" : ""}${p.pen[i] ? ` · ⚑ +${p.pen[i]}` : ""}</small></span>
+        <span class="pv" aria-hidden="true">${done ? `<span class="mk ${parClass(t - h.par)}" data-m="${Math.max(-2, Math.min(2, t - h.par))}">${t}</span><small>${esc(golfTerm(t - h.par, s)[0])}</small>` : "<small>–</small>"}</span></div>`; }).join("")}</div>`, () => {});
 }
 function albumBlock(G) {
   if (!G.album?.length) { if (data.picSeen?.gid !== G.gid) data.picSeen = { gid: G.gid, init: true, at: {} }; }

@@ -868,7 +868,7 @@ function tabTeam(G) {
 }
 // The shout buttons: on the hole card, and for a team that finished first and has time to rub it in.
 const cheersBlock = G => G.teams.length > 1 ? `<div class="lbl-row"><strong>Rop til de andre</strong><span>Til alle lagene</span></div>
-    ${(cd => `<div class="cheers${cd < 4000 ? ` cool" style="--cd:-${cd}ms` : ""}">`)(Date.now() - (view.lastCheer || 0))}${cheers().map(([e, t], k) => `<button data-cheer="${k}"><span>${e}</span>${esc(t)}</button>`).join("")}</div>
+    ${(cd => `<div class="cheers${cd < 4000 ? ` cool" style="--cd:-${cd}ms` : ""}">`)(Date.now() - (view.lastCheer || 0))}${cheers().map(([e, t], k) => `<button data-cheer="${k}"><span aria-hidden="true">${e}</span>${esc(t)}</button>`).join("")}</div>
     ${G.meta.host === DEV ? `<button class="soft hostcall" id="hostcall">⏰ Si fra: 10 min til neste bar</button>` : ""}` : "";
 // A team in the clubhouse early: who is still out on the course, and where, plus the photo vote while there is time.
 // Everyone is in, the host has not ended it yet: the gap where teams should vote, so say it loud.

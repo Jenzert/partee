@@ -1939,3 +1939,5 @@ nav.tabs button{font-size:min(.7rem,13px)}
 @media (max-width:359px){.masthead span{font-size:min(1.12rem,24px)}}
 /* v524: haken på valgte kort er pynt — VoiceOver sier allerede «valgt» */
 .modecard[aria-pressed="true"]::after,.price[aria-pressed="true"]::after,.cheers.cool button.sent::after{content:"✓"/""}
+/* v525: «se større»-tegnet på lagbildet er pynt; knappen heter allerede «Se lagbildet til …» */
+.lteam.haspic>:first-child::after{content:"⤢"/""}

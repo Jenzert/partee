@@ -814,14 +814,14 @@ function tabTeams(G) {
     ${ticket(G, { qrOpen: !!view.qr })}
     ${me ? myTeamCard(G, me) : ""}
     <div class="lbl-row"><strong>${G.teams.length} lag</strong><span>${G.players.length} spillere</span></div>
-    <div class="lteams">${teamsByPlace(G).map(t => lobbyTeam(G, t, me, host, true)).join("")}</div>
+    <div class="lteams" role="list">${teamsByPlace(G).map(t => lobbyTeam(G, t, me, host, true)).join("")}</div>
     ${!me ? `<button class="soft" data-go="team">Bli med som lag</button>` : ""}
-    <button class="soft" data-rules>📜 Reglene</button>`;
+    <button class="soft" data-rules><span aria-hidden="true">📜</span> Reglene</button>`;
 }
 function bindTeams(G) {
   bindTicket(G); bindMyTeam(G, G.byId[myTeamId(G.gid)]); bindTeamRemove(G);
   // During the round a team card with a photo opens it, with the vote button, same sheet as on the board.
-  app.querySelectorAll("[data-tpic]").forEach(el => { const open = e => { if (e.target.closest("button")) return; if (el.classList.contains("lift")) return; buzz(8);
+  app.querySelectorAll("[data-tpic]").forEach(el => { const open = e => { if (e.target.closest("button") || e.target.closest("[data-tpic]") !== el) return; if (el.classList.contains("lift")) return; buzz(8);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return teamPicSheet(G, el.dataset.tpic);
     el.classList.add("lift"); setTimeout(() => { el.classList.remove("lift"); teamPicSheet(data.G || G, el.dataset.tpic); }, 170); };
     el.onclick = open; el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(e); } }; });
@@ -850,7 +850,7 @@ function tabPlayers(G) {
     </form>
   </section>
   ${backend.live ? `<div class="lbl-row"><strong>Del tavla</strong><span>Alle kan følge med live</span></div>${ticket(G, { qrOpen: !!view.qr })}` : ""}
-  <button class="soft" data-rules>📜 Reglene</button>`;
+  <button class="soft" data-rules><span aria-hidden="true">📜</span> Reglene</button>`;
 }
 function bindPlayers(G) {
   if (backend.live) bindTicket(G);

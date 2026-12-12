@@ -286,9 +286,9 @@ function renderLobby(G) {
     ${me ? myTeamCard(G, me) : host && G.teams.length >= 2 && !view.jd?.pre && !view.hostJoin ? `<button class="hostjoin" id="hostjoin"><span class="hjico" aria-hidden="true">🏌️</span><span class="grow"><b>Spiller du selv?</b><small>Lag ditt eget lag</small></span><span class="hjplus" aria-hidden="true">+</span></button>` : joinCard(G)}
     <div class="lbl-row"><strong>Lagene</strong><span>${G.teams.length ? `${ready} av ${G.teams.length} klare${(G.meta.awards || []).some(a => /bilde/i.test(a.title)) && G.teams.length > 1 ? ` · ${G.teams.filter(t => t.photo).length} med bilde` : ""}` : ""}</span></div>
     ${allReady ? `<section class="allready ${freshAll ? "fresh" : ""}" role="status"><span class="arflags" aria-hidden="true">${G.teams.map((t, k) => `<i style="--k:${k}">${esc(t.emoji)}</i>`).join("")}</span><strong>Alle ${G.teams.length} lag er klare!</strong><span>${host ? "Trykk start når dere vil gå til første bar." : "Nå venter vi bare på at verten trykker start."}</span></section>` : ""}
-    ${G.teams.length && !allReady ? `<div class="readymeter" role="progressbar" aria-label="Lag som er klare" aria-valuemin="0" aria-valuemax="${G.teams.length}" aria-valuenow="${ready}" aria-valuetext="${ready} av ${G.teams.length} lag er klare">${G.teams.map(t => `<i class="${t.ready ? "on" : ""}${t.photo ? " pic" : ""}" title="${esc(t.name)}${t.photo ? ", har lagbilde" : ""}">${esc(t.emoji)}</i>`).join("")}</div>` : ""}
+    ${G.teams.length && !allReady ? `<div class="readymeter" role="progressbar" aria-label="Lag som er klare" aria-valuemin="0" aria-valuemax="${G.teams.length}" aria-valuenow="${ready}" aria-valuetext="${ready} av ${G.teams.length} lag er klare">${G.teams.map(t => `<i class="${t.ready ? "on" : ""}${t.photo ? " pic" : ""}" title="${esc(t.name)}${t.photo ? ", har lagbilde" : ""}">${esc(t.emoji)}</i>`).join("")}${G.teams.length === 1 ? `<i class="seatseg" aria-hidden="true">+</i>` : ""}</div>` : ""}
     ${hostLine(G, host)}
-    ${G.teams.length ? `<div class="lteams" role="list">${G.teams.map(t => lobbyTeam(G, t, me, host)).join("")}</div>${(data.lobbyInit = true, "")}`
+    ${G.teams.length ? `<div class="lteams" role="list">${G.teams.map(t => lobbyTeam(G, t, me, host)).join("")}</div>${(data.lobbyInit = true, "")}${seatCard(G)}`
       : `<section class="emptycard waiting"><span class="big">👀</span><div><h3>Ingen lag ennå</h3><p class="small">Vis koden til de andre, eller del lenken i gruppechatten.</p></div></section>`}
     ${!host && me ? `<section class="emptycard busycard">${MASCOT}<div><h3>${allReady ? "Alle er klare! Nå er det opp til verten" : me.ready ? "Klare! Venter på verten" : "Trykk «Vi er klare!» når laget er samlet"}</h3><p class="small">Runden starter på alle mobilene samtidig.</p>
       ${me.ready && G.holes[0] ? (h0 => { const ra = view.readyAt?.id === me.id ? Date.now() - view.readyAt.at : 1e9;
@@ -296,6 +296,7 @@ function renderLobby(G) {
       <button class="ghost tiny" id="forcestart">Verten borte? Start herfra</button></div></section>` : ""}
     ${guestFirst ? `<div class="lbl-row"><strong>Flere som skal være med?</strong><span></span></div>${ticket(G, { qrOpen: isQrOpen(G) })}` : ""}`;
   bindTicket(G); bindJoin(G); bindMyTeam(G, me); bindTeamRemove(G);
+  document.getElementById("seatshare")?.addEventListener("click", () => shareGame(G.gid, G.meta.name, G.meta));
   app.querySelectorAll("[data-startin]").forEach(b => b.onclick = () => {
     const at = Math.ceil((Date.now() + +b.dataset.startin * 60000) / 300000) * 300000; // round to the next five minutes
     if (put(G.gid, "", { ...G.meta, startAt: at })) feedPost(G.gid, `Første tee klokka ${hhmm(at)}`, "⏰");
@@ -397,6 +398,11 @@ function lobbyFresh(G, t) {
   return { join: el("joined"), ready: el("ready") };
 }
 // live: the same card on the «Lagene» tab during the round, with place and hole instead of readiness.
+// v530: an open seat under the teams, so a lobby with one team doesn't look finished. Tapping it shares the link.
+function seatCard(G) {
+  const n = G.teams.length, one = n === 1;
+  return `<button class="seatcard${one ? " lone" : ""}" id="seatshare"><span class="seatbadge" aria-hidden="true">+</span><span class="grow"><span class="mno" aria-hidden="true">Medlem nr. ${String(n + 1).padStart(2, "0")}</span><b>${one ? "Plass til flere lag" : "Ledig plass"}</b><small>${one ? "Pubgolf er morsommere med noen å slå. Del lenken i gruppechatten." : "Del lenken, så kan flere lag bli med."}</small></span><span class="seatgo" aria-hidden="true">${ICON.share}</span></button>`;
+}
 function lobbyTeam(G, t, me, host, live = false) {
   const mine = me && me.id === t.id, f = lobbyFresh(G, t);
   // v477: a team that moves on to the next bar gets its hole chip bumped, so the Lag tab shows who just moved

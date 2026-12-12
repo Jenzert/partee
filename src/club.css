@@ -1842,3 +1842,5 @@ body.jul .camchip.lbchip{border-color:#c8312f;background:#fde4e1}
 .awlist{container-type:inline-size}
 @container (max-width:13rem){.awrow:not(.pic) .awe{display:none}}
 @supports (width:1cqi){.awrow b.lw{font-size:clamp(min(.8rem,15px),calc(100cqi / ((var(--lw) + 2) * .68)),1.15rem)}}
+/* v508: stemmeknappen for lagbildet får luft mellom linjene når teksten er stor */
+#picvote{line-height:1.15}

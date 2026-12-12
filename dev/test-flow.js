@@ -43,7 +43,7 @@ const toastOn = p => p.evaluate(() => { const t = document.getElementById("toast
     await put("games/votex", { meta: { name: "Lagkveld", createdAt: Date.now(), holes, mode: "teams", status: "done", startedAt: Date.now() - 3600e3, current: 1, host: "hostdev1", awards: [{ title: "Beste lagbilde", bonus: 2, winner: "" }] }, teams, players });
     p = await page("votex", "t1"); await p.evaluate(() => localStorage.setItem("pubgolf.cer.votex", "true")); await p.reload(); await p.waitForTimeout(1400);
     await p.click('figure[data-picview="0"][data-t="t2"]'); await p.waitForTimeout(700);
-    check(/^1 av 3/.test(await p.textContent(".pbpos")), "bildearket teller som rekka (første stembare bilde er 1 av 3)");
+    check(/^(, bilde )?1 av 3/.test(await p.textContent(".pbpos")), "bildearket teller som rekka (første stembare bilde er 1 av 3)");
     await p.click("#picvote"); await p.waitForTimeout(1100);
     const ov = await p.evaluate(() => { const f = document.querySelector('figure[data-t="t2"]'), r = f.querySelector(".myribbon").getBoundingClientRect(), c = f.querySelector("figcaption").getBoundingClientRect(); return r.bottom > c.top + 1; });
     check(!ov, "«Deres stemme» dekker ikke lagnavnet");

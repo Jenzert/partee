@@ -828,7 +828,12 @@ function tabTeam(G) {
     const all = tm.players.length && doneN === tm.players.length, key = `${tm.id}:${i}`, fresh = all && view.allIn !== key && view.allInWas === key;
     if (fresh) view.allInAt = Date.now(); view.allInWas = all ? null : key; if (all) { view.allIn = key; dropMissingToast(); }
     const pop = all && Date.now() - (view.allInAt || 0) < 1000; // a redraw right after (sync echo) keeps the nudge going
-    cta = `<button class="primary full${all ? " allin" : ""}${view.armed === i && !all ? " armed" : ""}${pop ? ` pop" style="--ap:-${Date.now() - view.allInAt}ms` : ""}" id="finish">${last ? (view.armed === i && doneN < tm.players.length ? `I mål likevel (${tm.players.length - doneN} mangler)` : "Vi er i mål! 🏁") : doneN < tm.players.length ? (view.armed === i ? `Videre likevel (${tm.players.length - doneN} mangler)` : `Ferdig med hull ${i + 1} (${doneN}/${tm.players.length})`) : `Ferdig, videre til hull ${i + 2}`}</button>`; }
+    // v529: the button fills up as players are scored, so «2/4» is something you can see at a glance; the new share slides in.
+    const fk = tm.id + ":" + i, pct = tm.players.length ? Math.round(doneN / tm.players.length * 100) : 0, fpo = (view.fp ||= {})[fk];
+    if (!fpo || fpo.v !== pct) view.fp[fk] = { v: pct, from: fpo ? fpo.v : pct, at: Date.now() };
+    const fr = view.fp[fk], prog = !all && !(view.armed === i) && doneN > 0;
+    const fst = [pop ? `--ap:-${Date.now() - view.allInAt}ms` : "", prog ? `--fp:${pct}%;--fp0:${fr.from}%;--fpd:-${Math.min(Date.now() - fr.at, 700)}ms` : ""].filter(Boolean).join(";");
+    cta = `<button class="primary full${all ? " allin" : ""}${view.armed === i && !all ? " armed" : ""}${pop ? " pop" : ""}${prog ? " prog" : ""}"${fst ? ` style="${fst}"` : ""} id="finish">${last ? (view.armed === i && doneN < tm.players.length ? `I mål likevel (${tm.players.length - doneN} mangler)` : "Vi er i mål! 🏁") : doneN < tm.players.length ? (view.armed === i ? `Videre likevel (${tm.players.length - doneN} mangler)` : `Ferdig med hull ${i + 1} (${doneN}/${tm.players.length})`) : `Ferdig, videre til hull ${i + 2}`}</button>`; }
   setCta(cta, true);
   const prev = holes[i - 1];
   const walking = isNow && prev && doneN === 0;

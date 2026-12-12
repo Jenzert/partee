@@ -5778,8 +5778,10 @@ function liveStats(G) {
   const n = G.holes.length, tm = G.mode === "teams" ? G.byId[myTeamId(G.gid)] : null;
   const at = Math.min(tm ? tm.hole : G.meta.current || 0, n - 1), walking = !!tm && at > 0 && tm.players.every(p => !Number.isFinite(p.scores[at]));
   const done = at, walked = G.holes.slice(0, walking ? at : at + 1).filter(hasPos).length >= 2 ? routeKm(G.holes.slice(0, walking ? at : at + 1)) : 0;
+  // v527: with no map positions there is no distance to show; a dash read as broken, so the night's sips stand in.
+  const mapped = G.holes.filter(hasPos).length >= 2, sips = (tm ? tm.players : G.players).reduce((a, p) => a + Object.values(p.scores || {}).reduce((x, v) => x + (Number.isFinite(+v) ? +v : 0), 0), 0);
   const mins = Math.max(0, Math.round((Date.now() - (G.meta.startedAt || Date.now())) / 60000)), out = mins < 60 ? `${mins} min` : `${Math.floor(mins / 60)} t ${String(mins % 60).padStart(2, "0")}`;
-  return `<div class="statrow live"><div class="stat"><b>${done}<small>/${n}</small></b><span>hull spilt</span></div><div class="stat"><b>${walked ? fmtKm(walked) : "–"}</b><span>gått</span></div><div class="stat"><b>${out}</b><span>ute</span></div></div>`;
+  return `<div class="statrow live"><div class="stat"><b>${done}<small>/${n}</small></b><span>hull spilt</span></div>${mapped ? `<div class="stat"><b data-nk="r:km">${fmtKm(walked)}</b><span>gått</span></div>` : `<div class="stat"><b data-nk="r:sips">${sips}</b><span>${sips === 1 ? "slurk" : "slurker"}</span></div>`}<div class="stat"><b>${out}</b><span>ute</span></div></div>`;
 }
 function routeLeft(G) {
   if (G.status !== "live") return "";
@@ -5837,6 +5839,7 @@ function tabRoute(G) {
 // With teams on their own phones, only the host changes the route for everyone; with a single referee, whoever holds the phone may.
 const canEditRoute = G => G.mode !== "teams" || G.meta.host === DEV;
 function bindRoute(G) {
+  tickNums();
   const er = document.getElementById("editroute"); if (er) er.onclick = () => { view.editRoute = !view.editRoute; buzz(); rerender(); };
   app.querySelectorAll("[data-lvl]").forEach(b => b.onclick = () => {
     const k = +b.dataset.lvl, me = G.mode === "teams" ? G.byId[myTeamId(G.gid)] : null;

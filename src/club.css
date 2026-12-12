@@ -2027,3 +2027,18 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .prdots i.wn{background:var(--gold)}
 .prdots i.wn.on{box-shadow:inset 0 0 0 1.5px var(--ink)}
 @media (prefers-reduced-motion:no-preference){.prdots i{transition:width .25s cubic-bezier(.3,1.4,.5,1),background-color .2s}}
+/* v536: step 2 of a new round. The planned number of holes as slots; each bar added fills the next one with its number and a small pop. */
+.planrow{display:flex;align-items:center;gap:10px;margin:0 2px}
+.plslots{display:flex;gap:3px;flex:1;min-width:0}
+.plslots i{flex:1 1 0;max-width:28px;min-width:0;height:22px;border-radius:6px;border:1.5px dashed rgba(22,41,31,.35);display:grid;place-items:center;font:800 min(.62rem,12px)/1 var(--f-body);font-style:normal;color:#fbf3dc;overflow:hidden}
+.plslots i.on{background:var(--green);border:1.5px solid var(--ink)}
+.plslots i.extra{background:var(--gold);color:var(--ink)}
+.planrow small{flex:none;font-size:min(.74rem,15px);font-weight:700;color:var(--ink-2);white-space:nowrap}
+.planrow.full small{color:var(--green-d)}
+.planrow.full .plslots i.on:not(.extra){box-shadow:inset 0 0 0 1.5px rgba(224,174,53,.8)}
+@media (prefers-reduced-motion:no-preference){.plslots i.pop{animation:plpop .5s cubic-bezier(.34,1.8,.64,1) both}}
+@keyframes plpop{from{transform:scale(.3) translateY(6px)}to{transform:none}}
+/* v536: with many holes on a narrow phone the slots get too thin for their numbers: show them as plain bars, numbers back when there is room. */
+.planrow{container-type:inline-size}
+.plslots.dense i{font-size:0}
+@container (min-width:360px){.plslots.dense i{font-size:min(.62rem,12px)}}

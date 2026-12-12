@@ -41,6 +41,13 @@ function myPlace(g) {
   const txt = pl === 1 ? (shared ? "Dere delte seieren" : "Dere vant!") : `Dere ble nr. ${pl} av ${of}`;
   return `<span class="gwin gme${pl === 1 ? " gold" : ""}${med ? "" : " plain"}">${med ? `<i aria-hidden="true">${med}</i>` : ""}${txt}${pl > 1 && g.win && g.win !== "Delt seier" ? `<small>Vinner: ${esc(g.win)}</small>` : ""}</span>`;
 }
+// v536: step 2 of a new round shows the plan from step 1 as slots: each bar you add fills the next one, so you can see how far you've come.
+function planRow(d) {
+  const c = Math.round(d.count) || 0, n = d.holes.length; if (!c) return "";
+  const fresh = d.addedAt && Date.now() - d.addedAt < 700 && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const txt = n >= c ? `Alle ${c} er med${n > c ? ` (+${n - c})` : ""}` : `${n} av ${c} barer`;
+  return `<div class="planrow${n >= c ? " full" : ""}" role="img" aria-label="${n >= c ? txt : `${n} av ${c} barer lagt inn`}"><span class="plslots${Math.max(c, n) > 12 ? " dense" : ""}" aria-hidden="true">${Array.from({ length: Math.max(c, n) }, (_, k) => `<i class="${k < n ? "on" : ""}${k >= c ? " extra" : ""}${fresh && k === n - 1 ? " pop" : ""}">${k < n ? k + 1 : ""}</i>`).join("")}</span><small aria-hidden="true">${txt}</small></div>`;
+}
 // Screens sit in a row: home, then a new round, then the round itself. Going deeper slides in from the right, back from the left.
 const DEPTH = { home: 0, create: 1, game: 2 };
 function go(v) {
@@ -280,16 +287,17 @@ function renderCreate() {
     setCta(`<button class="primary full" id="tonext" ${d.holes.length ? "" : "disabled"}>${d.holes.length ? "Ser bra ut" : "Legg til minst én bar"}</button>`);
     app.innerHTML = `
     <section class="hero"><h1>Ruta <span class="hl lime">deres.</span></h1><p class="muted">${d.holes.length ? "Bytt drikke, flytt eller fjern barer." : "Legg inn barene i den rekkefølgen dere går."}</p></section>
+    ${planRow(d)}
     ${d.holes.length > 1 ? statRow(d.holes) : ""}
     ${d.note ? `<p class="small muted">${esc(d.note)}</p>` : ""}
-    ${d.holes.length ? holeEditor(d.holes, "d") : `<section class="emptycard"><span class="big" aria-hidden="true">🍻</span><div><h3>Ingen barer ennå</h3><p class="small">Skriv inn den første baren nedenfor.</p></div></section>`}
-    <form class="inputcard" id="addhole">${ICON.pin}<input id="in-newhole" placeholder="Legg til en bar" aria-label="Navn på bar" enterkeyhint="done"><button type="submit" class="ghost">Legg til</button></form>
+    ${d.holes.length ? holeEditor(d.holes, "d") : `<section class="emptycard"><span class="big" aria-hidden="true">🍻</span><div><h3>Ingen barer ennå</h3><p class="small">${d.count ? `Dere valgte ${d.count} hull. ` : ""}Skriv inn den første baren nedenfor.</p></div></section>`}
+    <form class="inputcard" id="addhole">${ICON.pin}<input id="in-newhole" placeholder="${d.count && d.holes.length < d.count ? `Bar nr. ${d.holes.length + 1}` : "Legg til en bar"}" aria-label="Navn på bar" enterkeyhint="done"><button type="submit" class="ghost">Legg til</button></form>
     ${d.holes.length > 2 ? `<button class="ghost" id="reorder" style="align-self:center">Sorter for kortest gåtur</button>` : ""}`;
     $("addhole").onsubmit = e => {
       e.preventDefault(); const n = $("in-newhole").value.trim(); if (!n) return;
       const [drink, par] = d.price === "billig" ? ["Billigste pils", 3] : DRINKS[d.holes.length % DRINKS.length];
       d.holes = withChallenges([...d.holes, { name: n.slice(0, 80), address: d.area, drink, par }]);
-      $("in-newhole").value = ""; rerender(); $("in-newhole")?.focus();
+      d.addedAt = Date.now(); $("in-newhole").value = ""; rerender(); $("in-newhole")?.focus();
     };
     $("reorder") && ($("reorder").onclick = () => { d.holes = withChallenges(orderRoute(d.holes)); rerender(); });
     bindHoleEditor(d.holes, "d", hs => { d.holes = hs; rerender(); });

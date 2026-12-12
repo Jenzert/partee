@@ -260,7 +260,7 @@ function pressEcho() {
 }
 function toast(msg, emo = "", kind = "") {
   const t = document.getElementById("toast"); t.classList.toggle("cheer", kind === "cheer");
-  t.innerHTML = (emo ? `<span class="temo">${esc(emo)}</span>` : "") + `<span>${esc(msg)}</span>`; t.hidden = false;
+  t.innerHTML = (emo ? `<span class="temo" aria-hidden="true">${esc(emo)}</span>` : "") + `<span>${esc(msg)}</span>`; t.hidden = false;
   t.classList.remove("in"); void t.offsetWidth; t.classList.add("in");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), Math.min(6500, Math.max(2800, 1200 + msg.length * 50))); // long messages stay long enough to read
   toast.at = Date.now();

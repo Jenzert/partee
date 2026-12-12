@@ -2902,7 +2902,7 @@ function pressEcho() {
 }
 function toast(msg, emo = "", kind = "") {
   const t = document.getElementById("toast"); t.classList.toggle("cheer", kind === "cheer");
-  t.innerHTML = (emo ? `<span class="temo">${esc(emo)}</span>` : "") + `<span>${esc(msg)}</span>`; t.hidden = false;
+  t.innerHTML = (emo ? `<span class="temo" aria-hidden="true">${esc(emo)}</span>` : "") + `<span>${esc(msg)}</span>`; t.hidden = false;
   t.classList.remove("in"); void t.offsetWidth; t.classList.add("in");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), Math.min(6500, Math.max(2800, 1200 + msg.length * 50))); // long messages stay long enough to read
   toast.at = Date.now();
@@ -3476,7 +3476,8 @@ function renderHome() {
   </section>
   <form class="joinbox" id="join">
     <div><span class="label">Har dere fått en kode?</span><strong>Bli med i en runde</strong></div>
-    <div class="joinrow"><span class="codewrap"><input id="in-code" placeholder="KODE" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Koden til runden" enterkeyhint="go"><span class="codeticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span><button type="submit" class="primary" aria-label="Bli med">Bli med</button></div>
+    <div class="joinrow"><span class="codewrap"><input id="in-code" placeholder="KODE" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Koden til runden" aria-describedby="joinerr" autocorrect="off" enterkeyhint="go"><span class="codeticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span><button type="submit" class="primary" aria-label="Bli med">Bli med</button></div>
+    <span class="sr-only" id="joinerr"></span>
   </form>
   ${modeBanner()}
   ${(g => g ? `<button class="againcard" data-again="${esc(g.id)}"><span class="agemo" aria-hidden="true">🔁</span><span class="grow"><b>Én runde til?</b><small>Samme barer som «${esc(g.name)}», nye utfordringer og ny kode.</small></span><span class="aggo" aria-hidden="true">→</span></button>` : "")(!on && tonight.find(g => g.st === "done"))}
@@ -3496,12 +3497,14 @@ function renderHome() {
     const c = document.getElementById("in-code").value.trim().toLowerCase().replace(/^.*#g-/, "").replace(/[^a-z0-9]/g, "");
     if (c.length < 4) { // the field itself says no: a small shake, and the empty ticks blink red
       const f = document.getElementById("join"), inp = document.getElementById("in-code"); f.classList.remove("short"); void f.offsetWidth; f.classList.add("short"); buzz(30);
-      toast(c.length ? `Mangler ${5 - c.length} ${5 - c.length === 1 ? "bokstav" : "bokstaver"}. Koden har fem.` : "Skriv inn koden dere fikk, fem bokstaver", "🤔"); inp.focus(); return; }
+      const msg = c.length ? `Mangler ${5 - c.length} ${5 - c.length === 1 ? "bokstav" : "bokstaver"}. Koden har fem.` : "Skriv inn koden dere fikk, fem bokstaver";
+      toast(msg, "🤔"); inp.setAttribute("aria-invalid", "true"); document.getElementById("joinerr").textContent = msg; inp.focus(); return; }
     go({ name: "game", gid: c });
   };
   // Five small ticks under the code fill as you type, and «Bli med» nods once the code is whole.
   document.getElementById("in-code").addEventListener("input", e => {
     const v = e.target.value, n = /[#/]/.test(v) ? 0 : v.replace(/[^a-z0-9]/gi, "").length, f = e.target.closest("form");
+    if (e.target.hasAttribute("aria-invalid")) { e.target.removeAttribute("aria-invalid"); document.getElementById("joinerr").textContent = ""; }
     f.dataset.cn = Math.min(n, 5); f.classList.toggle("typing", n > 0 && n <= 5);
     const full = n === 5; if (full && !f.classList.contains("full")) buzz(10); f.classList.toggle("full", full);
   });

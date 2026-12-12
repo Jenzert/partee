@@ -2540,6 +2540,10 @@ body.jul .camchip.lbchip{border-color:#c8312f;background:#fde4e1}
 /* v509: 18+-sjekken på små skjermer med stor tekst: kortet kan rulles, så begge knappene alltid kan nås */
 .agegate{display:flex;flex-direction:column;align-items:center;overflow-y:auto;overscroll-behavior:contain}
 .agecard{margin:auto 0;flex:0 0 auto}
+/* v510: regel-ikonene vokser med teksten i stedet for å flyte ut av boksen */
+.rules li{grid-template-columns:max(30px,1.875rem) 1fr}
+.rules li::before{width:max(30px,1.875rem);height:max(30px,1.875rem)}
+.aemo{font-size:min(1.4rem,28px);flex:0 0 auto}
 </style>
 </head>
 <body>

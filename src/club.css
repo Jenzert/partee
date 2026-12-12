@@ -1856,3 +1856,10 @@ body.jul .camchip.lbchip{border-color:#c8312f;background:#fde4e1}
 .refteam .teamhead strong{flex-basis:min(7rem,45%)}
 @supports (width:1cqi){.refteam .teamhead strong{font-size:min(1.2rem,calc(60cqi / (var(--lw,8) * .7)))}}
 .badge{font-size:min(1.5rem,30px)}
+/* v513: forsiden med stor tekst: «Pågår»-banneret og rundelista bryter pent i stedet for å dele ord eller legge koden over navnet */
+.resume{flex-wrap:wrap;row-gap:8px}
+.resume .rstxt{flex:1 1 10em}
+.resume strong{overflow-wrap:break-word}
+.list-btn:has(>.gstat){flex-wrap:wrap;row-gap:8px}
+.list-btn:has(>.gstat)>span:first-child{flex:1 1 12em;min-width:0}
+.list-btn:has(>.gstat)>span:first-child strong{overflow-wrap:break-word}

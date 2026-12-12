@@ -2575,6 +2575,21 @@ form#addmate button{flex:0 0 auto}
 .countdown .cdfirst{font-size:min(.7rem,14px)}
 .countdown .cdfirst b{font-size:min(1.7rem,34px)}
 .countdown .cdfirst i{font-size:min(.9rem,18px)}
+/* v518: premieutdelingen med stor tekst — lange lagnavn brytes inne på skjermen, kåringsstempelet holder «Vinner» inne i sirkelen, og polaroid-teksten viser hele navnet */
+.ceremony .reveal>*{max-width:100%;min-width:0}
+.ceremony .wnames{font-size:min(1.05rem,21px);overflow-wrap:break-word}
+.reveal .wsub{font-size:min(1.1rem,22px)}
+.reveal .tag{font-size:min(.8rem,15px)}
+.certitles .ctl{font-size:min(1.05rem,21px)}
+.certitles .ct{font-size:min(.85rem,17px);grid-template-columns:max(28px,1.75rem) 1fr}
+.certitles .ct b{font-size:min(1.3rem,26px)}
+.certitles .ct>*{min-width:0;overflow-wrap:break-word}
+.awrow.pic .awpol figcaption{white-space:normal;text-overflow:clip;text-wrap:balance;overflow-wrap:break-word;font-size:min(1.15rem,22px);line-height:1.1}
+.awrow.pic .awstamp{width:72px;height:72px;font-size:min(.62rem,11px);letter-spacing:.04em}
+.awrow.pic .awstamp em{font-size:min(1.25rem,22px)}
+.awrow .awbon{font-size:min(.9rem,17px)}
+.awrow.pic .awpt{font-size:min(1.25rem,24px)}
+.awrow.pic small{font-size:min(.7rem,13px)}
 </style>
 </head>
 <body>

@@ -1823,3 +1823,10 @@ body.jul .camchip.lbchip{border-color:#c8312f;background:#fde4e1}
 @supports (width:1cqi){.awrow b.lw{font-size:clamp(.8rem,calc(100cqi / ((var(--lw) + 2) * .58)),1.15rem)}}
 /* v502: skjult skjermlesertekst i lagets kveld-linje skal ikke endre utseendet */
 .tnight i{font-style:normal}
+/* v504: store tekststørrelser i lobbyen: lange lagnavn krymper i stedet for å deles, og vertlinja bryter pent */
+.mycard .teamhead .grow:has(>strong.lw){container-type:inline-size}
+@supports (width:1cqi){.mycard .teamhead strong.lw{font-size:min(var(--tfs,1.5rem),calc(100cqi / (var(--lw) * .68)));overflow-wrap:normal}}
+.hostline{flex-wrap:wrap;row-gap:2px}
+.hostline span:nth-child(2){flex:1 1 9em;min-width:0}
+.hostline .hl2{flex:1 1 auto}
+@media (max-width:370px){.mycard .teamhead strong.lw{--tfs:1.3rem}}

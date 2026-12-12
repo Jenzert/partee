@@ -298,11 +298,11 @@ function albumBlock(G) {
 }
 function openPic(G, k, dir = 0) {
   const a = G.album[k]; if (!a) return;
-  openSheet(`<div class="shead"><span class="aemo">${esc(a.tm.emoji)}</span><div><h3>${esc(G.holes[a.hole].name)}</h3><p class="small muted">${G.album.length > 1 ? `${k + 1} av ${G.album.length} · ` : ""}${esc(a.tm.name)} · hull ${a.hole + 1}${a.at ? " · " + new Date(a.at).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" }) : ""}</p></div></div>
-    <img class="resultimg albimg" src="${a.img}" alt="Bilde fra ${esc(G.holes[a.hole].name)}">
+  openSheet(`<div class="shead"><span class="aemo" aria-hidden="true">${esc(a.tm.emoji)}</span><div><h3>${esc(G.holes[a.hole].name)}</h3><p class="small muted">${G.album.length > 1 ? `${k + 1} av ${G.album.length} · ` : ""}${esc(a.tm.name)} · hull ${a.hole + 1}${a.at ? " · " + new Date(a.at).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" }) : ""}</p></div></div>
+    <img class="resultimg albimg" src="${a.img}" alt="Bilde fra ${esc(G.holes[a.hole].name)}, tatt av ${esc(a.tm.name)}">
     ${G.album.length > 1 && G.album.length <= 24 ? `<div class="picdots" aria-hidden="true">${G.album.map((_, j) => `<i class="${j === k ? "on" : ""}"></i>`).join("")}</div>` : ""}
-    ${G.album.length > 1 ? `<div class="row albnav"><button class="soft grow" id="picprev"${k > 0 ? "" : " disabled"}>← Forrige</button><button class="soft grow" id="picnext"${k < G.album.length - 1 ? "" : " disabled"}>Neste →</button></div>` : ""}
-    ${a.tm.id === myTeamId(G.gid) || G.meta.host === DEV ? `<button class="ghost tiny" id="picdel" style="align-self:center">🗑️ Slett bildet</button>` : G.album.length > 1 ? `<button class="ghost tiny picdelgap" tabindex="-1" aria-hidden="true" disabled>🗑️ Slett bildet</button>` : ""}`, el => {
+    ${G.album.length > 1 ? `<div class="row albnav"><button class="soft grow" id="picprev" aria-label="Forrige bilde"${k > 0 ? "" : " disabled"}><span aria-hidden="true">←</span> Forrige</button><button class="soft grow" id="picnext" aria-label="Neste bilde"${k < G.album.length - 1 ? "" : " disabled"}>Neste <span aria-hidden="true">→</span></button></div>` : ""}
+    ${a.tm.id === myTeamId(G.gid) || G.meta.host === DEV ? `<button class="ghost tiny" id="picdel" style="align-self:center"><span aria-hidden="true">🗑️</span> Slett bildet</button>` : G.album.length > 1 ? `<button class="ghost tiny picdelgap" tabindex="-1" aria-hidden="true" disabled>🗑️ Slett bildet</button>` : ""}`, el => {
     // Only the team that took it (or the host) can take a bad photo back out; two taps, so a thumb slip does nothing.
     el.querySelector("#picdel")?.addEventListener("click", e => {
       const b = e.currentTarget;

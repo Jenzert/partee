@@ -1920,3 +1920,10 @@ nav.tabs button{font-size:min(.7rem,13px)}
 .prow .pb small,.prow .pv small{font-size:min(.74rem,15px)}
 .prow .pv .mk{font-size:min(1.15rem,24px)}
 .prow .pn{font-size:min(1rem,20px)}
+/* v521: bildearket og albumet med stor tekst — tittelen i arkene brytes inne på skjermen, og polaroid-tekstene holder en størrelse som får plass */
+.shead>div{min-width:0;flex:1 1 auto}
+.shead h3{font-size:min(1.35rem,27px);overflow-wrap:break-word;hyphens:auto}
+.shead p{overflow-wrap:break-word}
+.shead .aemo{flex:0 0 auto}
+.polaroid span{font-size:min(.72rem,14px)}
+.polaroid .pteam{font-size:min(.68rem,13px)}

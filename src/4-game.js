@@ -898,7 +898,7 @@ function others(G, tm) {
   const rest = G.teams.filter(t => t.id !== tm.id && t.players.length);
   if (!rest.length) return "";
   return `<div class="lbl-row"><strong>De andre lagene</strong><span>Live</span></div>
-    <section class="sheet otherlist">${rest.map(t => `<div class="other"><span class="pemo">${esc(t.emoji)}</span><span class="grow"><strong>${esc(t.name)}</strong><span class="small muted">${t.done ? "I mål 🏁" : `På hull ${Math.min(t.hole, G.holes.length - 1) + 1}: ${esc(G.holes[Math.min(t.hole, G.holes.length - 1)]?.name || "")}`}</span></span>${teamAvgChip(G, t)}</div>`).join("")}</section>`;
+    <section class="sheet otherlist">${rest.map(t => `<div class="other"><span class="pemo">${esc(t.emoji)}</span><span class="grow"><strong style="--lw:${Math.max(6, longWord(t.name))}">${esc(t.name)}</strong><span class="small muted">${t.done ? "I mål 🏁" : `På hull ${Math.min(t.hole, G.holes.length - 1) + 1}: ${esc(G.holes[Math.min(t.hole, G.holes.length - 1)]?.name || "")}`}</span></span>${teamAvgChip(G, t)}</div>`).join("")}</section>`;
 }
 function bindTeam(G) {
   tickNums(); pressEcho();

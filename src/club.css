@@ -1830,3 +1830,6 @@ body.jul .camchip.lbchip{border-color:#c8312f;background:#fde4e1}
 .hostline span:nth-child(2){flex:1 1 9em;min-width:0}
 .hostline .hl2{flex:1 1 auto}
 @media (max-width:370px){.mycard .teamhead strong.lw{--tfs:1.3rem}}
+/* v505: «De andre lagene» med stor tekst: navnet krymper litt før det kuttes med … */
+.other .grow{container-type:inline-size}
+@supports (width:1cqi){.other .grow strong{font-size:max(.8rem,min(1rem,calc(100cqi / (var(--lw,8) * .7))))}}

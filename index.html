@@ -2526,6 +2526,8 @@ body.jul .camchip.lbchip{border-color:#c8312f;background:#fde4e1}
 /* v505: «De andre lagene» med stor tekst: navnet krymper litt før det kuttes med … */
 .other .grow{container-type:inline-size}
 @supports (width:1cqi){.other .grow strong{font-size:max(.8rem,min(1rem,calc(100cqi / (var(--lw,8) * .7))))}}
+/* v506: hull-flisen vokser med stor tekst, så «HULL» og «AV 3» ikke klemmes mot kanten */
+.refhead .holeno,.teehead .holeno{width:max(66px,4.1rem);min-height:max(84px,5.4rem);flex-basis:max(66px,4.1rem);padding:6px 0}
 </style>
 </head>
 <body>

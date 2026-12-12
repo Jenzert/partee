@@ -1984,3 +1984,17 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 @keyframes wtagstamp{from{opacity:0;transform:scale(1.9) rotate(-8deg)}60%{opacity:1}to{opacity:1;transform:none}}
 @keyframes wsheen{0%{opacity:1;transform:translateX(-120%)}100%{opacity:1;transform:translateX(120%)}}
 @keyframes wcheers{0%,100%{transform:rotate(-8deg)}35%{transform:translateY(-12px) rotate(-15deg)}65%{transform:translateY(0) rotate(-3deg)}}
+/* v532: who else is heading to the same bar, under the walk card's text. Faces overlap like a little group; a gentle nudge when someone is already there. */
+.walkcard>.wkco{flex:1 0 100%;display:flex;align-items:center;gap:8px;margin:2px 0 0;padding-top:8px;border-top:1.5px dashed rgba(22,41,31,.22);font-size:min(.8rem,16px);font-weight:600;line-height:1.3;color:var(--ink-2)}
+.wkco>span:last-child{min-width:0;overflow-wrap:anywhere}
+.wkco .wcf{display:inline-flex;flex:none}
+.wkco .wcf i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--card);border:1.5px solid var(--ink);font-size:.85rem;margin-left:-7px;position:relative;z-index:calc(5 - var(--k,0))}
+.wkco .wcf i:first-child{margin-left:0}
+.wkco.there{color:var(--ink)}
+.wkco.there .wcf i{background:var(--t-sun,#f6e3b0)}
+.wkco.first .wcf i{background:var(--gold);border-color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){
+  .wkco.there .wcf i{animation:wcbob 1.8s ease-in-out infinite;animation-delay:calc(var(--k,0) * .2s)}
+  .wkco.first .wcf i{animation:wcbob 2.4s ease-in-out infinite}
+}
+@keyframes wcbob{0%,100%{transform:none}50%{transform:translateY(-3px)}}

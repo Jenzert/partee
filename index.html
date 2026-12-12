@@ -2677,6 +2677,20 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 @keyframes wtagstamp{from{opacity:0;transform:scale(1.9) rotate(-8deg)}60%{opacity:1}to{opacity:1;transform:none}}
 @keyframes wsheen{0%{opacity:1;transform:translateX(-120%)}100%{opacity:1;transform:translateX(120%)}}
 @keyframes wcheers{0%,100%{transform:rotate(-8deg)}35%{transform:translateY(-12px) rotate(-15deg)}65%{transform:translateY(0) rotate(-3deg)}}
+/* v532: who else is heading to the same bar, under the walk card's text. Faces overlap like a little group; a gentle nudge when someone is already there. */
+.walkcard>.wkco{flex:1 0 100%;display:flex;align-items:center;gap:8px;margin:2px 0 0;padding-top:8px;border-top:1.5px dashed rgba(22,41,31,.22);font-size:min(.8rem,16px);font-weight:600;line-height:1.3;color:var(--ink-2)}
+.wkco>span:last-child{min-width:0;overflow-wrap:anywhere}
+.wkco .wcf{display:inline-flex;flex:none}
+.wkco .wcf i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--card);border:1.5px solid var(--ink);font-size:.85rem;margin-left:-7px;position:relative;z-index:calc(5 - var(--k,0))}
+.wkco .wcf i:first-child{margin-left:0}
+.wkco.there{color:var(--ink)}
+.wkco.there .wcf i{background:var(--t-sun,#f6e3b0)}
+.wkco.first .wcf i{background:var(--gold);border-color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){
+  .wkco.there .wcf i{animation:wcbob 1.8s ease-in-out infinite;animation-delay:calc(var(--k,0) * .2s)}
+  .wkco.first .wcf i{animation:wcbob 2.4s ease-in-out infinite}
+}
+@keyframes wcbob{0%,100%{transform:none}50%{transform:translateY(-3px)}}
 </style>
 </head>
 <body>
@@ -4308,6 +4322,18 @@ function seatCard(G) {
   const n = G.teams.length, one = n === 1;
   return `<button class="seatcard${one ? " lone" : ""}" id="seatshare"><span class="seatbadge" aria-hidden="true">+</span><span class="grow"><span class="mno" aria-hidden="true">Medlem nr. ${String(n + 1).padStart(2, "0")}</span><b>${one ? "Plass til flere lag" : "Ledig plass"}</b><small>${one ? "Pubgolf er morsommere med noen å slå. Del lenken i gruppechatten." : "Del lenken, så kan flere lag bli med."}</small></span><span class="seatgo" aria-hidden="true">${ICON.share}</span></button>`;
 }
+// v532: the walk card says who else is heading to the same bar, or that you're first out, so the walk feels like part of the race.
+function walkCompany(G, tm, i) {
+  const others = G.teams.filter(t => t.id !== tm.id && !t.done && t.players?.length);
+  if (!others.length) return "";
+  const same = others.filter(t => (t.hole | 0) === i), there = same.filter(t => t.players.some(p => Number.isFinite(p.scores[i]))), way = same.filter(t => !there.includes(t));
+  const behind = others.every(t => (t.hole | 0) < i);
+  const face = ts => `<span class="wcf" aria-hidden="true">${ts.slice(0, 3).map((t, k) => `<i style="--k:${k}">${esc(t.emoji)}</i>`).join("")}</span>`;
+  const names = ts => ts.length > 2 ? `${ts.length} lag` : esc(listNames(ts.map(t => t.name)));
+  const line = there.length ? [there, `${names(there)} er allerede der`, "there"] : way.length ? [way, `${names(way)} skal også dit`, "way"] : behind ? [[], "Dere er først ute hit", "first"] : null;
+  if (!line) return "";
+  return `<p class="wkco ${line[2]}">${line[0].length ? face(line[0]) : `<span class="wcf" aria-hidden="true"><i>🥇</i></span>`}<span>${line[1]}</span></p>`;
+}
 function lobbyTeam(G, t, me, host, live = false) {
   const mine = me && me.id === t.id, f = lobbyFresh(G, t);
   // v477: a team that moves on to the next bar gets its hole chip bumped, so the Lag tab shows who just moved
@@ -4755,6 +4781,7 @@ function tabTeam(G) {
       <span class="wk" aria-hidden="true">${here ? "🍻" : "🚶"}</span>
       <div class="grow"><span class="label">${here ? "Fremme på" : "På vei til"} hull ${i + 1}</span><strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span class="small">${dist ? `${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : esc(h.address && h.address !== G.meta.area ? h.address : `Bar ${i + 1} av ${n}`)}</span></div>
       <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute([prev, h]))}">Vis vei</a>
+      ${walkCompany(G, tm, i)}
       ${prev.challenge?.type === "vei" ? `<div class="wkch${prevAll ? " cleared" : ""}">${prevAll ? (() => { const wa = view.wkAt?.k === tm.id + ":" + i ? Date.now() - view.wkAt.at : 1e9; return `<span class="chstamp wkstamp${wa < 600 ? " fresh" : ""}"${wa < 600 ? ` style="animation-delay:-${wa}ms"` : ""} aria-hidden="true">Klart<i>−1</i></span>`; })() : ""}<span>🎯 På veien: ${esc(prev.challenge.text)}</span><button class="pen ${prevAll ? "won" : ""}" id="walkch">${prevAll ? "✓ Klart! −1 hver" : "★ Vi klarte den"}</button></div>` : ""}
     </section>` : "";
   // Early in the evening, a team without a photo is reminded once per hole that it is out of the photo award.

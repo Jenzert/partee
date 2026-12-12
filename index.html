@@ -5894,6 +5894,16 @@ ageGate();
   const set = () => { const dark = !!document.querySelector(".ceremony, .countdown, .agegate"), want = dark ? "DARK" : "LIGHT"; if (want === last) return; last = want; Promise.resolve(sb.setStyle({ style: want })).catch(() => {}); };
   new MutationObserver(set).observe(document.body, { childList: true }); set();
 })();
+// v511: in the iOS app the text follows «Større tekst» in iOS settings (Dynamic Type). iOS gives -apple-system-body as 17px at the
+// standard setting; we scale the root by the same ratio, never below our normal size and at most to double, so standard text looks as before.
+(function dynamicType() {
+  if (!NATIVE || !window.CSS?.supports?.("font", "-apple-system-body")) return;
+  const probe = document.createElement("span"); probe.className = "dtprobe"; probe.setAttribute("aria-hidden", "true");
+  probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;font:-apple-system-body"; document.body.appendChild(probe);
+  const apply = () => { const px = parseFloat(getComputedStyle(probe).fontSize) || 17, k = Math.min(2, Math.max(1, px / 17));
+    document.documentElement.style.fontSize = k > 1.01 ? `${Math.round(k * 1000) / 10}%` : ""; document.documentElement.classList.toggle("dtbig", k > 1.01); };
+  apply(); document.addEventListener("visibilitychange", () => { if (!document.hidden) apply(); });
+})();
 
 </script>
 <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>

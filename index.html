@@ -2537,6 +2537,9 @@ body.jul .camchip.lbchip{border-color:#c8312f;background:#fde4e1}
 @supports (width:1cqi){.awrow b.lw{font-size:clamp(min(.8rem,15px),calc(100cqi / ((var(--lw) + 2) * .68)),1.15rem)}}
 /* v508: stemmeknappen for lagbildet får luft mellom linjene når teksten er stor */
 #picvote{line-height:1.15}
+/* v509: 18+-sjekken på små skjermer med stor tekst: kortet kan rulles, så begge knappene alltid kan nås */
+.agegate{display:flex;flex-direction:column;align-items:center;overflow-y:auto;overscroll-behavior:contain}
+.agecard{margin:auto 0;flex:0 0 auto}
 </style>
 </head>
 <body>

@@ -1946,3 +1946,9 @@ nav.tabs button{font-size:min(.7rem,13px)}
 .tnight .tnl em{font-style:normal}
 .tnight .tnl .tfull{display:none;letter-spacing:.05em}
 @container (min-width:4.85rem){.tnight .tnl .tfull{display:inline}.tnight .tnl .tshort{display:none}}
+/* v528: «Vi er fremme» lander: hullflisen stemples ned og gårkortet får et varmt glimt */
+.refhead .holeno.arrive{animation:holeland .7s cubic-bezier(.34,1.7,.5,1) both}
+main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
+@keyframes holeland{0%{transform:translateY(-14px) rotate(-6deg) scale(1.12)}55%{transform:translateY(2px) rotate(1deg) scale(.97)}100%{transform:none}}
+@keyframes wkhere{0%{box-shadow:0 0 0 0 rgba(224,174,53,.9)}45%{box-shadow:0 0 0 8px rgba(224,174,53,.35)}100%{box-shadow:0 0 0 0 rgba(224,174,53,0)}}
+@media (prefers-reduced-motion:reduce){.refhead .holeno.arrive,main .walkcard.here.arrive.arrive{animation:none}}

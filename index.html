@@ -2639,6 +2639,12 @@ nav.tabs button{font-size:min(.7rem,13px)}
 .tnight .tnl em{font-style:normal}
 .tnight .tnl .tfull{display:none;letter-spacing:.05em}
 @container (min-width:4.85rem){.tnight .tnl .tfull{display:inline}.tnight .tnl .tshort{display:none}}
+/* v528: «Vi er fremme» lander: hullflisen stemples ned og gårkortet får et varmt glimt */
+.refhead .holeno.arrive{animation:holeland .7s cubic-bezier(.34,1.7,.5,1) both}
+main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
+@keyframes holeland{0%{transform:translateY(-14px) rotate(-6deg) scale(1.12)}55%{transform:translateY(2px) rotate(1deg) scale(.97)}100%{transform:none}}
+@keyframes wkhere{0%{box-shadow:0 0 0 0 rgba(224,174,53,.9)}45%{box-shadow:0 0 0 8px rgba(224,174,53,.35)}100%{box-shadow:0 0 0 0 rgba(224,174,53,0)}}
+@media (prefers-reduced-motion:reduce){.refhead .holeno.arrive,main .walkcard.here.arrive.arrive{animation:none}}
 </style>
 </head>
 <body>
@@ -4790,7 +4796,10 @@ function bindTeam(G) {
   document.getElementById("tonow")?.addEventListener("click", () => { view.thole = at; view.reviewing = false; buzz(); rerender(); window.scrollTo(0, 0); slideIn(at - i); });
   // v470: a double tap (or a second tap while a slow net catches up) must not carry the team past the next hole too
   document.getElementById("finish")?.addEventListener("click", () => { if (view.finAt && Date.now() - view.finAt.at < 1200 && view.finAt.i !== i) return; finishHole(G, tm, i); });
-  document.getElementById("arrived")?.addEventListener("click", () => { view.arrived = `${tm.id}:${i}`; buzz(); rerender(); { const bh = G.holes[i]; toast(`${bh.name}: ${bh.drink}, par ${bh.par}`, "🍻"); } const sl = app.querySelector(".refhead ~ .lbl-row"); if (sl) window.scrollTo({ top: scrollY + sl.getBoundingClientRect().top - 128, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }); // land on the score list, below the sticky header
+  // v528: arriving at the bar lands with a little bounce: the hole tile stamps down and the walk card warms up.
+  { const aa = view.arriveAt, age = aa && aa.k === view.arrived ? Date.now() - aa.at : 1e9;
+    if (age < 900 && !matchMedia("(prefers-reduced-motion: reduce)").matches) app.querySelectorAll(".refhead .holeno, .walkcard.here").forEach(el => { el.classList.add("arrive"); el.style.animationDelay = `-${age}ms`; }); }
+  document.getElementById("arrived")?.addEventListener("click", () => { view.arrived = `${tm.id}:${i}`; view.arriveAt = { k: view.arrived, at: Date.now() }; buzz(); rerender(); { const bh = G.holes[i]; toast(`${bh.name}: ${bh.drink}, par ${bh.par}`, "🍻"); } const sl = app.querySelector(".refhead ~ .lbl-row"); if (sl) window.scrollTo({ top: scrollY + sl.getBoundingClientRect().top - 128, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }); // land on the score list, below the sticky header
   document.getElementById("holecam")?.addEventListener("click", () => takePhoto(G, tm, i));
   document.getElementById("picnow")?.addEventListener("click", () => takePhoto(G, tm));
   document.getElementById("lbchip")?.addEventListener("click", () => takePhoto(G, tm));

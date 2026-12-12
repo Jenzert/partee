@@ -923,7 +923,10 @@ function bindTeam(G) {
   document.getElementById("tonow")?.addEventListener("click", () => { view.thole = at; view.reviewing = false; buzz(); rerender(); window.scrollTo(0, 0); slideIn(at - i); });
   // v470: a double tap (or a second tap while a slow net catches up) must not carry the team past the next hole too
   document.getElementById("finish")?.addEventListener("click", () => { if (view.finAt && Date.now() - view.finAt.at < 1200 && view.finAt.i !== i) return; finishHole(G, tm, i); });
-  document.getElementById("arrived")?.addEventListener("click", () => { view.arrived = `${tm.id}:${i}`; buzz(); rerender(); { const bh = G.holes[i]; toast(`${bh.name}: ${bh.drink}, par ${bh.par}`, "🍻"); } const sl = app.querySelector(".refhead ~ .lbl-row"); if (sl) window.scrollTo({ top: scrollY + sl.getBoundingClientRect().top - 128, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }); // land on the score list, below the sticky header
+  // v528: arriving at the bar lands with a little bounce: the hole tile stamps down and the walk card warms up.
+  { const aa = view.arriveAt, age = aa && aa.k === view.arrived ? Date.now() - aa.at : 1e9;
+    if (age < 900 && !matchMedia("(prefers-reduced-motion: reduce)").matches) app.querySelectorAll(".refhead .holeno, .walkcard.here").forEach(el => { el.classList.add("arrive"); el.style.animationDelay = `-${age}ms`; }); }
+  document.getElementById("arrived")?.addEventListener("click", () => { view.arrived = `${tm.id}:${i}`; view.arriveAt = { k: view.arrived, at: Date.now() }; buzz(); rerender(); { const bh = G.holes[i]; toast(`${bh.name}: ${bh.drink}, par ${bh.par}`, "🍻"); } const sl = app.querySelector(".refhead ~ .lbl-row"); if (sl) window.scrollTo({ top: scrollY + sl.getBoundingClientRect().top - 128, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }); // land on the score list, below the sticky header
   document.getElementById("holecam")?.addEventListener("click", () => takePhoto(G, tm, i));
   document.getElementById("picnow")?.addEventListener("click", () => takePhoto(G, tm));
   document.getElementById("lbchip")?.addEventListener("click", () => takePhoto(G, tm));

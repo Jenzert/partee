@@ -1927,3 +1927,13 @@ nav.tabs button{font-size:min(.7rem,13px)}
 .shead .aemo{flex:0 0 auto}
 .polaroid span{font-size:min(.72rem,14px)}
 .polaroid .pteam{font-size:min(.68rem,13px)}
+/* v522: avisa med stor tekst — emoji, klokkeslett og tekst holder en størrelse som lar setningene få bredden */
+.fitem{grid-template-columns:max(32px,min(2rem,40px)) minmax(0,1fr) auto;font-size:min(.92rem,20px)}
+.feed .fitem:has(.fthumb){grid-template-columns:max(32px,min(2rem,40px)) minmax(0,1fr) auto auto}
+.femo{font-size:min(1.35rem,26px)}
+.feed .flead .femo{font-size:min(1.6rem,30px)}
+.feed .flead .grow{font-size:min(1.15rem,24px)}
+.feed .fago{font-size:min(.62rem,12px)}
+.masthead{overflow-wrap:break-word}
+.masthead span{font-size:min(1.25rem,26px)}
+@media (max-width:359px){.masthead span{font-size:min(1.12rem,24px)}}

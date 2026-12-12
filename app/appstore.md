@@ -48,3 +48,6 @@ Partee er for deg som er over 18 år. Drikk med vett, ta det i ditt eget tempo, 
 
 **Merknad til vurderingen (App Review Notes):**
 Partee er et sosialt spill for voksne vennegjenger på barrunde. Det trengs ingen innlogging. For å prøve alene: trykk «Jeg er over 18 år», så «Start en ny runde». Skriv et stedsnavn, trykk «Jeg vil legge inn barene selv» og legg inn tre barer. Velg «Én dommer fører alt» og trykk «Start runden». Legg til to spillere, trykk «Start på hull 1», og før tre hull med «Par for resten» og knappen nederst. Premieutdelingen kommer etter siste hull. Appen spør om alder ved første åpning og minner om å drikke med vett.
+
+**Tilgjengelighet (for vurderingen og «Accessibility» i App Store Connect):**
+Appen følger «Større tekst» i iOS-innstillingene (opp til dobbel størrelse) og fungerer med VoiceOver: knapper, tavle, scorekort og avstemning har norske etiketter. Banekartet på «Rute» er en tegning; samme informasjon står i lista over kartet.

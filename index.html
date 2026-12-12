@@ -2556,6 +2556,12 @@ body.jul .camchip.lbchip{border-color:#c8312f;background:#fde4e1}
 .list-btn:has(>.gstat){flex-wrap:wrap;row-gap:8px}
 .list-btn:has(>.gstat)>span:first-child{flex:1 1 12em;min-width:0}
 .list-btn:has(>.gstat)>span:first-child strong{overflow-wrap:break-word}
+/* v514: banekartet er en tegning med fast geometri; teksten i det vokser med «Større tekst» opp til 125 % og stopper der, så skiltene ikke legger seg oppå hverandre. Lista over kartet viser det samme i full størrelse. */
+.lvl .cap strong{font-size:min(1rem,20px)}
+.lvl .cap strong.longname{font-size:min(.86rem,17px)}
+.lvl .cap span{font-size:min(.78rem,15px)}
+.cap .youtag{font-size:min(.62rem,12px)}
+.lvl .node{font-size:min(1.6rem,32px)}
 </style>
 </head>
 <body>

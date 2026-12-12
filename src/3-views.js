@@ -30,7 +30,16 @@ function gameBadge(G) {
   const { rows, teamRows } = standings(G), t = teamRows.filter(r => r.started || r.bonus);
   const w = G.mode === "teams" ? (t[0] && !(t[1] && Math.abs(t[1].total - t[0].total) < 1e-9) ? `${t[0].tm.emoji} ${t[0].tm.name}` : "Delt seier")
     : (rows[0]?.thru ? (rows[1]?.thru && rows[1].toPar === rows[0].toPar ? "Uavgjort" : rows[0].p.name) : "");
-  return { st, win: String(w).slice(0, 60) };
+  // v534: where this phone's team ended, so the list can say «Dere vant!» or «Nr. 2 av 4» later.
+  const mt = G.mode === "teams" ? t.find(r => r.tm.id === myTeamId(G.gid)) : null;
+  return { st, win: String(w).slice(0, 60), ...(mt && t.length > 1 ? { pl: mt.rank, of: t.length } : {}) };
+}
+// v534: the home list remembers how your team did: a medal for the podium, and the winner after it when it wasn't you.
+function myPlace(g) {
+  const pl = Math.round(g.pl), of = Math.round(g.of) || pl, shared = g.win === "Delt seier" && pl === 1;
+  const med = pl === 1 ? "🏆" : pl === 2 ? "🥈" : pl === 3 ? "🥉" : "";
+  const txt = pl === 1 ? (shared ? "Dere delte seieren" : "Dere vant!") : `Dere ble nr. ${pl} av ${of}`;
+  return `<span class="gwin gme${pl === 1 ? " gold" : ""}${med ? "" : " plain"}">${med ? `<i aria-hidden="true">${med}</i>` : ""}${txt}${pl > 1 && g.win && g.win !== "Delt seier" ? `<small>Vinner: ${esc(g.win)}</small>` : ""}</span>`;
 }
 // Screens sit in a row: home, then a new round, then the round itself. Going deeper slides in from the right, back from the left.
 const DEPTH = { home: 0, create: 1, game: 2 };
@@ -143,7 +152,7 @@ function renderHome() {
   ${games.length ? `<div class="lbl-row"><strong>Rundene deres</strong><button class="ghost tiny" id="tidy">${view.tidy ? "Ferdig" : "Rydd i lista"}</button></div>
     <div class="stack">${games.map((g, k) => `${k === tonight.length && k > 0 ? `<span class="gsep">Tidligere</span>` : ""}
       <div class="gamerow">${view.tidy ? `<button class="xround" data-forget="${esc(g.id)}" aria-label="Fjern ${esc(g.name)} fra lista">✕</button>` : ""}<button class="list-btn" data-open="${esc(g.id)}" style="--nc:${tint(k)}">
-        <span><strong>${esc(g.name)}</strong><span class="muted small">${[g.area, (g.n || 0) + "\u00a0hull", g.mode === "teams" ? "" : "med\u00a0dommer", g.createdAt ? (fresh(g) ? "i\u00a0kveld" : nbDate(g.createdAt, NB_DM).replace(/ /g, "\u00a0")) : ""].filter(Boolean).map(esc).join(" · ")}</span>${g.win ? `<span class="gwin">🏆 ${esc(g.win)}</span>` : ""}</span>
+        <span><strong>${esc(g.name)}</strong><span class="muted small">${[g.area, (g.n || 0) + "\u00a0hull", g.mode === "teams" ? "" : "med\u00a0dommer", g.createdAt ? (fresh(g) ? "i\u00a0kveld" : nbDate(g.createdAt, NB_DM).replace(/ /g, "\u00a0")) : ""].filter(Boolean).map(esc).join(" · ")}</span>${g.st === "done" && g.pl >= 1 ? myPlace(g) : g.win ? `<span class="gwin">🏆 ${esc(g.win)}</span>` : ""}</span>
         <span class="gstat">${g.st === "live" ? `<span class="chip livechip">Pågår</span>` : g.st === "lobby" ? `<span class="chip">Lobby</span>` : g.st === "done" ? `<span class="chip donechip">Ferdig</span>` : ""}<span class="chip num codechip">${esc(g.id.toUpperCase())}</span></span>
       </button></div>`).join("")}${older.length > shownOld.length ? `<button class="ghost tiny moregames" id="moregames">Vis alle ${all.length} rundene</button>` : ""}</div>` : ""}
   <details class="sheet"><summary>Første gang? Slik spiller dere</summary>${RULES}</details>

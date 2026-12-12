@@ -2006,3 +2006,13 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
   .lbwalker{animation:lbstep .9s ease-in-out infinite}
 }
 @keyframes lbstep{0%,100%{transform:translateX(-50%) scaleX(-1) translateY(0) rotate(-4deg)}50%{transform:translateX(-50%) scaleX(-1) translateY(-3px) rotate(4deg)}}
+/* v534: the home list says how your team did in a finished round. Gold for a win, a medal for the podium; the medal pops in once when the home screen opens. */
+.gwin.gme{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 5px;font-style:normal;font-family:var(--f-body);font-weight:700;font-size:min(.84rem,17px);color:var(--ink)}
+.gwin.gme i{font-style:normal;display:inline-block}
+.gwin.gme small{flex:1 0 100%;font-weight:600;color:var(--ink-2);font-size:inherit}
+.gwin.gme.gold{color:var(--green-d)}
+.gwin.gme.gold{background:linear-gradient(90deg,rgba(224,174,53,.32),rgba(224,174,53,0) 85%);border-radius:6px;padding:2px 8px 2px 4px;margin-left:-4px;width:fit-content}
+@media (prefers-reduced-motion:no-preference){
+  #app.enter .gwin.gme i{animation:gmepop .55s cubic-bezier(.34,1.7,.64,1) .35s both}
+}
+@keyframes gmepop{from{transform:scale(0) rotate(-30deg)}to{transform:none}}

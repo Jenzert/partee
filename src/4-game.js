@@ -27,7 +27,7 @@ function onGameData() {
   if (G) {
     const b = gameBadge(G), me = G.byId[myTeamId(G.gid)];
     if (b.st === "live") b.hole = G.mode === "teams" ? (me ? (me.done ? "mål" : me.hole + 1) : "") : (G.meta.current || 0) + 1;
-    const rk = b.st + ":" + (b.hole || "");
+    const rk = b.st + ":" + (b.hole || "") + ":" + (b.win || "") + ":" + (b.pl || "");
     if (data.remembered !== rk) { remember(view.gid, G.meta, b); data.remembered = rk; }
     // Another phone swapped a bar: flip its sign here too, on the hole card and on the map.
     const names = G.holes.map(h => h.name);

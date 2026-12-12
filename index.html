@@ -2699,6 +2699,16 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
   .lbwalker{animation:lbstep .9s ease-in-out infinite}
 }
 @keyframes lbstep{0%,100%{transform:translateX(-50%) scaleX(-1) translateY(0) rotate(-4deg)}50%{transform:translateX(-50%) scaleX(-1) translateY(-3px) rotate(4deg)}}
+/* v534: the home list says how your team did in a finished round. Gold for a win, a medal for the podium; the medal pops in once when the home screen opens. */
+.gwin.gme{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 5px;font-style:normal;font-family:var(--f-body);font-weight:700;font-size:min(.84rem,17px);color:var(--ink)}
+.gwin.gme i{font-style:normal;display:inline-block}
+.gwin.gme small{flex:1 0 100%;font-weight:600;color:var(--ink-2);font-size:inherit}
+.gwin.gme.gold{color:var(--green-d)}
+.gwin.gme.gold{background:linear-gradient(90deg,rgba(224,174,53,.32),rgba(224,174,53,0) 85%);border-radius:6px;padding:2px 8px 2px 4px;margin-left:-4px;width:fit-content}
+@media (prefers-reduced-motion:no-preference){
+  #app.enter .gwin.gme i{animation:gmepop .55s cubic-bezier(.34,1.7,.64,1) .35s both}
+}
+@keyframes gmepop{from{transform:scale(0) rotate(-30deg)}to{transform:none}}
 </style>
 </head>
 <body>
@@ -3440,7 +3450,16 @@ function gameBadge(G) {
   const { rows, teamRows } = standings(G), t = teamRows.filter(r => r.started || r.bonus);
   const w = G.mode === "teams" ? (t[0] && !(t[1] && Math.abs(t[1].total - t[0].total) < 1e-9) ? `${t[0].tm.emoji} ${t[0].tm.name}` : "Delt seier")
     : (rows[0]?.thru ? (rows[1]?.thru && rows[1].toPar === rows[0].toPar ? "Uavgjort" : rows[0].p.name) : "");
-  return { st, win: String(w).slice(0, 60) };
+  // v534: where this phone's team ended, so the list can say «Dere vant!» or «Nr. 2 av 4» later.
+  const mt = G.mode === "teams" ? t.find(r => r.tm.id === myTeamId(G.gid)) : null;
+  return { st, win: String(w).slice(0, 60), ...(mt && t.length > 1 ? { pl: mt.rank, of: t.length } : {}) };
+}
+// v534: the home list remembers how your team did: a medal for the podium, and the winner after it when it wasn't you.
+function myPlace(g) {
+  const pl = Math.round(g.pl), of = Math.round(g.of) || pl, shared = g.win === "Delt seier" && pl === 1;
+  const med = pl === 1 ? "🏆" : pl === 2 ? "🥈" : pl === 3 ? "🥉" : "";
+  const txt = pl === 1 ? (shared ? "Dere delte seieren" : "Dere vant!") : `Dere ble nr. ${pl} av ${of}`;
+  return `<span class="gwin gme${pl === 1 ? " gold" : ""}${med ? "" : " plain"}">${med ? `<i aria-hidden="true">${med}</i>` : ""}${txt}${pl > 1 && g.win && g.win !== "Delt seier" ? `<small>Vinner: ${esc(g.win)}</small>` : ""}</span>`;
 }
 // Screens sit in a row: home, then a new round, then the round itself. Going deeper slides in from the right, back from the left.
 const DEPTH = { home: 0, create: 1, game: 2 };
@@ -3553,7 +3572,7 @@ function renderHome() {
   ${games.length ? `<div class="lbl-row"><strong>Rundene deres</strong><button class="ghost tiny" id="tidy">${view.tidy ? "Ferdig" : "Rydd i lista"}</button></div>
     <div class="stack">${games.map((g, k) => `${k === tonight.length && k > 0 ? `<span class="gsep">Tidligere</span>` : ""}
       <div class="gamerow">${view.tidy ? `<button class="xround" data-forget="${esc(g.id)}" aria-label="Fjern ${esc(g.name)} fra lista">✕</button>` : ""}<button class="list-btn" data-open="${esc(g.id)}" style="--nc:${tint(k)}">
-        <span><strong>${esc(g.name)}</strong><span class="muted small">${[g.area, (g.n || 0) + "\u00a0hull", g.mode === "teams" ? "" : "med\u00a0dommer", g.createdAt ? (fresh(g) ? "i\u00a0kveld" : nbDate(g.createdAt, NB_DM).replace(/ /g, "\u00a0")) : ""].filter(Boolean).map(esc).join(" · ")}</span>${g.win ? `<span class="gwin">🏆 ${esc(g.win)}</span>` : ""}</span>
+        <span><strong>${esc(g.name)}</strong><span class="muted small">${[g.area, (g.n || 0) + "\u00a0hull", g.mode === "teams" ? "" : "med\u00a0dommer", g.createdAt ? (fresh(g) ? "i\u00a0kveld" : nbDate(g.createdAt, NB_DM).replace(/ /g, "\u00a0")) : ""].filter(Boolean).map(esc).join(" · ")}</span>${g.st === "done" && g.pl >= 1 ? myPlace(g) : g.win ? `<span class="gwin">🏆 ${esc(g.win)}</span>` : ""}</span>
         <span class="gstat">${g.st === "live" ? `<span class="chip livechip">Pågår</span>` : g.st === "lobby" ? `<span class="chip">Lobby</span>` : g.st === "done" ? `<span class="chip donechip">Ferdig</span>` : ""}<span class="chip num codechip">${esc(g.id.toUpperCase())}</span></span>
       </button></div>`).join("")}${older.length > shownOld.length ? `<button class="ghost tiny moregames" id="moregames">Vis alle ${all.length} rundene</button>` : ""}</div>` : ""}
   <details class="sheet"><summary>Første gang? Slik spiller dere</summary>${RULES}</details>
@@ -3954,7 +3973,7 @@ function onGameData() {
   if (G) {
     const b = gameBadge(G), me = G.byId[myTeamId(G.gid)];
     if (b.st === "live") b.hole = G.mode === "teams" ? (me ? (me.done ? "mål" : me.hole + 1) : "") : (G.meta.current || 0) + 1;
-    const rk = b.st + ":" + (b.hole || "");
+    const rk = b.st + ":" + (b.hole || "") + ":" + (b.win || "") + ":" + (b.pl || "");
     if (data.remembered !== rk) { remember(view.gid, G.meta, b); data.remembered = rk; }
     // Another phone swapped a bar: flip its sign here too, on the hole card and on the map.
     const names = G.holes.map(h => h.name);

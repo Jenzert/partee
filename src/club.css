@@ -1820,7 +1820,7 @@ body.jul .camchip.lbchip{border-color:#c8312f;background:#fde4e1}
 .awrow:has(.awbon) small{padding-right:34px}
 .awrow b.lw{font-size:clamp(.92rem,calc(15.5rem / var(--lw)),1.15rem)}
 .awrow span:has(>b.lw){flex:1 1 0;container-type:inline-size}
-@supports (width:1cqi){.awrow b.lw{font-size:clamp(.8rem,calc(100cqi / ((var(--lw) + 2) * .58)),1.15rem)}}
+@supports (width:1cqi){.awrow b.lw{font-size:clamp(.8rem,calc(100cqi / ((var(--lw) + 2) * .68)),1.15rem)}}
 /* v502: skjult skjermlesertekst i lagets kveld-linje skal ikke endre utseendet */
 .tnight i{font-style:normal}
 /* v504: store tekststørrelser i lobbyen: lange lagnavn krymper i stedet for å deles, og vertlinja bryter pent */
@@ -1835,3 +1835,10 @@ body.jul .camchip.lbchip{border-color:#c8312f;background:#fde4e1}
 @supports (width:1cqi){.other .grow strong{font-size:max(.8rem,min(1rem,calc(100cqi / (var(--lw,8) * .7))))}}
 /* v506: hull-flisen vokser med stor tekst, så «HULL» og «AV 3» ikke klemmes mot kanten */
 .refhead .holeno,.teehead .holeno{width:max(66px,4.1rem);min-height:max(84px,5.4rem);flex-basis:max(66px,4.1rem);padding:6px 0}
+/* v507: kåringene med 150 % tekst: ikonet vokser ikke ut av raden, og alle lagnavn tilpasser seg bredden */
+.awrow .awe{font-size:min(1.9rem,34px)}
+.awstep{max-width:100%;min-width:0}
+.awlist,.awrow{min-width:0}
+.awlist{container-type:inline-size}
+@container (max-width:13rem){.awrow:not(.pic) .awe{display:none}}
+@supports (width:1cqi){.awrow b.lw{font-size:clamp(min(.8rem,15px),calc(100cqi / ((var(--lw) + 2) * .68)),1.15rem)}}

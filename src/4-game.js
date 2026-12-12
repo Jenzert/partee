@@ -1085,7 +1085,7 @@ function teamNight(G, tm) {
   tm.players.forEach(p => G.holes.forEach((h, i) => { if (!Number.isFinite(p.scores[i])) return; any = true; sips += p.scores[i]; if (holeTotal(p, i) < h.par) birdies++; }));
   tm.players.forEach(p => { pens += Object.values(p.pen).reduce((a, v) => a + (+v || 0), 0); chs += Object.keys(p.ch).length; });
   if (!any) return "";
-  return `<div class="tnight" aria-label="Lagets kveld så langt"><span><b data-nk="n:sips">${sips}</b>slurker</span><span><b data-nk="n:bird">${birdies}</b>${birdies === 1 ? "birdie" : "birdies"}</span><span><b>${chs}</b><i aria-hidden="true">utfordr.</i><i class="sr-only">${chs === 1 ? "utfordring" : "utfordringer"}</i></span><span${pens ? "" : ' class="none"'}><b>${pens}</b>${pens === 1 ? "straff" : "straffer"}</span></div>`;
+  return `<div class="tnight" aria-label="Lagets kveld så langt"><span><b data-nk="n:sips">${sips}</b>slurker</span><span><b data-nk="n:bird">${birdies}</b>${birdies === 1 ? "birdie" : "birdies"}</span><span><b>${chs}</b><i class="tnl" aria-hidden="true"><em class="tfull">${chs === 1 ? "utfordring" : "utfordringer"}</em><em class="tshort">utfordr.</em></i><i class="sr-only">${chs === 1 ? "utfordring" : "utfordringer"}</i></span><span${pens ? "" : ' class="none"'}><b>${pens}</b>${pens === 1 ? "straff" : "straffer"}</span></div>`;
 }
 // A team that tapped «Ferdig» too early can step back, as long as nobody has scored the new hole yet.
 const canUndo = (tm, k) => !!tm && !tm.done && tm.hole === k && k > 0 && tm.players.every(p => !Number.isFinite(p.scores[k]));

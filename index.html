@@ -2634,6 +2634,11 @@ nav.tabs button{font-size:min(.7rem,13px)}
 .modecard[aria-pressed="true"]::after,.price[aria-pressed="true"]::after,.cheers.cool button.sent::after{content:"✓"/""}
 /* v525: «se større»-tegnet på lagbildet er pynt; knappen heter allerede «Se lagbildet til …» */
 .lteam.haspic>:first-child::after{content:"⤢"/""}
+/* v526: kveldstallene skriver «utfordringer» helt ut når ruta har plass, og forkorter bare på smale skjermer */
+.tnight>span{container-type:inline-size}
+.tnight .tnl em{font-style:normal}
+.tnight .tnl .tfull{display:none;letter-spacing:.05em}
+@container (min-width:4.85rem){.tnight .tnl .tfull{display:inline}.tnight .tnl .tshort{display:none}}
 </style>
 </head>
 <body>
@@ -4947,7 +4952,7 @@ function teamNight(G, tm) {
   tm.players.forEach(p => G.holes.forEach((h, i) => { if (!Number.isFinite(p.scores[i])) return; any = true; sips += p.scores[i]; if (holeTotal(p, i) < h.par) birdies++; }));
   tm.players.forEach(p => { pens += Object.values(p.pen).reduce((a, v) => a + (+v || 0), 0); chs += Object.keys(p.ch).length; });
   if (!any) return "";
-  return `<div class="tnight" aria-label="Lagets kveld så langt"><span><b data-nk="n:sips">${sips}</b>slurker</span><span><b data-nk="n:bird">${birdies}</b>${birdies === 1 ? "birdie" : "birdies"}</span><span><b>${chs}</b><i aria-hidden="true">utfordr.</i><i class="sr-only">${chs === 1 ? "utfordring" : "utfordringer"}</i></span><span${pens ? "" : ' class="none"'}><b>${pens}</b>${pens === 1 ? "straff" : "straffer"}</span></div>`;
+  return `<div class="tnight" aria-label="Lagets kveld så langt"><span><b data-nk="n:sips">${sips}</b>slurker</span><span><b data-nk="n:bird">${birdies}</b>${birdies === 1 ? "birdie" : "birdies"}</span><span><b>${chs}</b><i class="tnl" aria-hidden="true"><em class="tfull">${chs === 1 ? "utfordring" : "utfordringer"}</em><em class="tshort">utfordr.</em></i><i class="sr-only">${chs === 1 ? "utfordring" : "utfordringer"}</i></span><span${pens ? "" : ' class="none"'}><b>${pens}</b>${pens === 1 ? "straff" : "straffer"}</span></div>`;
 }
 // A team that tapped «Ferdig» too early can step back, as long as nobody has scored the new hole yet.
 const canUndo = (tm, k) => !!tm && !tm.done && tm.hole === k && k > 0 && tm.players.every(p => !Number.isFinite(p.scores[k]));

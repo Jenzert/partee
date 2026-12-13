@@ -6,7 +6,7 @@ function raceTrack(G) {
   <section class="sheet race">${G.teams.filter(t => t.players.length).map(t => {
     const p = t.done ? 1 : Math.min(t.hole, n - 1) / n, me = t.id === myTeamId(G.gid);
     return `<div class="lane${me ? " me" : ""}" style="--nc:${tint(t.k)}">
-      <div class="lname"><strong>${esc(t.name)}</strong>${me ? "<em>dere</em>" : ""}<span>${t.done ? "I mål 🏁" : "Hull " + (Math.min(t.hole, n - 1) + 1)}</span></div>
+      <div class="lname"><strong>${esc(t.name)}</strong>${me ? "<em>dere</em>" : ""}<span class="lhole">${t.done ? "I mål 🏁" : `Hull ${Math.min(t.hole, n - 1) + 1}<small> · ${esc(G.holes[Math.min(t.hole, n - 1)].name)}</small>`}</span></div>
       <div class="track">${G.holes.map((_, k) => `<i style="left:calc(${k / n} * (100% - 40px) + 20px)" class="${k < t.hole || t.done ? "past" : ""}"></i>`).join("")}
         <span class="goal" aria-hidden="true">${JUL ? "🎄" : "⛳"}</span>
         <span class="runner ${t.done ? "fin" : ""}" data-rk="${esc(t.id)}" style="left:calc(${p} * (100% - 40px))">${esc(t.emoji)}</span></div>
@@ -409,7 +409,10 @@ function flipRows() {
   app.querySelectorAll(".runner[data-rk]").forEach(el => { now["r:" + el.dataset.rk] = { x: el.offsetLeft, i: -1 }; });
   view.flipPos = now;
   if (prev && !matchMedia("(prefers-reduced-motion: reduce)").matches) app.querySelectorAll(".runner[data-rk]").forEach(el => { const a = prev["r:" + el.dataset.rk], dx = a ? a.x - el.offsetLeft : 0;
-    if (dx < -2) { el.animate([{ translate: `${dx}px 0` }, { translate: `${dx / 2}px -14px`, offset: .45 }, { translate: "0 0" }], { duration: 900, easing: "cubic-bezier(.3,.7,.3,1)" }); el.classList.remove("landed"); void el.offsetWidth; el.classList.add("landed"); } });
+    if (dx < -2) { el.animate([{ translate: `${dx}px 0` }, { translate: `${dx / 2}px -14px`, offset: .45 }, { translate: "0 0" }], { duration: 900, easing: "cubic-bezier(.3,.7,.3,1)" }); el.classList.remove("landed"); void el.offsetWidth; el.classList.add("landed");
+      // v543: the lane's label lights up with the new bar, and the dot the team just left turns green with a pop.
+      const lane = el.closest(".lane"), lh = lane?.querySelector(".lhole"), dot = [...(lane?.querySelectorAll(".track i.past") || [])].pop();
+      [lh, dot].forEach(x => { if (!x) return; x.classList.remove("moved"); void x.offsetWidth; x.classList.add("moved"); }); } });
   if (!prev || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   els.forEach(el => { const a = prev[el.dataset.fk], b = now[el.dataset.fk]; if (!a || a.i === b.i) return;
     const dy = a.y - b.y; if (!dy) return;

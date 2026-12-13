@@ -326,10 +326,13 @@ function renderLobby(G) {
   };
   // Teams that are not ready yet: one more tap to be sure, so nobody starts the round by accident.
   document.getElementById("startgame")?.addEventListener("click", e => {
-    const waiting = G.teams.filter(t => !t.ready).length, btn = e.currentTarget;
+    const wt = G.teams.filter(t => !t.ready), waiting = wt.length, btn = e.currentTarget;
     if (!waiting || btn.dataset.armed) return start();
     btn.dataset.armed = 1; buzz(30);
-    btn.textContent = `${waiting} lag er ikke klare. Trykk igjen for å starte`;
+    // v552: name the team that isn't ready (one), and make its card below wave, so the host knows who to shout at.
+    btn.textContent = waiting === 1 ? `${shortName(wt[0].name, 18)} er ikke klare. Trykk igjen for å starte` : `${waiting} lag er ikke klare. Trykk igjen for å starte`;
+    wt.forEach(t => { const c = app.querySelector(`.lteam[data-lt="${CSS.escape(t.id)}"]`); if (!c) return; c.classList.remove("notready"); void c.offsetWidth; c.classList.add("notready"); setTimeout(() => c.isConnected && c.classList.remove("notready"), 5000); });
+    announce(waiting === 1 ? `${wt[0].name} er ikke klare.` : `${listNames(wt.map(t => t.name))} er ikke klare.`);
     setTimeout(() => { if (btn.isConnected && btn.dataset.armed) { delete btn.dataset.armed; btn.innerHTML = startLabel(G); } }, 5000);
   });
   document.getElementById("forcestart")?.addEventListener("click", e => {
@@ -436,7 +439,7 @@ function lobbyTeam(G, t, me, host, live = false) {
   const hk = G.gid + ":" + t.id, hs = (view.lagHole ||= {}), now = (t.done ? 99 : t.hole) | 0;
   if (live && hk in hs && hs[hk].h !== now) hs[hk] = { h: now, at: Date.now() }; else if (!(hk in hs)) hs[hk] = { h: now, at: 0 };
   const mv = live && hs[hk].at ? Date.now() - hs[hk].at : 1e9;
-  return `<div class="lteam ${t.ready ? "ready" : ""} ${mine ? "mine" : ""} ${f.join >= 0 ? "fresh" : ""} ${f.ready >= 0 ? "justready" : ""}${live && t.photo ? " haspic" : ""}" style="--nc:${tint(t.k)};--ej:${Math.max(0, f.join)}ms;--er:${Math.max(0, f.ready)}ms"${live && t.photo ? ` data-tpic="${esc(t.id)}"` : ""} role="listitem">
+  return `<div class="lteam ${t.ready ? "ready" : ""} ${mine ? "mine" : ""} ${f.join >= 0 ? "fresh" : ""} ${f.ready >= 0 ? "justready" : ""}${live && t.photo ? " haspic" : ""}" style="--nc:${tint(t.k)};--ej:${Math.max(0, f.join)}ms;--er:${Math.max(0, f.ready)}ms"${live && t.photo ? ` data-tpic="${esc(t.id)}"` : ""} data-lt="${esc(t.id)}" role="listitem">
     ${teamBadge(t, "big")}
     <div class="grow"><span class="mno">${live ? teamTag(G, t, me) : `Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}`}</span><strong class="tnm${longWord(t.name) >= 10 ? " lw" : ""}" title="${esc(t.name)}"><span class="tnw" style="--lw:${longWord(t.name)}">${esc(t.name)}</span></strong><span class="small">${nameList(t.players) || "Ingen spillere ennå"}</span>${live && G.status === "live" ? claimTrack(G, t, mv < 1400) : ""}</div>
     ${live ? `<span class="tstat"><span class="chip${mv < 1400 ? ` moved" style="--mv:-${mv}ms` : ""}">${t.done ? "🏁 I mål" : "Hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</span>${teamAvgChip(G, t)}</span>` : t.ready ? `<span class="readytag" aria-label="Klare">Klare<i>✓</i></span>` : `<span class="waitklar"><span class="dots3" aria-hidden="true"><i></i><i></i><i></i></span><small>ikke klare</small></span>`}

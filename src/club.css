@@ -2175,3 +2175,8 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .vwait.vdone{color:var(--green)}
 @media (prefers-reduced-motion:no-preference){.vwait .vwc.me{animation:vwme 1.8s ease-in-out infinite}}
 @keyframes vwme{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 40%,transparent)}}
+/* v552: when the host taps start with a team not ready, that team's card waves and gets a gold edge for a few seconds */
+.lteam.notready{box-shadow:0 0 0 3px var(--gold),0 4px 0 var(--ink)}
+.lteam.notready .waitklar small{color:var(--over);font-weight:800}
+@media (prefers-reduced-motion:no-preference){.lteam.notready{animation:ltwave .6s cubic-bezier(.3,1.6,.5,1) 2}}
+@keyframes ltwave{25%{transform:translateX(-5px) rotate(-.6deg)}75%{transform:translateX(5px) rotate(.6deg)}}

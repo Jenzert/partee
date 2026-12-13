@@ -298,14 +298,24 @@ function playerSheet(G, pid) {
 }
 function albumBlock(G) {
   if (!G.album?.length) { if (data.picSeen?.gid !== G.gid) data.picSeen = { gid: G.gid, init: true, at: {} }; }
+  const slot = albumSlot(G);
   if (!G.album?.length) return G.status === "live" && G.mode === "teams" ? `<div class="lbl-row"><strong>Kveldens album</strong><span>tomt ennå</span></div>
-  <div class="album"><div class="polaroid empty" style="--r:-2deg"><span class="ph" aria-hidden="true">📸</span><span>Trykk «Ta bilde» på hullet, så havner bildet her</span></div></div>` : "";
+  <div class="album">${slot || `<div class="polaroid empty" style="--r:-2deg"><span class="ph" aria-hidden="true">📸</span><span>Trykk «Ta bilde» på hullet, så havner bildet her</span></div>`}</div>` : "";
   // A photo that turns up while this phone is watching drops onto the pile like a print tossed on the table.
   const seen = data.picSeen?.gid === G.gid ? data.picSeen : (data.picSeen = { gid: G.gid, init: false, at: {} }), now = Date.now();
   const age = a => { const key = a.tm.id + "~" + a.hole + "~" + (a.at || 0); if (!(key in seen.at)) seen.at[key] = seen.init ? now : 0; return now - seen.at[key]; };
   const html = `<div class="lbl-row"><strong>Kveldens album</strong><span>${G.album.length} ${G.album.length === 1 ? "bilde" : "bilder"}</span></div>
-  <div class="album">${G.album.map((a, k) => `<button class="polaroid${age(a) < 900 ? " dropin" : ""}" data-pic="${k}" style="--r:${[-3, 2, -1.5, 3, -2.5, 1][k % 6]}deg${age(a) < 900 ? `;--da:-${age(a)}ms` : ""}" aria-label="Bilde fra ${esc(G.holes[a.hole].name)}, tatt av ${esc(a.tm.name)}"><img src="${a.img}" alt="" loading="lazy" decoding="async"><span>${esc(a.tm.emoji)} ${esc(G.holes[a.hole].name)}</span><small class="pteam">${esc(a.tm.name)}</small></button>`).join("")}</div>`;
+  <div class="album">${slot}${G.album.map((a, k) => `${G.album.some(b => b.hole !== a.hole) && (!k || G.album[k - 1].hole !== a.hole) ? `<span class="albhole" aria-hidden="true">Hull<b>${a.hole + 1}</b></span>` : ""}<button class="polaroid${age(a) < 900 ? " dropin" : ""}" data-pic="${k}" style="--r:${[-3, 2, -1.5, 3, -2.5, 1][k % 6]}deg${age(a) < 900 ? `;--da:-${age(a)}ms` : ""}" aria-label="Bilde fra ${esc(G.holes[a.hole].name)}, tatt av ${esc(a.tm.name)}"><img src="${a.img}" alt="" loading="lazy" decoding="async"><span>${esc(a.tm.emoji)} ${esc(G.holes[a.hole].name)}</span><small class="pteam">${esc(a.tm.name)}</small></button>`).join("")}</div>`;
   seen.init = true; return html;
+}
+// v554: while the night runs and this team has nothing from the bar it is at, the album opens with an empty print that takes the picture.
+function albumSlot(G) {
+  const tm = G.status === "live" && G.mode === "teams" && G.byId[myTeamId(G.gid)];
+  if (!tm || tm.done || !G.holes.length) return "";
+  const at = Math.min(+tm.hole || 0, G.holes.length - 1);
+  if (G.album.some(a => a.tid === tm.id && a.hole === at)) return "";
+  const bar = esc(G.holes[at].name);
+  return `<button class="polaroid empty addpic" id="albadd" data-hole="${at}" style="--r:-2deg" aria-label="Ta bilde fra ${bar} til albumet"><span class="ph" aria-hidden="true"><i>📸</i></span><span aria-hidden="true">Deres bilde fra ${bar}?</span><small class="pteam" aria-hidden="true">Trykk for å ta det</small></button>`;
 }
 function openPic(G, k, dir = 0) {
   const a = G.album[k]; if (!a) return;
@@ -456,6 +466,7 @@ function bindBoard(G) {
     io.observe(pod);
   }
   app.querySelectorAll("[data-pl]").forEach(el => el.onclick = () => playerSheet(G, el.dataset.pl));
+  app.querySelector("#albadd")?.addEventListener("click", e => { const g = data.G || G, tm = g.byId[myTeamId(g.gid)]; if (tm) takePhoto(g, tm, +e.currentTarget.dataset.hole); });
   // The print lifts off the pile first, then the sheet takes over.
   app.querySelectorAll("[data-pic]").forEach(b => b.onclick = () => {
     if (b.classList.contains("lift")) return;

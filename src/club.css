@@ -2189,3 +2189,17 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
   .reveal .cerdere{animation:cerdere .6s .55s cubic-bezier(.3,1.7,.5,1) both}
 }
 @keyframes cerdere{from{transform:scale(.3) rotate(-8deg);opacity:0}}
+/* v554: the album opens with an empty print for this team's bar, and a small spine marks where each hole starts */
+.album .polaroid.addpic{cursor:pointer;border-color:var(--gold-d,#b8892a);color:var(--ink);text-align:center}
+.album .polaroid.addpic .ph{width:100%;box-sizing:border-box;position:relative;overflow:hidden;border-color:rgba(184,137,42,.7);background:rgba(255,246,220,.85)}
+.album .polaroid.addpic .ph i{font-style:normal;display:inline-block;animation:addpicbob 2.6s ease-in-out infinite}
+.album .polaroid.addpic .ph::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;animation:addpicflash 2.6s ease-out infinite}
+.album .polaroid.addpic>span:not(.ph){white-space:normal;font-weight:800;font-size:min(.74rem,14px);line-height:1.2}
+.album .polaroid.addpic .pteam{white-space:normal;margin-top:0}
+.album .polaroid.addpic:active{transform:rotate(0) scale(.96)}
+@keyframes addpicbob{0%,70%,100%{transform:none}78%{transform:scale(1.18) rotate(-6deg)}86%{transform:scale(.96)}}
+@keyframes addpicflash{0%,74%{opacity:0}78%{opacity:.85}100%{opacity:0}}
+.album .albhole{flex:0 0 auto;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:26px;margin:4px -4px 10px;border-left:2px dashed rgba(22,41,31,.25);font:700 .56rem/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2,#55604f)}
+.album .albhole b{font:italic 800 1.05rem/1 var(--f-head);letter-spacing:0;color:var(--ink)}
+.album .albhole:first-child{border-left:0}
+@media (prefers-reduced-motion:reduce){.album .polaroid.addpic .ph i,.album .polaroid.addpic .ph::after{animation:none}}

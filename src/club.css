@@ -2258,3 +2258,23 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .missmine{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .missmine .list-btn{animation:misstile .35s ease-out both;animation-delay:calc(.2s + var(--k) * 70ms)}
 @media (prefers-reduced-motion:reduce){.misstiles span,.misstiles span.bad,.missmine .list-btn{animation:none}}
+/* v560: tap a team on «Lagene» during the night: a sheet with its players, best first, each opening the score card */
+.lteam.tap{cursor:pointer;transition:transform .15s}
+.lteam.tap:active{transform:scale(.985)}
+.lteam.tap.lift{transform:scale(1.02) translateY(-2px);box-shadow:0 12px 24px rgba(22,41,31,.25);transition:transform .17s cubic-bezier(.3,1.4,.5,1),box-shadow .17s}
+.lteam .tnbtn{all:unset;display:inline;position:relative;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lteam .tnbtn::after{content:"";position:absolute;left:-4px;right:-4px;top:-14px;bottom:-14px}
+.lteam .tnbtn:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:4px}
+.tsheettrack{margin:-4px 0 10px}
+.tsheettrack .clmtrack{display:flex;gap:4px;width:100%}
+.tsheettrack .clmtrack i{height:7px}
+.tsplayers{gap:8px}
+.tsp{display:flex;align-items:center;gap:12px;text-align:left;animation:tspin .35s ease-out both;animation-delay:calc(.08s + var(--k) * 60ms)}
+.tsp .tspn{flex:0 0 auto;width:28px;height:28px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;font:800 .85rem/1 var(--f-head);background:var(--card,#fffaf0)}
+.tsp.top .tspn{background:var(--gold)}
+.tsp .grow{display:flex;flex-direction:column;min-width:0}
+.tsp .grow strong{overflow-wrap:anywhere}
+.tsp .mk{flex:0 0 auto;min-width:40px;text-align:center;font:800 1.05rem/1 var(--f-head);padding:6px 8px;border:2px solid var(--ink);border-radius:10px;background:var(--card,#fffaf0)}
+.tshint{margin:12px 0 0;text-align:center}
+@keyframes tspin{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tsp{animation:none}.lteam.tap,.lteam.tap.lift{transition:none}}

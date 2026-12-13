@@ -283,6 +283,18 @@ function paceBlock(G) {
     <div class="legend">${lines.map(l => `<span><i style="background:${l.ink}"></i>${esc(l.t.emoji)} ${esc(l.t.name)}</span>`).join("")}</div></section>`;
 }
 // One player's own scorecard, hole by hole.
+function teamSheet(G, tid) {
+  const t = G.byId[tid]; if (!t) return;
+  const n = G.holes.length, me = myTeamId(G.gid) === t.id;
+  const rows = t.players.map(p => ({ p, st: stats(p, G.holes) })).sort((a, b) => (b.st.thru > 0) - (a.st.thru > 0) || a.st.toPar - b.st.toPar || b.st.thru - a.st.thru);
+  const where = t.done ? "I mål" : `Hull ${Math.min(t.hole, n - 1) + 1} av ${n}`;
+  openSheet(`<div class="shead"><span class="aemo" aria-hidden="true">${esc(t.emoji)}</span><div><h3>${esc(t.name)}</h3><p class="small muted">${where} · ${teamTag(G, t, me ? t : null).replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ")}</p></div></div>
+    ${G.status === "live" ? `<div class="tsheettrack">${claimTrack(G, t)}</div>` : ""}
+    <div class="stack tsplayers" role="list" aria-label="Spillerne, best først">${rows.map(({ p, st }, k) => `<button class="list-btn tsp${st.thru && st.toPar === rows[0].st.toPar && rows[0].st.thru ? " top" : ""}" data-pl="${esc(p.id)}" role="listitem" style="--k:${k}" aria-label="${esc(p.name)}: ${st.thru ? `${parWords(st.toPar, fmtPar)}, ${st.thru} av ${n} hull` : "ikke startet"}. Åpne scorekortet"><span class="tspn" aria-hidden="true">${st.thru ? rows.findIndex(r => r.st.thru && r.st.toPar === st.toPar) + 1 : "–"}</span><span class="grow"><strong>${esc(p.name)}</strong><span class="muted small">${st.thru ? `${st.thru} av ${n} hull · ${st.strokes} ${st.strokes === 1 ? "slurk" : "slurker"}` : "Ikke startet"}</span></span><span class="mk ${st.thru ? parClass(st.toPar) : ""}" aria-hidden="true">${st.thru ? fmtPar(st.toPar) : "–"}</span></button>`).join("")}</div>
+    <p class="small muted tshint">Trykk på en spiller for å se scorekortet.</p>`, el => {
+    el.querySelectorAll("[data-pl]").forEach(b => b.onclick = () => playerSheet(data.G || G, b.dataset.pl));
+  });
+}
 function playerSheet(G, pid) {
   const p = G.players.find(x => x.id === pid); if (!p) return;
   const st = stats(p, G.holes), holes = G.holes;
@@ -876,7 +888,13 @@ function tabTeams(G) {
 }
 function bindTeams(G) {
   bindTicket(G); bindMyTeam(G, G.byId[myTeamId(G.gid)]); bindTeamRemove(G);
-  // During the round a team card with a photo opens it, with the vote button, same sheet as on the board.
+  // v560: during the round a tap on a team card opens the team: who plays, how far each has come and how each stands. The photo on the card still opens the photo.
+  // The team name is the button (for keyboard and screen reader); a tap anywhere else on the card that isn't the photo or another button does the same.
+  const openTeam = (el, id) => { if (el.classList.contains("lift")) return; buzz(8);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return teamSheet(data.G || G, id);
+    el.classList.add("lift"); setTimeout(() => { el.classList.remove("lift"); teamSheet(data.G || G, id); }, 170); };
+  app.querySelectorAll(".lteam.tap").forEach(el => el.onclick = e => { const b = e.target.closest("button,[data-tpic],a"); if (b && !b.dataset.tsheet) return; openTeam(el, el.dataset.lt); });
+  // A team photo on a card opens it, with the vote button, same sheet as on the board.
   app.querySelectorAll("[data-tpic]").forEach(el => { const open = e => { if (e.target.closest("button") || e.target.closest("[data-tpic]") !== el) return; if (el.classList.contains("lift")) return; buzz(8);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return teamPicSheet(G, el.dataset.tpic);
     el.classList.add("lift"); setTimeout(() => { el.classList.remove("lift"); teamPicSheet(data.G || G, el.dataset.tpic); }, 170); };

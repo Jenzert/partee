@@ -2951,6 +2951,26 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .missmine{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .missmine .list-btn{animation:misstile .35s ease-out both;animation-delay:calc(.2s + var(--k) * 70ms)}
 @media (prefers-reduced-motion:reduce){.misstiles span,.misstiles span.bad,.missmine .list-btn{animation:none}}
+/* v560: tap a team on «Lagene» during the night: a sheet with its players, best first, each opening the score card */
+.lteam.tap{cursor:pointer;transition:transform .15s}
+.lteam.tap:active{transform:scale(.985)}
+.lteam.tap.lift{transform:scale(1.02) translateY(-2px);box-shadow:0 12px 24px rgba(22,41,31,.25);transition:transform .17s cubic-bezier(.3,1.4,.5,1),box-shadow .17s}
+.lteam .tnbtn{all:unset;display:inline;position:relative;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lteam .tnbtn::after{content:"";position:absolute;left:-4px;right:-4px;top:-14px;bottom:-14px}
+.lteam .tnbtn:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:4px}
+.tsheettrack{margin:-4px 0 10px}
+.tsheettrack .clmtrack{display:flex;gap:4px;width:100%}
+.tsheettrack .clmtrack i{height:7px}
+.tsplayers{gap:8px}
+.tsp{display:flex;align-items:center;gap:12px;text-align:left;animation:tspin .35s ease-out both;animation-delay:calc(.08s + var(--k) * 60ms)}
+.tsp .tspn{flex:0 0 auto;width:28px;height:28px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;font:800 .85rem/1 var(--f-head);background:var(--card,#fffaf0)}
+.tsp.top .tspn{background:var(--gold)}
+.tsp .grow{display:flex;flex-direction:column;min-width:0}
+.tsp .grow strong{overflow-wrap:anywhere}
+.tsp .mk{flex:0 0 auto;min-width:40px;text-align:center;font:800 1.05rem/1 var(--f-head);padding:6px 8px;border:2px solid var(--ink);border-radius:10px;background:var(--card,#fffaf0)}
+.tshint{margin:12px 0 0;text-align:center}
+@keyframes tspin{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tsp{animation:none}.lteam.tap,.lteam.tap.lift{transition:none}}
 </style>
 </head>
 <body>
@@ -4659,9 +4679,9 @@ function lobbyTeam(G, t, me, host, live = false) {
   const hk = G.gid + ":" + t.id, hs = (view.lagHole ||= {}), now = (t.done ? 99 : t.hole) | 0;
   if (live && hk in hs && hs[hk].h !== now) hs[hk] = { h: now, at: Date.now() }; else if (!(hk in hs)) hs[hk] = { h: now, at: 0 };
   const mv = live && hs[hk].at ? Date.now() - hs[hk].at : 1e9;
-  return `<div class="lteam ${t.ready ? "ready" : ""} ${mine ? "mine" : ""} ${f.join >= 0 ? "fresh" : ""} ${f.ready >= 0 ? "justready" : ""}${live && t.photo ? " haspic" : ""}" style="--nc:${tint(t.k)};--ej:${Math.max(0, f.join)}ms;--er:${Math.max(0, f.ready)}ms"${live && t.photo ? ` data-tpic="${esc(t.id)}"` : ""} data-lt="${esc(t.id)}" role="listitem">
+  return `<div class="lteam ${t.ready ? "ready" : ""} ${mine ? "mine" : ""} ${f.join >= 0 ? "fresh" : ""} ${f.ready >= 0 ? "justready" : ""}${live && t.photo ? " haspic" : ""}${live && t.players.length ? " tap" : ""}" style="--nc:${tint(t.k)};--ej:${Math.max(0, f.join)}ms;--er:${Math.max(0, f.ready)}ms" data-lt="${esc(t.id)}" role="listitem">
     ${teamBadge(t, "big")}
-    <div class="grow"><span class="mno">${live ? teamTag(G, t, me) : `Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}`}</span><strong class="tnm${longWord(t.name) >= 10 ? " lw" : ""}" title="${esc(t.name)}"><span class="tnw" style="--lw:${longWord(t.name)}">${esc(t.name)}</span></strong><span class="small">${nameList(t.players) || "Ingen spillere ennå"}</span>${live && G.status === "live" ? claimTrack(G, t, mv < 1400) : ""}</div>
+    <div class="grow"><span class="mno">${live ? teamTag(G, t, me) : `Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}`}</span><strong class="tnm${longWord(t.name) >= 10 ? " lw" : ""}" title="${esc(t.name)}">${live && t.players.length ? `<button class="tnw tnbtn" data-tsheet="${esc(t.id)}" style="--lw:${longWord(t.name)}" aria-label="${esc(t.name)}: se spillerne">${esc(t.name)}</button>` : `<span class="tnw" style="--lw:${longWord(t.name)}">${esc(t.name)}</span>`}</strong><span class="small">${nameList(t.players) || "Ingen spillere ennå"}</span>${live && G.status === "live" ? claimTrack(G, t, mv < 1400) : ""}</div>
     ${live ? `<span class="tstat"><span class="chip${mv < 1400 ? ` moved" style="--mv:-${mv}ms` : ""}">${t.done ? "🏁 I mål" : "Hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</span>${teamAvgChip(G, t)}</span>` : t.ready ? `<span class="readytag" aria-label="Klare">Klare<i>✓</i></span>` : `<span class="waitklar"><span class="dots3" aria-hidden="true"><i></i><i></i><i></i></span><small>ikke klare</small></span>`}
     ${host && !mine ? `<button class="ghost xbtn" data-rmteam="${esc(t.id)}" aria-label="Fjern ${esc(t.name)}">✕</button>` : ""}
   </div>`;
@@ -5817,6 +5837,18 @@ function paceBlock(G) {
     <div class="legend">${lines.map(l => `<span><i style="background:${l.ink}"></i>${esc(l.t.emoji)} ${esc(l.t.name)}</span>`).join("")}</div></section>`;
 }
 // One player's own scorecard, hole by hole.
+function teamSheet(G, tid) {
+  const t = G.byId[tid]; if (!t) return;
+  const n = G.holes.length, me = myTeamId(G.gid) === t.id;
+  const rows = t.players.map(p => ({ p, st: stats(p, G.holes) })).sort((a, b) => (b.st.thru > 0) - (a.st.thru > 0) || a.st.toPar - b.st.toPar || b.st.thru - a.st.thru);
+  const where = t.done ? "I mål" : `Hull ${Math.min(t.hole, n - 1) + 1} av ${n}`;
+  openSheet(`<div class="shead"><span class="aemo" aria-hidden="true">${esc(t.emoji)}</span><div><h3>${esc(t.name)}</h3><p class="small muted">${where} · ${teamTag(G, t, me ? t : null).replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ")}</p></div></div>
+    ${G.status === "live" ? `<div class="tsheettrack">${claimTrack(G, t)}</div>` : ""}
+    <div class="stack tsplayers" role="list" aria-label="Spillerne, best først">${rows.map(({ p, st }, k) => `<button class="list-btn tsp${st.thru && st.toPar === rows[0].st.toPar && rows[0].st.thru ? " top" : ""}" data-pl="${esc(p.id)}" role="listitem" style="--k:${k}" aria-label="${esc(p.name)}: ${st.thru ? `${parWords(st.toPar, fmtPar)}, ${st.thru} av ${n} hull` : "ikke startet"}. Åpne scorekortet"><span class="tspn" aria-hidden="true">${st.thru ? rows.findIndex(r => r.st.thru && r.st.toPar === st.toPar) + 1 : "–"}</span><span class="grow"><strong>${esc(p.name)}</strong><span class="muted small">${st.thru ? `${st.thru} av ${n} hull · ${st.strokes} ${st.strokes === 1 ? "slurk" : "slurker"}` : "Ikke startet"}</span></span><span class="mk ${st.thru ? parClass(st.toPar) : ""}" aria-hidden="true">${st.thru ? fmtPar(st.toPar) : "–"}</span></button>`).join("")}</div>
+    <p class="small muted tshint">Trykk på en spiller for å se scorekortet.</p>`, el => {
+    el.querySelectorAll("[data-pl]").forEach(b => b.onclick = () => playerSheet(data.G || G, b.dataset.pl));
+  });
+}
 function playerSheet(G, pid) {
   const p = G.players.find(x => x.id === pid); if (!p) return;
   const st = stats(p, G.holes), holes = G.holes;
@@ -6410,7 +6442,13 @@ function tabTeams(G) {
 }
 function bindTeams(G) {
   bindTicket(G); bindMyTeam(G, G.byId[myTeamId(G.gid)]); bindTeamRemove(G);
-  // During the round a team card with a photo opens it, with the vote button, same sheet as on the board.
+  // v560: during the round a tap on a team card opens the team: who plays, how far each has come and how each stands. The photo on the card still opens the photo.
+  // The team name is the button (for keyboard and screen reader); a tap anywhere else on the card that isn't the photo or another button does the same.
+  const openTeam = (el, id) => { if (el.classList.contains("lift")) return; buzz(8);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return teamSheet(data.G || G, id);
+    el.classList.add("lift"); setTimeout(() => { el.classList.remove("lift"); teamSheet(data.G || G, id); }, 170); };
+  app.querySelectorAll(".lteam.tap").forEach(el => el.onclick = e => { const b = e.target.closest("button,[data-tpic],a"); if (b && !b.dataset.tsheet) return; openTeam(el, el.dataset.lt); });
+  // A team photo on a card opens it, with the vote button, same sheet as on the board.
   app.querySelectorAll("[data-tpic]").forEach(el => { const open = e => { if (e.target.closest("button") || e.target.closest("[data-tpic]") !== el) return; if (el.classList.contains("lift")) return; buzz(8);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return teamPicSheet(G, el.dataset.tpic);
     el.classList.add("lift"); setTimeout(() => { el.classList.remove("lift"); teamPicSheet(data.G || G, el.dataset.tpic); }, 170); };

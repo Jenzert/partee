@@ -2063,3 +2063,15 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .fitem.fcheer .femo{font-size:1.15rem;opacity:.9}
 @media (prefers-reduced-motion:no-preference){.fitem.flead.fcheer.fresh .fshout{animation:fshoutin .45s cubic-bezier(.34,1.7,.64,1) both;animation-delay:inherit}}
 @keyframes fshoutin{from{transform:scale(.6) rotate(-6deg);opacity:0}to{transform:rotate(-1deg);opacity:1}}
+/* v539: back online. The warning pill turns green and says it is sending, then «Alt er sendt ✓», then slides away, instead of vanishing. */
+.netpill.back{background:var(--green)}
+.netpill.back b{color:#fbf3dc}
+.netpill.back b::before{background:#7fd69a;animation:none}
+.netpill.back:not(.sent) b::before{background:var(--gold)}
+@media (prefers-reduced-motion:no-preference){
+  .netpill.back:not(.sent) b::before{animation:blink 1s infinite}
+  .netpill.sent span{animation:netsent .35s cubic-bezier(.34,1.6,.64,1) both}
+  .netpill.leaving{animation:netout .3s ease-in both}
+}
+@keyframes netsent{from{transform:scale(.85);opacity:.4}to{transform:none;opacity:.85}}
+@keyframes netout{to{opacity:0;transform:translate(-50%,14px)}}

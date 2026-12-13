@@ -131,9 +131,18 @@ const offNote = () => online && navigator.onLine !== false ? "" : ". Sendes når
 function net(ok) {
   if (ok === online) return; online = ok;
   const el = document.getElementById("netpill"); if (!el) return;
-  const outFor = el.hidden ? 0 : Date.now() - (net.since || Date.now()); el.hidden = ok; if (!ok) net.since = Date.now(); if (!ok) netNote();
-  // Back after a real outage (not a reconnect blip): say so once, so nobody wonders whether the scores made it.
-  if (ok && outFor > 4000 && typeof toast === "function") toast("Tilbake på nett. Det dere førte, sendes nå.", "📶");
+  const outFor = el.hidden ? 0 : Date.now() - (net.since || Date.now()); clearTimeout(net.t); clearInterval(net.poll);
+  const b = el.querySelector("b"), sp = el.querySelector("span");
+  if (!ok) { el.classList.remove("back", "sent", "leaving"); if (b) b.textContent = "Mistet nettet"; el.hidden = false; net.since = Date.now(); netNote(); return; }
+  // v539: back after a real outage (not a reconnect blip): the same pill turns green, says it is sending, then «Alt er sendt» and slips away.
+  // So nobody wonders whether the scores made it, and the warning doesn't just vanish.
+  if (outFor <= 4000) { el.hidden = true; return; }
+  el.classList.add("back"); if (b) b.textContent = "Tilbake på nett"; if (sp) sp.textContent = "Sender det dere førte …";
+  const done = () => { clearInterval(net.poll); el.classList.add("sent"); if (sp) sp.textContent = "Alt er sendt ✓";
+    net.t = setTimeout(() => { el.classList.add("leaving"); net.t = setTimeout(() => { el.hidden = true; el.classList.remove("back", "sent", "leaving"); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 320); }, 1800); };
+  const left = () => Object.keys(outbox.all()).length, t0 = Date.now();
+  if (!left()) { net.t = setTimeout(done, 500); return; }
+  net.poll = setInterval(() => { if (!left() || Date.now() - t0 > 20000) done(); }, 400);
 }
 
 // Writes: one at a time per doc, latest wins, shown at once through a pending overlay.

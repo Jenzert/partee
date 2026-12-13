@@ -2162,3 +2162,7 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .refrow .rname .penwhy i{font-style:normal;display:inline-block;font-size:.85em;margin-left:1px}
 @media (prefers-reduced-motion:no-preference){.refrow .rname .penwhy i.pnew{animation:pnewdrop .6s var(--pa,0s) cubic-bezier(.3,1.6,.5,1) both}}
 @keyframes pnewdrop{from{transform:translateY(-14px) scale(1.8);opacity:0}}
+/* v550: under the hole counter, how long the evening gets */
+.cntest{margin:-4px 0 4px;text-align:center;font-size:.82rem;font-weight:700;color:var(--ink-2);text-wrap:balance}
+@media (prefers-reduced-motion:no-preference){.cntest.chg{animation:cntestin .35s ease-out both}}
+@keyframes cntestin{from{opacity:0;transform:translateY(-4px)}}

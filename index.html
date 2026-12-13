@@ -2855,6 +2855,10 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .refrow .rname .penwhy i{font-style:normal;display:inline-block;font-size:.85em;margin-left:1px}
 @media (prefers-reduced-motion:no-preference){.refrow .rname .penwhy i.pnew{animation:pnewdrop .6s var(--pa,0s) cubic-bezier(.3,1.6,.5,1) both}}
 @keyframes pnewdrop{from{transform:translateY(-14px) scale(1.8);opacity:0}}
+/* v550: under the hole counter, how long the evening gets */
+.cntest{margin:-4px 0 4px;text-align:center;font-size:.82rem;font-weight:700;color:var(--ink-2);text-wrap:balance}
+@media (prefers-reduced-motion:no-preference){.cntest.chg{animation:cntestin .35s ease-out both}}
+@keyframes cntestin{from{opacity:0;transform:translateY(-4px)}}
 </style>
 </head>
 <body>
@@ -3622,6 +3626,12 @@ function resumeTrack(g) {
   const n = Math.round(g.n), h = Math.round(g.hole); if (!(n >= 2 && n <= 18 && h >= 1)) return "";
   return `<span class="rstrack" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i class="${k < h - 1 ? "on" : k === h - 1 ? "now" : ""}" style="--k:${k}"></i>`).join("")}</span>`;
 }
+// v550: what a number of holes means for the evening, so a first-timer can pick 9 or 12 without guessing (about 20 minutes a bar, walk included).
+function roundTime(n) {
+  const h = Math.round(n * 20 / 30) / 2, t = `${Math.floor(h) || ""}${h % 1 ? "½" : ""}`;
+  const kind = n <= 5 ? "En kort runde" : n <= 9 ? "En god kveld" : n <= 13 ? "En lang kveld" : "Hele natta";
+  return `${kind} · ca. ${t} ${h > 1 ? "timer" : "time"}, rundt 20 min per bar`;
+}
 // v536: step 2 of a new round shows the plan from step 1 as slots: each bar you add fills the next one, so you can see how far you've come.
 function planRow(d) {
   const c = Math.round(d.count) || 0, n = d.holes.length; if (!c) return "";
@@ -3847,6 +3857,7 @@ function renderCreate() {
       <button id="cplus" aria-label="Flere hull" ${d.count >= 18 ? "disabled" : ""}><svg class="pm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
       <div class="dash" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i class="${i < d.count ? "on" : ""}${d.bump && i === (d.bump === "dn" ? d.count : d.count - 1) ? " dpop" : ""}"></i>`).join("")}</div>
     </section>
+    <p class="cntest${d.bump ? " chg" : ""}" id="cntest">${roundTime(d.count)}</p>
     <div class="lbl-row"><strong>Hvor dyrt?</strong><span></span></div>
     <div class="prices" role="group" aria-label="Hvor dyrt?">${Object.entries(PRICE_CARDS).map(([k, [e, t, sub]]) => `<button class="price" data-price="${k}" aria-pressed="${d.price === k}"><span class="emo" aria-hidden="true">${e}</span><strong>${t}</strong><small>${sub}</small></button>`).join("")}</div>
     ${d.busy ? `<section class="emptycard busycard">${MASCOT}<div><h3>Leter etter barer …</h3><p class="small busyline" id="busytxt">Teller barkrakker …</p></div></section>` : ""}
@@ -3856,8 +3867,8 @@ function renderCreate() {
     app.querySelectorAll("[data-area]").forEach(b => b.onclick = () => { d.area = b.dataset.area; buzz(8); const ia = $("in-area"); ia.value = d.area; ia.dispatchEvent(new Event("input")); });
     $("in-area").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); suggest(); } };
     d.bump = false;
-    $("cminus").onclick = () => { d.count = Math.max(3, d.count - 1); d.bump = "dn"; buzz(); rerender(); announce(d.count + " hull"); };
-    $("cplus").onclick = () => { d.count = Math.min(18, d.count + 1); d.bump = "up"; buzz(); rerender(); announce(d.count + " hull"); };
+    $("cminus").onclick = () => { d.count = Math.max(3, d.count - 1); d.bump = "dn"; buzz(); rerender(); announce(d.count + " hull. " + roundTime(d.count)); };
+    $("cplus").onclick = () => { d.count = Math.min(18, d.count + 1); d.bump = "up"; buzz(); rerender(); announce(d.count + " hull. " + roundTime(d.count)); };
     app.querySelectorAll("[data-price]").forEach(b => b.onclick = () => { d.price = b.dataset.price; buzz(); rerender(); app.querySelector(`[data-price="${d.price}"]`)?.focus({ preventScroll: true }); });
     $("suggest").onclick = suggest;
     $("manual").onclick = () => { d.step = 2; rerender(); slideIn(1); stepFocus(); };

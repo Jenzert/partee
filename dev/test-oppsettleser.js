@@ -9,9 +9,9 @@ let fails = 0; const check = (c, m) => { console.log(c ? "✓" : "✗", m); if (
   const tap = async s => { await p.click(s); await wait(500); };
   await p.goto(SITE); await wait(800); await tap("#new");
   await tap("#cplus"); await wait(200);
-  check(await p.evaluate(() => document.getElementById("srlive")?.textContent) === "10 hull", "«Flere hull» leser opp det nye antallet");
+  check((await p.evaluate(() => document.getElementById("srlive")?.textContent) || "").startsWith("10 hull."), "«Flere hull» leser opp det nye antallet");
   await tap("#cminus"); await wait(200);
-  check(await p.evaluate(() => document.getElementById("srlive")?.textContent) === "9 hull", "«Færre hull» leser opp det nye antallet");
+  check((await p.evaluate(() => document.getElementById("srlive")?.textContent) || "").startsWith("9 hull."), "«Færre hull» leser opp det nye antallet");
   await p.fill("#in-area", "Grünerløkka, Oslo"); await tap("#manual");
   for (const bar of ["Schouskjelleren Mikrobryggeri", "Café Sara", "Bar Boca"]) { await p.fill("#in-newhole", bar); await tap("#addhole button"); }
   const snap = await p.locator("#app").ariaSnapshot();

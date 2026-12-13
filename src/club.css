@@ -2226,3 +2226,13 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 @keyframes lrpop{0%{opacity:0;transform:scale(.6) rotate(-4deg)}100%{opacity:1;transform:none}}
 @keyframes lrbounce{0%{transform:scale(.4)}60%{transform:scale(1.15) rotate(-8deg)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.lastrop.in p,.lastrop.in .lremo{animation:none}}
+/* v557: a settled photo award opens on the winner with a gold «Vinner» ribbon, and says how it went for this team */
+.photorow figure .winrib{position:absolute;z-index:3;top:8px;left:50%;transform:translateX(-50%) rotate(-3deg);padding:3px 10px;border:2px solid var(--ink);border-radius:4px;background:var(--gold);color:var(--ink);font:800 .66rem/1.2 var(--f-body);letter-spacing:.1em;text-transform:uppercase;box-shadow:0 2px 0 var(--ink);white-space:nowrap;animation:winrib .7s cubic-bezier(.34,1.7,.6,1) .25s both}
+@keyframes winrib{0%{opacity:0;transform:translateX(-50%) scale(2.2) rotate(-12deg)}100%{opacity:1;transform:translateX(-50%) rotate(-3deg)}}
+.awres{margin:8px 0 0;font-size:min(.86rem,17px);line-height:1.35;color:var(--ink)}
+.awres span{color:var(--ink-2,#55604f)}
+.awres.won{padding:8px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--gold);box-shadow:0 2px 0 var(--ink);animation:awreswon .6s cubic-bezier(.34,1.6,.64,1) .4s both}
+.awres.won b{font-family:var(--f-head);font-size:1.05em}
+.awres.won span{color:var(--ink)}
+@keyframes awreswon{0%{opacity:0;transform:translateY(6px) scale(.92)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.photorow figure .winrib,.awres.won{animation:none}}

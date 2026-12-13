@@ -93,10 +93,12 @@ function renderGame() {
     tabsEl.hidden = true; setCta(`<button class="primary full" id="tohome">Til forsiden</button>`);
     setBar({ title: "Fant ikke runden", back: () => go({ name: "home" }) });
     app.innerHTML = `<section class="emptycard">${MASCOT}<div><h3>Ingen runde med koden ${esc(view.gid.toUpperCase())}</h3>
-      <p class="small">${backend.live ? "Sjekk at koden er riktig. Den har fem bokstaver." : "Denne siden er ikke koblet til nett-synk, så bare runder laget på denne mobilen finnes her."}</p></div></section>
+      <p class="small">${backend.live ? codeHint(view.gid) : "Denne siden er ikke koblet til nett-synk, så bare runder laget på denne mobilen finnes her."}</p></div></section>
+      ${backend.live ? codeTiles(view.gid) : ""}${missRecent(view.gid)}
       ${backend.live ? `<form class="joinbox" id="retry"><div><span class="label">Skrev du feil?</span><strong>Prøv en annen kode</strong></div>
         <div class="joinrow"><input id="in-code" placeholder="KODE" value="${esc(view.gid.toUpperCase().slice(0, 5))}" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Koden til runden"><button type="submit" class="primary">Prøv igjen</button></div></form>` : ""}`;
     document.getElementById("tohome").onclick = () => go({ name: "home" });
+    app.querySelectorAll("[data-mine]").forEach(b => b.onclick = () => { buzz(); go({ name: "game", gid: b.dataset.mine }); });
     document.getElementById("retry")?.addEventListener("submit", e => {
       e.preventDefault();
       const c = document.getElementById("in-code").value.trim().toLowerCase().replace(/^.*#g-/, "").replace(/[^a-z0-9]/g, "");
@@ -1146,6 +1148,23 @@ async function nearbyBars(h, skip) {
     .filter(e => e.t.name && Number.isFinite(e.lat) && !seen.has(e.t.name.toLowerCase()) && seen.add(e.t.name.toLowerCase()))
     .map(e => ({ name: String(e.t.name).slice(0, 80), address: [e.t["addr:street"], e.t["addr:housenumber"]].filter(Boolean).join(" ").slice(0, 120), lat: +e.lat.toFixed(5), lon: +e.lon.toFixed(5), d: km(h, e) }))
     .sort((a, b) => a.d - b.d).slice(0, 5);
+}
+// v559: a code that finds nothing says what looks wrong with it. Codes are five letters from CODE_ALPHA, so a digit, I, L, O or Q
+// can never be right: those tiles turn red. A code that looks fine gets the other likely reason, and rounds on this phone are a tap away.
+const codeBad = c => [...new Set([...c].filter(ch => !CODE_ALPHA.includes(ch)))];
+function codeHint(c) {
+  const bad = codeBad(c), up = x => x.toUpperCase();
+  if (bad.length) return `${esc(listNames(bad.map(up)))} kan ikke være riktig. Kodene har aldri I, L, O, Q eller tall.`;
+  if (c.length !== 5) return `Du skrev ${c.length} tegn, men koden har fem bokstaver.`;
+  return "Koden ser riktig ut, men runden finnes ikke. Kanskje verten har slettet den og laget en ny?";
+}
+function codeTiles(c) {
+  if (c.length > 8) return "";
+  return `<div class="misstiles" aria-hidden="true">${[...c].map((ch, k) => `<span class="${CODE_ALPHA.includes(ch) ? "" : "bad"}" style="--k:${k}">${esc(ch.toUpperCase())}</span>`).join("")}${c.length < 5 ? Array.from({ length: 5 - c.length }, (_, k) => `<span class="gap" style="--k:${c.length + k}"></span>`).join("") : ""}</div>`;
+}
+function missRecent(c) {
+  const list = (typeof mineList === "function" ? mineList() : []).filter(g => g.id !== c).slice(0, 3);
+  return list.length ? `<div class="missmine"><span class="label">Rundene på denne mobilen</span>${list.map((g, k) => `<button class="list-btn" data-mine="${esc(g.id)}" style="--k:${k}"><span><strong>${esc(g.name || "Runde")}</strong><span class="muted small">Kode ${esc(g.id.toUpperCase())}${g.n ? ` · ${g.n} hull` : ""}</span></span><span class="chip">Åpne</span></button>`).join("")}</div>` : "";
 }
 function swapBar(G, i) {
   const h = G.holes[i]; if (!h) return;

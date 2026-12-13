@@ -2247,3 +2247,14 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 @keyframes swapnotein{0%{opacity:0;transform:translateY(-4px) scale(.85)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.lvl.swapped .swapnote,.refhead.swapped .swapnote{animation:none}}
 .lvl .cap .swapnote{font-size:min(.7rem,14px);font-weight:600;line-height:1.25}
+/* v559: «Fant ikke runden» shows the code as tiles, letters that never occur in a code in red, and the rounds this phone knows */
+.misstiles{display:flex;justify-content:center;gap:6px;margin:-4px 0 14px}
+.misstiles span{width:42px;height:50px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:10px;background:var(--card,#fffaf0);box-shadow:0 2px 0 var(--ink);font:800 1.35rem/1 var(--f-head);color:var(--ink);animation:misstile .35s cubic-bezier(.34,1.6,.64,1) both;animation-delay:calc(var(--k) * 60ms)}
+.misstiles span.bad{border-color:#b3261e;background:#fde4df;color:#b3261e;box-shadow:0 2px 0 #b3261e;animation:misstile .35s cubic-bezier(.34,1.6,.64,1) both,missbad .5s ease-in-out both;animation-delay:calc(var(--k) * 60ms),calc(var(--k) * 60ms + .45s)}
+.misstiles span.gap{border-style:dashed;box-shadow:none;background:transparent;opacity:.55}
+@keyframes misstile{0%{opacity:0;transform:translateY(8px) scale(.8)}100%{opacity:1;transform:none}}
+@keyframes missbad{0%,100%{transform:none}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@media (max-width:359px){.misstiles{gap:4px}.misstiles span{width:34px;height:44px;font-size:1.15rem}}
+.missmine{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.missmine .list-btn{animation:misstile .35s ease-out both;animation-delay:calc(.2s + var(--k) * 70ms)}
+@media (prefers-reduced-motion:reduce){.misstiles span,.misstiles span.bad,.missmine .list-btn{animation:none}}

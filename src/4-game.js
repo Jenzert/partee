@@ -691,11 +691,14 @@ function penWhy(p, i) {
   const name = e => (PENALTIES.find(([x]) => x === e)?.[1] || "noe").toLowerCase(), pa = view.penAt, fresh = pa && pa.id === p.id && pa.i === i && pa.up && Date.now() - pa.at < 900;
   return ` <span class="penwhy"><span aria-hidden="true">${es.map((e, k) => `<i${fresh && k === es.length - 1 ? ` class="pnew" style="--pa:-${Date.now() - pa.at}ms"` : ""}>${e}</i>`).join("")}</span><span class="sr-only">, straff for ${listNames(es.map(name))}</span></span>`;
 }
-function scoreRow(G, p, i, h) {
+// v563: with three or more to score and some already in, the first one still missing is marked «Neste», so the one holding the phone works down the list without hunting.
+const nextUp = (ps, i) => { if (ps.length < 3) return ""; const got = ps.filter(p => Number.isFinite(p.scores[i])).length; return got && got < ps.length ? ps.find(p => !Number.isFinite(p.scores[i])).id : ""; };
+function nextAge(gk, id) { const nm = (view.nextMark ||= {}); if (nm[gk]?.id !== id) nm[gk] = { id, at: gk in nm ? Date.now() : 0 }; return Date.now() - nm[gk].at; }
+function scoreRow(G, p, i, h, nextIn = -1) {
   const s = p.scores[i], done = Number.isFinite(s), pen = p.pen[i] || 0, ch = !!p.ch[i];
-  const t = done ? holeTotal(p, i) : 0;
-  return `<div class="refrow ${done ? "done" : ""}" data-pid="${esc(p.id)}">
-    <div class="rname"><strong${p.name.length > 9 ? (/[\s-]/.test(p.name.trim()) ? ` class="long"` : ` class="longw"`) : ""}>${esc(p.name)}${p.id === G.meta.ref ? ` <span title="Dommer">🧑‍⚖️</span>` : ""}</strong><span class="small ${done ? parClass(t - h.par) : "muted"}">${done ? `${t} · ${esc(golfTerm(t - h.par, s)[0])}` : "ikke ført"}${penWhy(p, i)}</span></div>
+  const t = done ? holeTotal(p, i) : 0, nx = nextIn >= 0;
+  return `<div class="refrow ${done ? "done" : ""}${nx ? ` next${nextIn < 900 ? ` nextin" style="--nx:-${nextIn}ms` : ""}` : ""}" data-pid="${esc(p.id)}">
+    <div class="rname"><strong${p.name.length > 9 ? (/[\s-]/.test(p.name.trim()) ? ` class="long"` : ` class="longw"`) : ""}>${esc(p.name)}${p.id === G.meta.ref ? ` <span title="Dommer">🧑‍⚖️</span>` : ""}</strong><span class="small ${done ? parClass(t - h.par) : "muted"}">${done ? `${t} · ${esc(golfTerm(t - h.par, s)[0])}` : nx ? `<b class="nexttag">Neste</b> ikke ført` : "ikke ført"}${penWhy(p, i)}</span></div>
     <div class="rbtns">
       ${h.challenge ? `<button class="rt ${ch ? "won" : ""}" data-rch="${esc(p.id)}" aria-label="Utfordring klart for ${esc(p.name)}" aria-pressed="${ch}">${ch ? "✓" : "★"}${ch && view.chAt?.id === p.id && view.chAt.i === i && Date.now() - view.chAt.at < 900 ? `<i class="chfly" aria-hidden="true" style="--ca:-${Date.now() - view.chAt.at}ms">−1</i>` : ""}</button>` : ""}
       <button class="rt ${pen ? "on" : ""}${(a => a < 700 ? ` ${view.penAt.up ? "penhit" : "penoff"}" style="animation-delay:-${a}ms` : "")(view.penAt?.id === p.id && view.penAt.i === i ? Date.now() - view.penAt.at : 1e9)}" data-rpen="${esc(p.id)}" aria-label="Straff for ${esc(p.name)}${pen ? ` (har +${pen} på dette hullet)` : ""}">${pen ? "+" + pen : "⚑"}</button>
@@ -721,7 +724,7 @@ function scoreGroup(G, tm, i, h, bare = false) {
   return `<section class="teamcard refteam ${bare ? "bare" : ""}${full ? " allscored" : ""}" data-tgrp="${esc(tm.id)}" style="--nc:${tint(tm.k)}${land ? `;--gl:-${ga}ms` : ""}">
     ${bare ? "" : `<div class="teamhead"><span class="badge">${esc(tm.emoji)}</span><strong style="--lw:${Math.max(6, longWord(tm.name))}">${esc(tm.name)}</strong>${full ? `<span class="gstamp${land ? " land" : ""}" aria-label="Alle på laget er ført">✓ Ført</span>` : ""}${teamAvgChip(G, tm)}</div>`}
     ${tm.players.length > 1 || h.challenge ? `<span class="row" style="gap:6px">${tm.players.length > 1 ? `<button class="pen" data-rpar="${esc(tm.id)}" title="Sett par for dem som mangler">Alle par</button>` : ""}${h.challenge && tm.players.length ? `<button class="pen ${all ? "won" : ""}" data-rteamch="${esc(tm.id)}">${(w => all ? `✓ ${w} klarte den` : `★ ${w} klarte den`)(tm.id === "" ? "Alle" : "Hele laget")}</button>` : ""}</span>` : ""}
-    ${tm.players.map(p => scoreRow(G, p, i, h)).join("") || `<p class="small muted">Ingen spillere på laget.</p>`}
+    ${(nx => tm.players.map(p => scoreRow(G, p, i, h, p.id === nx ? nextAge(gk, nx) : -1)).join(""))(nextUp(tm.players, i)) || `<p class="small muted">Ingen spillere på laget.</p>`}
   </section>`;
 }
 function bindScoring(G, i) {

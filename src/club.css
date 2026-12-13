@@ -2294,3 +2294,11 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .hostcall.sent::before{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--green);transform-origin:left;animation:hcfuse 600s linear both;animation-delay:calc(var(--hc,0) * -600s)}
 @keyframes hcfuse{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.hcall.in,.hcall.due{animation:none}.hostcall.sent::before{animation-play-state:paused}}
+/* v563: the first player still to score on the hole is marked «Neste» */
+.refrow.next{border-color:var(--gold-d,#b8892a);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 55%,transparent),0 2px 0 var(--ink)}
+.refrow .nexttag{display:inline-block;margin-right:4px;padding:0 6px;border:1.5px solid var(--ink);border-radius:99px;background:var(--gold);color:var(--ink);font:800 .62rem/1.5 var(--f-body);letter-spacing:.06em;text-transform:uppercase;vertical-align:1px}
+.refrow.nextin{animation:nextin .5s cubic-bezier(.34,1.6,.64,1) both;animation-delay:var(--nx,0ms)}
+.refrow.nextin .nexttag{animation:nexttag .45s cubic-bezier(.34,1.8,.64,1) .1s both;animation-delay:calc(var(--nx,0ms) + .1s)}
+@keyframes nextin{0%{transform:translateX(-6px)}60%{transform:translateX(3px)}100%{transform:none}}
+@keyframes nexttag{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.refrow.nextin,.refrow.nextin .nexttag{animation:none}}

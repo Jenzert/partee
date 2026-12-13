@@ -2080,3 +2080,15 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .lastrib{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%) rotate(-4deg);white-space:nowrap;background:var(--gold);color:var(--ink);border:1.5px solid var(--ink);border-radius:4px;padding:3px 7px 2px;font:800 min(.56rem,11px)/1 var(--f-body);letter-spacing:.12em;text-transform:uppercase;box-shadow:0 2px 0 var(--ink);z-index:2}
 @media (prefers-reduced-motion:no-preference){.lastrib.fresh{animation:ribswing .9s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--lr,0ms)}}
 @keyframes ribswing{0%{transform:translateX(-50%) translateY(-14px) rotate(-25deg) scale(.6);opacity:0}50%{opacity:1;transform:translateX(-50%) rotate(6deg) scale(1.05)}100%{transform:translateX(-50%) rotate(-4deg)}}
+/* v541: late join — each team's progress as hole ticks in «Er laget ditt allerede med?» */
+.list-btn .clmtrack{display:flex;gap:3px;margin-top:8px;width:150px;max-width:100%}
+.clmtrack i{flex:1;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.clmtrack i.on{background:color-mix(in srgb,var(--green) 75%,transparent)}
+.clmtrack i.now{background:var(--gold);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--gold) 35%,transparent)}
+.latenote{text-align:center;text-wrap:pretty}
+@media (prefers-reduced-motion:no-preference){
+  .clmtrack i.now{animation:clmnow 1.6s ease-in-out infinite}
+  .clmtrack i.on{animation:clmfill .5s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--k,0)*40ms);transform-origin:left}
+}
+@keyframes clmnow{50%{opacity:.45}}
+@keyframes clmfill{from{transform:scaleX(0)}}

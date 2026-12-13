@@ -169,9 +169,22 @@ function joinCard(G) {
       <div class="row nowrap"><input id="in-pn" maxlength="30" placeholder="${j.names.length ? "Én til?" : "Ditt navn"}" aria-label="Navn på spiller" enterkeyhint="next" autocapitalize="words">
       <button type="button" class="soft" id="addpn">Legg til</button></div></div>
     <button type="submit" class="primary joinbtn"><span class="jemo">${j.emo}</span> Bli med${G.status === "live" ? " nå" : ""}</button>
-    ${G.status === "live" ? `<p class="small muted" style="text-align:center">Runden er i gang. Dere starter på hull 1 og tar igjen de andre.</p>` : (pa => pa ? `<p class="small joinpic"><span aria-hidden="true">📸</span> Neste steg: ta lagbilde. Det beste gir −${pa.bonus} slag.</p>` : "")((G.meta.awards || []).find(a => /bilde/i.test(a.title)))}
+    ${G.status === "live" ? `<p class="small muted latenote">${lateNote(G)}</p>` : (pa => pa ? `<p class="small joinpic"><span aria-hidden="true">📸</span> Neste steg: ta lagbilde. Det beste gir −${pa.bonus} slag.</p>` : "")((G.meta.awards || []).find(a => /bilde/i.test(a.title)))}
     <button type="button" class="ghost tiny rulesbtn" data-rules>Første gang? Se reglene</button>
   </form>`;
+}
+// v541: a guest arriving mid-round sees how far each team has come, one tick per hole, so «det er oss» is easy to spot.
+function claimTrack(G, t) {
+  const n = G.holes.length, at = t.done ? n : Math.min(t.hole, n - 1);
+  if (n < 2 || n > 18) return "";
+  return `<span class="clmtrack" aria-hidden="true">${G.holes.map((_, k) => `<i class="${k < at ? "on" : k === at && !t.done ? "now" : ""}" style="--k:${k}"></i>`).join("")}</span>`;
+}
+// Where the others are, in plain words, so a late team knows what «starter på hull 1» means tonight.
+function lateNote(G) {
+  const n = G.holes.length, hs = G.teams.filter(t => !t.done).map(t => Math.min(t.hole, n - 1) + 1), fin = G.teams.filter(t => t.done).length;
+  const lo = Math.min(...hs), hi = Math.max(...hs);
+  const where = !hs.length ? (fin ? "Alle lagene er i mål." : "") : lo === hi ? `De andre er på hull ${lo} av ${n}${fin ? `, og ${fin} er i mål` : ""}.` : `De andre er på hull ${lo}–${hi} av ${n}${fin ? `, og ${fin} er i mål` : ""}.`;
+  return `${where} Dere starter på hull 1 og tar dem igjen.`.trim();
 }
 // How many holes a player has a score on; removing someone with scores changes the team's average.
 const scoredCount = p => Object.values(p.scores || {}).filter(Number.isFinite).length;
@@ -826,7 +839,7 @@ function tabTeam(G) {
     const lost = myTeamId(G.gid);
     return `${lost ? `<div class="lostteam" role="status"><span aria-hidden="true">🤷</span><p><b>Laget deres er ikke med lenger.</b> Kanskje verten fjernet det. Velg laget under hvis det er der, eller lag det på nytt.</p></div>` : ""}${joinCard(G)}
       ${G.teams.length ? `<div class="lbl-row" id="claimlist"><strong>Er laget ditt allerede med?</strong><span></span></div>
-      <div class="stack">${G.teams.map(t => `<button class="list-btn" data-claim="${esc(t.id)}" style="--nc:${tint(t.k)}"><span><strong>${esc(t.emoji)} ${esc(t.name)}</strong><span class="muted small">${nameList(t.players)}${G.status === "live" ? ` · <b class="claimwhere">${t.done ? "i mål" : "hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</b>` : ""}</span></span><span class="chip">Det er oss</span></button>`).join("")}</div>` : ""}
+      <div class="stack">${G.teams.map(t => `<button class="list-btn" data-claim="${esc(t.id)}" style="--nc:${tint(t.k)}"><span><strong>${esc(t.emoji)} ${esc(t.name)}</strong><span class="muted small">${nameList(t.players)}${G.status === "live" ? ` · <b class="claimwhere">${t.done ? "i mål" : "hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</b>` : ""}</span>${G.status === "live" ? claimTrack(G, t) : ""}</span><span class="chip">Det er oss</span></button>`).join("")}</div>` : ""}
       <button class="ghost" data-go="board" style="align-self:center">Bare se på tavla</button>`;
   }
   const holes = G.holes, n = holes.length;

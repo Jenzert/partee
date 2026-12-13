@@ -2203,3 +2203,11 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .album .albhole b{font:italic 800 1.05rem/1 var(--f-head);letter-spacing:0;color:var(--ink)}
 .album .albhole:first-child{border-left:0}
 @media (prefers-reduced-motion:reduce){.album .polaroid.addpic .ph i,.album .polaroid.addpic .ph::after{animation:none}}
+/* v555: after «Vi er fremme» the card stops talking about the walk: what to order, a button down to the list, and who else is here */
+.walkcard.here .wkdo{display:block;font-weight:600;color:var(--ink);line-height:1.3;text-wrap:pretty}
+.walkcard.here .wkdown{flex:0 0 auto;white-space:nowrap}
+.walkcard.here .wkdown span{display:inline-block;animation:wkdownbob 1.6s ease-in-out 3}
+@keyframes wkdownbob{0%,100%{transform:none}50%{transform:translateY(3px)}}
+.lbl-row.wkglow strong{animation:wkglow 1.2s ease-out}
+@keyframes wkglow{0%{color:var(--gold-d,#b8892a);transform:scale(1.06);transform-origin:0 50%}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.walkcard.here .wkdown span,.lbl-row.wkglow strong{animation:none}}

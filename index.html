@@ -2896,6 +2896,14 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .album .albhole b{font:italic 800 1.05rem/1 var(--f-head);letter-spacing:0;color:var(--ink)}
 .album .albhole:first-child{border-left:0}
 @media (prefers-reduced-motion:reduce){.album .polaroid.addpic .ph i,.album .polaroid.addpic .ph::after{animation:none}}
+/* v555: after «Vi er fremme» the card stops talking about the walk: what to order, a button down to the list, and who else is here */
+.walkcard.here .wkdo{display:block;font-weight:600;color:var(--ink);line-height:1.3;text-wrap:pretty}
+.walkcard.here .wkdown{flex:0 0 auto;white-space:nowrap}
+.walkcard.here .wkdown span{display:inline-block;animation:wkdownbob 1.6s ease-in-out 3}
+@keyframes wkdownbob{0%,100%{transform:none}50%{transform:translateY(3px)}}
+.lbl-row.wkglow strong{animation:wkglow 1.2s ease-out}
+@keyframes wkglow{0%{color:var(--gold-d,#b8892a);transform:scale(1.06);transform-origin:0 50%}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.walkcard.here .wkdown span,.lbl-row.wkglow strong{animation:none}}
 </style>
 </head>
 <body>
@@ -4585,14 +4593,14 @@ function seatCard(G) {
   return `<button class="seatcard${one ? " lone" : ""}" id="seatshare"><span class="seatbadge" aria-hidden="true">+</span><span class="grow"><span class="mno" aria-hidden="true">Medlem nr. ${String(n + 1).padStart(2, "0")}</span><b>${one ? "Plass til flere lag" : "Ledig plass"}</b><small>${one ? "Pubgolf er morsommere med noen å slå. Del lenken i gruppechatten." : "Del lenken, så kan flere lag bli med."}</small></span><span class="seatgo" aria-hidden="true">${ICON.share}</span></button>`;
 }
 // v532: the walk card says who else is heading to the same bar, or that you're first out, so the walk feels like part of the race.
-function walkCompany(G, tm, i) {
+function walkCompany(G, tm, i, here = false) { // v555: once they have arrived the line speaks from the bar
   const others = G.teams.filter(t => t.id !== tm.id && !t.done && t.players?.length);
   if (!others.length) return "";
   const same = others.filter(t => (t.hole | 0) === i), there = same.filter(t => t.players.some(p => Number.isFinite(p.scores[i]))), way = same.filter(t => !there.includes(t));
   const behind = others.every(t => (t.hole | 0) < i);
   const face = ts => `<span class="wcf" aria-hidden="true">${ts.slice(0, 3).map((t, k) => `<i style="--k:${k}">${esc(t.emoji)}</i>`).join("")}</span>`;
   const names = ts => ts.length > 2 ? `${ts.length} lag` : esc(listNames(ts.map(t => t.name)));
-  const line = there.length ? [there, `${names(there)} er allerede der`, "there"] : way.length ? [way, `${names(way)} skal også dit`, "way"] : behind ? [[], "Dere er først ute hit", "first"] : null;
+  const line = there.length ? [there, here ? `${names(there)} er her også` : `${names(there)} er allerede der`, "there"] : way.length ? [way, here ? `${names(way)} er på vei hit` : `${names(way)} skal også dit`, "way"] : behind ? [[], here ? "Dere kom først hit" : "Dere er først ute hit", "first"] : null;
   if (!line) return "";
   return `<p class="wkco ${line[2]}">${line[0].length ? face(line[0]) : `<span class="wcf" aria-hidden="true"><i>🥇</i></span>`}<span>${line[1]}</span></p>`;
 }
@@ -5076,9 +5084,9 @@ function tabTeam(G) {
   const here = view.arrived === `${tm.id}:${i}`; // tapped «Vi er fremme»: the walker sits down with a glass
   const walk = walking ? `<section class="walkcard${here ? " here" : ""}">
       <span class="wk" aria-hidden="true">${here ? "🍻" : "🚶"}</span>
-      <div class="grow"><span class="label">${here ? "Fremme på" : "På vei til"} hull ${i + 1}</span><strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span class="small">${dist ? `${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : esc(h.address && h.address !== G.meta.area ? h.address : `Bar ${i + 1} av ${n}`)}</span></div>
-      <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute([prev, h]))}">Vis vei</a>
-      ${walkCompany(G, tm, i)}
+      <div class="grow"><span class="label">${here ? "Fremme på" : "På vei til"} hull ${i + 1}</span><strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span class="small">${here ? `<span class="wkdo">Bestill ${esc(h.drink)} og skål!</span>` : dist ? `${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : esc(h.address && h.address !== G.meta.area ? h.address : `Bar ${i + 1} av ${n}`)}</span></div>
+      ${here ? `<button class="soft wkdown" id="wkdown" aria-label="Gå ned til slurkene">Slurker <span aria-hidden="true">↓</span></button>` : `<a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute([prev, h]))}">Vis vei</a>`}
+      ${walkCompany(G, tm, i, here)}
       ${prev.challenge?.type === "vei" ? `<div class="wkch${prevAll ? " cleared" : ""}">${prevAll ? (() => { const wa = view.wkAt?.k === tm.id + ":" + i ? Date.now() - view.wkAt.at : 1e9; return `<span class="chstamp wkstamp${wa < 600 ? " fresh" : ""}"${wa < 600 ? ` style="animation-delay:-${wa}ms"` : ""} aria-hidden="true">Klart<i>−1</i></span>`; })() : ""}<span>🎯 På veien: ${esc(prev.challenge.text)}</span><button class="pen ${prevAll ? "won" : ""}" id="walkch">${prevAll ? "✓ Klart! −1 hver" : "★ Vi klarte den"}</button></div>` : ""}
     </section>` : "";
   // Early in the evening, a team without a photo is reminded once per hole that it is out of the photo award.
@@ -5166,6 +5174,7 @@ function bindTeam(G) {
   // v528: arriving at the bar lands with a little bounce: the hole tile stamps down and the walk card warms up.
   { const aa = view.arriveAt, age = aa && aa.k === view.arrived ? Date.now() - aa.at : 1e9;
     if (age < 900 && !matchMedia("(prefers-reduced-motion: reduce)").matches) app.querySelectorAll(".refhead .holeno, .walkcard.here").forEach(el => { el.classList.add("arrive"); el.style.animationDelay = `-${age}ms`; }); }
+  document.getElementById("wkdown")?.addEventListener("click", () => { const sl = app.querySelector(".refhead ~ .lbl-row"); if (!sl) return; window.scrollTo({ top: scrollY + sl.getBoundingClientRect().top - 128, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); sl.classList.remove("wkglow"); void sl.offsetWidth; sl.classList.add("wkglow"); setTimeout(() => sl.classList.remove("wkglow"), 1300); });
   document.getElementById("arrived")?.addEventListener("click", () => { view.arrived = `${tm.id}:${i}`; view.arriveAt = { k: view.arrived, at: Date.now() }; buzz(); rerender(); { const bh = G.holes[i]; toast(`${bh.name}: ${bh.drink}, par ${bh.par}`, "🍻"); } const sl = app.querySelector(".refhead ~ .lbl-row"); if (sl) window.scrollTo({ top: scrollY + sl.getBoundingClientRect().top - 128, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }); // land on the score list, below the sticky header
   document.getElementById("holecam")?.addEventListener("click", () => takePhoto(G, tm, i));
   document.getElementById("picnow")?.addEventListener("click", () => takePhoto(G, tm));

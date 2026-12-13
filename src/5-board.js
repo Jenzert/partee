@@ -701,10 +701,15 @@ function levelPath(G) {
   const cur = teams ? Math.min(G.byId[myTeamId(G.gid)]?.hole ?? -1, holes.length - 1) : G.meta.current;
   const myTm = teams ? G.byId[myTeamId(G.gid)] : null, onWay = !!myTm && cur > 0 && myTm.players.every(p => !Number.isFinite(p.scores[cur]));
   const at = k => teams ? G.teams.filter(t => !t.done && Math.min(t.hole, holes.length - 1) === k) : [];
+  // v547: the holes your team has played carry how it went (the team's average against par), and the best one gets a star.
+  const res = holes.map((h, k) => { if (!myTm || !(myTm.done || k < myTm.hole)) return null; const v = myTm.players.filter(p => Number.isFinite(p.scores[k])).map(p => holeTotal(p, k) - h.par); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; });
+  const got = res.filter(v => v !== null), best = got.length >= 2 && Math.min(...got) < Math.max(...got) ? Math.min(...got) : null;
+  const resTag = k => res[k] === null ? "" : `<span class="myres ${parClass(res[k])}${best !== null && Math.abs(res[k] - best) < 1e-9 ? " best" : ""}">${best !== null && Math.abs(res[k] - best) < 1e-9 ? `<i aria-hidden="true">★</i>` : ""}Dere: ${fmtAvg(res[k])}</span>`;
+  const resWords = k => res[k] === null ? "" : `, dere fikk ${parWords(res[k])}${best !== null && Math.abs(res[k] - best) < 1e-9 ? ", kveldens beste hull" : ""}`;
   return `<div class="pathwrap"><div class="path" data-cur="${cur}" data-gid="${esc(G.gid)}">${holes.map((h, k) => `<div class="lvl ${done(k) ? "done" : k === cur ? "now" : ""}${swapAge(k) < 1200 ? ` swapped" style="--sw:-${swapAge(k)}ms` : ""}">
-    <button class="node" data-lvl="${k}" aria-label="Hull ${k + 1}: ${esc(h.name)}, ${esc(h.drink)}, par ${h.par}${done(k) ? ", ferdig" : ""}${k === cur && !done(k) && teams ? (onWay ? ", dere er på vei hit" : ", dere er her") : ""}${(o => o.length ? `, her nå: ${o.map(t => esc(t.name)).join(", ")}` : "")(at(k).filter(t => t !== myTm))}">${k + 1}${done(k) ? `<span class="ck">✓</span>` : ""}
+    <button class="node" data-lvl="${k}" aria-label="Hull ${k + 1}: ${esc(h.name)}, ${esc(h.drink)}, par ${h.par}${done(k) ? ", ferdig" : ""}${resWords(k)}${k === cur && !done(k) && teams ? (onWay ? ", dere er på vei hit" : ", dere er her") : ""}${(o => o.length ? `, her nå: ${o.map(t => esc(t.name)).join(", ")}` : "")(at(k).filter(t => t !== myTm))}">${k + 1}${done(k) ? `<span class="ck">✓</span>` : ""}
       ${at(k).length ? `<span class="here">${at(k).slice(0, 4).map(t => `<i>${esc(t.emoji)}</i>`).join("")}</span>` : ""}</button>
-    <div class="cap" aria-hidden="true">${k === cur && !done(k) ? `<em class="youtag">${teams ? (onWay ? "På vei hit" : "Dere er her") : "Nå"}</em>` : ""}<strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span></div></div>`).join("")}<div class="flagend" aria-hidden="true"><span>${JUL ? "🎄" : "⛳"}</span></div></div></div>`;
+    <div class="cap" aria-hidden="true">${k === cur && !done(k) ? `<em class="youtag">${teams ? (onWay ? "På vei hit" : "Dere er her") : "Nå"}</em>` : ""}<strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span>${resTag(k)}</div></div>`).join("")}<div class="flagend" aria-hidden="true"><span>${JUL ? "🎄" : "⛳"}</span></div></div></div>`;
 }
 const routeSeen = {}; // per game: the last hole this phone saw on the map, so a newly walked leg can draw itself in
 function drawTrail() { // a dotted trail through the level nodes, like a game map

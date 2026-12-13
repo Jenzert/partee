@@ -2134,3 +2134,16 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .rival .rwhere:not(.rhunt):not(.rpace){white-space:normal;overflow:visible;text-overflow:clip;text-wrap:balance;line-height:1.25}
 @media (prefers-reduced-motion:no-preference){.rival .rwhere.chg{animation:rwchg 1.4s ease-out both}}
 @keyframes rwchg{0%{opacity:.75}15%,45%{opacity:1;color:var(--gold-hi)}100%{opacity:.75}}
+/* v547: on «Rute», each hole your team has played says how it went; the best hole of the evening has a gold star */
+.lvl .cap .myres{align-self:flex-start;margin-top:4px;padding:1px 8px 2px;border-radius:99px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:800 .72rem/1.3 var(--f-body);white-space:nowrap}
+.lvl .cap .myres.under{color:var(--green)}
+.lvl .cap .myres.over{color:var(--over)}
+.lvl .cap .myres.best{background:var(--gold);color:var(--ink);border-color:var(--gold-d,var(--ink))}
+.lvl .cap .myres i{font-style:normal;margin-right:3px}
+@media (prefers-reduced-motion:no-preference){
+  #app.enter .lvl .cap .myres{animation:myrespop .45s .35s cubic-bezier(.3,1.6,.5,1) both}
+  #app.enter .lvl .cap .myres.best i{display:inline-block;animation:myresstar .8s .7s ease-out both}
+}
+@keyframes myrespop{from{transform:scale(.4);opacity:0}}
+@keyframes myresstar{from{transform:rotate(-180deg) scale(.3)}}
+.lvl:nth-of-type(4n+3) .cap .myres{align-self:flex-end}

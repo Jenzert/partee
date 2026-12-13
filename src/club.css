@@ -2180,3 +2180,12 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .lteam.notready .waitklar small{color:var(--over);font-weight:800}
 @media (prefers-reduced-motion:no-preference){.lteam.notready{animation:ltwave .6s cubic-bezier(.3,1.6,.5,1) 2}}
 @keyframes ltwave{25%{transform:translateX(-5px) rotate(-.6deg)}75%{transform:translateX(5px) rotate(.6deg)}}
+/* v553: in the ceremony, your own team's podium moment says «Det er dere!», and its chip on the winner screen is lit */
+.reveal .cerdere{margin:6px 0 0;padding:4px 14px 5px;border-radius:99px;background:var(--gold);color:var(--ink);font:800 1rem/1.2 var(--f-body)}
+.reveal.place.mine .pphoto,.reveal.place.mine .pemo{box-shadow:0 0 0 4px var(--gold),0 0 28px rgba(224,174,53,.55)}
+.cerpod span.me{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.cerpod span.me .cpme{font:800 .6rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:var(--gold);border-radius:6px;padding:3px 5px}
+@media (prefers-reduced-motion:no-preference){
+  .reveal .cerdere{animation:cerdere .6s .55s cubic-bezier(.3,1.7,.5,1) both}
+}
+@keyframes cerdere{from{transform:scale(.3) rotate(-8deg);opacity:0}}

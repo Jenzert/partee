@@ -2873,6 +2873,15 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .lteam.notready .waitklar small{color:var(--over);font-weight:800}
 @media (prefers-reduced-motion:no-preference){.lteam.notready{animation:ltwave .6s cubic-bezier(.3,1.6,.5,1) 2}}
 @keyframes ltwave{25%{transform:translateX(-5px) rotate(-.6deg)}75%{transform:translateX(5px) rotate(.6deg)}}
+/* v553: in the ceremony, your own team's podium moment says «Det er dere!», and its chip on the winner screen is lit */
+.reveal .cerdere{margin:6px 0 0;padding:4px 14px 5px;border-radius:99px;background:var(--gold);color:var(--ink);font:800 1rem/1.2 var(--f-body)}
+.reveal.place.mine .pphoto,.reveal.place.mine .pemo{box-shadow:0 0 0 4px var(--gold),0 0 28px rgba(224,174,53,.55)}
+.cerpod span.me{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.cerpod span.me .cpme{font:800 .6rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:var(--gold);border-radius:6px;padding:3px 5px}
+@media (prefers-reduced-motion:no-preference){
+  .reveal .cerdere{animation:cerdere .6s .55s cubic-bezier(.3,1.7,.5,1) both}
+}
+@keyframes cerdere{from{transform:scale(.3) rotate(-8deg);opacity:0}}
 </style>
 </head>
 <body>
@@ -4696,10 +4705,10 @@ function ceremony(G) {
   let timers = [], final = false;
   const later = (ms, f) => timers.push(setTimeout(f, ms));
   const showPlace = rs => {
-    const r = rs[0], one = rs.length === 1;
-    el.innerHTML = `<div class="reveal place" data-rank="${r.rank}"><span class="pmed">${medal(r)}</span><span class="tag">${one ? "" : "DELT "}${r.rank}. PLASS</span>
-      ${one && r.tm.photo ? `<img class="pphoto" src="${r.tm.photo}" alt="">` : `<span class="pemo">${rs.map(x => esc(x.tm.emoji)).join(" ")}</span>`}<h2>${esc(listNames(rs.map(x => x.tm.name)))}</h2><p class="wsub">${vsPar(r)}</p></div>`;
-    buzz(40); confetti(30);
+    const r = rs[0], one = rs.length === 1, me = !solo && rs.some(x => x.tm.id === myTeamId(G.gid)); // v553: your own podium moment says so
+    el.innerHTML = `<div class="reveal place${me ? " mine" : ""}" data-rank="${r.rank}"><span class="pmed">${medal(r)}</span><span class="tag">${one ? "" : "DELT "}${r.rank}. PLASS</span>
+      ${one && r.tm.photo ? `<img class="pphoto" src="${r.tm.photo}" alt="">` : `<span class="pemo">${rs.map(x => esc(x.tm.emoji)).join(" ")}</span>`}<h2>${esc(listNames(rs.map(x => x.tm.name)))}</h2><p class="wsub">${vsPar(r)}</p>${me ? `<p class="cerdere">Det er dere! <span aria-hidden="true">🎉</span></p>` : ""}</div>`;
+    buzz(me ? 80 : 40); confetti(me ? 90 : 30);
   };
   let awSeen = false;
   const showWinner = () => {
@@ -4713,7 +4722,7 @@ function ceremony(G) {
     const mineLine = mine && mine.rank > 3 ? `<p class="cermine">${esc(mine.tm.emoji)} Dere ble nr. ${mine.rank} av ${top.length}${spoon.includes(mine) ? " og tar med Treskjeen hjem 🥄" : ` · ${esc(vsPar(mine).replace("Akkurat", "akkurat"))}`}</p>` : "";
     el.innerHTML = `<div class="reveal"><span class="tag">${G.meta.jul ? "JULEMESTER" : "VINNER"}</span>${win && !tie && win.tm.photo ? `<img class="wphoto" src="${win.tm.photo}" alt="Lagbildet til ${esc(win.tm.name)}">` : ""}<span class="wemo ${win && !tie && win.tm.photo ? "small" : ""}">${esc(who)}</span><h1>${esc(name)}</h1>
       ${win && tie ? `<p class="wnames">${esc(listNames(top.filter(r => r.rank === 1).map(r => r.tm.name)))}</p>` : ""}${win ? `<p class="wsub">${vsPar(win)}</p>${win.won.length ? `<p class="wawards">${[...win.won].sort((a, b) => /bilde/i.test(b) - /bilde/i.test(a)).map((w, j) => `<span style="--j:${j}">${AWARD_EMO[w] || "⭐"} ${esc(w)}</span>`).join("")}</p>` : ""}` : ""}
-      ${rest.length ? `<div class="cerpod">${rest.map(r => `<span><b>${medal(r)}</b><em class="cpn">${esc(r.tm.emoji)} ${esc(r.tm.name)}</em><i>${esc(fmtAvg(r.total))}</i></span>`).join("")}</div>` : ""}
+      ${rest.length ? `<div class="cerpod">${rest.map(r => `<span${r.tm.id === myTeamId(G.gid) && !solo ? ` class="me"` : ""}><b>${medal(r)}</b><em class="cpn">${esc(r.tm.emoji)} ${esc(r.tm.name)}</em><i>${esc(fmtAvg(r.total))}</i>${r.tm.id === myTeamId(G.gid) && !solo ? `<small class="cpme">dere</small>` : ""}</span>`).join("")}</div>` : ""}
       ${mineLine}
       ${picWin ? `<div class="cerpic"><img src="${picWin.photo}" alt="Lagbildet til ${esc(picWin.name)}"><span><small>${esc(G.meta.awards[picI].title)}</small><b>${esc(picWin.emoji)} ${esc(picWin.name)}</b></span></div>` : ""}
       ${titles.length ? `<div class="certitles"><span class="ctl">Kveldens titler</span>${titles.map(x => `<span class="ct"><b>${x.e}</b><strong>${esc(x.t)}</strong>${esc(listNames(x.who.map(p => p.name)))}</span>`).join("")}</div>` : ""}

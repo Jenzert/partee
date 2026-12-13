@@ -2166,3 +2166,12 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .cntest{margin:-4px 0 4px;text-align:center;font-size:.82rem;font-weight:700;color:var(--ink-2);text-wrap:balance}
 @media (prefers-reduced-motion:no-preference){.cntest.chg{animation:cntestin .35s ease-out both}}
 @keyframes cntestin{from{opacity:0;transform:translateY(-4px)}}
+/* v551: «Beste lagbilde» shows who still has to vote; your own team first and glowing gold if you haven't */
+.vwait{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:8px 0 0;font-size:.78rem;font-weight:700;color:var(--ink-2)}
+.vwait .vwl{flex-basis:100%;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase}
+.vwait .vwc{padding:2px 9px 3px;border-radius:99px;border:1.5px solid color-mix(in srgb,var(--ink) 35%,transparent);background:var(--card);color:var(--ink);overflow-wrap:anywhere}
+.vwait .vwc i{font-style:normal}
+.vwait .vwc.me{background:var(--gold);border-color:var(--ink);font-weight:800}
+.vwait.vdone{color:var(--green)}
+@media (prefers-reduced-motion:no-preference){.vwait .vwc.me{animation:vwme 1.8s ease-in-out infinite}}
+@keyframes vwme{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 40%,transparent)}}

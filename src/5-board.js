@@ -366,6 +366,13 @@ function teamPicSheet(G, tid, i = (G.meta.awards || []).findIndex(a => /bilde/i.
     });
   });
 }
+// v551: who still has to vote on the team photo, as small chips, with your own team first and lit when it hasn't voted.
+function voteWait(G, teams, i, myT, photos) {
+  if (teams.length < 2 || photos.length < 2) return "";
+  const left = teams.filter(t => G.votes[t.id]?.[i] == null).sort((x, y) => (y.id === myT) - (x.id === myT));
+  if (!left.length) return `<p class="vwait vdone"><span aria-hidden="true">✓</span> Alle lagene har stemt</p>`;
+  return `<p class="vwait"><span class="vwl">Venter på stemme fra</span>${left.map(t => `<span class="vwc${t.id === myT ? " me" : ""}">${t.id === myT ? "Dere" : `<i aria-hidden="true">${esc(t.emoji)}</i> ${esc(t.name)}`}</span>`).join("")}</p>`;
+}
 function awardsBlock(G) {
   const awards = G.meta.awards;
   if (!awards.length) return "";
@@ -394,7 +401,7 @@ function awardsBlock(G) {
         ${winner ? `<span class="small awin"${photos.length ? ` data-seewin="${esc(winner)}" role="button" tabindex="0" title="Vis bildet"` : ""}>🏆 ${esc(G.byId[winner].emoji)} ${esc(G.byId[winner].name)} <em><span class="nw">${!voting || a.winner || (G.status === "done" && teams.every(t => G.votes[t.id]?.[i] != null)) ? "vant" : `leder${counts[winner] ? ` med ${counts[winner]} ${counts[winner] === 1 ? "stemme" : "stemmer"}` : ""}`}</span> <span class="nw">· −${a.bonus} slag</span></em></span>` : (() => { // a shared top: say so, and that one more vote settles it
           const best = Math.max(0, ...Object.values(counts)), tied = Object.keys(counts).filter(k => counts[k] === best);
           return voting && best && tied.length > 1 && !a.winner ? `<span class="small atie">⚖️ ${tied.length > 3 ? `${tied.length} lag har ${best} ${best === 1 ? "stemme" : "stemmer"} hver` : `Likt mellom ${esc(listNames(tied.map(k => G.byId[k].name)))}`}. ${G.status === "done" && teams.every(t => G.votes[t.id]?.[i] != null) ? (G.meta.host === DEV ? "Alle har stemt. Du som vert avgjør:" : "Alle har stemt, så verten avgjør.") : `Én stemme til avgjør${G.meta.host === DEV ? ", eller du som vert kan avgjøre:" : "."}`}</span>${G.meta.host === DEV ? `<div class="hostpick">${tied.map(k => `<button class="pen" data-award="${i}" data-t="${esc(k)}">${esc(G.byId[k].emoji)} ${esc(G.byId[k].name)}</button>`).join("")}</div>` : ""}` : ""; })()}${voting && a.winner && G.meta.host === DEV ? `<button class="ghost tiny hostundo" data-award="${i}" data-t="${esc(a.winner)}">↩ Angre vertens valg</button>` : ""}
-        ${picVote ? (photos.length ? (mine && photos.some(t => t.id !== myT) ? `<span class="small muted phint">Trykk på bildet dere liker best. Eget lag teller ikke.</span>` : "") : `<span class="small muted">Ingen lagbilder ennå. Det første laget som tar et, leder kåringen.</span>`) + (mine && !mine.photo && G.status !== "done" ? `<button class="soft picnudge" id="picnudge">📸 Dere er ikke med ennå. Ta lagbilde nå</button>` : "") : `<div class="row" style="gap:6px">${opts.length ? opts.map(t => voting
+        ${picVote ? (photos.length ? (mine && photos.some(t => t.id !== myT) ? `<span class="small muted phint">Trykk på bildet dere liker best. Eget lag teller ikke.</span>` : "") + voteWait(G, teams, i, myT, photos) : `<span class="small muted">Ingen lagbilder ennå. Det første laget som tar et, leder kåringen.</span>`) + (mine && !mine.photo && G.status !== "done" ? `<button class="soft picnudge" id="picnudge">📸 Dere er ikke med ennå. Ta lagbilde nå</button>` : "") : `<div class="row" style="gap:6px">${opts.length ? opts.map(t => voting
           ? `<button class="pen ${myVote === t.id ? "won" : ""}${view.voteAt && view.voteAt.k === i + ":" + t.id && Date.now() - view.voteAt.at < 900 ? " pop" : ""}" data-vote="${i}" data-t="${esc(t.id)}" ${mine ? "" : "disabled"}>${(va => va < 1400 ? `<i class="vdrop" aria-hidden="true" style="--vd:-${va}ms">🗳️</i>` : "")(view.voteAt && view.voteAt.k === i + ":" + t.id && myVote === t.id ? Date.now() - view.voteAt.at : 1e9)}${esc(t.emoji)} ${esc(t.name)}${counts[t.id] ? ` <b class="vc">${counts[t.id]}</b>` : ""}</button>`
           : `<button class="pen ${winner === t.id ? "won" : ""}" data-award="${i}" data-t="${esc(t.id)}">${winner === t.id ? "🏆 " : ""}${esc(t.name)}</button>`).join("")
           : `<span class="small muted">${voting ? "Trenger minst ett lag til" : "Legg til lag først"}</span>`}</div>`}</div></div>`; }).join("")}</div>

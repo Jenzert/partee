@@ -1,0 +1,43 @@
+// «Beste lagbilde» (v551): who still has to vote, your own team first and lit gold; the list shrinks as votes come in and ends «Alle lagene har stemt».
+const { chromium } = require("/opt/node-tools/node_modules/playwright");
+const DB = "http://localhost:9000", put = (p, v) => fetch(`${DB}/${p}.json`, { method: "PUT", body: JSON.stringify(v) }), check = (ok, t) => console.log((ok ? "✓ " : "✗ ") + t);
+(async () => {
+  const J = ["team1.jpg", "team2.jpg", "team1.jpg", "team2.jpg"].map(f => "data:image/jpeg;base64," + require("fs").readFileSync(__dirname + "/" + f).toString("base64"));
+  const holes = ["Tilt", "Boca", "Kniven"].map(name => ({ name, drink: "Pils", par: 3 }));
+  const seed = async (gid, votes) => { const teams = {}, players = {};
+    [["Bogeybanden", "🐸"], ["Skumtoppene", "🦊"], ["Hole in Wine", "🐝"], ["Par-tyene med et veldig langt lagnavn", "🐙"]].forEach(([name, emoji], k) => { teams["t" + (k + 1)] = { name, emoji, joinedAt: k, ready: true, hole: 2, done: true, photo: J[k] }; players["p" + k] = { name: "P" + k, tid: "t" + (k + 1), team: name, scores: { 0: 3, 1: 3 + k % 2, 2: 3 }, joinedAt: 1 }; });
+    await put("games/" + gid, null);
+    await put("games/" + gid, { meta: { name: "Fredagsgolf", createdAt: Date.now(), holes, mode: "teams", status: "live", startedAt: Date.now() - 3600e3, host: "hostdev", awards: [{ title: "Beste lagbilde", bonus: 2, winner: "" }] }, teams, players, votes }); };
+  const b = await chromium.launch(), errs = [];
+  const open = async (gid, vw, reduce) => {
+    const ctx = await b.newContext({ viewport: { width: vw, height: 812 }, isMobile: true, hasTouch: true, reducedMotion: reduce ? "reduce" : "no-preference" });
+    await ctx.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.PARTEE_CONFIG={firebaseUrl:"${DB}"}` }));
+    await ctx.addInitScript(g => { localStorage.setItem("pubgolf.tip", "true"); localStorage.setItem("pubgolf.age18", "true"); localStorage.setItem("pubgolf.cer." + g, "true"); localStorage.setItem("pubgolf.team." + g, '"t1"'); }, gid);
+    const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message));
+    await p.goto("http://localhost:8080/#g-" + gid); await p.waitForTimeout(1500); await p.click('[data-tab="board"]'); await p.waitForTimeout(900);
+    return { p, ctx };
+  };
+  const wait = p => p.evaluate(() => { const w = document.querySelector(".picaw .vwait"); if (!w) return null; const sec = w.closest(".award").getBoundingClientRect();
+    return { chips: [...w.querySelectorAll(".vwc")].map(c => c.textContent.trim()), me: w.querySelector(".vwc.me")?.textContent || "", done: w.classList.contains("vdone"), txt: w.textContent.replace(/\s+/g, " ").trim(), anim: w.querySelector(".vwc.me") ? getComputedStyle(w.querySelector(".vwc.me")).animationName : "", inside: [...w.querySelectorAll(".vwc")].every(c => { const r = c.getBoundingClientRect(); return r.left >= sec.left - 1 && r.right <= sec.right + 1; }) }; });
+  await seed("stvtx", { t2: { 0: "t3" }, t4: { 0: "t3" } });
+  let { p, ctx } = await open("stvtx", 375);
+  let w = await wait(p);
+  check(w && w.chips.length === 2 && w.chips[0] === "Dere" && /Hole in Wine/.test(w.chips[1]), "venter på: «Dere» først, så 🐝 Hole in Wine");
+  check(w && w.me === "Dere" && w.anim === "vwme", "eget lag lyser i gull når dere ikke har stemt");
+  await p.locator('figure[data-picview][data-t="t2"]').first().click(); await p.waitForTimeout(700);
+  await p.click("#picvote"); await p.waitForTimeout(1200);
+  w = await wait(p);
+  check(w && w.chips.length === 1 && !w.me && /Hole in Wine/.test(w.chips[0]), "etter at dere stemmer, står bare Hole in Wine igjen");
+  await put("games/stvtx/votes/t3", { 0: "t2" }); await p.waitForTimeout(1300);
+  w = await wait(p);
+  check(w && w.done && /Alle lagene har stemt/.test(w.txt), "når alle har stemt: «Alle lagene har stemt»");
+  await ctx.close();
+  await seed("stvty", { t2: { 0: "t3" } });
+  ({ p, ctx } = await open("stvty", 320, true));
+  w = await wait(p);
+  check(w && w.chips.length === 3 && w.inside, "320 px: tre lag igjen, også det lange navnet holder seg inne i kortet");
+  check(w && w.anim === "none", "redusert bevegelse: «Dere» lyser uten puls");
+  await ctx.close();
+  check(!errs.length, "ingen feil på siden " + errs.join(" | "));
+  await b.close();
+})();

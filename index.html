@@ -2735,6 +2735,18 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .planrow{container-type:inline-size}
 .plslots.dense i{font-size:0}
 @container (min-width:360px){.plslots.dense i{font-size:min(.62rem,12px)}}
+/* v537: referee night with many players. Team chips above the list fill up as players are scored, turn green with a tick when a team is done, and jump to the team's card. */
+.refjump{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:2px 2px 4px}
+.refjump::-webkit-scrollbar{display:none}
+.rjchip{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;min-height:38px;border-radius:999px;border:1.5px solid var(--ink);box-shadow:0 2px 0 var(--ink);font:700 min(.8rem,16px)/1 var(--f-body);color:var(--ink);background:linear-gradient(90deg,rgba(224,174,53,.45) var(--rp,0%),var(--card) var(--rp,0%))}
+.rjchip b{font-weight:800;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rjchip em{font-style:normal;font-variant-numeric:tabular-nums;font-size:.92em;padding:2px 6px;border-radius:999px;background:rgba(22,41,31,.08)}
+.rjchip.done{background:var(--green);color:#fbf3dc}
+.rjchip.done em{background:var(--gold);color:var(--ink)}
+.rjchip:active{transform:translateY(2px);box-shadow:none}
+.teamcard.refteam.jumped{animation:rjping 1.1s ease-out}
+@keyframes rjping{0%{box-shadow:var(--sh),0 0 0 0 rgba(224,174,53,.9)}40%{box-shadow:var(--sh),0 0 0 6px rgba(224,174,53,.55)}100%{box-shadow:var(--sh),0 0 0 0 rgba(224,174,53,0)}}
+@media (prefers-reduced-motion:reduce){.teamcard.refteam.jumped{animation:none}}
 </style>
 </head>
 <body>
@@ -4647,13 +4659,19 @@ function scoreRow(G, p, i, h) {
 }
 // A score tap animates for a moment; redraws in that window (our own write echoing back) carry on from where it was.
 const popNow = id => id === view.rpop && Date.now() - (view.rpopAt || 0) < 400;
+// v537: with many players on one phone, a row of team chips above the list says how far each team has come on this hole, and jumps to it.
+function refJump(G, i, players) {
+  const ts = G.teams.filter(t => t.players.length); if (ts.length < 2 || players.length < 6) return "";
+  return `<div class="refjump" role="group" aria-label="Hopp til lag">${ts.map(t => { const n = t.players.filter(p => Number.isFinite(p.scores[i])).length, m = t.players.length, ok = n === m;
+    return `<button class="rjchip${ok ? " done" : n ? " part" : ""}" data-jump="${esc(t.id)}" style="--nc:${tint(t.k)};--rp:${Math.round(n / m * 100)}%" aria-label="${esc(t.name)}: ${ok ? "alle ført" : `${n} av ${m} ført`}"><span aria-hidden="true">${esc(t.emoji)}</span><b>${esc(t.name)}</b><em aria-hidden="true">${ok ? "✓" : `${n}/${m}`}</em></button>`; }).join("")}</div>`;
+}
 function scoreGroup(G, tm, i, h, bare = false) {
   const all = tm.players.length && tm.players.every(p => p.ch[i]);
   // When the last player on a team is scored, the team gets a «Ført» stamp; it lands once, and a sync echo carries the landing on.
   const full = tm.players.length > 0 && tm.players.every(p => Number.isFinite(p.scores[i])), gk = G.gid + ":" + i + ":" + tm.id, gd = (view.grpDone ||= {});
   if (gk in gd && !gd[gk] && full) (view.grpAt ||= {})[gk] = Date.now(); gd[gk] = full;
   const ga = full && view.grpAt?.[gk] ? Date.now() - view.grpAt[gk] : 1e9, land = ga < 900;
-  return `<section class="teamcard refteam ${bare ? "bare" : ""}${full ? " allscored" : ""}" style="--nc:${tint(tm.k)}${land ? `;--gl:-${ga}ms` : ""}">
+  return `<section class="teamcard refteam ${bare ? "bare" : ""}${full ? " allscored" : ""}" data-tgrp="${esc(tm.id)}" style="--nc:${tint(tm.k)}${land ? `;--gl:-${ga}ms` : ""}">
     ${bare ? "" : `<div class="teamhead"><span class="badge">${esc(tm.emoji)}</span><strong style="--lw:${Math.max(6, longWord(tm.name))}">${esc(tm.name)}</strong>${full ? `<span class="gstamp${land ? " land" : ""}" aria-label="Alle på laget er ført">✓ Ført</span>` : ""}${teamAvgChip(G, tm)}</div>`}
     ${tm.players.length > 1 || h.challenge ? `<span class="row" style="gap:6px">${tm.players.length > 1 ? `<button class="pen" data-rpar="${esc(tm.id)}" title="Sett par for dem som mangler">Alle par</button>` : ""}${h.challenge && tm.players.length ? `<button class="pen ${all ? "won" : ""}" data-rteamch="${esc(tm.id)}">${(w => all ? `✓ ${w} klarte den` : `★ ${w} klarte den`)(tm.id === "" ? "Alle" : "Hele laget")}</button>` : ""}</span>` : ""}
     ${tm.players.map(p => scoreRow(G, p, i, h)).join("") || `<p class="small muted">Ingen spillere på laget.</p>`}
@@ -4661,6 +4679,9 @@ function scoreGroup(G, tm, i, h, bare = false) {
 }
 function bindScoring(G, i) {
   const h = G.holes[i]; if (!h) return;
+  app.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => { const g = app.querySelector(`[data-tgrp="${CSS.escape(b.dataset.jump)}"]`); if (!g) return; buzz();
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, top = g.getBoundingClientRect().top + scrollY - (document.getElementById("bar")?.offsetHeight || 0) - 10;
+    window.scrollTo({ top, behavior: calm ? "auto" : "smooth" }); if (!calm) { g.classList.remove("jumped"); void g.offsetWidth; g.classList.add("jumped"); setTimeout(() => g.classList.remove("jumped"), 1300); } });
   const byId = id => G.players.find(p => p.id === id);
   app.querySelectorAll("[data-rs]").forEach(b => b.onclick = () => { view.rpop = b.dataset.rs; view.rdir = +b.dataset.d; view.rpopAt = Date.now(); let said = "";
     const ok = savePlayers(G, [b.dataset.rs], np => {
@@ -5157,6 +5178,7 @@ function tabRef(G) {
     ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte de den? Trykk ★ ved navnet for −1.</p>`)}
     <div class="lbl-row"><strong>Slurker</strong>${G.teams.length > 1 && doneN < players.length ? `<button class="pen" id="allpar" title="Sett par for alle som ikke er ført">Par for resten</button>` : `<span>+ starter på par</span>`}</div>
     ${doneN === 0 && i === 0 ? `<p class="refhint"><b>+</b> setter par (${G.holes[0].par}), neste trykk er én over. <b>★</b> klarte utfordringen, <b>⚑</b> straff.</p>` : ""}
+    ${refJump(G, i, players)}
     ${G.teams.map(tm => scoreGroup(G, tm, i, h)).join("")}
     <p class="small muted legend">★ klarte utfordringen (−1) · ⚑ straff (+1)</p>
     ${(aws => { if (!aws.length) return ""; // the referee hands out the awards on the board; a shortcut so they aren't forgotten

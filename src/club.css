@@ -2075,3 +2075,8 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 }
 @keyframes netsent{from{transform:scale(.85);opacity:.4}to{transform:none;opacity:.85}}
 @keyframes netout{to{opacity:0;transform:translate(-50%,14px)}}
+/* v540: the last hole's tile carries a gold «Siste hull» ribbon across its foot. It swings in once, the first time the hole shows. */
+.refhead .holeno.last{position:relative;overflow:visible}
+.lastrib{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%) rotate(-4deg);white-space:nowrap;background:var(--gold);color:var(--ink);border:1.5px solid var(--ink);border-radius:4px;padding:3px 7px 2px;font:800 min(.56rem,11px)/1 var(--f-body);letter-spacing:.12em;text-transform:uppercase;box-shadow:0 2px 0 var(--ink);z-index:2}
+@media (prefers-reduced-motion:no-preference){.lastrib.fresh{animation:ribswing .9s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--lr,0ms)}}
+@keyframes ribswing{0%{transform:translateX(-50%) translateY(-14px) rotate(-25deg) scale(.6);opacity:0}50%{opacity:1;transform:translateX(-50%) rotate(6deg) scale(1.05)}100%{transform:translateX(-50%) rotate(-4deg)}}

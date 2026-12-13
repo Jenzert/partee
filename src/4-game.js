@@ -751,9 +751,12 @@ function holeHead(G, i, { dotsDone, nowAt, extra = "", chips = "" }) {
   // A re-render mid-way keeps the timing (negative delay) instead of replaying it.
   const fa = view.finAt, fe = fa ? Date.now() - fa.at : 1e9, jd = k => fe < 1100 && fa && (k === fa.i || k === fa.i + 1) ? `${k === fa.i ? " justdone" : " arrive"}" style="--jd:-${fe}ms` : "";
   const h = G.holes[i];
+  // v540: the last hole says so on its tile, with a ribbon that swings in the first time it shows.
+  const lastHole = G.holes.length > 1 && i === G.holes.length - 1, lk = G.gid + ":" + i, ls0 = (view.lastRib ||= {});
+  if (lastHole && !(lk in ls0)) ls0[lk] = Date.now(); const lr = lastHole ? Date.now() - ls0[lk] : 1e9;
   return `<div class="refmini" id="refmini" aria-hidden="true"><span class="no">${i + 1}</span><strong>${esc(h.name)}</strong><span><i class="mdr">${esc(h.drink)} · </i>par ${h.par}</span></div>
     <section class="refhead${swapAge(i) < 1200 ? " swapped" : ""}" id="refhead" style="--nc:${tint(i)}${swapAge(i) < 1200 ? `;--sw:-${swapAge(i)}ms` : ""}">
-      <div class="holeno" aria-label="Hull ${i + 1} av ${G.holes.length}"><small>Hull</small><b>${i + 1}</b><small>av ${G.holes.length}</small></div>
+      <div class="holeno${lastHole ? " last" : ""}" aria-label="Hull ${i + 1} av ${G.holes.length}${lastHole ? ", siste hull" : ""}"><small>Hull</small><b>${i + 1}</b><small>av ${G.holes.length}</small>${lastHole ? `<span class="lastrib${lr < 1400 ? " fresh" : ""}"${lr < 1400 ? ` style="--lr:-${lr}ms"` : ""} aria-hidden="true">Siste hull</span>` : ""}</div>
       <div class="hinfo"><h2${longWord(h.name) >= 11 ? ` class="longname" style="--hl:${longWord(h.name)}"` : ""}>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span>${extra}</div>
       <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsSearch(h))}" aria-label="Vis ${esc(h.name)} på kartet">Kart ↗</a>
       ${chips ? `<div class="hchips wide">${chips}</div>` : ""}

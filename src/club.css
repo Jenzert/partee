@@ -2092,3 +2092,12 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 }
 @keyframes clmnow{50%{opacity:.45}}
 @keyframes clmfill{from{transform:scaleX(0)}}
+/* v542: a late team on Lagtavla — «Ny» tag, «starter nå», and its row slides in the first time it shows up */
+.stand .newtag{flex:none;align-self:center;margin-left:6px;padding:1px 7px 2px;border-radius:99px;background:var(--gold);color:var(--ink);font:800 .6rem/1.35 var(--f-body);letter-spacing:.08em;text-transform:uppercase}
+.stand.late .sc>span:last-child{color:var(--green);font-weight:700}
+@media (prefers-reduced-motion:no-preference){
+  .stand.arrive{animation:standin .7s cubic-bezier(.2,.9,.3,1.15) both}
+  .stand.arrive .newtag{animation:newtagpop .5s .45s cubic-bezier(.3,1.6,.5,1) both}
+}
+@keyframes standin{from{opacity:0;transform:translateX(-24px);background:color-mix(in srgb,var(--gold) 30%,transparent)}60%{opacity:1}}
+@keyframes newtagpop{from{transform:scale(0)}}

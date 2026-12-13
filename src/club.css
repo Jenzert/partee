@@ -2236,3 +2236,14 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .awres.won span{color:var(--ink)}
 @keyframes awreswon{0%{opacity:0;transform:translateY(6px) scale(.92)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.photorow figure .winrib,.awres.won{animation:none}}
+/* v558: a bar that was swapped keeps a small «Byttet fra …» note on the hole card and on the route, on every phone */
+.swapnote{display:block;width:fit-content;box-sizing:border-box;max-width:100%;margin-top:4px;padding:2px 8px;border:1.5px dashed rgba(22,41,31,.4);border-radius:999px;background:rgba(255,246,220,.85);font:600 min(.72rem,14px)/1.25 var(--f-body);color:var(--ink-2,#55604f);white-space:normal;overflow-wrap:anywhere}
+.swapnote i{font-style:normal}
+.swapnote s{text-decoration-thickness:1.5px;text-decoration-color:rgba(200,60,40,.7)}
+.hinfo .swapnote{margin-top:6px}
+.lvl .cap .swapnote{align-self:flex-start}
+.lvl:nth-of-type(4n+3) .cap .swapnote{align-self:flex-end}
+.lvl.swapped .swapnote,.refhead.swapped .swapnote{animation:swapnotein .5s cubic-bezier(.34,1.6,.64,1) both;animation-delay:calc(var(--sw,0ms) + .35s)}
+@keyframes swapnotein{0%{opacity:0;transform:translateY(-4px) scale(.85)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.lvl.swapped .swapnote,.refhead.swapped .swapnote{animation:none}}
+.lvl .cap .swapnote{font-size:min(.7rem,14px);font-weight:600;line-height:1.25}

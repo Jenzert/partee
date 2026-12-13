@@ -771,6 +771,7 @@ function penaltySheet(G, i, p) {
 }
 // One long word (Schouskjelleren) cannot wrap, so it shrinks to fit beside the map button instead of running under it.
 const longWord = n => Math.max(0, ...String(n || "").split(/\s+/).map(w => w.length));
+const swapNote = (h, cls = "") => h.was && h.was !== h.name ? `<span class="swapnote${cls}"><i aria-hidden="true">🔁</i> Byttet fra <s>${esc(h.was)}</s></span>` : "";
 const swapAge = i => view.swapAt?.i === i ? Date.now() - view.swapAt.at : 1e9;
 function holeHead(G, i, { dotsDone, nowAt, extra = "", chips = "" }) {
   // v488: right after «Vi er fremme» the finished hole's dot fills with a pop and the next one rings once, so the move along the route is visible.
@@ -783,7 +784,7 @@ function holeHead(G, i, { dotsDone, nowAt, extra = "", chips = "" }) {
   return `<div class="refmini" id="refmini" aria-hidden="true"><span class="no">${i + 1}</span><strong>${esc(h.name)}</strong><span><i class="mdr">${esc(h.drink)} · </i>par ${h.par}</span></div>
     <section class="refhead${swapAge(i) < 1200 ? " swapped" : ""}" id="refhead" style="--nc:${tint(i)}${swapAge(i) < 1200 ? `;--sw:-${swapAge(i)}ms` : ""}">
       <div class="holeno${lastHole ? " last" : ""}" aria-label="Hull ${i + 1} av ${G.holes.length}${lastHole ? ", siste hull" : ""}"><small>Hull</small><b>${i + 1}</b><small>av ${G.holes.length}</small>${lastHole ? `<span class="lastrib${lr < 1400 ? " fresh" : ""}"${lr < 1400 ? ` style="--lr:-${lr}ms"` : ""} aria-hidden="true">Siste hull</span>` : ""}</div>
-      <div class="hinfo"><h2${longWord(h.name) >= 11 ? ` class="longname" style="--hl:${longWord(h.name)}"` : ""}>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span>${extra}</div>
+      <div class="hinfo"><h2${longWord(h.name) >= 11 ? ` class="longname" style="--hl:${longWord(h.name)}"` : ""}>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span>${swapNote(h)}${extra}</div>
       <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsSearch(h))}" aria-label="Vis ${esc(h.name)} på kartet">Kart ↗</a>
       ${chips ? `<div class="hchips wide">${chips}</div>` : ""}
       <div class="dots" id="rdots">${G.holes.map((_, k) => `<button class="dot ${dotsDone(k) ? "done" : ""} ${k === nowAt ? "now" : ""} ${k === i ? "on" : ""}${jd(k)}" data-rgoto="${k}" aria-label="Hull ${k + 1}${dotsDone(k) ? ", ført" : ""}${k === nowAt && k !== i ? ", runden er her" : ""}"${k === i ? ` aria-current="step"` : ""}>${k + 1}</button>`).join("")}</div>
@@ -1155,7 +1156,8 @@ function swapBar(G, i) {
       <form class="inputcard" id="swapform">${ICON.pin}<input id="in-swap" placeholder="${IN_CLAUDE || !hasPos(h) ? "Navnet på den nye baren" : "Eller skriv navnet på baren"}" aria-label="Navn på ny bar" enterkeyhint="done" maxlength="80"><button type="submit" class="ghost">Bytt</button></form></div>`, el => {
     const apply = nb => {
       const g = data.G || G; if (holeTouched(g, i)) { closeSheet(); return toast("Noen rakk å føre slurker her. Baren beholdes.", "🔒"); }
-      const hs = g.holes.map((x, k) => k === i ? { ...x, name: nb.name, address: nb.address || "", ...(Number.isFinite(nb.lat) ? { lat: nb.lat, lon: nb.lon } : { lat: null, lon: null }) } : x);
+      // v558: the hole remembers the bar it was planned at, so every phone can say «Byttet fra …» (swapping back clears it)
+      const hs = g.holes.map((x, k) => { if (k !== i) return x; const was = x.was || x.name; return { ...x, name: nb.name, address: nb.address || "", ...(Number.isFinite(nb.lat) ? { lat: nb.lat, lon: nb.lon } : { lat: null, lon: null }), was: was.toLowerCase() === String(nb.name).toLowerCase() ? null : was, swappedAt: Date.now() }; });
       if (put(g.gid, "", { ...g.meta, holes: hs })) feedPost(g.gid, `${h.name} var stengt eller full. Hull ${i + 1} er nå ${nb.name}`, "🔁");
       closeSheet(); buzz(40); view.swapAt = { i, at: Date.now() }; refresh();
     };

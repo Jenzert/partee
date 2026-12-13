@@ -2929,6 +2929,17 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .awres.won span{color:var(--ink)}
 @keyframes awreswon{0%{opacity:0;transform:translateY(6px) scale(.92)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.photorow figure .winrib,.awres.won{animation:none}}
+/* v558: a bar that was swapped keeps a small «Byttet fra …» note on the hole card and on the route, on every phone */
+.swapnote{display:block;width:fit-content;box-sizing:border-box;max-width:100%;margin-top:4px;padding:2px 8px;border:1.5px dashed rgba(22,41,31,.4);border-radius:999px;background:rgba(255,246,220,.85);font:600 min(.72rem,14px)/1.25 var(--f-body);color:var(--ink-2,#55604f);white-space:normal;overflow-wrap:anywhere}
+.swapnote i{font-style:normal}
+.swapnote s{text-decoration-thickness:1.5px;text-decoration-color:rgba(200,60,40,.7)}
+.hinfo .swapnote{margin-top:6px}
+.lvl .cap .swapnote{align-self:flex-start}
+.lvl:nth-of-type(4n+3) .cap .swapnote{align-self:flex-end}
+.lvl.swapped .swapnote,.refhead.swapped .swapnote{animation:swapnotein .5s cubic-bezier(.34,1.6,.64,1) both;animation-delay:calc(var(--sw,0ms) + .35s)}
+@keyframes swapnotein{0%{opacity:0;transform:translateY(-4px) scale(.85)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.lvl.swapped .swapnote,.refhead.swapped .swapnote{animation:none}}
+.lvl .cap .swapnote{font-size:min(.7rem,14px);font-weight:600;line-height:1.25}
 </style>
 </head>
 <body>
@@ -4967,6 +4978,7 @@ function penaltySheet(G, i, p) {
 }
 // One long word (Schouskjelleren) cannot wrap, so it shrinks to fit beside the map button instead of running under it.
 const longWord = n => Math.max(0, ...String(n || "").split(/\s+/).map(w => w.length));
+const swapNote = (h, cls = "") => h.was && h.was !== h.name ? `<span class="swapnote${cls}"><i aria-hidden="true">🔁</i> Byttet fra <s>${esc(h.was)}</s></span>` : "";
 const swapAge = i => view.swapAt?.i === i ? Date.now() - view.swapAt.at : 1e9;
 function holeHead(G, i, { dotsDone, nowAt, extra = "", chips = "" }) {
   // v488: right after «Vi er fremme» the finished hole's dot fills with a pop and the next one rings once, so the move along the route is visible.
@@ -4979,7 +4991,7 @@ function holeHead(G, i, { dotsDone, nowAt, extra = "", chips = "" }) {
   return `<div class="refmini" id="refmini" aria-hidden="true"><span class="no">${i + 1}</span><strong>${esc(h.name)}</strong><span><i class="mdr">${esc(h.drink)} · </i>par ${h.par}</span></div>
     <section class="refhead${swapAge(i) < 1200 ? " swapped" : ""}" id="refhead" style="--nc:${tint(i)}${swapAge(i) < 1200 ? `;--sw:-${swapAge(i)}ms` : ""}">
       <div class="holeno${lastHole ? " last" : ""}" aria-label="Hull ${i + 1} av ${G.holes.length}${lastHole ? ", siste hull" : ""}"><small>Hull</small><b>${i + 1}</b><small>av ${G.holes.length}</small>${lastHole ? `<span class="lastrib${lr < 1400 ? " fresh" : ""}"${lr < 1400 ? ` style="--lr:-${lr}ms"` : ""} aria-hidden="true">Siste hull</span>` : ""}</div>
-      <div class="hinfo"><h2${longWord(h.name) >= 11 ? ` class="longname" style="--hl:${longWord(h.name)}"` : ""}>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span>${extra}</div>
+      <div class="hinfo"><h2${longWord(h.name) >= 11 ? ` class="longname" style="--hl:${longWord(h.name)}"` : ""}>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span>${swapNote(h)}${extra}</div>
       <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsSearch(h))}" aria-label="Vis ${esc(h.name)} på kartet">Kart ↗</a>
       ${chips ? `<div class="hchips wide">${chips}</div>` : ""}
       <div class="dots" id="rdots">${G.holes.map((_, k) => `<button class="dot ${dotsDone(k) ? "done" : ""} ${k === nowAt ? "now" : ""} ${k === i ? "on" : ""}${jd(k)}" data-rgoto="${k}" aria-label="Hull ${k + 1}${dotsDone(k) ? ", ført" : ""}${k === nowAt && k !== i ? ", runden er her" : ""}"${k === i ? ` aria-current="step"` : ""}>${k + 1}</button>`).join("")}</div>
@@ -5351,7 +5363,8 @@ function swapBar(G, i) {
       <form class="inputcard" id="swapform">${ICON.pin}<input id="in-swap" placeholder="${IN_CLAUDE || !hasPos(h) ? "Navnet på den nye baren" : "Eller skriv navnet på baren"}" aria-label="Navn på ny bar" enterkeyhint="done" maxlength="80"><button type="submit" class="ghost">Bytt</button></form></div>`, el => {
     const apply = nb => {
       const g = data.G || G; if (holeTouched(g, i)) { closeSheet(); return toast("Noen rakk å føre slurker her. Baren beholdes.", "🔒"); }
-      const hs = g.holes.map((x, k) => k === i ? { ...x, name: nb.name, address: nb.address || "", ...(Number.isFinite(nb.lat) ? { lat: nb.lat, lon: nb.lon } : { lat: null, lon: null }) } : x);
+      // v558: the hole remembers the bar it was planned at, so every phone can say «Byttet fra …» (swapping back clears it)
+      const hs = g.holes.map((x, k) => { if (k !== i) return x; const was = x.was || x.name; return { ...x, name: nb.name, address: nb.address || "", ...(Number.isFinite(nb.lat) ? { lat: nb.lat, lon: nb.lon } : { lat: null, lon: null }), was: was.toLowerCase() === String(nb.name).toLowerCase() ? null : was, swappedAt: Date.now() }; });
       if (put(g.gid, "", { ...g.meta, holes: hs })) feedPost(g.gid, `${h.name} var stengt eller full. Hull ${i + 1} er nå ${nb.name}`, "🔁");
       closeSheet(); buzz(40); view.swapAt = { i, at: Date.now() }; refresh();
     };
@@ -6226,9 +6239,9 @@ function levelPath(G) {
   const resTag = k => res[k] === null ? "" : `<span class="myres ${parClass(res[k])}${best !== null && Math.abs(res[k] - best) < 1e-9 ? " best" : ""}">${best !== null && Math.abs(res[k] - best) < 1e-9 ? `<i aria-hidden="true">★</i>` : ""}Dere: ${fmtAvg(res[k])}</span>`;
   const resWords = k => res[k] === null ? "" : `, dere fikk ${parWords(res[k])}${best !== null && Math.abs(res[k] - best) < 1e-9 ? ", kveldens beste hull" : ""}`;
   return `<div class="pathwrap"><div class="path" data-cur="${cur}" data-gid="${esc(G.gid)}">${holes.map((h, k) => `<div class="lvl ${done(k) ? "done" : k === cur ? "now" : ""}${swapAge(k) < 1200 ? ` swapped" style="--sw:-${swapAge(k)}ms` : ""}">
-    <button class="node" data-lvl="${k}" aria-label="Hull ${k + 1}: ${esc(h.name)}, ${esc(h.drink)}, par ${h.par}${done(k) ? ", ferdig" : ""}${resWords(k)}${k === cur && !done(k) && teams ? (onWay ? ", dere er på vei hit" : ", dere er her") : ""}${(o => o.length ? `, her nå: ${o.map(t => esc(t.name)).join(", ")}` : "")(at(k).filter(t => t !== myTm))}">${k + 1}${done(k) ? `<span class="ck">✓</span>` : ""}
+    <button class="node" data-lvl="${k}" aria-label="Hull ${k + 1}: ${esc(h.name)}, ${esc(h.drink)}, par ${h.par}${h.was && h.was !== h.name ? `, byttet fra ${esc(h.was)}` : ""}${done(k) ? ", ferdig" : ""}${resWords(k)}${k === cur && !done(k) && teams ? (onWay ? ", dere er på vei hit" : ", dere er her") : ""}${(o => o.length ? `, her nå: ${o.map(t => esc(t.name)).join(", ")}` : "")(at(k).filter(t => t !== myTm))}">${k + 1}${done(k) ? `<span class="ck">✓</span>` : ""}
       ${at(k).length ? `<span class="here">${at(k).slice(0, 4).map(t => `<i>${esc(t.emoji)}</i>`).join("")}</span>` : ""}</button>
-    <div class="cap" aria-hidden="true">${k === cur && !done(k) ? `<em class="youtag">${teams ? (onWay ? "På vei hit" : "Dere er her") : "Nå"}</em>` : ""}<strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span>${resTag(k)}</div></div>`).join("")}<div class="flagend" aria-hidden="true"><span>${JUL ? "🎄" : "⛳"}</span></div></div></div>`;
+    <div class="cap" aria-hidden="true">${k === cur && !done(k) ? `<em class="youtag">${teams ? (onWay ? "På vei hit" : "Dere er her") : "Nå"}</em>` : ""}<strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span>${swapNote(h)}${resTag(k)}</div></div>`).join("")}<div class="flagend" aria-hidden="true"><span>${JUL ? "🎄" : "⛳"}</span></div></div></div>`;
 }
 const routeSeen = {}; // per game: the last hole this phone saw on the map, so a newly walked leg can draw itself in
 function drawTrail() { // a dotted trail through the level nodes, like a game map

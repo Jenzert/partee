@@ -2283,3 +2283,14 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 @keyframes chfly{0%{opacity:0;transform:translate(-50%,6px) scale(.6)}25%{opacity:1;transform:translate(-50%,-10px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-30px) scale(1)}}
 .rt:has(.chfly){overflow:visible}
 @media (prefers-reduced-motion:reduce){.rt .chfly{display:none}}
+/* v562: the host's 10-minute call as a countdown chip on the hole card, and the host's button showing it is running */
+.hcall{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border:2px solid var(--ink);border-radius:99px;background:var(--gold);color:var(--ink);font:800 min(.8rem,16px)/1.2 var(--f-body);box-shadow:0 2px 0 var(--ink)}
+.hcall i{font-style:normal}
+.hcall.in{animation:hcallin .55s cubic-bezier(.34,1.7,.64,1) both;animation-delay:var(--ha,0ms)}
+.hcall.due{background:#c8452f;color:#fff;animation:hcalldue 1.4s ease-in-out infinite}
+@keyframes hcallin{0%{opacity:0;transform:scale(.5) rotate(-6deg)}100%{opacity:1;transform:none}}
+@keyframes hcalldue{0%,100%{transform:none}50%{transform:scale(1.05)}}
+.hostcall.sent{position:relative;overflow:hidden;background:var(--t-green,#d8ecd9)}
+.hostcall.sent::before{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--green);transform-origin:left;animation:hcfuse 600s linear both;animation-delay:calc(var(--hc,0) * -600s)}
+@keyframes hcfuse{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.hcall.in,.hcall.due{animation:none}.hostcall.sent::before{animation-play-state:paused}}

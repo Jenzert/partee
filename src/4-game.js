@@ -380,11 +380,22 @@ function clockText(since, walk) {
   if (walk) return m < 1 ? "⏱ Akkurat ferdig med forrige" : `⏱ ${m} min siden forrige hull`;
   return m < 1 ? "⏱ Nettopp kommet" : m >= SLOW_MIN ? `⏱ ${m} min. Videre?` : `⏱ ${m} min her`;
 }
+// v562: the host's «10 minutes to the next bar» becomes a countdown chip on every team that hasn't moved on since, instead of a toast that is gone in three seconds.
+const CALL_TXT = "Verten: 10 minutter til neste bar!", CALL_MS = 10 * 60000;
+const lastCall = G => (G.feed || []).find(f => f.kind === "cheer" && f.text === CALL_TXT && Date.now() - f.at < CALL_MS + 5 * 60000);
+const callText = at => { const m = Math.ceil((at + CALL_MS - Date.now()) / 60000); return m > 1 ? `Videre om ${m} min` : m === 1 ? "Videre om ett minutt" : "Tid for neste bar!"; };
+function callChip(G, tm) {
+  const f = G.status === "live" && !tm.done && lastCall(G); if (!f || (tm.holeAt && tm.holeAt > f.at)) return "";
+  const seen = (view.callSeen ||= {}), k = f.id || f.at; seen[k] ??= Date.now() - f.at < 3000 ? Date.now() : 0; const age = Date.now() - seen[k];
+  const due = Date.now() >= f.at + CALL_MS;
+  return `<span class="hcall${due ? " due" : ""}${age < 900 ? ` in" style="--ha:-${age}ms` : ""}" data-callat="${f.at}" role="timer" aria-live="off"><i aria-hidden="true">⏰</i> <span>${callText(f.at)}</span></span>`;
+}
 const clockChip = (since, walk) => since ? `<span class="clock ${!walk && Date.now() - since >= SLOW_MIN * 60000 ? "slow" : ""}" data-since="${since}"${walk ? " data-walk" : ""} role="timer" aria-live="off">${clockText(since, walk)}</span>` : "";
 function tickClocks() {
   let flipped = false;
   document.querySelectorAll(".cdown[data-at]").forEach(el => { const now = +el.dataset.at <= Date.now(); if (now && !el.classList.contains("now")) flipped = true; el.textContent = untilText(+el.dataset.at); el.classList.toggle("now", now); });
   if (flipped && view.name === "game") { buzz(80); rerender(); }
+  document.querySelectorAll(".hcall[data-callat]").forEach(el => { const at = +el.dataset.callat; el.querySelector("span").textContent = callText(at); el.classList.toggle("due", Date.now() >= at + CALL_MS); });
   document.querySelectorAll(".clock[data-since]").forEach(el => { const s = +el.dataset.since; const w = el.hasAttribute("data-walk"); el.textContent = clockText(s, w); el.classList.toggle("slow", !w && Date.now() - s >= SLOW_MIN * 60000); });
 }
 setInterval(tickClocks, 20000);
@@ -942,7 +953,7 @@ function tabTeam(G) {
   return `${rivalLine(G, tm)}
     ${tip}${picNudge || picDone}
     ${walk}
-    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek${i < at ? " fixing" : ""}">${i < at ? "✏️ Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${picNudge ? "" : picChip}${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
+    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek${i < at ? " fixing" : ""}">${i < at ? "✏️ Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${callChip(G, tm)}${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${picNudge ? "" : picChip}${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
     ${chCard(tm, i, h)}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
     ${scoreGroup(G, tm, i, h, true)}
@@ -954,7 +965,7 @@ function tabTeam(G) {
 // The shout buttons: on the hole card, and for a team that finished first and has time to rub it in.
 const cheersBlock = G => G.teams.length > 1 ? `<div class="lbl-row"><strong>Rop til de andre</strong><span>Til alle lagene</span></div>
     ${lastShout(G)}${(cd => `<div class="cheers${cd < 4000 ? ` cool" style="--cd:-${cd}ms` : ""}">`)(Date.now() - (view.lastCheer || 0))}${cheers().map(([e, t], k) => `<button data-cheer="${k}"><span aria-hidden="true">${e}</span>${esc(t)}</button>`).join("")}</div>
-    ${G.meta.host === DEV ? `<button class="soft hostcall" id="hostcall">⏰ Si fra: 10 min til neste bar</button>` : ""}` : "";
+    ${G.meta.host === DEV ? (f => f && Date.now() - f.at < CALL_MS ? `<button class="soft hostcall sent" id="hostcall" style="--hc:${((Date.now() - f.at) / CALL_MS).toFixed(3)}">✓ Sendt · lagene ser nedtellingen</button>` : `<button class="soft hostcall" id="hostcall">⏰ Si fra: 10 min til neste bar</button>`)(lastCall(G)) : ""}` : "";
 // v556: the latest shout of the last ten minutes sits above the buttons as a speech bubble, so the senders see the words that went out
 // (the line is picked at random) and the others see what they can answer. A new one pops in once.
 function lastShout(G) {
@@ -1038,9 +1049,10 @@ function bindTeam(G) {
   document.getElementById("swapbar")?.addEventListener("click", () => swapBar(G, i));
   document.getElementById("hostcall")?.addEventListener("click", e => {
     if (Date.now() - (view.lastCall || 0) < 60000) return toast("Du sa nettopp fra. Gi dem et minutt.", "⏰");
+    if (e.currentTarget.classList.contains("sent") && !e.currentTarget.dataset.armed) { e.currentTarget.dataset.armed = 1; e.currentTarget.textContent = "Nedtellingen går. Trykk igjen for å starte den på nytt"; buzz(15); return; }
     view.lastCall = Date.now();
     feedPost(G.gid, "Verten: 10 minutter til neste bar!", "⏰", { team: tm.id, kind: "cheer" }); buzz(25); toast("Alle lagene har fått beskjed", "⏰");
-    e.target.textContent = "✓ Sendt til alle lagene";
+    const hb = e.currentTarget; delete hb.dataset.armed; hb.classList.add("sent"); hb.style.setProperty("--hc", "0"); hb.textContent = "✓ Sendt · lagene ser nedtellingen";
   });
   app.querySelectorAll("[data-cheer]").forEach(b => b.onclick = () => {
     if (Date.now() - (view.lastCheer || 0) < 4000) { b.classList.remove("nope"); void b.offsetWidth; b.classList.add("nope"); buzz(8); return toast("Rolig nå, vent litt før neste rop", "🙊"); }

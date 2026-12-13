@@ -686,7 +686,7 @@ function scoreRow(G, p, i, h) {
   return `<div class="refrow ${done ? "done" : ""}" data-pid="${esc(p.id)}">
     <div class="rname"><strong${p.name.length > 9 ? (/[\s-]/.test(p.name.trim()) ? ` class="long"` : ` class="longw"`) : ""}>${esc(p.name)}${p.id === G.meta.ref ? ` <span title="Dommer">🧑‍⚖️</span>` : ""}</strong><span class="small ${done ? parClass(t - h.par) : "muted"}">${done ? `${t} · ${esc(golfTerm(t - h.par, s)[0])}` : "ikke ført"}${penWhy(p, i)}</span></div>
     <div class="rbtns">
-      ${h.challenge ? `<button class="rt ${ch ? "won" : ""}" data-rch="${esc(p.id)}" aria-label="Utfordring klart for ${esc(p.name)}" aria-pressed="${ch}">${ch ? "✓" : "★"}</button>` : ""}
+      ${h.challenge ? `<button class="rt ${ch ? "won" : ""}" data-rch="${esc(p.id)}" aria-label="Utfordring klart for ${esc(p.name)}" aria-pressed="${ch}">${ch ? "✓" : "★"}${ch && view.chAt?.id === p.id && view.chAt.i === i && Date.now() - view.chAt.at < 900 ? `<i class="chfly" aria-hidden="true" style="--ca:-${Date.now() - view.chAt.at}ms">−1</i>` : ""}</button>` : ""}
       <button class="rt ${pen ? "on" : ""}${(a => a < 700 ? ` ${view.penAt.up ? "penhit" : "penoff"}" style="animation-delay:-${a}ms` : "")(view.penAt?.id === p.id && view.penAt.i === i ? Date.now() - view.penAt.at : 1e9)}" data-rpen="${esc(p.id)}" aria-label="Straff for ${esc(p.name)}${pen ? ` (har +${pen} på dette hullet)` : ""}">${pen ? "+" + pen : "⚑"}</button>
       <div class="stepper sm"><button data-rs="${esc(p.id)}" data-d="-1" aria-label="Én slurk mindre for ${esc(p.name)}">−</button>
         <span class="val ${done ? parClass(t - h.par) : "muted"} ${popNow(p.id) ? "pop " + (view.rdir > 0 ? "up" : "dn") : ""}"${popNow(p.id) ? ` style="--el:${Date.now() - view.rpopAt}ms"` : ""}${done ? ` data-m="${Math.max(-2, Math.min(2, t - h.par))}"` : ""}><span aria-hidden="true">${done ? s : "–"}</span><span class="sr-only">${esc(p.name)}: ${done ? s + (s === 1 ? " slurk" : " slurker") : "ikke ført"}</span></span>
@@ -729,7 +729,12 @@ function bindScoring(G, i) {
     if (ok && said) announce(said);
   });
   app.querySelectorAll("[data-rch]").forEach(b => b.onclick = () => { let said = ""; // a screen reader hears the star land, like it hears the sips
-    if (savePlayers(G, [b.dataset.rch], np => { if (np.ch[i]) { delete np.ch[i]; said = `${np.name}: utfordringen er tatt bort`; } else { np.ch[i] = 1; said = `${np.name} klarte utfordringen, minus én`; } }) && said) announce(said); });
+    // v561: a star that lands floats a −1 off the button; the last star of a team says so out loud, since the card with the stamp is usually scrolled away by then.
+    const pid = b.dataset.rch, me0 = byId(pid), tm0 = me0?.tid && G.byId?.[me0.tid], adding = me0 && !me0.ch[i];
+    if (adding) { view.chAt = { id: pid, i, at: Date.now() }; setTimeout(() => app.querySelectorAll(".rt .chfly").forEach(e => e.remove()), 950); }
+    if (savePlayers(G, [pid], np => { if (np.ch[i]) { delete np.ch[i]; said = `${np.name}: utfordringen er tatt bort`; } else { np.ch[i] = 1; said = `${np.name} klarte utfordringen, minus én`; } }) && said) {
+      const whole = adding && tm0 && tm0.players.length > 1 && tm0.players.every(q => q.id === pid || q.ch[i]);
+      if (whole) { toast(`Hele ${tm0.name} klarte utfordringen! −1 hver`, "🎯"); buzz(40); announce(`${said}. Hele laget klarte den`); } else announce(said); } });
   app.querySelectorAll("[data-rpen]").forEach(b => b.onclick = () => penaltySheet(G, i, byId(b.dataset.rpen)));
   const teamIds = tid => (G.byId[tid]?.players || []).map(p => p.id);
   // One tap for the whole gang: everyone not yet logged on this hole gets par, the referee then fixes the few who didn't.

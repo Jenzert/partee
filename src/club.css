@@ -2278,3 +2278,8 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .tshint{margin:12px 0 0;text-align:center}
 @keyframes tspin{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.tsp{animation:none}.lteam.tap,.lteam.tap.lift{transition:none}}
+/* v561: a challenge star that lands floats a «−1» off the button */
+.rt .chfly{position:absolute;font-style:normal;white-space:nowrap;z-index:3;left:50%;top:-4px;padding:2px 7px;box-shadow:0 2px 0 var(--ink);border:1.5px solid var(--ink);border-radius:99px;background:var(--gold);color:var(--ink);font:800 .72rem/1.2 var(--f-body);pointer-events:none;animation:chfly .9s ease-out both;animation-delay:var(--ca,0ms)}
+@keyframes chfly{0%{opacity:0;transform:translate(-50%,6px) scale(.6)}25%{opacity:1;transform:translate(-50%,-10px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-30px) scale(1)}}
+.rt:has(.chfly){overflow:visible}
+@media (prefers-reduced-motion:reduce){.rt .chfly{display:none}}

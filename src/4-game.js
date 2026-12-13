@@ -1054,7 +1054,7 @@ function holeRecap(G, tm, i) {
   const place = 1 + others.filter(v => v < mine - 1e-9).length, n = others.length + 1;
   const verdict = n < 2 ? "Dere er først gjennom denne baren" : place === 1 ? `Beste lag på ${esc(h.name)} så langt` : `${place}. av ${n} lag på ${esc(h.name)} så langt`;
   const top = place === 1 && n > 1, birdie = tm.players.some(p => Number.isFinite(p.scores[i]) && holeTotal(p, i) < h.par);
-  return `<div class="recap${top ? " top" : ""}${birdie ? " bird" : ""}"><div class="rchead"><span class="label">Hull ${i + 1} ferdig</span><span class="ravg ${parClass(mine)}">${fmtAvg(mine)}</span></div>
+  return `<div class="recap${top ? " top" : ""}${birdie ? " bird" : ""}"><div class="rchead"><span class="label">Hull ${i + 1} ferdig</span><span class="ravg ${parClass(mine)}" style="--rn:${tm.players.filter(p => Number.isFinite(p.scores[i])).length}"><span aria-hidden="true"><small>${tm.players.length > 1 ? "Lagets snitt" : "Mot par"}</small> <b>${fmtAvg(mine)}</b></span><span class="sr-only">${tm.players.length > 1 ? "Lagets snitt: " : ""}${parWords(mine)}</span></span></div>
     <div class="rcards">${tm.players.filter(p => Number.isFinite(p.scores[i])).map((p, k) => { const t = holeTotal(p, i); return `<span class="rc" style="--k:${k}"><span class="mk ${parClass(t - h.par)}" data-m="${Math.max(-2, Math.min(2, t - h.par))}">${t}</span><small>${esc(p.name)}</small></span>`; }).join("")}</div>
     <p class="rverdict">${top ? `<span class="rmedal" aria-hidden="true">🏅</span> ` : ""}${verdict}</p></div>`;
 }

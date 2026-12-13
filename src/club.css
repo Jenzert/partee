@@ -2122,3 +2122,11 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 }
 @keyframes clmpop{from{transform:scaleY(.4);background:var(--gold)}50%{transform:scaleY(2.2)}}
 .lane .lname .lhole .lhn{font-weight:inherit;white-space:nowrap}
+/* v545: the hole recap says what its number is, and the number stamps in after the cards are dealt */
+.recap .ravg>span[aria-hidden]{display:inline-flex;align-items:baseline;gap:6px}
+.recap .ravg small{font:700 .62rem/1 var(--f-body);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.recap .ravg b{font:inherit;display:inline-block}
+@media (prefers-reduced-motion:no-preference){
+  .recap .ravg b{animation:ravgstamp .5s calc(var(--rn,2) * 70ms + .35s) cubic-bezier(.3,1.6,.5,1) both}
+}
+@keyframes ravgstamp{from{transform:scale(2.2) rotate(-8deg);opacity:0}}

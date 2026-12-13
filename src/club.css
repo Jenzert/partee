@@ -2102,11 +2102,23 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 @keyframes standin{from{opacity:0;transform:translateX(-24px);background:color-mix(in srgb,var(--gold) 30%,transparent)}60%{opacity:1}}
 @keyframes newtagpop{from{transform:scale(0)}}
 /* v543: «Løpet» names the bar each team is at, and lights the label up when a team moves on */
-.lane .lname span.lhole{flex:0 1000 auto;min-width:4.6em;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 7px;margin:-2px -7px -2px 0;border-radius:99px}
-.lane .lname .lhole small{font-weight:600;font-size:inherit;color:var(--ink-2)}
+.lane .lname span.lhole{flex:0 1000 auto;min-width:4.6em;max-width:52%;display:flex;flex-wrap:wrap;justify-content:flex-end;column-gap:.3em;height:calc(1.25em + 4px);line-height:1.25;overflow:hidden;white-space:nowrap;padding:2px 7px;margin:-2px -7px -2px 0;border-radius:99px}
+.lane .lname .lhole small{font-weight:600;font-size:inherit;color:var(--ink-2);white-space:nowrap}
 @media (prefers-reduced-motion:no-preference){
   .lane .lname .lhole.moved{animation:lholelit 2.4s ease-out both}
   .track i.past.moved{animation:dotpop .6s .5s cubic-bezier(.3,1.7,.5,1) both}
 }
 @keyframes lholelit{0%,12%{background:transparent}22%,60%{background:var(--gold);color:var(--ink)}100%{background:transparent}}
 @keyframes dotpop{from{transform:scale(.2);opacity:.25;background:var(--ink)}60%{transform:scale(1.8)}}
+/* v544: «Lagene» during the round: the same hole ticks as the join list, the hole just finished pops */
+.lteam .clmtrack{display:flex;gap:3px;margin-top:7px;width:min(150px,100%)}
+.lteam .clmtrack i{flex:1;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.lteam .clmtrack i.on{background:color-mix(in srgb,var(--green) 75%,transparent)}
+.lteam .clmtrack i.now{background:var(--gold)}
+@media (prefers-reduced-motion:no-preference){
+  .lteam .clmtrack i.now{animation:none}
+  .lteam .clmtrack i.on{animation:clmfill .5s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--k,0)*40ms);transform-origin:left}
+  .lteam .clmtrack i.on.pop{animation:clmpop .7s cubic-bezier(.3,1.7,.5,1) both}
+}
+@keyframes clmpop{from{transform:scaleY(.4);background:var(--gold)}50%{transform:scaleY(2.2)}}
+.lane .lname .lhole .lhn{font-weight:inherit;white-space:nowrap}

@@ -2795,14 +2795,26 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 @keyframes standin{from{opacity:0;transform:translateX(-24px);background:color-mix(in srgb,var(--gold) 30%,transparent)}60%{opacity:1}}
 @keyframes newtagpop{from{transform:scale(0)}}
 /* v543: «Løpet» names the bar each team is at, and lights the label up when a team moves on */
-.lane .lname span.lhole{flex:0 1000 auto;min-width:4.6em;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 7px;margin:-2px -7px -2px 0;border-radius:99px}
-.lane .lname .lhole small{font-weight:600;font-size:inherit;color:var(--ink-2)}
+.lane .lname span.lhole{flex:0 1000 auto;min-width:4.6em;max-width:52%;display:flex;flex-wrap:wrap;justify-content:flex-end;column-gap:.3em;height:calc(1.25em + 4px);line-height:1.25;overflow:hidden;white-space:nowrap;padding:2px 7px;margin:-2px -7px -2px 0;border-radius:99px}
+.lane .lname .lhole small{font-weight:600;font-size:inherit;color:var(--ink-2);white-space:nowrap}
 @media (prefers-reduced-motion:no-preference){
   .lane .lname .lhole.moved{animation:lholelit 2.4s ease-out both}
   .track i.past.moved{animation:dotpop .6s .5s cubic-bezier(.3,1.7,.5,1) both}
 }
 @keyframes lholelit{0%,12%{background:transparent}22%,60%{background:var(--gold);color:var(--ink)}100%{background:transparent}}
 @keyframes dotpop{from{transform:scale(.2);opacity:.25;background:var(--ink)}60%{transform:scale(1.8)}}
+/* v544: «Lagene» during the round: the same hole ticks as the join list, the hole just finished pops */
+.lteam .clmtrack{display:flex;gap:3px;margin-top:7px;width:min(150px,100%)}
+.lteam .clmtrack i{flex:1;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.lteam .clmtrack i.on{background:color-mix(in srgb,var(--green) 75%,transparent)}
+.lteam .clmtrack i.now{background:var(--gold)}
+@media (prefers-reduced-motion:no-preference){
+  .lteam .clmtrack i.now{animation:none}
+  .lteam .clmtrack i.on{animation:clmfill .5s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--k,0)*40ms);transform-origin:left}
+  .lteam .clmtrack i.on.pop{animation:clmpop .7s cubic-bezier(.3,1.7,.5,1) both}
+}
+@keyframes clmpop{from{transform:scaleY(.4);background:var(--gold)}50%{transform:scaleY(2.2)}}
+.lane .lname .lhole .lhn{font-weight:inherit;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -4231,10 +4243,10 @@ function joinCard(G) {
   </form>`;
 }
 // v541: a guest arriving mid-round sees how far each team has come, one tick per hole, so «det er oss» is easy to spot.
-function claimTrack(G, t) {
+function claimTrack(G, t, pop = false) { // v544: also on «Lagene»; pop marks the hole a team just finished
   const n = G.holes.length, at = t.done ? n : Math.min(t.hole, n - 1);
   if (n < 2 || n > 18) return "";
-  return `<span class="clmtrack" aria-hidden="true">${G.holes.map((_, k) => `<i class="${k < at ? "on" : k === at && !t.done ? "now" : ""}" style="--k:${k}"></i>`).join("")}</span>`;
+  return `<span class="clmtrack" aria-hidden="true">${G.holes.map((_, k) => `<i class="${k < at ? "on" : k === at && !t.done ? "now" : ""}${pop && k === at - 1 ? " pop" : ""}" style="--k:${k}"></i>`).join("")}</span>`;
 }
 // Where the others are, in plain words, so a late team knows what «starter på hull 1» means tonight.
 function lateNote(G) {
@@ -4493,7 +4505,7 @@ function lobbyTeam(G, t, me, host, live = false) {
   const mv = live && hs[hk].at ? Date.now() - hs[hk].at : 1e9;
   return `<div class="lteam ${t.ready ? "ready" : ""} ${mine ? "mine" : ""} ${f.join >= 0 ? "fresh" : ""} ${f.ready >= 0 ? "justready" : ""}${live && t.photo ? " haspic" : ""}" style="--nc:${tint(t.k)};--ej:${Math.max(0, f.join)}ms;--er:${Math.max(0, f.ready)}ms"${live && t.photo ? ` data-tpic="${esc(t.id)}"` : ""} role="listitem">
     ${teamBadge(t, "big")}
-    <div class="grow"><span class="mno">${live ? teamTag(G, t, me) : `Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}`}</span><strong class="tnm${longWord(t.name) >= 10 ? " lw" : ""}" title="${esc(t.name)}"><span class="tnw" style="--lw:${longWord(t.name)}">${esc(t.name)}</span></strong><span class="small">${nameList(t.players) || "Ingen spillere ennå"}</span></div>
+    <div class="grow"><span class="mno">${live ? teamTag(G, t, me) : `Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}`}</span><strong class="tnm${longWord(t.name) >= 10 ? " lw" : ""}" title="${esc(t.name)}"><span class="tnw" style="--lw:${longWord(t.name)}">${esc(t.name)}</span></strong><span class="small">${nameList(t.players) || "Ingen spillere ennå"}</span>${live && G.status === "live" ? claimTrack(G, t, mv < 1400) : ""}</div>
     ${live ? `<span class="tstat"><span class="chip${mv < 1400 ? ` moved" style="--mv:-${mv}ms` : ""}">${t.done ? "🏁 I mål" : "Hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</span>${teamAvgChip(G, t)}</span>` : t.ready ? `<span class="readytag" aria-label="Klare">Klare<i>✓</i></span>` : `<span class="waitklar"><span class="dots3" aria-hidden="true"><i></i><i></i><i></i></span><small>ikke klare</small></span>`}
     ${host && !mine ? `<button class="ghost xbtn" data-rmteam="${esc(t.id)}" aria-label="Fjern ${esc(t.name)}">✕</button>` : ""}
   </div>`;
@@ -5314,7 +5326,7 @@ function raceTrack(G) {
   <section class="sheet race">${G.teams.filter(t => t.players.length).map(t => {
     const p = t.done ? 1 : Math.min(t.hole, n - 1) / n, me = t.id === myTeamId(G.gid);
     return `<div class="lane${me ? " me" : ""}" style="--nc:${tint(t.k)}">
-      <div class="lname"><strong>${esc(t.name)}</strong>${me ? "<em>dere</em>" : ""}<span class="lhole">${t.done ? "I mål 🏁" : `Hull ${Math.min(t.hole, n - 1) + 1}<small> · ${esc(G.holes[Math.min(t.hole, n - 1)].name)}</small>`}</span></div>
+      <div class="lname"><strong>${esc(t.name)}</strong>${me ? "<em>dere</em>" : ""}<span class="lhole">${t.done ? "I mål 🏁" : `<b class="lhn">Hull ${Math.min(t.hole, n - 1) + 1}</b> <small>· ${esc(G.holes[Math.min(t.hole, n - 1)].name)}</small>`}</span></div>
       <div class="track">${G.holes.map((_, k) => `<i style="left:calc(${k / n} * (100% - 40px) + 20px)" class="${k < t.hole || t.done ? "past" : ""}"></i>`).join("")}
         <span class="goal" aria-hidden="true">${JUL ? "🎄" : "⛳"}</span>
         <span class="runner ${t.done ? "fin" : ""}" data-rk="${esc(t.id)}" style="left:calc(${p} * (100% - 40px))">${esc(t.emoji)}</span></div>

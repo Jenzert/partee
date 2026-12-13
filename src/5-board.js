@@ -6,7 +6,7 @@ function raceTrack(G) {
   <section class="sheet race">${G.teams.filter(t => t.players.length).map(t => {
     const p = t.done ? 1 : Math.min(t.hole, n - 1) / n, me = t.id === myTeamId(G.gid);
     return `<div class="lane${me ? " me" : ""}" style="--nc:${tint(t.k)}">
-      <div class="lname"><strong>${esc(t.name)}</strong>${me ? "<em>dere</em>" : ""}<span class="lhole">${t.done ? "I mål 🏁" : `Hull ${Math.min(t.hole, n - 1) + 1}<small> · ${esc(G.holes[Math.min(t.hole, n - 1)].name)}</small>`}</span></div>
+      <div class="lname"><strong>${esc(t.name)}</strong>${me ? "<em>dere</em>" : ""}<span class="lhole">${t.done ? "I mål 🏁" : `<b class="lhn">Hull ${Math.min(t.hole, n - 1) + 1}</b> <small>· ${esc(G.holes[Math.min(t.hole, n - 1)].name)}</small>`}</span></div>
       <div class="track">${G.holes.map((_, k) => `<i style="left:calc(${k / n} * (100% - 40px) + 20px)" class="${k < t.hole || t.done ? "past" : ""}"></i>`).join("")}
         <span class="goal" aria-hidden="true">${JUL ? "🎄" : "⛳"}</span>
         <span class="runner ${t.done ? "fin" : ""}" data-rk="${esc(t.id)}" style="left:calc(${p} * (100% - 40px))">${esc(t.emoji)}</span></div>

@@ -945,8 +945,20 @@ function tabTeam(G) {
 }
 // The shout buttons: on the hole card, and for a team that finished first and has time to rub it in.
 const cheersBlock = G => G.teams.length > 1 ? `<div class="lbl-row"><strong>Rop til de andre</strong><span>Til alle lagene</span></div>
-    ${(cd => `<div class="cheers${cd < 4000 ? ` cool" style="--cd:-${cd}ms` : ""}">`)(Date.now() - (view.lastCheer || 0))}${cheers().map(([e, t], k) => `<button data-cheer="${k}"><span aria-hidden="true">${e}</span>${esc(t)}</button>`).join("")}</div>
+    ${lastShout(G)}${(cd => `<div class="cheers${cd < 4000 ? ` cool" style="--cd:-${cd}ms` : ""}">`)(Date.now() - (view.lastCheer || 0))}${cheers().map(([e, t], k) => `<button data-cheer="${k}"><span aria-hidden="true">${e}</span>${esc(t)}</button>`).join("")}</div>
     ${G.meta.host === DEV ? `<button class="soft hostcall" id="hostcall">⏰ Si fra: 10 min til neste bar</button>` : ""}` : "";
+// v556: the latest shout of the last ten minutes sits above the buttons as a speech bubble, so the senders see the words that went out
+// (the line is picked at random) and the others see what they can answer. A new one pops in once.
+function lastShout(G) {
+  const known = view.shoutInit === G.gid; view.shoutInit = G.gid;
+  const me = myTeamId(G.gid), f = (G.feed || []).find(f => f.kind === "cheer" && Date.now() - f.at < 600000), m = f && /^(.{1,40}?): (.+)$/.exec(f.text || "");
+  if (!m) return "";
+  const ours = f.team === me, t = G.byId?.[f.team], host = m[1] === "Verten"; // the host's «10 min» call goes out under the host's team but speaks as «Verten»
+  const loc = view.shoutLocal, same = loc && loc.text === f.text && Math.abs(loc.at - f.at) < 5000; // our own shout already popped in when it was sent
+  const fresh = (view.shoutSeen ||= {})[f.id] ??= (same ? loc.at : known ? Date.now() : 0), age = Date.now() - fresh;
+  const who = ours ? "Dere ropte" : `${esc(host || !t ? m[1] : t.name)} ropte`;
+  return `<div class="lastrop${ours ? " ours" : ""}${age < 900 ? " in" : ""}"${age < 900 ? ` style="--la:-${age}ms"` : ""}><span class="lremo" aria-hidden="true">${esc(f.emo || "📣")}</span><p><small>${who} · ${ago(f.at)}</small><q>${esc(m[2])}</q>${!ours && !host ? `<span class="lrhint">Svar med et rop under</span>` : ""}</p></div>`;
+}
 // A team in the clubhouse early: who is still out on the course, and where, plus the photo vote while there is time.
 // Everyone is in, the host has not ended it yet: the gap where teams should vote, so say it loud.
 function voteCall(G, tm) {
@@ -1027,6 +1039,9 @@ function bindTeam(G) {
     view.lastCheer = Date.now();
     const [e, , lines] = cheers()[+b.dataset.cheer], t = lines[Math.floor(Math.random() * lines.length)];
     feedPost(G.gid, `${tm.name}: ${t}`, e, { team: tm.id, kind: "cheer" }); floatEmoji(e, 8);
+    { const now = Date.now(), f = { id: "local" + now, kind: "cheer", text: `${tm.name}: ${t}`, emo: e, at: now, team: tm.id }; view.shoutLocal = f; (view.shoutSeen ||= {})[f.id] = now;
+      const box = b.parentElement, html = lastShout({ ...G, feed: [f] }), old = box.previousElementSibling?.classList.contains("lastrop") ? box.previousElementSibling : null;
+      if (old) old.outerHTML = html; else box.insertAdjacentHTML("beforebegin", html); }
     b.parentElement.querySelectorAll(".sent").forEach(x => x.classList.remove("sent")); void b.offsetWidth; b.classList.add("sent"); buzz(25);
     const box = b.parentElement; box.classList.remove("cool"); box.style.removeProperty("--cd"); void box.offsetWidth; box.classList.add("cool");
     setTimeout(() => app.querySelector(".cheers.cool")?.classList.remove("cool"), 4000); toast(offNote() ? "Ropet sendes når nettet er tilbake" : "Sendt til de andre lagene", e);

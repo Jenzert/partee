@@ -2211,3 +2211,18 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .lbl-row.wkglow strong{animation:wkglow 1.2s ease-out}
 @keyframes wkglow{0%{color:var(--gold-d,#b8892a);transform:scale(1.06);transform-origin:0 50%}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.walkcard.here .wkdown span,.lbl-row.wkglow strong{animation:none}}
+/* v556: the latest shout above the shout buttons, as a speech bubble: yours in green, theirs in gold with a nudge to answer */
+.lastrop{display:flex;align-items:flex-start;gap:10px;margin:0 0 12px}
+.lastrop .lremo{flex:0 0 auto;width:38px;height:38px;display:grid;place-items:center;font-size:1.3rem;border:2px solid var(--ink);border-radius:50%;background:var(--t-sun,#f6e3a8)}
+.lastrop p{position:relative;flex:1 1 auto;min-width:0;margin:0;padding:8px 12px 9px;border:2px solid var(--ink);border-radius:4px 14px 14px 14px;background:#fff8e6;box-shadow:0 2px 0 var(--ink)}
+.lastrop p::before{content:"";position:absolute;left:-9px;top:10px;width:12px;height:12px;background:inherit;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)}
+.lastrop small{display:block;font:700 .68rem/1.2 var(--f-body);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2,#55604f)}
+.lastrop q{display:block;margin-top:2px;font:italic 700 1rem/1.25 var(--f-head);color:var(--ink);overflow-wrap:anywhere;quotes:"«" "»"}
+.lastrop .lrhint{display:block;margin-top:4px;font-size:min(.74rem,15px);font-weight:600;color:var(--gold-d,#8a6414)}
+.lastrop.ours .lremo{background:var(--t-green,#d8ecd9)}
+.lastrop.ours p{background:#eef7ee}
+.lastrop.in p{animation:lrpop .5s cubic-bezier(.34,1.6,.64,1) both;animation-delay:var(--la,0ms);transform-origin:0 0}
+.lastrop.in .lremo{animation:lrbounce .6s cubic-bezier(.34,1.8,.64,1) both;animation-delay:var(--la,0ms)}
+@keyframes lrpop{0%{opacity:0;transform:scale(.6) rotate(-4deg)}100%{opacity:1;transform:none}}
+@keyframes lrbounce{0%{transform:scale(.4)}60%{transform:scale(1.15) rotate(-8deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.lastrop.in p,.lastrop.in .lremo{animation:none}}

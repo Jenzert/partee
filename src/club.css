@@ -2054,3 +2054,12 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .teamcard.refteam.jumped{animation:rjping 1.1s ease-out}
 @keyframes rjping{0%{box-shadow:var(--sh),0 0 0 0 rgba(224,174,53,.9)}40%{box-shadow:var(--sh),0 0 0 6px rgba(224,174,53,.55)}100%{box-shadow:var(--sh),0 0 0 0 rgba(224,174,53,0)}}
 @media (prefers-reduced-motion:reduce){.teamcard.refteam.jumped{animation:none}}
+/* v538: shouts between teams in the paper look like shouts. Team name small on top, the words in a speech bubble that leans a little, every other one the other way. */
+.fitem.fcheer .grow{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.fitem.fcheer .fwho{font:800 min(.62rem,13px)/1.1 var(--f-body);text-transform:uppercase;letter-spacing:.12em;color:var(--ink-2)}
+.fitem.fcheer .fshout{quotes:none;position:relative;display:inline-block;max-width:100%;padding:5px 11px;border-radius:14px 14px 14px 4px;background:var(--t-sun,#f6e3b0);border:1.5px solid var(--ink);font:italic 700 min(.92rem,19px)/1.25 var(--f-head);overflow-wrap:anywhere;transform:rotate(-1deg)}
+.fitem.fcheer.alt .fshout{transform:rotate(1deg);background:#e4eedc}
+.fitem.fcheer .fshout::before,.fitem.fcheer .fshout::after{content:none}
+.fitem.fcheer .femo{font-size:1.15rem;opacity:.9}
+@media (prefers-reduced-motion:no-preference){.fitem.flead.fcheer.fresh .fshout{animation:fshoutin .45s cubic-bezier(.34,1.7,.64,1) both;animation-delay:inherit}}
+@keyframes fshoutin{from{transform:scale(.6) rotate(-6deg);opacity:0}to{transform:rotate(-1deg);opacity:1}}

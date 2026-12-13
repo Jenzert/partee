@@ -2130,3 +2130,7 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
   .recap .ravg b{animation:ravgstamp .5s calc(var(--rn,2) * 70ms + .35s) cubic-bezier(.3,1.6,.5,1) both}
 }
 @keyframes ravgstamp{from{transform:scale(2.2) rotate(-8deg);opacity:0}}
+/* v546: the route line under «Dere leder!» says it in full words, wraps instead of being cut, and flashes when it changes */
+.rival .rwhere:not(.rhunt):not(.rpace){white-space:normal;overflow:visible;text-overflow:clip;text-wrap:balance;line-height:1.25}
+@media (prefers-reduced-motion:no-preference){.rival .rwhere.chg{animation:rwchg 1.4s ease-out both}}
+@keyframes rwchg{0%{opacity:.75}15%,45%{opacity:1;color:var(--gold-hi)}100%{opacity:.75}}

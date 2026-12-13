@@ -2823,6 +2823,10 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
   .recap .ravg b{animation:ravgstamp .5s calc(var(--rn,2) * 70ms + .35s) cubic-bezier(.3,1.6,.5,1) both}
 }
 @keyframes ravgstamp{from{transform:scale(2.2) rotate(-8deg);opacity:0}}
+/* v546: the route line under «Dere leder!» says it in full words, wraps instead of being cut, and flashes when it changes */
+.rival .rwhere:not(.rhunt):not(.rpace){white-space:normal;overflow:visible;text-overflow:clip;text-wrap:balance;line-height:1.25}
+@media (prefers-reduced-motion:no-preference){.rival .rwhere.chg{animation:rwchg 1.4s ease-out both}}
+@keyframes rwchg{0%{opacity:.75}15%,45%{opacity:1;color:var(--gold-hi)}100%{opacity:.75}}
 </style>
 </head>
 <body>
@@ -4872,6 +4876,21 @@ function bindHoleHead(i, onGoto) {
 const placeText = (rows, r) => `${rows.filter(x => x.rank === r.rank && (x.started || x.bonus)).length > 1 ? "Delt " : ""}${r.rank}. plass`;
 // A long team name is cut at a word, so the score after it still shows on a narrow phone.
 const shortName = (nm, max = 16) => { if (nm.length <= max) return nm; let out = ""; for (const w of nm.split(" ")) { if ((out + " " + w).trim().length > max) break; out = (out + " " + w).trim(); } return (out || nm.slice(0, max)) + "…"; };
+// v546: where the other teams are on the route, in words that stand on their own («1 lag bak dere», not «På ruta: 1 bak»).
+function routeWords(ahead, same, behind) {
+  const all = ahead + same + behind;
+  if (ahead === all) return `${ahead} lag foran dere på ruta`;
+  if (behind === all) return `${behind} lag bak dere på ruta`;
+  if (same === all) return same === 1 ? "Det andre laget er på samme bar" : "Alle lagene er på samme bar";
+  const ps = [ahead ? `${ahead} foran` : "", same ? `${same} på samme bar` : "", behind ? `${behind} bak dere` : ""].filter(Boolean);
+  return ps[0].replace(/^(\d+)/, "$1 lag") + (ps.length > 2 ? ", " + ps[1] + " og " + ps[2] : " og " + ps[1]);
+}
+// The route line flashes once when it changes (someone passed you, or you caught up with a team at the same bar).
+function whereChg(id, w) {
+  const m = (view.rivWhere ||= {})[id];
+  if (!m || m.w !== w) view.rivWhere[id] = { w, at: m ? Date.now() : 0 };
+  return Date.now() - view.rivWhere[id].at < 1400;
+}
 function rivalLine(G, tm) {
   const { teamRows } = standings(G);
   const live = teamRows.filter(r => r.started || r.bonus);
@@ -4891,7 +4910,7 @@ function rivalLine(G, tm) {
   const nb = allIn ? (mine.rank === 1 ? live.find(r => r.rank > 1) : [...live].reverse().find(r => r.rank < mine.rank)) : null;
   const fin = !allIn ? "" : mine.rank === 1 ? (live.filter(r => r.rank === 1).length > 1 ? "Delt seier!" : "Dere vant!") : `${placeText(live, mine)} av ${live.length}`;
   const gap = nb && Math.abs(nb.total - mine.total) >= 0.05 ? `${num(nb.total - mine.total)} slag ${mine.rank === 1 ? "foran" : "bak"} ${live.filter(r => r.rank === nb.rank).length > 1 ? `nr. ${nb.rank}` : `${nb.tm.emoji} ${shortName(nb.tm.name)}`}` : "";
-  const where = allIn ? gap : tm.done ? `${G.teams.filter(t => t.done).length} av ${G.teams.length} lag i mål` : others.length ? "På ruta: " + [ahead ? `${ahead} foran` : "", same ? `${same} her` : "", behind ? `${behind} bak` : ""].filter(Boolean).join(" · ") : "";
+  const where = allIn ? gap : tm.done ? `${G.teams.filter(t => t.done).length} av ${G.teams.length} lag i mål` : others.length ? routeWords(ahead, same, behind) : "";
   // v486: the team in last place gets a target instead of a route count: the gap up to the team just ahead and the holes left to take it back.
   const last = !allIn && !tm.done && mine.rank > 1 && !live.some(r => r.rank > mine.rank), up = last ? [...live].reverse().find(r => r.rank < mine.rank) : null, left = n - tm.hole;
   const hunt = up && left > 0 && up.total < mine.total - .04 ? `<span class="hleft">${left} hull igjen · </span>${esc(`${num(mine.total - up.total)} slag til ${up.tm.emoji} ${shortName(up.tm.name)}`)}` : "";
@@ -4908,7 +4927,7 @@ function rivalLine(G, tm) {
   const pr = view.rivalRank?.[tm.id], moved = pr && pr !== mine.rank ? (mine.rank < pr ? "up" : "down") : "";
   (view.rivalRank ||= {})[tm.id] = mine.rank;
   const say = [fin || txt, hunt ? `${left} hull igjen, ${num(mine.total - up.total)} slag opp til ${shortName(up.tm.name)}` : allIn ? gap : tm.done ? where : others.length ? [ahead ? `${ahead} lag foran dere` : "", same ? `${same} på samme bar` : "", behind ? `${behind} bak` : ""].filter(Boolean).join(", ") : "", `Laget står ${parWords(mine.total)}`, pace].filter(Boolean).concat("Åpner tavla").reduce((a, x) => a ? a + (/[.!?]$/.test(a) ? " " : ". ") + x : x, "") + ".";
-  return `<button class="rival${moved ? " rmove " + moved : ""}" data-go="board" aria-label="${esc(say)}"><span class="medal">${medal}</span><span class="grow"><span class="rtxt">${esc(fin || txt)}</span>${hunt || where ? `<small class="rwhere${hunt ? " rhunt" : ""}">${hunt || esc(where)}</small>` : ""}${pace ? `<small class="rwhere rpace">${esc(pace)}</small>` : ""}</span><span class="tscore ${parClass(mine.total)}" data-nk="n:rival">${fmtAvg(mine.total)}</span></button>`;
+  return `<button class="rival${moved ? " rmove " + moved : ""}" data-go="board" aria-label="${esc(say)}"><span class="medal">${medal}</span><span class="grow"><span class="rtxt">${esc(fin || txt)}</span>${hunt || where ? `<small class="rwhere${hunt ? " rhunt" : ""}${!hunt && whereChg(tm.id, where) ? " chg" : ""}">${hunt || esc(where)}</small>` : ""}${pace ? `<small class="rwhere rpace">${esc(pace)}</small>` : ""}</span><span class="tscore ${parClass(mine.total)}" data-nk="n:rival">${fmtAvg(mine.total)}</span></button>`;
 }
 function tabTeam(G) {
   const tm = G.byId[myTeamId(G.gid)];

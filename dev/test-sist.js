@@ -23,7 +23,7 @@ const seed = () => { const teams = {}, players = {}; [["Bogeybanden", "🐸", [6
     ok(W === 360 ? /^3 hull igjen · / .test(r.hunt) : !/hull igjen/.test(r.hunt), `${W}px: ${W === 360 ? "hullene som er igjen står først" : "hulltallet faller bort så navnet får plass"}`);
     ok(!r.cut && !r.over, `${W}px: målet kuttes ikke og siden renner ikke over`);
   }
-  const lead = await look(360, "t2"); ok(!lead.hunt && /På ruta/.test(lead.where), "lederen ser vanlig rutelinje, ikke noe mål");
+  const lead = await look(360, "t2"); ok(!lead.hunt && /lag (foran|bak dere|på samme bar)|samme bar/.test(lead.where), "lederen ser vanlig rutelinje, ikke noe mål");
   await put("games/sistx/teams/t1/done", true); await put("games/sistx/teams/t1/hole", 5);
   const done = await look(360, "t1"); ok(!done.hunt, "et lag i mål får ikke jakttekst");
   await b.close(); console.log(fails ? `${fails} feil` : "alt ok"); process.exit(fails ? 1 : 0);

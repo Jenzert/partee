@@ -2147,3 +2147,13 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 @keyframes myrespop{from{transform:scale(.4);opacity:0}}
 @keyframes myresstar{from{transform:rotate(-180deg) scale(.3)}}
 .lvl:nth-of-type(4n+3) .cap .myres{align-self:flex-end}
+/* v548: the «Fortsett» bar shows the holes, with the one you're on glowing gold */
+.resume .rstrack{display:flex;gap:3px;margin-top:6px;max-width:190px}
+.resume .rstrack i{flex:1;height:4px;border-radius:2px;background:rgba(251,243,220,.18)}
+.resume .rstrack i.on{background:#8fcf9f}
+.resume .rstrack i.now{background:var(--gold);box-shadow:0 0 6px rgba(224,174,53,.7)}
+@media (prefers-reduced-motion:no-preference){
+  .resume .rstrack i.on,.resume .rstrack i.now{animation:clmfill .45s calc(var(--k,0) * 45ms + .2s) cubic-bezier(.2,.8,.3,1) both;transform-origin:left}
+  .resume .rstrack i.now{animation:clmfill .45s calc(var(--k,0) * 45ms + .2s) cubic-bezier(.2,.8,.3,1) both,rsnow 1.8s calc(var(--k,0) * 45ms + .7s) ease-in-out infinite}
+}
+@keyframes rsnow{50%{opacity:.5}}

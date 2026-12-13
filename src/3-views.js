@@ -41,6 +41,12 @@ function myPlace(g) {
   const txt = pl === 1 ? (shared ? "Dere delte seieren" : "Dere vant!") : `Dere ble nr. ${pl} av ${of}`;
   return `<span class="gwin gme${pl === 1 ? " gold" : ""}${med ? "" : " plain"}">${med ? `<i aria-hidden="true">${med}</i>` : ""}${txt}${pl > 1 && g.win && g.win !== "Delt seier" ? `<small>Vinner: ${esc(g.win)}</small>` : ""}</span>`;
 }
+// v548: the «Fortsett» bar on the home screen: where your team stands tonight, and a strip of the holes with the one you're on lit.
+const livePlace = g => { const p = Math.round(g.lp), of = Math.round(g.lof); if (!(p >= 1 && of > 1)) return ""; return " · " + (p === 1 ? (g.ltie ? "delt ledelse" : "dere leder") : `nr. ${p} av ${of}`); };
+function resumeTrack(g) {
+  const n = Math.round(g.n), h = Math.round(g.hole); if (!(n >= 2 && n <= 18 && h >= 1)) return "";
+  return `<span class="rstrack" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i class="${k < h - 1 ? "on" : k === h - 1 ? "now" : ""}" style="--k:${k}"></i>`).join("")}</span>`;
+}
 // v536: step 2 of a new round shows the plan from step 1 as slots: each bar you add fills the next one, so you can see how far you've come.
 function planRow(d) {
   const c = Math.round(d.count) || 0, n = d.holes.length; if (!c) return "";
@@ -143,7 +149,7 @@ function renderHome() {
   const recentOn = mine.filter(g => (g.st === "live" || g.st === "lobby") && Date.now() - (g.createdAt || 0) < 14 * 3600e3);
   const on = recentOn.find(g => g.st === "live" && g.hole !== "mål") || recentOn.find(g => g.st === "live") || recentOn[0]; // a round being played beats one waiting in the lobby
   app.innerHTML = `
-  ${on ? `<button class="resume" data-open="${esc(on.id)}"><span class="rsdot" aria-hidden="true"></span><span class="rstxt"><small>${on.st === "live" ? (on.hole === "mål" ? "Dere er i mål" : on.hole ? `Pågår · hull ${esc(on.hole)} av ${on.n}` : "Runden pågår") : "Lobbyen venter"}</small><strong>${esc(on.name)}</strong></span><span class="rsgo">Fortsett <span aria-hidden="true">→</span></span></button>` : ""}
+  ${on ? `<button class="resume" data-open="${esc(on.id)}"><span class="rsdot" aria-hidden="true"></span><span class="rstxt"><small>${on.st === "live" ? (on.hole === "mål" ? "Dere er i mål" : on.hole ? `Hull ${esc(on.hole)} av ${on.n}${livePlace(on)}` : "Runden pågår") : "Lobbyen venter"}</small><strong>${esc(on.name)}</strong>${resumeTrack(on)}</span><span class="rsgo">Fortsett <span aria-hidden="true">→</span></span></button>` : ""}
   <section class="homehero ${mine.length ? "back" : ""}">${MASCOT}
     <span class="est">${mine.length ? "Velkommen tilbake" : "Medlemmer siden i kveld"}</span>
     <h1>Pubgolf med <em>gjengen.</em></h1>

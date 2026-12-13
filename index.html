@@ -2850,6 +2850,11 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
   .resume .rstrack i.now{animation:clmfill .45s calc(var(--k,0) * 45ms + .2s) cubic-bezier(.2,.8,.3,1) both,rsnow 1.8s calc(var(--k,0) * 45ms + .7s) ease-in-out infinite}
 }
 @keyframes rsnow{50%{opacity:.5}}
+/* v549: the score line under a name says what the penalty was for, as small icons; the newest drops in */
+.refrow .rname .penwhy{white-space:nowrap}
+.refrow .rname .penwhy i{font-style:normal;display:inline-block;font-size:.85em;margin-left:1px}
+@media (prefers-reduced-motion:no-preference){.refrow .rname .penwhy i.pnew{animation:pnewdrop .6s var(--pa,0s) cubic-bezier(.3,1.6,.5,1) both}}
+@keyframes pnewdrop{from{transform:translateY(-14px) scale(1.8);opacity:0}}
 </style>
 </head>
 <body>
@@ -3392,7 +3397,7 @@ function replayOutbox() {
       const cur = await backend.get(e.gid, e.rel), [c] = e.rel.split("/");
       let v = e.v;
       if (cur && c === "teams" && ((cur.hole || 0) > (v.hole || 0) || (cur.done && !v.done))) return;
-      if (cur && c === "players") v = { ...cur, ...v, scores: { ...asObj(cur.scores), ...asObj(v.scores) }, pen: { ...asObj(cur.pen), ...asObj(v.pen) }, ch: { ...asObj(cur.ch), ...asObj(v.ch) } };
+      if (cur && c === "players") v = { ...cur, ...v, scores: { ...asObj(cur.scores), ...asObj(v.scores) }, pen: { ...asObj(cur.pen), ...asObj(v.pen) }, ch: { ...asObj(cur.ch), ...asObj(v.ch) }, pw: { ...asObj(cur.pw), ...asObj(v.pw) } };
       return backend.put(e.gid, e.rel, clean(v));
     }, e.seq);
   });
@@ -3497,7 +3502,7 @@ function model(gid, raw) {
     holes: asArr(t.meta.holes).map(h => isO(h) ? h : {}).map((h, k) => ({ ...h, name: txt(h.name, `Bar ${k + 1}`), drink: txt(h.drink, "Valgfri"), par: Math.min(9, Math.max(1, Math.round(+h.par) || 3)) })),
     awards: asArr(t.meta.awards).map(a => isO(a) ? a : {}).map(a => ({ ...a, title: txt(a.title).trim() || "Kåring", bonus: Math.max(0, Math.round(+a.bonus) || 0) })) };
   const mode = meta.mode === "teams" ? "teams" : "ref";
-  const players = Object.entries(t.players).map(([id, p]) => ({ ...p, id, name: txt(p.name).trim() || "Ukjent", team: txt(p.team), tid: txt(p.tid), scores: asObj(p.scores), pen: asObj(p.pen), ch: asObj(p.ch) }))
+  const players = Object.entries(t.players).map(([id, p]) => ({ ...p, id, name: txt(p.name).trim() || "Ukjent", team: txt(p.team), tid: txt(p.tid), scores: asObj(p.scores), pen: asObj(p.pen), ch: asObj(p.ch), pw: asObj(p.pw) }))
     .sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0) || a.name.localeCompare(b.name));
   let teams;
   if (mode === "teams") {
@@ -4493,7 +4498,7 @@ function tickClocks() {
   document.querySelectorAll(".clock[data-since]").forEach(el => { const s = +el.dataset.since; const w = el.hasAttribute("data-walk"); el.textContent = clockText(s, w); el.classList.toggle("slow", !w && Date.now() - s >= SLOW_MIN * 60000); });
 }
 setInterval(tickClocks, 20000);
-const playerDoc = p => ({ name: p.name, team: p.team || "", tid: p.tid, scores: p.scores || {}, pen: p.pen || {}, ch: p.ch || {}, joinedAt: p.joinedAt || Date.now() });
+const playerDoc = p => ({ name: p.name, team: p.team || "", tid: p.tid, scores: p.scores || {}, pen: p.pen || {}, ch: p.ch || {}, ...(p.pw && Object.keys(p.pw).length ? { pw: p.pw } : {}), joinedAt: p.joinedAt || Date.now() });
 // The team's challenge card: a count while some have done it, an ink stamp once the whole team has.
 function chCard(tm, i, h) {
   if (!h.challenge) return "";
@@ -4759,7 +4764,7 @@ function savePlayers(G, ids, mut) {
   const changed = [];
   G.players.forEach(p => {
     if (!ids.includes(p.id)) return;
-    const np = { ...p, scores: { ...p.scores }, pen: { ...p.pen }, ch: { ...p.ch } };
+    const np = { ...p, scores: { ...p.scores }, pen: { ...p.pen }, ch: { ...p.ch }, pw: { ...p.pw } };
     mut(np); changed.push(np);
   });
   let ok = true;
@@ -4777,11 +4782,19 @@ function teamAvgChip(G, tm) {
   const v = rs.reduce((a, r) => a + r.toPar, 0) / rs.length;
   return `<span class="tscore ${parClass(v)}" title="Lagets snitt mot par"><span aria-hidden="true">${fmtAvg(v)}</span><span class="sr-only">, snitt ${parWords(v)}</span></span>`;
 }
+// v549: the row says what the penalty was for (💦 søl, 🚽 do-tur …), not only that there is one; the newest one pops in.
+function penWhy(p, i) {
+  const n = p.pen[i] || 0; if (n <= 0) return "";
+  const es = Array.from(String(p.pw?.[i] || "")).filter(c => PENALTIES.some(([e]) => e === c)).slice(-n);
+  while (es.length < n) es.unshift("⚑");
+  const name = e => (PENALTIES.find(([x]) => x === e)?.[1] || "noe").toLowerCase(), pa = view.penAt, fresh = pa && pa.id === p.id && pa.i === i && pa.up && Date.now() - pa.at < 900;
+  return ` <span class="penwhy"><span aria-hidden="true">${es.map((e, k) => `<i${fresh && k === es.length - 1 ? ` class="pnew" style="--pa:-${Date.now() - pa.at}ms"` : ""}>${e}</i>`).join("")}</span><span class="sr-only">, straff for ${listNames(es.map(name))}</span></span>`;
+}
 function scoreRow(G, p, i, h) {
   const s = p.scores[i], done = Number.isFinite(s), pen = p.pen[i] || 0, ch = !!p.ch[i];
   const t = done ? holeTotal(p, i) : 0;
   return `<div class="refrow ${done ? "done" : ""}" data-pid="${esc(p.id)}">
-    <div class="rname"><strong${p.name.length > 9 ? (/[\s-]/.test(p.name.trim()) ? ` class="long"` : ` class="longw"`) : ""}>${esc(p.name)}${p.id === G.meta.ref ? ` <span title="Dommer">🧑‍⚖️</span>` : ""}</strong><span class="small ${done ? parClass(t - h.par) : "muted"}">${done ? `${t} · ${esc(golfTerm(t - h.par, s)[0])}` : "ikke ført"}</span></div>
+    <div class="rname"><strong${p.name.length > 9 ? (/[\s-]/.test(p.name.trim()) ? ` class="long"` : ` class="longw"`) : ""}>${esc(p.name)}${p.id === G.meta.ref ? ` <span title="Dommer">🧑‍⚖️</span>` : ""}</strong><span class="small ${done ? parClass(t - h.par) : "muted"}">${done ? `${t} · ${esc(golfTerm(t - h.par, s)[0])}` : "ikke ført"}${penWhy(p, i)}</span></div>
     <div class="rbtns">
       ${h.challenge ? `<button class="rt ${ch ? "won" : ""}" data-rch="${esc(p.id)}" aria-label="Utfordring klart for ${esc(p.name)}" aria-pressed="${ch}">${ch ? "✓" : "★"}</button>` : ""}
       <button class="rt ${pen ? "on" : ""}${(a => a < 700 ? ` ${view.penAt.up ? "penhit" : "penoff"}" style="animation-delay:-${a}ms` : "")(view.penAt?.id === p.id && view.penAt.i === i ? Date.now() - view.penAt.at : 1e9)}" data-rpen="${esc(p.id)}" aria-label="Straff for ${esc(p.name)}${pen ? ` (har +${pen} på dette hullet)` : ""}">${pen ? "+" + pen : "⚑"}</button>
@@ -4859,13 +4872,13 @@ function penaltySheet(G, i, p) {
       // The tapped card thumps first, so it is clear which one went in; then the sheet steps aside.
       b.classList.add("hit"); buzz(15);
       setTimeout(() => { closeSheet(); view.penAt = { id: p.id, i, at: Date.now(), up: true }; G = data.G || G;
-      if (savePlayers(G, [p.id], np => { np.pen[i] = Math.min((np.pen[i] || 0) + 1, 6); })) {
+      if (savePlayers(G, [p.id], np => { np.pen[i] = Math.min((np.pen[i] || 0) + 1, 6); np.pw[i] = Array.from((np.pw[i] || "") + e).slice(-6).join(""); })) {
         const line = (PEN_LINES[t] || [])[Math.floor(Math.random() * (PEN_LINES[t]?.length || 1))];
         feedPost(G.gid, line ? line.replace(/X/g, p.name) + ` +1 på hull ${i + 1}` : `${t}! ${p.name} får +1 på hull ${i + 1}`, e);
         buzz(40); toast(`${t}: ${p.name} +1`, e); floatEmoji(e, 6);
       } }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 200);
     });
-    el.querySelector("#penundo")?.addEventListener("click", () => { closeSheet(); view.penAt = { id: p.id, i, at: Date.now(), up: false }; savePlayers(G, [p.id], np => { np.pen[i] = (np.pen[i] || 0) - 1; if (np.pen[i] <= 0) delete np.pen[i]; }); });
+    el.querySelector("#penundo")?.addEventListener("click", () => { closeSheet(); view.penAt = { id: p.id, i, at: Date.now(), up: false }; savePlayers(G, [p.id], np => { np.pen[i] = (np.pen[i] || 0) - 1; if (np.pen[i] <= 0) { delete np.pen[i]; delete np.pw[i]; } else np.pw[i] = Array.from(np.pw[i] || "").slice(0, -1).join(""); }); });
   });
 }
 // One long word (Schouskjelleren) cannot wrap, so it shrinks to fit beside the map button instead of running under it.

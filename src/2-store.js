@@ -167,7 +167,7 @@ function replayOutbox() {
       const cur = await backend.get(e.gid, e.rel), [c] = e.rel.split("/");
       let v = e.v;
       if (cur && c === "teams" && ((cur.hole || 0) > (v.hole || 0) || (cur.done && !v.done))) return;
-      if (cur && c === "players") v = { ...cur, ...v, scores: { ...asObj(cur.scores), ...asObj(v.scores) }, pen: { ...asObj(cur.pen), ...asObj(v.pen) }, ch: { ...asObj(cur.ch), ...asObj(v.ch) } };
+      if (cur && c === "players") v = { ...cur, ...v, scores: { ...asObj(cur.scores), ...asObj(v.scores) }, pen: { ...asObj(cur.pen), ...asObj(v.pen) }, ch: { ...asObj(cur.ch), ...asObj(v.ch) }, pw: { ...asObj(cur.pw), ...asObj(v.pw) } };
       return backend.put(e.gid, e.rel, clean(v));
     }, e.seq);
   });
@@ -272,7 +272,7 @@ function model(gid, raw) {
     holes: asArr(t.meta.holes).map(h => isO(h) ? h : {}).map((h, k) => ({ ...h, name: txt(h.name, `Bar ${k + 1}`), drink: txt(h.drink, "Valgfri"), par: Math.min(9, Math.max(1, Math.round(+h.par) || 3)) })),
     awards: asArr(t.meta.awards).map(a => isO(a) ? a : {}).map(a => ({ ...a, title: txt(a.title).trim() || "Kåring", bonus: Math.max(0, Math.round(+a.bonus) || 0) })) };
   const mode = meta.mode === "teams" ? "teams" : "ref";
-  const players = Object.entries(t.players).map(([id, p]) => ({ ...p, id, name: txt(p.name).trim() || "Ukjent", team: txt(p.team), tid: txt(p.tid), scores: asObj(p.scores), pen: asObj(p.pen), ch: asObj(p.ch) }))
+  const players = Object.entries(t.players).map(([id, p]) => ({ ...p, id, name: txt(p.name).trim() || "Ukjent", team: txt(p.team), tid: txt(p.tid), scores: asObj(p.scores), pen: asObj(p.pen), ch: asObj(p.ch), pw: asObj(p.pw) }))
     .sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0) || a.name.localeCompare(b.name));
   let teams;
   if (mode === "teams") {

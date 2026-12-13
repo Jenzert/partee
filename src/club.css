@@ -2157,3 +2157,8 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
   .resume .rstrack i.now{animation:clmfill .45s calc(var(--k,0) * 45ms + .2s) cubic-bezier(.2,.8,.3,1) both,rsnow 1.8s calc(var(--k,0) * 45ms + .7s) ease-in-out infinite}
 }
 @keyframes rsnow{50%{opacity:.5}}
+/* v549: the score line under a name says what the penalty was for, as small icons; the newest drops in */
+.refrow .rname .penwhy{white-space:nowrap}
+.refrow .rname .penwhy i{font-style:normal;display:inline-block;font-size:.85em;margin-left:1px}
+@media (prefers-reduced-motion:no-preference){.refrow .rname .penwhy i.pnew{animation:pnewdrop .6s var(--pa,0s) cubic-bezier(.3,1.6,.5,1) both}}
+@keyframes pnewdrop{from{transform:translateY(-14px) scale(1.8);opacity:0}}

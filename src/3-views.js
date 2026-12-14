@@ -47,6 +47,18 @@ function resumeTrack(g) {
   const n = Math.round(g.n), h = Math.round(g.hole); if (!(n >= 2 && n <= 18 && h >= 1)) return "";
   return `<span class="rstrack" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i class="${k < h - 1 ? "on" : k === h - 1 ? "now" : ""}" style="--k:${k}"></i>`).join("")}</span>`;
 }
+// v565: a round that is on says where you are in the list too, not just «3 hull», with a thin hole track under it.
+function rowWhere(g) {
+  if (g.st === "lobby") return "venter i lobbyen";
+  if (g.st !== "live") return "";
+  const n = Math.round(g.n), h = Math.round(g.hole);
+  return g.hole === "mål" ? "dere er i mål" : n >= 1 && h >= 1 && h <= n ? `hull\u00a0${h}\u00a0av\u00a0${n}` : "";
+}
+function rowTrack(g) {
+  if (g.st !== "live") return "";
+  const n = Math.round(g.n), h = g.hole === "mål" ? n + 1 : Math.round(g.hole); if (!(n >= 2 && n <= 18 && h >= 1)) return "";
+  return `<span class="gtrack" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i class="${k < h - 1 ? "on" : k === h - 1 ? "now" : ""}" style="--k:${k}"></i>`).join("")}</span>`;
+}
 // v550: what a number of holes means for the evening, so a first-timer can pick 9 or 12 without guessing (about 20 minutes a bar, walk included).
 function roundTime(n) {
   const h = Math.round(n * 20 / 30) / 2, t = `${Math.floor(h) || ""}${h % 1 ? "½" : ""}`;
@@ -171,7 +183,7 @@ function renderHome() {
   ${games.length ? `<div class="lbl-row"><strong>Rundene deres</strong><button class="ghost tiny" id="tidy">${view.tidy ? "Ferdig" : "Rydd i lista"}</button></div>
     <div class="stack">${games.map((g, k) => `${k === tonight.length && k > 0 ? `<span class="gsep">Tidligere</span>` : ""}
       <div class="gamerow">${view.tidy ? `<button class="xround" data-forget="${esc(g.id)}" aria-label="Fjern ${esc(g.name)} fra lista">✕</button>` : ""}<button class="list-btn" data-open="${esc(g.id)}" style="--nc:${tint(k)}">
-        <span><strong>${esc(g.name)}</strong><span class="muted small">${[g.area, (g.n || 0) + "\u00a0hull", g.mode === "teams" ? "" : "med\u00a0dommer", g.createdAt ? (fresh(g) ? "i\u00a0kveld" : nbDate(g.createdAt, NB_DM).replace(/ /g, "\u00a0")) : ""].filter(Boolean).map(esc).join(" · ")}</span>${g.st === "done" && g.pl >= 1 ? myPlace(g) : g.win ? `<span class="gwin">🏆 ${esc(g.win)}</span>` : ""}</span>
+        <span><strong>${esc(g.name)}</strong><span class="muted small">${[g.area, rowWhere(g) || (g.n || 0) + "\u00a0hull", g.mode === "teams" ? "" : "med\u00a0dommer", g.createdAt ? (fresh(g) ? "i\u00a0kveld" : nbDate(g.createdAt, NB_DM).replace(/ /g, "\u00a0")) : ""].filter(Boolean).map(esc).join(" · ").replace(/^./, c => c.toUpperCase())}</span>${rowTrack(g)}${g.st === "done" && g.pl >= 1 ? myPlace(g) : g.win ? `<span class="gwin">🏆 ${esc(g.win)}</span>` : ""}</span>
         <span class="gstat">${g.st === "live" ? `<span class="chip livechip">Pågår</span>` : g.st === "lobby" ? `<span class="chip">Lobby</span>` : g.st === "done" ? `<span class="chip donechip">Ferdig</span>` : ""}<span class="chip num codechip">${esc(g.id.toUpperCase())}</span></span>
       </button></div>`).join("")}${older.length > shownOld.length ? `<button class="ghost tiny moregames" id="moregames">Vis alle ${all.length} rundene</button>` : ""}</div>` : ""}
   <details class="sheet"><summary>Første gang? Slik spiller dere</summary>${RULES}</details>

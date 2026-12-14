@@ -111,7 +111,7 @@ function tabBoard(G) {
     <p><span>${rows[0].toPar === 0 ? "Akkurat på par" : fmtPar(rows[0].toPar) + " mot par"}</span><span>${rows[0].strokes} slurker på ${holes.length} hull</span></p></section>` : ""}
   ${finished && scored.length ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !tie ? "KVELDENS JULEMESTER" : "FERDIG SPILT"}</span><h1>${tie ? "Uavgjort!" : `${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} vant!`}</h1>${tie ? `<p class="wnames">${esc(listNames(scored.filter(r => r.rank === 1).map(r => r.tm.name)))} deler seieren</p>` : ""}
     <p><span>${fmtAvg(scored[0].total) === "E" ? "Akkurat på par" : fmtAvg(scored[0].total) + " mot par"}</span>${bestP ? `<span>⭐ Kveldens golfer: ${esc(bestP.p.name)} (${fmtPar(bestP.toPar)})</span>` : ""}</p></section>${picHero(G)}`
-    : finished && rows[0]?.thru ? "" : scored.length && !tie ? `<section class="hero"><h1${scored[0].tm.name.length > 16 ? ' class="longname"' : ""}>${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} <span class="hl">leder!</span></h1></section>` : `<section class="hero"><h1>Hvem <span class="hl">leder?</span></h1></section>`}
+    : finished && rows[0]?.thru ? "" : scored.length && !tie ? `<section class="hero"><h1${scored[0].tm.name.length > 16 ? ' class="longname"' : ""}>${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} <span class="hl">leder!</span></h1>${goalLine(G)}</section>` : `<section class="hero"><h1>Hvem <span class="hl">leder?</span></h1></section>`}
   ${finished && rows.some(r => r.thru) ? `<button class="primary sharebtn" id="shareresult">📸 Del resultatet</button><button class="ghost sharetext" id="sharetext">📋 Kopier som tekst til gruppechatten</button>` : ""}
   ${G.meta.prev && rows.some(r => r.thru) ? vsLast(G, teamRows, rows, finished) : ""}
   ${finished && rows.some(r => r.thru) ? `<button class="ghost tiny" id="replaycer">🏆 Se premieutdelingen igjen</button>` : ""}
@@ -771,6 +771,16 @@ function levelPath(G) {
     <button class="node" data-lvl="${k}" aria-label="Hull ${k + 1}: ${esc(h.name)}, ${esc(h.drink)}, par ${h.par}${h.ute ? ", har uteservering" : ""}${h.was && h.was !== h.name ? `, byttet fra ${esc(h.was)}` : ""}${done(k) ? ", ferdig" : ""}${resWords(k)}${k === cur && !done(k) && teams ? (onWay ? ", dere er på vei hit" : ", dere er her") : ""}${eta && k > cur && !done(k) ? `, dere er der ca. ${hhmm(eta.at(k))}` : ""}${(o => o.length ? `, her nå: ${o.map(t => esc(t.name)).join(", ")}` : "")(at(k).filter(t => t !== myTm))}">${k + 1}${done(k) ? `<span class="ck">✓</span>` : ""}
       ${at(k).length ? `<span class="here">${at(k).slice(0, 4).map(t => `<i>${esc(t.emoji)}</i>`).join("")}</span>` : ""}</button>
     <div class="cap" aria-hidden="true">${k === cur && !done(k) ? `<em class="youtag">${teams ? (onWay ? "På vei hit" : "Dere er her") : "Nå"}</em>` : ""}<strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}${h.ute ? ` <i class="lvute" title="Uteservering">☀️</i>` : ""}</span>${swapNote(h)}${resTag(k)}${etaTag(k)}</div></div>`).join("")}<div class="flagend" aria-hidden="true"><span>${JUL ? "🎄" : "⛳"}</span>${eta ? `<b class="etaend">I mål ca. ${hhmm(eta.at(holes.length))}</b>` : ""}</div></div>${eta ? `<p class="etanote">${eta.own ? `Klokkeslettene bygger på farten deres så langt, ca. ${eta.min} min per bar.` : `Klokkeslettene regner med ca. ${eta.min} min per bar. De blir mer presise etter hvert hull.`}</p>` : ""}</div>`;
+}
+// v587: once the first team is in, the board says how many are home and who is last out, with a dot per team.
+function goalLine(G) {
+  if (G.mode !== "teams" || G.status !== "live") return "";
+  const ts = G.teams.filter(t => t.players.length), n = ts.length, dn = ts.filter(t => t.done);
+  if (n < 2 || !dn.length || dn.length === n) return "";
+  const out = ts.filter(t => !t.done), last = out.reduce((a, t) => (+t.hole || 0) < (+a.hole || 0) ? t : a, out[0]);
+  const h = Math.min(+last.hole || 0, G.holes.length - 1) + 1, me = last.id === myTeamId(G.gid);
+  const order = [...dn, ...out.sort((a, b) => (+b.hole || 0) - (+a.hole || 0))];
+  return `<p class="goalline"><span class="gldots" aria-hidden="true">${order.map((t, k) => `<i class="${t.done ? "in" : ""}" style="--k:${k}">${t.done ? esc(t.emoji) : ""}</i>`).join("")}</span><span>${dn.length} av ${n} lag er i mål. ${out.length === 1 ? (me ? `Bare dere igjen, på hull ${h}.` : `Bare ${esc(last.emoji)} ${esc(last.name)} igjen, på hull ${h}.`) : me ? `Dere er sist ute, på hull ${h}.` : `Sist ute er ${esc(last.emoji)} ${esc(last.name)}, på hull ${h}.`}</span></p>`;
 }
 // v568: when the team will reach each bar left, and the finish, from its own pace (or 20 minutes a bar until one hole is done).
 function mapEta(G, tm) {

@@ -2512,3 +2512,10 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .ceremony .tiebreak .rps i:nth-child(3){animation-delay:1.6s}
 @keyframes rpscycle{0%{opacity:1;transform:translateY(-3px)}33.33%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.ceremony .tiebreak .rps i{animation:none}.ceremony .tiebreak .rps i:first-child{opacity:1}}
+/* v587: under «X leder!» once teams start finishing: a dot per team, filled with its emoji when it is home, and who is last out */
+.hero .goalline{display:flex;align-items:center;gap:10px;margin:8px 0 0;font-size:14px;line-height:1.3;color:var(--ink)}
+.gldots{display:flex;flex-wrap:wrap;gap:3px;flex:0 0 auto;max-width:50%}
+.gldots i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px dashed rgba(22,41,31,.4);font-style:normal;font-size:12px;line-height:1}
+.gldots i.in{border:1.5px solid var(--green);background:#e8f0de;animation:glin .45s cubic-bezier(.34,1.7,.64,1) calc(var(--k) * 80ms + 200ms) both}
+@keyframes glin{from{transform:scale(.3);opacity:0}}
+@media (prefers-reduced-motion:reduce){.gldots i.in{animation:none}}

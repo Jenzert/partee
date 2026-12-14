@@ -1218,11 +1218,17 @@ function swapBar(G, i) {
 }
 // The team's night so far, in four numbers.
 function teamNight(G, tm) {
-  let sips = 0, birdies = 0, pens = 0, chs = 0, any = false;
-  tm.players.forEach(p => G.holes.forEach((h, i) => { if (!Number.isFinite(p.scores[i])) return; any = true; sips += p.scores[i]; if (holeTotal(p, i) < h.par) birdies++; }));
+  let sips = 0, birdies = 0, pens = 0, chs = 0, any = false, toPar = 0; const holesDone = new Set();
+  tm.players.forEach(p => G.holes.forEach((h, i) => { if (!Number.isFinite(p.scores[i])) return; any = true; sips += p.scores[i]; toPar += holeTotal(p, i) - (+h.par || 0); holesDone.add(i); if (holeTotal(p, i) < h.par) birdies++; }));
   tm.players.forEach(p => { pens += Object.values(p.pen).reduce((a, v) => a + (+v || 0), 0); chs += Object.keys(p.ch).length; });
   if (!any) return "";
-  return `<div class="tnight" aria-label="Lagets kveld så langt"><span><b data-nk="n:sips">${sips}</b>slurker</span><span><b data-nk="n:bird">${birdies}</b>${birdies === 1 ? "birdie" : "birdies"}</span><span><b>${chs}</b><i class="tnl" aria-hidden="true"><em class="tfull">${chs === 1 ? "utfordring" : "utfordringer"}</em><em class="tshort">utfordr.</em></i><i class="sr-only">${chs === 1 ? "utfordring" : "utfordringer"}</i></span><span${pens ? "" : ' class="none"'}><b>${pens}</b>${pens === 1 ? "straff" : "straffer"}</span></div>`;
+  return `<div class="tnight" aria-label="Lagets kveld så langt"><span><b data-nk="n:sips">${sips}</b>slurker</span><span><b data-nk="n:bird">${birdies}</b>${birdies === 1 ? "birdie" : "birdies"}</span><span><b>${chs}</b><i class="tnl" aria-hidden="true"><em class="tfull">${chs === 1 ? "utfordring" : "utfordringer"}</em><em class="tshort">utfordr.</em></i><i class="sr-only">${chs === 1 ? "utfordring" : "utfordringer"}</i></span><span${pens ? "" : ' class="none"'}><b>${pens}</b>${pens === 1 ? "straff" : "straffer"}</span></div>${nightPar(toPar, holesDone.size)}`;
+}
+// v566: the four numbers say what happened; this line says what it means. Strokes, penalties and challenges against par, for the whole team.
+function nightPar(d, n) {
+  d = Math.round(d); const after = `Etter ${n} hull ligger laget`;
+  const [cls, txt] = d === 0 ? ["even", `${after} <b>på par</b>.`] : d < 0 ? ["under", `${after} <b>${-d} under par</b>. Godt jobba!`] : ["over", `${after} <b>${d} over par</b>.${d >= 3 ? " Neste bar er en ny sjanse." : ""}`];
+  return `<p class="tnpar ${cls}"><i class="tnpd" aria-hidden="true">${d === 0 ? "E" : d < 0 ? "−" + -d : "+" + d}</i><span>${txt}</span></p>`;
 }
 // A team that tapped «Ferdig» too early can step back, as long as nobody has scored the new hole yet.
 const canUndo = (tm, k) => !!tm && !tm.done && tm.hole === k && k > 0 && tm.players.every(p => !Number.isFinite(p.scores[k]));

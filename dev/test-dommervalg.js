@@ -1,0 +1,34 @@
+// v574: «Dommer i kveld» ser ut som noe man velger: stiplet kant, pil og «Velg hvem som fører», og en linje om hva det gjør. Etter valget er kanten hel og linja sier at dommeren står med 🧑‍⚖️ på tavla. Figuren nikker, står stille med redusert bevegelse.
+const { chromium } = require("/opt/node-tools/node_modules/playwright");
+const DB = "http://localhost:9000", wait = ms => new Promise(r => setTimeout(r, ms));
+const put = (p, v) => fetch(`${DB}/${p}.json`, { method: "PUT", body: JSON.stringify(v) });
+let fails = 0; const check = (c, m) => { console.log(c ? "✓" : "✗", m); if (!c) fails++; };
+(async () => {
+  const holes = ["Tilt", "Boca"].map(name => ({ name, drink: "Pils", par: 3 }));
+  const players = {}; ["Kari", "Ola", "Per"].forEach((n, k) => players["p" + k] = { name: n, team: "", tid: "", scores: { 0: 3 }, joinedAt: k });
+  const b = await chromium.launch(), errs = [];
+  const open = async (gid, rm) => { await put("games/" + gid, { meta: { name: "Fredagsgolf", createdAt: Date.now(), holes, mode: "ref", status: "live", current: 1, startedAt: Date.now() - 3600e3, host: "hostdev" }, players });
+    const ctx = await b.newContext({ viewport: { width: Number(process.env.VW) || 375, height: 812 }, isMobile: true, hasTouch: true, reducedMotion: rm });
+    await ctx.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.PARTEE_CONFIG={firebaseUrl:"${DB}"}` }));
+    await ctx.addInitScript(g => { localStorage.setItem("pubgolf.age18", "true"); localStorage.setItem("pubgolf.tip", "true"); localStorage.setItem("pubgolf.dev", '"hostdev"'); localStorage.setItem("pubgolf.cer." + g, "1"); }, gid);
+    const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message)); await p.goto("http://localhost:8080/#g-" + gid); await wait(1500); return [ctx, p]; };
+  const read = p => p.evaluate(() => { const s = document.querySelector(".refwho"), sel = s.querySelector("select"), cs = getComputedStyle(s);
+    return { unset: s.classList.contains("unset"), dashed: cs.borderTopStyle === "dashed", opt: sel.selectedOptions[0]?.textContent, arrow: getComputedStyle(sel).backgroundImage !== "none", hint: s.querySelector(".refwhohint")?.textContent || "", desc: sel.getAttribute("aria-describedby"), anim: getComputedStyle(s.querySelector(".aemo")).animationName, inside: s.getBoundingClientRect().right <= innerWidth }; });
+  let [ctx, p] = await open("dvaa", "no-preference");
+  let r = await read(p);
+  check(r.unset && r.dashed && r.opt === "Velg hvem som fører" && r.arrow, `uten dommer: stiplet, pil og «${r.opt}»`);
+  check(r.hint === "Den som fører får 🧑‍⚖️ ved navnet sitt på tavla." && r.desc === "refwhohint", `forklaring knyttet til valget: «${r.hint}»`);
+  check(r.anim === "refnod" && r.inside, `figuren nikker (${r.anim})`);
+  await p.selectOption("#in-ref", "p1"); await wait(1200);
+  r = await read(p);
+  check(!r.unset && !r.dashed && r.opt === "Ola" && r.hint === "Står med 🧑‍⚖️ ved navnet på tavla.", `etter valg: «${r.opt}», «${r.hint}»`);
+  const mark = await p.evaluate(() => /🧑‍⚖️/.test(document.querySelector('.refrow[data-pid="p1"]')?.textContent || ""));
+  check(mark, "Ola står med 🧑‍⚖️ i lista");
+  await ctx.close();
+  [ctx, p] = await open("dvbb", "reduce");
+  r = await read(p);
+  check(r.anim === "none", `redusert bevegelse: står stille (${r.anim})`);
+  await ctx.close();
+  check(!errs.length, "ingen feil " + errs.join(" | "));
+  await b.close(); process.exit(fails ? 1 : 0);
+})();

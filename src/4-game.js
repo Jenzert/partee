@@ -1302,9 +1302,10 @@ function tabRef(G) {
     ${(aws => { if (!aws.length) return ""; // the referee hands out the awards on the board; a shortcut so they aren't forgotten
       const set = aws.filter((a, k) => awardResult(G, k).winner).length, last = i >= G.holes.length - 1;
       return `<button class="refaw${last && set < aws.length ? " due" : ""}" id="refaw"><span class="raemo" aria-hidden="true">🏆</span><span class="grow"><b>${last && set < aws.length ? "Del ut kåringene" : "Kveldens kåringer"}</b><small>${aws.map(a => `<span class="nw">${AWARD_EMO[a.title] || "⭐"} ${esc(a.title)}</span>`).join(" · ")}</small></span><span class="rachip">${set} av ${aws.length}</span></button>`; })(G.meta.awards || [])}
-    <section class="refwho"><span class="aemo" aria-hidden="true">🧑‍⚖️</span>
+    <section class="refwho${G.meta.ref ? "" : " unset"}"><span class="aemo" aria-hidden="true">🧑‍⚖️</span>
       <label class="grow"><span class="label">Dommer i kveld</span>
-      <select id="in-ref" aria-label="Hvem er dommer">${G.meta.ref ? "" : `<option value="">Hvem fører?</option>`}${players.map(p => `<option value="${esc(p.id)}" ${p.id === G.meta.ref ? "selected" : ""}>${esc(p.name)}${p.team ? " · " + esc(p.team) : ""}</option>`).join("")}</select></label></section>`;
+      <select id="in-ref" aria-label="Hvem er dommer" aria-describedby="refwhohint">${G.meta.ref ? "" : `<option value="">Velg hvem som fører</option>`}${players.map(p => `<option value="${esc(p.id)}" ${p.id === G.meta.ref ? "selected" : ""}>${esc(p.name)}${p.team ? " · " + esc(p.team) : ""}</option>`).join("")}</select>
+      <small class="refwhohint" id="refwhohint">${G.meta.ref ? "Står med 🧑‍⚖️ ved navnet på tavla." : "Den som fører får 🧑‍⚖️ ved navnet sitt på tavla."}</small></label></section>`;
 }
 function bindRef(G) {
   pressEcho();

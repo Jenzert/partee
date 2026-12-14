@@ -131,7 +131,7 @@ function tabBoard(G) {
   ${(trend = teamTrend(G, teamRows), "")}${teamRows.length ? `<div class="lbl-row"><strong>Lagtavla</strong><span>Snitt mot par, minus bonus</span></div>
   <section class="sheet" style="gap:0">${teamRows.map((t, ti) => { const on = t.started || t.bonus, late = lateTeam(G, t), arr = arrived(G, t.tm.id), tie = tieSpot(teamRows, ti); return `<div data-fk="t:${esc(t.tm.id)}" class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}${late ? " late" : ""}${arr ? " arrive" : ""}${tie.next ? " tiea" : ""}${tie.prev ? " tiez" : ""}"><span class="rk"><span aria-hidden="true">${on ? t.rank : "–"}</span><span class="sr-only">${on ? t.rank + ". plass:" : "Ikke startet:"}</span>${on && teamRows.filter(x => x.rank === t.rank && (x.started || x.bonus)).length > 1 ? `<b class="tie">delt</b>` : ""}${trend[t.tm.id] ? `<i class="trend ${trend[t.tm.id]}" aria-label="${trend[t.tm.id] === "up" ? "Klatret" : "Falt"} siden forrige hull">${trend[t.tm.id] === "up" ? "▲" : "▼"}</i>` : ""}</span>
       <div class="who"><strong class="tn"><i aria-hidden="true">${esc(t.tm.emoji)}</i><em>${esc(t.tm.name)}</em>${late ? `<b class="newtag">Ny</b>` : ""}</strong><span>${t.n} ${t.n === 1 ? "spiller" : "spillere"}${G.mode === "teams" ? ` · ${t.tm.done ? "i mål" : "hull " + (Math.min(t.tm.hole, holes.length - 1) + 1)}` : ""}${t.bonus ? ` · bonus −${t.bonus}` : ""}</span></div>
-      <div class="sc"><span class="topar ${parClass(t.total)}" data-nk="t:${esc(t.tm.id)}">${on ? fmtAvg(t.total) : "–"}</span><span>${!t.started ? (late ? "starter nå" : "ikke startet") : t.bonus ? "snitt " + fmtAvg(t.avg) : "mot par"}</span></div></div>${tie.prev && !tie.next ? tieCap(teamRows, ti, myT) : ""}`; }).join("")}</section>` : ""}
+      <div class="sc"><span class="topar ${parClass(t.total)}" data-nk="t:${esc(t.tm.id)}">${on ? fmtAvg(t.total) : "–"}</span><span>${!t.started ? (late ? "starter nå" : "ikke startet") : t.bonus ? "snitt " + fmtAvg(t.avg) : "mot par"}</span></div></div>${tie.prev && !tie.next ? tieCap(teamRows, ti, myT, G) : ""}`; }).join("")}</section>` : ""}
   ${feedBlock(G)}
   <div class="lbl-row"><strong>Spillerne</strong><span>${rows.length} stk</span></div>
   ${rows.length && !rows.some(r => r.thru) ? `<section class="sheet plwait">
@@ -1032,14 +1032,17 @@ function tieSpot(rows, i) {
   if (!on(t)) return {};
   return { prev: on(rows[i - 1]) && rows[i - 1].rank === t.rank, next: on(rows[i + 1]) && rows[i + 1].rank === t.rank };
 }
-function tieCap(rows, i, myT) {
+function tieCap(rows, i, myT, G) {
   const t = rows[i], grp = rows.filter(r => (r.started || r.bonus) && r.rank === t.rank), mine = grp.some(r => r.tm.id === myT);
   const others = grp.filter(r => r.tm.id !== myT).map(r => esc(r.tm.name));
   const and = a => a.length > 1 ? a.slice(0, -1).join(", ") + " og " + a[a.length - 1] : a[0] || "";
   const nums = ["", "", "To", "Tre", "Fire", "Fem", "Seks"];
   const who = mine ? `Dere og ${and(others)}` : grp.length > 3 ? `${nums[grp.length] || grp.length} lag` : and(others);
   const place = t.rank === 1 ? "i ledelsen" : `på ${t.rank}. plass`;
-  return `<p class="tiecap${mine ? " mine" : ""}"><span aria-hidden="true">🤝</span><span>${who} står likt ${place} på ${fmtAvg(t.total)}. Neste bar avgjør.</span></p>`;
+  // v570: once the tied teams are all in, «Neste bar avgjør» is wrong: an open award with bonus can still split them, otherwise it ended level.
+  const allIn = G && grp.every(r => r.tm.done), open = G && G.meta.awards.some((a, k) => +a.bonus > 0 && !awardResult(G, k).winner);
+  const end = !allIn ? `står likt ${place} på ${fmtAvg(t.total)}. Neste bar avgjør.` : open ? `står likt ${place} på ${fmtAvg(t.total)}. Kåringene kan fortsatt skille ${mine ? "dere" : "lagene"}.` : `endte likt ${place} på ${fmtAvg(t.total)}.`;
+  return `<p class="tiecap${mine ? " mine" : ""}${allIn ? " final" : ""}"><span aria-hidden="true">🤝</span><span>${who} ${end}</span></p>`;
 }
 
 // v569: on Lagene, how many teams have a photo, and what the best one is worth, while there is still time to take one.

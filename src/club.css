@@ -2414,3 +2414,19 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .waitlist .weta{font-size:.72rem;font-weight:700;color:var(--ink-2);white-space:nowrap}
 @media (prefers-reduced-motion:no-preference){.waitlist .weta{animation:wetain .4s calc(.3s + var(--k,0) * 80ms) ease-out both}}
 @keyframes wetain{from{opacity:0;transform:translateX(4px)}}
+/* v578: the prize-giving shows its steps at the bottom: what has been, what is now, what is left, with the skip hint kept in view */
+.ceremony>.cersteps,.ceremony.jul>.cersteps{position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));z-index:2;display:grid;justify-items:center;gap:8px;pointer-events:none;animation:cstin .4s ease-out both}
+.cersteps ol{display:flex;align-items:flex-start;gap:0;margin:0;padding:0;list-style:none}
+.cersteps li{position:relative;display:grid;justify-items:center;width:58px;gap:4px}
+.cersteps li+li::before{content:"";position:absolute;top:15px;right:calc(50% + 17px);width:24px;height:2px;border-radius:2px;background:rgba(251,243,220,.22)}
+.cersteps li.past::before,.cersteps li.on::before{background:var(--gold)}
+.cersteps li span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:15px;line-height:1;background:rgba(251,243,220,.08);border:1.5px solid rgba(251,243,220,.25);filter:grayscale(1);opacity:.55}
+.cersteps li.past span{filter:none;opacity:.8;border-color:var(--gold-d);background:rgba(212,168,60,.15)}
+.cersteps li.on span{filter:none;opacity:1;border-color:var(--gold);background:var(--gold);box-shadow:0 0 0 4px rgba(212,168,60,.25);animation:cstpop .5s cubic-bezier(.34,1.8,.64,1) both}
+.cersteps li b{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+.cersteps small{font-size:12px;color:rgba(251,243,220,.6)}
+@keyframes cstpop{0%{transform:scale(.4)}100%{transform:scale(1)}}
+@keyframes cstin{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){.ceremony>.cersteps,.ceremony.jul>.cersteps,.cersteps li.on span{animation:none}}
+.cersteps li{grid-template-rows:32px 14px}
+.ceremony:has(>.cersteps){padding-bottom:calc(96px + env(safe-area-inset-bottom))}

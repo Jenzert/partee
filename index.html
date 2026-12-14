@@ -3107,6 +3107,22 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .waitlist .weta{font-size:.72rem;font-weight:700;color:var(--ink-2);white-space:nowrap}
 @media (prefers-reduced-motion:no-preference){.waitlist .weta{animation:wetain .4s calc(.3s + var(--k,0) * 80ms) ease-out both}}
 @keyframes wetain{from{opacity:0;transform:translateX(4px)}}
+/* v578: the prize-giving shows its steps at the bottom: what has been, what is now, what is left, with the skip hint kept in view */
+.ceremony>.cersteps,.ceremony.jul>.cersteps{position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));z-index:2;display:grid;justify-items:center;gap:8px;pointer-events:none;animation:cstin .4s ease-out both}
+.cersteps ol{display:flex;align-items:flex-start;gap:0;margin:0;padding:0;list-style:none}
+.cersteps li{position:relative;display:grid;justify-items:center;width:58px;gap:4px}
+.cersteps li+li::before{content:"";position:absolute;top:15px;right:calc(50% + 17px);width:24px;height:2px;border-radius:2px;background:rgba(251,243,220,.22)}
+.cersteps li.past::before,.cersteps li.on::before{background:var(--gold)}
+.cersteps li span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:15px;line-height:1;background:rgba(251,243,220,.08);border:1.5px solid rgba(251,243,220,.25);filter:grayscale(1);opacity:.55}
+.cersteps li.past span{filter:none;opacity:.8;border-color:var(--gold-d);background:rgba(212,168,60,.15)}
+.cersteps li.on span{filter:none;opacity:1;border-color:var(--gold);background:var(--gold);box-shadow:0 0 0 4px rgba(212,168,60,.25);animation:cstpop .5s cubic-bezier(.34,1.8,.64,1) both}
+.cersteps li b{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+.cersteps small{font-size:12px;color:rgba(251,243,220,.6)}
+@keyframes cstpop{0%{transform:scale(.4)}100%{transform:scale(1)}}
+@keyframes cstin{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){.ceremony>.cersteps,.ceremony.jul>.cersteps,.cersteps li.on span{animation:none}}
+.cersteps li{grid-template-rows:32px 14px}
+.ceremony:has(>.cersteps){padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -5000,7 +5016,7 @@ function ceremony(G) {
   };
   let at = 1900;
   if (spoon.length) {
-    later(at, () => { el.innerHTML = `<div class="reveal place spoon"><span class="pmed">🥄</span><span class="tag">TRESKJEEN</span><span class="pemo">${spoon.map(x => esc(x.tm.emoji)).join(" ")}</span><h2>${esc(listNames(spoon.map(x => x.tm.name)))}</h2><p class="wsub">Sist, men ikke glemt. ${solo && spoon.length === 1 ? "Du spanderer" : "Dere spanderer"} neste runde?</p></div>`; buzz(30); });
+    later(at, () => { el.innerHTML = `<div class="reveal place spoon"><span class="pmed">🥄</span><span class="tag">TRESKJEEN</span><span class="pemo">${spoon.map(x => esc(x.tm.emoji)).join(" ")}</span><h2>${esc(listNames(spoon.map(x => x.tm.name)))}</h2><p class="wsub">Sist, men ikke glemt. ${solo && spoon.length === 1 ? "Du spanderer" : "Dere spanderer"} neste runde?</p></div>`; buzz(30); bar("spoon"); });
     at += 2300;
   }
   // The awards get their own moment before the medals: they decide strokes, and the best photo deserves to be seen big.
@@ -5009,11 +5025,20 @@ function ceremony(G) {
   if (awWins.length) {
     later(at, () => { awSeen = true; el.innerHTML = `<div class="reveal place awstep"><span class="tag">KÅRINGENE</span><div class="awlist">${awWins.map(({ a, t }, k) => {
       const pic = /bilde/i.test(a.title) && t.photo;
-      return `<div class="awrow${pic ? " pic" : ""}" style="--k:${k}">${pic ? `<figure class="awpol"><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}"><figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption><i class="awstamp" aria-hidden="true">Vinner<em>−${a.bonus}</em></i></figure><span><b class="awpt">📸 ${esc(a.title)}</b><small>${G.mode === "teams" ? "Lagene stemte" : "Kåret"} <i class="nw">· −${a.bonus} slag</i></small></span>` : `<span class="awe">${AWARD_EMO[a.title] || "⭐"}</span><span><small>${esc(a.title)}</small><b class="lw" style="--lw:${Math.max(9, longWord(t.name))}">${esc(t.emoji)} ${esc(t.name)}</b></span><em class="awbon" title="${a.bonus} slag i trekk">−${a.bonus}</em>`}</div>`; }).join("")}</div></div>`; buzz(30); confetti(40); });
+      return `<div class="awrow${pic ? " pic" : ""}" style="--k:${k}">${pic ? `<figure class="awpol"><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}"><figcaption>${esc(t.emoji)} ${esc(t.name)}</figcaption><i class="awstamp" aria-hidden="true">Vinner<em>−${a.bonus}</em></i></figure><span><b class="awpt">📸 ${esc(a.title)}</b><small>${G.mode === "teams" ? "Lagene stemte" : "Kåret"} <i class="nw">· −${a.bonus} slag</i></small></span>` : `<span class="awe">${AWARD_EMO[a.title] || "⭐"}</span><span><small>${esc(a.title)}</small><b class="lw" style="--lw:${Math.max(9, longWord(t.name))}">${esc(t.emoji)} ${esc(t.name)}</b></span><em class="awbon" title="${a.bonus} slag i trekk">−${a.bonus}</em>`}</div>`; }).join("")}</div></div>`; buzz(30); confetti(40); bar("aw"); });
     at += 1600 + awWins.length * 700 + (awWins.some(({ a, t }) => /bilde/i.test(a.title) && t.photo) ? (matchMedia("(prefers-reduced-motion: reduce)").matches ? 1200 : 2200) : 0); // the winning photo gets a beat to be looked at, longer while it develops (v475)
   }
-  pre.forEach(r => { later(at, () => showPlace(r)); at += 1900; });
-  if (pre.length) later(at, () => { el.innerHTML = `<div class="drum"><span class="drumemo">🥁</span><h2>Og vinneren er …</h2></div>`; buzz(20); }), at += 1500;
+  // v578: a row of steps at the bottom shows how far the prize-giving has come and what is left, with the skip hint kept in view.
+  const steps = [...(spoon.length ? [["spoon", "🥄", "Treskjeen"]] : []), ...(awWins.length ? [["aw", "⭐", "Kåringene"]] : []), ...pre.map(r => ["p" + r[0].rank, medal(r[0]), r[0].rank + ". plass"]), ["win", "🏆", "Vinneren"]];
+  const bar = key => {
+    if (steps.length < 2 || final) return;
+    const i = steps.findIndex(s => s[0] === key);
+    el.querySelector(".cersteps")?.remove();
+    el.insertAdjacentHTML("beforeend", `<div class="cersteps" aria-hidden="true"><ol>${steps.map((s, j) => `<li class="${j < i ? "past" : j === i ? "on" : ""}"><span>${s[1]}</span>${j === i ? `<b>${s[2]}</b>` : ""}</li>`).join("")}</ol><small>${i < 0 ? `${steps.length} steg til vinneren` : key === "win" ? "&nbsp;" : "Trykk for å hoppe til vinneren"}</small></div>`);
+  };
+  bar("");
+  pre.forEach(r => { later(at, () => { showPlace(r); bar("p" + r[0].rank); }); at += 1900; });
+  if (pre.length) later(at, () => { el.innerHTML = `<div class="drum"><span class="drumemo">🥁</span><h2>Og vinneren er …</h2></div>`; buzz(20); bar("win"); }), at += 1500;
   later(at, showWinner);
   // Leaving: the ceremony lifts like a curtain while the board rises in underneath, instead of a fade the old screen shows through.
   const close = () => { timers.forEach(clearTimeout); el.classList.add("out"); setTimeout(() => el.remove(), 480); view.tab = "board"; rerender(); window.scrollTo(0, 0); app.classList.remove("fromcer"); void app.offsetWidth; app.classList.add("fromcer"); setTimeout(() => app.classList.remove("fromcer"), 1900); };

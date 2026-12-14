@@ -746,10 +746,21 @@ function levelPath(G) {
   const got = res.filter(v => v !== null), best = got.length >= 2 && Math.min(...got) < Math.max(...got) ? Math.min(...got) : null;
   const resTag = k => res[k] === null ? "" : `<span class="myres ${parClass(res[k])}${best !== null && Math.abs(res[k] - best) < 1e-9 ? " best" : ""}">${best !== null && Math.abs(res[k] - best) < 1e-9 ? `<i aria-hidden="true">★</i>` : ""}Dere: ${fmtAvg(res[k])}</span>`;
   const resWords = k => res[k] === null ? "" : `, dere fikk ${parWords(res[k])}${best !== null && Math.abs(res[k] - best) < 1e-9 ? ", kveldens beste hull" : ""}`;
+  const eta = mapEta(G, myTm), etaTag = k => eta && k > cur && !done(k) ? `<span class="etatag">ca. ${hhmm(eta.at(k))}</span>` : "";
   return `<div class="pathwrap"><div class="path" data-cur="${cur}" data-gid="${esc(G.gid)}">${holes.map((h, k) => `<div class="lvl ${done(k) ? "done" : k === cur ? "now" : ""}${swapAge(k) < 1200 ? ` swapped" style="--sw:-${swapAge(k)}ms` : ""}">
-    <button class="node" data-lvl="${k}" aria-label="Hull ${k + 1}: ${esc(h.name)}, ${esc(h.drink)}, par ${h.par}${h.was && h.was !== h.name ? `, byttet fra ${esc(h.was)}` : ""}${done(k) ? ", ferdig" : ""}${resWords(k)}${k === cur && !done(k) && teams ? (onWay ? ", dere er på vei hit" : ", dere er her") : ""}${(o => o.length ? `, her nå: ${o.map(t => esc(t.name)).join(", ")}` : "")(at(k).filter(t => t !== myTm))}">${k + 1}${done(k) ? `<span class="ck">✓</span>` : ""}
+    <button class="node" data-lvl="${k}" aria-label="Hull ${k + 1}: ${esc(h.name)}, ${esc(h.drink)}, par ${h.par}${h.was && h.was !== h.name ? `, byttet fra ${esc(h.was)}` : ""}${done(k) ? ", ferdig" : ""}${resWords(k)}${k === cur && !done(k) && teams ? (onWay ? ", dere er på vei hit" : ", dere er her") : ""}${eta && k > cur && !done(k) ? `, dere er der ca. ${hhmm(eta.at(k))}` : ""}${(o => o.length ? `, her nå: ${o.map(t => esc(t.name)).join(", ")}` : "")(at(k).filter(t => t !== myTm))}">${k + 1}${done(k) ? `<span class="ck">✓</span>` : ""}
       ${at(k).length ? `<span class="here">${at(k).slice(0, 4).map(t => `<i>${esc(t.emoji)}</i>`).join("")}</span>` : ""}</button>
-    <div class="cap" aria-hidden="true">${k === cur && !done(k) ? `<em class="youtag">${teams ? (onWay ? "På vei hit" : "Dere er her") : "Nå"}</em>` : ""}<strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span>${swapNote(h)}${resTag(k)}</div></div>`).join("")}<div class="flagend" aria-hidden="true"><span>${JUL ? "🎄" : "⛳"}</span></div></div></div>`;
+    <div class="cap" aria-hidden="true">${k === cur && !done(k) ? `<em class="youtag">${teams ? (onWay ? "På vei hit" : "Dere er her") : "Nå"}</em>` : ""}<strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}</span>${swapNote(h)}${resTag(k)}${etaTag(k)}</div></div>`).join("")}<div class="flagend" aria-hidden="true"><span>${JUL ? "🎄" : "⛳"}</span>${eta ? `<b class="etaend">I mål ca. ${hhmm(eta.at(holes.length))}</b>` : ""}</div></div>${eta ? `<p class="etanote">${eta.own ? `Klokkeslettene bygger på farten deres så langt, ca. ${eta.min} min per bar.` : `Klokkeslettene regner med ca. ${eta.min} min per bar. De blir mer presise etter hvert hull.`}</p>` : ""}</div>`;
+}
+// v568: when the team will reach each bar left, and the finish, from its own pace (or 20 minutes a bar until one hole is done).
+function mapEta(G, tm) {
+  if (!tm || tm.done || G.status !== "live") return null;
+  const n = G.holes.length, h = Math.min(tm.hole, n - 1), spent = Object.values(tm.times || {}).filter(v => v > 60000 && v < 3 * 3600e3);
+  const own = spent.length >= 1, per = own ? spent.reduce((a, v) => a + v, 0) / spent.length : 20 * 60000;
+  const inHole = Math.max(0, Date.now() - holeStart(G, tm)), base = Date.now() - Math.min(inHole, per);
+  // Rounded to five minutes: a map that says 21:43 promises more than anyone can keep.
+  const r5 = t => Math.round(t / 300000) * 300000;
+  return { own, min: Math.round(per / 60000), at: k => r5(base + (k - h) * per) };
 }
 const routeSeen = {}; // per game: the last hole this phone saw on the map, so a newly walked leg can draw itself in
 function drawTrail() { // a dotted trail through the level nodes, like a game map

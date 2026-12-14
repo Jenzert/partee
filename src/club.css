@@ -2341,3 +2341,14 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 }
 @keyframes tiedraw{from{transform:scaleY(0)}}
 @keyframes tiecapin{from{opacity:0;transform:translateY(-4px)}}
+/* v568: the map says when you'll reach each bar left, and the finish */
+.path .cap .etatag{display:inline-block;width:fit-content;margin-top:4px;padding:2px 7px;border-radius:9px;font-size:.7rem;font-weight:800;letter-spacing:.02em;color:var(--green-d);background:rgba(255,255,255,.7);border:1px dashed rgba(22,41,31,.35)}
+.path .flagend{position:relative}
+.path .flagend .etaend{position:absolute;left:calc(50% + 38px);top:50%;transform:translateY(-50%);white-space:nowrap;padding:3px 9px;border-radius:10px;font-size:.72rem;font-weight:800;color:#fbf3dc;background:var(--green-d)}
+.pathwrap .etanote{margin:10px 6px 2px;font-size:.76rem;line-height:1.35;color:var(--ink-2);text-align:center}
+@media (prefers-reduced-motion:no-preference){
+  .path .cap .etatag{animation:etain .4s .5s ease-out both}
+  .path .flagend .etaend{animation:etainend .4s .9s ease-out both}
+}
+@keyframes etain{from{opacity:0;transform:translateY(3px)}}
+@keyframes etainend{from{opacity:0;transform:translateY(-30%)}}

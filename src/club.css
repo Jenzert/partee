@@ -2435,3 +2435,13 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 #finish.allin.pop::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-100%);animation:allinshine .8s ease-out calc(.15s + var(--ap,0ms)) forwards;pointer-events:none}
 @keyframes allinarrow{0%,100%{transform:none}45%{transform:translateX(5px)}}
 @media (prefers-reduced-motion:reduce){#finish.allin.pop::after{animation:none}#finish.allin.pop::before{display:none}}
+/* v580: the route meter marks every bar; the one you are headed for (or standing at) pulses, so the bar is a map, not just a fill */
+.lbmeter:has(.lbtick){position:relative;overflow:visible}
+.lbtick{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--green-d);border:2px solid rgba(251,243,220,.35);pointer-events:none;z-index:1}
+.lbtick.done{background:var(--gold);border-color:var(--gold)}
+.lbtick.next{width:14px;height:14px;margin:-7px 0 0 -7px;background:var(--green-d);border-color:var(--gold);box-shadow:0 0 0 0 rgba(224,174,53,.6);animation:lbtpulse 1.8s ease-out infinite}
+.lbtick.fin:not(.done):not(.next){border-color:rgba(251,243,220,.6);border-style:dashed}
+.lbtick:last-child,.lbtick.fin{margin-left:-9px}
+.lbtick.next.fin{margin-left:-12px}
+@keyframes lbtpulse{0%{box-shadow:0 0 0 0 rgba(224,174,53,.6)}70%,100%{box-shadow:0 0 0 9px rgba(224,174,53,0)}}
+@media (prefers-reduced-motion:reduce){.lbtick.next{animation:none;box-shadow:0 0 0 3px rgba(224,174,53,.35)}}

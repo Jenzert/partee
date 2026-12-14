@@ -2404,3 +2404,8 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .feed .fteam::after{content:"";position:absolute;left:-4px;right:-4px;top:-14px;bottom:-14px}
 .feed .fteam:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:4px}
 .feed .fteam:active{color:var(--green-d)}
+/* v576: a photo in the album can be shared */
+.sheet .picshare,.picshare{align-self:stretch;min-height:46px}
+.picshare.done{background:var(--green-d);color:#fbf3dc;border-color:var(--green-d)}
+@media (prefers-reduced-motion:no-preference){.picshare.done{animation:psdone .4s cubic-bezier(.2,1.5,.4,1)}}
+@keyframes psdone{from{transform:scale(.94)}}

@@ -338,12 +338,27 @@ function openPic(G, k, dir = 0) {
     <img class="resultimg albimg" src="${a.img}" alt="Bilde fra ${esc(G.holes[a.hole].name)}, tatt av ${esc(a.tm.name)}">
     ${G.album.length > 1 && G.album.length <= 24 ? `<div class="picdots" aria-hidden="true">${G.album.map((_, j) => `<i class="${j === k ? "on" : ""}"></i>`).join("")}</div>` : ""}
     ${G.album.length > 1 ? `<div class="row albnav"><button class="soft grow" id="picprev" aria-label="Forrige bilde"${k > 0 ? "" : " disabled"}><span aria-hidden="true">←</span> Forrige</button><button class="soft grow" id="picnext" aria-label="Neste bilde"${k < G.album.length - 1 ? "" : " disabled"}>Neste <span aria-hidden="true">→</span></button></div>` : ""}
+    <button class="soft picshare" id="picshare"><span aria-hidden="true">📤</span> Del bildet</button>
     ${a.tm.id === myTeamId(G.gid) || G.meta.host === DEV ? `<button class="ghost tiny" id="picdel" style="align-self:center"><span aria-hidden="true">🗑️</span> Slett bildet</button>` : G.album.length > 1 ? `<button class="ghost tiny picdelgap" tabindex="-1" aria-hidden="true" disabled>🗑️ Slett bildet</button>` : ""}`, el => {
     // Only the team that took it (or the host) can take a bad photo back out; two taps, so a thumb slip does nothing.
     el.querySelector("#picdel")?.addEventListener("click", e => {
       const b = e.currentTarget;
       if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = "Sikker? Trykk igjen for å slette"; return; }
       if (remove(G.gid, "photos/" + a.id)) { closeSheet(); toast("Bildet er slettet", "🗑️"); refresh(); }
+    });
+    // v576: a photo from the night can go straight to the group chat: the phone's share sheet, or a download where there is none.
+    el.querySelector("#picshare")?.addEventListener("click", async e => {
+      const b = e.currentTarget; buzz(10);
+      const name = `${slugName(G.meta.name)}-${slugName(G.holes[a.hole].name).replace(/^partee-/, "")}.jpg`;
+      try {
+        const blob = await (await fetch(a.img)).blob(), file = new File([blob], name, { type: blob.type || "image/jpeg" });
+        if (navigator.canShare?.({ files: [file] }) && !IN_CLAUDE) { try { await navigator.share({ files: [file], title: G.meta.name, text: `${a.tm.emoji} ${a.tm.name} på ${G.holes[a.hole].name}` }); return; } catch (err) { if (err?.name === "AbortError") return; } }
+        const dl = IN_CLAUDE ? await window.claude.use("downloads").catch(() => null) : null;
+        if (dl) { await dl.save({ filename: name, data: blob }); b.textContent = "Lagret ✓"; return; }
+        if (IN_CLAUDE || IN_APP || NATIVE) return toast("Trykk lenge på bildet for å lagre det", "📸");
+        const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = name; document.body.appendChild(link); link.click(); link.remove();
+        b.classList.add("done"); b.innerHTML = `<span aria-hidden="true">✓</span> Lastet ned`; toast("Bildet ligger i nedlastingene", "📸");
+      } catch (err) { if (err?.code === "declined") return; toast("Trykk lenge på bildet for å lagre det", "📸"); }
     });
     // Paging keeps the sheet where it is and slides the photo in from the side it came from; a swipe on the photo does the same.
     if (dir) { el.closest(".sheetbg")?.classList.add("paging"); el.querySelector(".resultimg")?.classList.add(dir > 0 ? "fromr" : "froml"); }

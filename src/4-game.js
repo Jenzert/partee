@@ -817,7 +817,7 @@ function holeHead(G, i, { dotsDone, nowAt, extra = "", chips = "" }) {
   return `<div class="refmini" id="refmini" aria-hidden="true"><span class="no">${i + 1}</span><strong>${esc(h.name)}</strong><span><i class="mdr">${esc(h.drink)} · </i>par ${h.par}</span></div>
     <section class="refhead${swapAge(i) < 1200 ? " swapped" : ""}" id="refhead" style="--nc:${tint(i)}${swapAge(i) < 1200 ? `;--sw:-${swapAge(i)}ms` : ""}">
       <div class="holeno${lastHole ? " last" : ""}" aria-label="Hull ${i + 1} av ${G.holes.length}${lastHole ? ", siste hull" : ""}"><small>Hull</small><b>${i + 1}</b><small>av ${G.holes.length}</small>${lastHole ? `<span class="lastrib${lr < 1400 ? " fresh" : ""}"${lr < 1400 ? ` style="--lr:-${lr}ms"` : ""} aria-hidden="true">Siste hull</span>` : ""}</div>
-      <div class="hinfo"><h2${longWord(h.name) >= 11 ? ` class="longname" style="--hl:${longWord(h.name)}"` : ""}>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span>${swapNote(h)}${extra}</div>
+      <div class="hinfo"><h2${longWord(h.name) >= 11 ? ` class="longname" style="--hl:${longWord(h.name)}"` : ""}>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span>${h.ute ? uteChip("hute") : ""}${swapNote(h)}${extra}</div>
       <a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsSearch(h))}" aria-label="Vis ${esc(h.name)} på kartet">Kart ↗</a>
       ${chips ? `<div class="hchips wide">${chips}</div>` : ""}
       <div class="dots" id="rdots">${G.holes.map((_, k) => `<button class="dot ${dotsDone(k) ? "done" : ""} ${k === nowAt ? "now" : ""} ${k === i ? "on" : ""}${jd(k)}" data-rgoto="${k}" aria-label="Hull ${k + 1}${dotsDone(k) ? ", ført" : ""}${k === nowAt && k !== i ? ", runden er her" : ""}"${k === i ? ` aria-current="step"` : ""}>${k + 1}</button>`).join("")}</div>
@@ -1179,7 +1179,7 @@ async function nearbyBars(h, skip) {
   const seen = new Set(skip.map(n => n.toLowerCase()));
   return (res?.elements || []).map(e => ({ t: e.tags || {}, lat: e.lat ?? e.center?.lat, lon: e.lon ?? e.center?.lon }))
     .filter(e => e.t.name && Number.isFinite(e.lat) && !seen.has(e.t.name.toLowerCase()) && seen.add(e.t.name.toLowerCase()))
-    .map(e => ({ name: String(e.t.name).slice(0, 80), address: [e.t["addr:street"], e.t["addr:housenumber"]].filter(Boolean).join(" ").slice(0, 120), lat: +e.lat.toFixed(5), lon: +e.lon.toFixed(5), d: km(h, e) }))
+    .map(e => ({ name: String(e.t.name).slice(0, 80), address: [e.t["addr:street"], e.t["addr:housenumber"]].filter(Boolean).join(" ").slice(0, 120), lat: +e.lat.toFixed(5), lon: +e.lon.toFixed(5), d: km(h, e), ...(osmUte(e.t) ? { ute: true } : {}) }))
     .sort((a, b) => a.d - b.d).slice(0, 5);
 }
 // v559: a code that finds nothing says what looks wrong with it. Codes are five letters from CODE_ALPHA, so a digit, I, L, O or Q
@@ -1209,7 +1209,7 @@ function swapBar(G, i) {
     const apply = nb => {
       const g = data.G || G; if (holeTouched(g, i)) { closeSheet(); return toast("Noen rakk å føre slurker her. Baren beholdes.", "🔒"); }
       // v558: the hole remembers the bar it was planned at, so every phone can say «Byttet fra …» (swapping back clears it)
-      const hs = g.holes.map((x, k) => { if (k !== i) return x; const was = x.was || x.name; return { ...x, name: nb.name, address: nb.address || "", ...(Number.isFinite(nb.lat) ? { lat: nb.lat, lon: nb.lon } : { lat: null, lon: null }), was: was.toLowerCase() === String(nb.name).toLowerCase() ? null : was, swappedAt: Date.now() }; });
+      const hs = g.holes.map((x, k) => { if (k !== i) return x; const was = x.was || x.name; return { ...x, name: nb.name, address: nb.address || "", ...(Number.isFinite(nb.lat) ? { lat: nb.lat, lon: nb.lon } : { lat: null, lon: null }), was: was.toLowerCase() === String(nb.name).toLowerCase() ? null : was, ute: nb.ute ? true : null, swappedAt: Date.now() }; });
       if (put(g.gid, "", { ...g.meta, holes: hs })) feedPost(g.gid, `${h.name} var stengt eller full. Hull ${i + 1} er nå ${nb.name}`, "🔁");
       closeSheet(); buzz(40); view.swapAt = { i, at: Date.now() }; refresh();
     };
@@ -1217,7 +1217,7 @@ function swapBar(G, i) {
     if (IN_CLAUDE || !hasPos(h)) return;
     nearbyBars(h, (data.G || G).holes.map(x => x.name)).then(list => {
       const box = el.querySelector("#swaplist"); if (!box) return;
-      box.innerHTML = list.length ? list.map((b, k) => `<button class="list-btn" data-nb="${k}"><span><strong>${esc(b.name)}</strong><span class="muted small">${fmtKm(b.d)} unna${b.address ? " · " + esc(b.address) : ""}</span></span><span class="chip">Velg</span></button>`).join("") : `<p class="small muted">Fant ingen flere barer i nærheten. Skriv inn en bar selv.</p>`;
+      box.innerHTML = list.length ? list.map((b, k) => `<button class="list-btn" data-nb="${k}"><span><strong>${esc(b.name)}</strong><span class="muted small">${b.ute ? `<span class="nbute">☀️ Uteservering</span> · ` : ""}${fmtKm(b.d)} unna${b.address ? " · " + esc(b.address) : ""}</span></span><span class="chip">Velg</span></button>`).join("") : `<p class="small muted">Fant ingen flere barer i nærheten. Skriv inn en bar selv.</p>`;
       box.querySelectorAll("[data-nb]").forEach(b => b.onclick = () => {
         // The swap changes the route for every team: first tap picks, second tap confirms.
         if (!b.dataset.armed) {
@@ -1256,7 +1256,7 @@ function nextTee(gid, tid, k) {
       ${tm ? holeRecap(G, tm, k - 1) : ""}
       <span class="label">Neste tee</span>
       <div class="teehead"><div class="holeno"><small>Hull</small><b>${k + 1}</b><small>av ${G.holes.length}</small></div>
-        <div><h2>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span></div></div>
+        <div><h2>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span>${h.ute ? uteChip("hute") : ""}</div></div>
       <p class="teemeta">${dist ? `🚶 ${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : "🚶 Bar " + (k + 1) + " av " + G.holes.length}${mine && (mine.started || mine.bonus) ? ` · ${mine.rank === 1 ? (standings(G).teamRows.filter(r => r.rank === 1).length > 1 ? "dere deler ledelsen" : "<b>dere leder</b>") : `dere er nr. <b>${mine.rank}</b>`} (${fmtAvg(mine.total)})` : ""}${lead ? (ls1 => ls1.length > 1 ? ` · ${ls1.length > 3 ? `${ls1.length} deler ledelsen` : `<b>${esc(listNames(ls1))}</b> deler ledelsen`} (${fmtPar(lead.toPar)})` : ` · <b>${esc(lead.p.name)}</b> leder (${fmtPar(lead.toPar)})`)(standings(G).rows.filter(r => r.thru && r.toPar === lead.toPar).map(r => r.p.name)) : ""}</p>
       ${road ? (() => { const won = (tm ? tm.players : G.players).every(p => p.ch[k - 1]); return `<div class="challenge teeroadch${won ? " cleared" : ""}">${won ? `<span class="chstamp" aria-hidden="true">Klart<i>−1</i></span>` : ""}<span class="label">Utfordring på veien</span><p>${esc(road)}</p><button class="pen${won ? " won" : ""}" id="teeroad">${won ? "✓ Klart! −1 hver" : "★ Vi klarte den"}</button></div>`; })() : ""}
       ${h.challenge?.type === "bar" ? `<p class="teenext"><span>🎯</span><span>Venter ved baren: <b>${esc(h.challenge.text)}</b></span></p>` : ""}

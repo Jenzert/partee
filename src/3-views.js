@@ -275,19 +275,23 @@ function modeBanner() {
 /* ---------- create ---------- */
 let draft = null;
 const PRICE_CARDS = { billig: ["🍺", "Billig pils", "snilt mot lommeboka"], blandet: ["🍹", "Blandet", "litt av alt"], egal: ["🥂", "Egal", "uansett pris"] };
+// v584: places with outdoor seating are easy to spot: a sun chip on the bar, and a line saying how many on the route.
+const uteChip = (small = "") => `<span class="chip utechip${small ? " " + small : ""}"><span aria-hidden="true">☀️</span> Uteservering</span>`;
+const uteLine = holes => { const n = holes.filter(h => h.ute).length; return n ? `<p class="uteline"><span aria-hidden="true">☀️</span> ${n === holes.length ? `Alle ${n} barene har uteservering` : `${n} av ${holes.length} barer har uteservering`}. Godt for en utepils.</p>` : ""; };
 const statRow = (holes, maps = true) => {
   const d = routeKm(holes), par = holes.reduce((s, h) => s + (+h.par || 0), 0);
   const known = holes.filter(hasPos).length >= 2;
   return `<div class="statrow"><div class="stat"><b>${holes.length}</b><span>barer</span></div>${known
     ? `<div class="stat"><b>${fmtKm(d)}</b><span>gåtur</span></div><div class="stat"><b>${walkMin(d)}</b><span>min å gå</span></div>`
     : `<div class="stat"><b>${par}</b><span>par totalt</span></div><div class="stat"><b>${holes.filter(h => h.challenge).length}</b><span>utfordringer</span></div>`}</div>
+  ${uteLine(holes)}
   ${maps ? `<a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute(holes))}">🗺️ Åpne ruta i Google Maps</a>` : ""}`;
 };
 function renderCreate() {
   JUL = !!draft?.jul;
   document.body.classList.toggle("jul", JUL);
   tabsEl.hidden = true;
-  draft ||= { step: 1, name: "", area: "", count: 9, price: "blandet", holes: [], busy: false, note: "", players: [], mode: backend.live ? "teams" : "ref" };
+  draft ||= { step: 1, name: "", area: "", count: 9, price: "blandet", ute: false, holes: [], busy: false, note: "", players: [], mode: backend.live ? "teams" : "ref" };
   const d = draft, $ = id => document.getElementById(id);
   if (!backend.live) d.mode = "ref";
   setBar({ back: () => { if (d.step > 1 && !d.busy) { d.step--; rerender(); window.scrollTo(0, 0); slideIn(-1); stepFocus(); } else { draft = d.busy ? draft : null; go({ name: "home" }); } }, title: ["Ny runde", "Ruta", "Spillemåte"][d.step - 1], step: d.step });
@@ -310,6 +314,7 @@ function renderCreate() {
     <p class="cntest${d.bump ? " chg" : ""}" id="cntest">${roundTime(d.count)}</p>
     <div class="lbl-row"><strong>Hvor dyrt?</strong><span></span></div>
     <div class="prices" role="group" aria-label="Hvor dyrt?">${Object.entries(PRICE_CARDS).map(([k, [e, t, sub]]) => `<button class="price" data-price="${k}" aria-pressed="${d.price === k}"><span class="emo" aria-hidden="true">${e}</span><strong>${t}</strong><small>${sub}</small></button>`).join("")}</div>
+    <button class="uteopt${d.uteBump ? " bump" : ""}" id="uteopt" aria-pressed="${!!d.ute}"><span class="ueemo" aria-hidden="true">☀️</span><span class="grow"><strong>Gjerne med uteservering</strong><small>${d.ute ? "Vi leter først etter steder der dere kan ta utepils" : "Trykk hvis dere vil sitte ute når det går"}</small></span><span class="uetog" aria-hidden="true"><i></i></span></button>
     ${d.busy ? `<section class="emptycard busycard">${MASCOT}<div><h3>Leter etter barer …</h3><p class="small busyline" id="busytxt">Teller barkrakker …</p></div></section>` : ""}
     ${d.note ? `<p class="small muted">${esc(d.note)}</p>` : ""}
     <button class="ghost" id="manual" style="align-self:center">Jeg vil legge inn barene selv</button>`;
@@ -320,6 +325,8 @@ function renderCreate() {
     $("cminus").onclick = () => { d.count = Math.max(3, d.count - 1); d.bump = "dn"; buzz(); rerender(); announce(d.count + " hull. " + roundTime(d.count)); };
     $("cplus").onclick = () => { d.count = Math.min(18, d.count + 1); d.bump = "up"; buzz(); rerender(); announce(d.count + " hull. " + roundTime(d.count)); };
     app.querySelectorAll("[data-price]").forEach(b => b.onclick = () => { d.price = b.dataset.price; buzz(); rerender(); app.querySelector(`[data-price="${d.price}"]`)?.focus({ preventScroll: true }); });
+    d.uteBump = false;
+    $("uteopt").onclick = () => { d.ute = !d.ute; d.uteBump = true; buzz(); rerender(); $("uteopt")?.focus({ preventScroll: true }); announce(d.ute ? "Uteservering først" : "Uteservering er ikke et krav"); };
     $("suggest").onclick = suggest;
     $("manual").onclick = () => { d.step = 2; rerender(); slideIn(1); stepFocus(); };
     return;
@@ -466,7 +473,8 @@ Rules:
 - why: max 8 words in Norwegian bokmål on why that drink here (e.g. "Billigste pilsen på Løkka").
 - par: sips needed for that drink: 0.5 l beer or cider 3, 0.4 l beer 2, glass of wine or cocktail 2, shot 1.
 - note: max 8 words in Norwegian bokmål about the place.
-Return only JSON: {"pubs":[{"name":"","address":"","lat":0,"lon":0,"pils":null,"drink":"","why":"","par":3,"note":""}],"comment":"one short Norwegian sentence about the route"}`;
+- ute: true only if you are confident the place has outdoor seating (a terrace, sidewalk tables or a beer garden), otherwise false.${d.ute ? "\n- The group wants outdoor seating: prefer places with a terrace or beer garden, and let at least half have one if the area allows." : ""}
+Return only JSON: {"pubs":[{"name":"","address":"","lat":0,"lon":0,"pils":null,"drink":"","why":"","par":3,"note":"","ute":false}],"comment":"one short Norwegian sentence about the route"}`;
   const res = await sample.json(prompt, { modelTier: "default" });
   const num = v => v !== null && v !== "" && Number.isFinite(+v) ? +v : undefined;
   const pubs = (res?.pubs || []).filter(p => p && p.name).map(p => ({
@@ -474,9 +482,12 @@ Return only JSON: {"pubs":[{"name":"","address":"","lat":0,"lon":0,"pils":null,"
     lat: num(p.lat), lon: num(p.lon), pils: num(p.pils) && Math.round(+p.pils), note: String(p.note || "").slice(0, 80),
     drink: String(p.drink || "").slice(0, 40), why: String(p.why || "").slice(0, 80),
     par: num(p.par) && Math.min(6, Math.max(1, Math.round(+p.par))),
+    ...(p.ute === true ? { ute: true } : {}),
   }));
   return { pubs, note: (res?.comment ? res.comment + " " : "") + "Forslagene kommer fra Claude. Sjekk i kartet at stedene finnes og er åpne.", empty: "Fant ingen barer med sikre treff der. Prøv et mer kjent område, eller legg inn barene selv." };
 }
+// v584: OpenStreetMap says outright when a place has outdoor seating; a beer garden always does.
+const osmUte = t => t.outdoor_seating === "yes" || t.amenity === "biergarten" || t.beer_garden === "yes";
 // Outside claude.ai: real bars from OpenStreetMap, nearest first, drinks that fit the kind of place.
 async function osmSuggest(d) {
   const g = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=nb&q=" + encodeURIComponent(d.area)).then(r => r.json());
@@ -492,7 +503,8 @@ async function osmSuggest(d) {
   const seen = new Set();
   const all = els.map(e => ({ t: e.tags || {}, lat: e.lat ?? e.center?.lat, lon: e.lon ?? e.center?.lon }))
     .filter(e => e.t.name && Number.isFinite(e.lat) && !seen.has(e.t.name.toLowerCase()) && seen.add(e.t.name.toLowerCase()))
-    .map(e => ({ ...e, dist: km(c, e) * (d.price === "billig" && e.t.amenity === "bar" ? 1.7 : d.price === "egal" && e.t.amenity === "bar" ? .9 : 1) }))
+    .map(e => ({ ...e, ute: osmUte(e.t) }))
+    .map(e => ({ ...e, dist: km(c, e) * (d.price === "billig" && e.t.amenity === "bar" ? 1.7 : d.price === "egal" && e.t.amenity === "bar" ? .9 : 1) * (d.ute && e.ute ? .55 : 1) }))
     .sort((a, b) => a.dist - b.dist).slice(0, d.count);
   let bi = 0;
   const pubs = all.map(e => {
@@ -501,7 +513,7 @@ async function osmSuggest(d) {
     if (d.price === "billig") [drink, par, why] = ["Billigste pils", 3, "Spør etter husets billigste"];
     else if (kind === "pub") [drink, par, why] = e.t.microbrewery === "yes" || e.t.craft_beer === "yes" ? ["Husets IPA", 3, "Stedet brygger selv"] : ["Pils 0,5", 3, "Klassisk pubstopp"];
     else [drink, par, why] = [["Husets drink", 2, "Barer er best på drinker"], ["Shot", 1, "En rask en på baren"], ["Vin, glass", 2, "Litt finere stopp"]][bi++ % 3];
-    return { name: String(e.t.name).slice(0, 80), address: [e.t["addr:street"], e.t["addr:housenumber"]].filter(Boolean).join(" ").slice(0, 120), lat: +e.lat.toFixed(5), lon: +e.lon.toFixed(5), drink, par, why, note: { pub: "Pub", bar: "Bar", biergarten: "Ølhage" }[e.t.amenity] || "" };
+    return { name: String(e.t.name).slice(0, 80), address: [e.t["addr:street"], e.t["addr:housenumber"]].filter(Boolean).join(" ").slice(0, 120), lat: +e.lat.toFixed(5), lon: +e.lon.toFixed(5), drink, par, why, note: { pub: "Pub", bar: "Bar", biergarten: "Ølhage" }[e.t.amenity] || "", ...(e.ute ? { ute: true } : {}) };
   });
   return { pubs, note: "Barene er hentet fra OpenStreetMap. Drikken er et forslag, bytt fritt." };
 }
@@ -518,8 +530,8 @@ function holeEditor(holes, ns, current = -1) {
       <span class="no">${i + 1}</span>
       <div class="body">
         <span class="name"><span class="nm${longWord(h.name) >= 13 ? " longname" : ""}">${esc(h.name)}</span><a class="btn ghost namemap" target="_blank" rel="noopener" href="${esc(mapsSearch(h))}" aria-label="Vis ${esc(h.name)} på kartet">Kart ↗</a></span>
-        ${h.pils || h.note ? `<div class="row small muted" style="gap:6px">
-          ${h.pils ? `<span class="chip">Pils ca. ${h.pils} kr</span>` : ""}${h.note ? `<span>${esc(h.note)}</span>` : ""}
+        ${h.pils || h.note || h.ute ? `<div class="row small muted" style="gap:6px">
+          ${h.ute ? uteChip() : ""}${h.pils ? `<span class="chip">Pils ca. ${h.pils} kr</span>` : ""}${h.note ? `<span>${esc(h.note)}</span>` : ""}
         </div>` : ""}
         ${orderBlock(h)}
         ${challengeBlock(h)}
@@ -528,6 +540,7 @@ function holeEditor(holes, ns, current = -1) {
           <label class="field small">Par<select id="in-${ns}-par-${i}" data-f="par" data-i="${i}">${[1, 2, 3, 4, 5, 6].map(n => `<option ${n === +h.par ? "selected" : ""}>${n}</option>`).join("")}</select></label>
           <label class="field small chfield">Egen utfordring<textarea id="in-${ns}-chtext-${i}" data-f="chtext" data-i="${i}" rows="2" maxlength="140" placeholder="Skriv deres egen, f.eks. «Skål med bartenderen»">${h.challenge?.custom ? esc(h.challenge.text) : ""}</textarea></label>
           ${i < holes.length - 1 ? `<label class="field small chfield">Når<select id="in-${ns}-chtype-${i}" data-f="chtype" data-i="${i}"><option value="bar" ${h.challenge?.type !== "vei" ? "selected" : ""}>På baren</option><option value="vei" ${h.challenge?.type === "vei" ? "selected" : ""}>På veien videre</option></select></label>` : ""}
+          <label class="utefield"><input type="checkbox" id="in-${ns}-ute-${i}" data-f="ute" data-i="${i}" ${h.ute ? "checked" : ""}> <span>☀️ Har uteservering</span></label>
           <button class="ghost wide" data-rm="${i}" style="color:var(--over)">Fjern denne baren</button>
         </div>` : ""}
         <div class="tools">
@@ -554,6 +567,7 @@ function bindHoleEditor(holes, ns, commit) {
       else if (hs[i].challenge?.custom) { delete hs[i].challenge; return commit(withChallenges(hs)); }
       else return;
     } else if (f === "chtype") hs[i].challenge = { ...(hs[i].challenge || { text: "" }), type: el.value };
+    else if (f === "ute") { if (el.checked) hs[i].ute = true; else delete hs[i].ute; }
     else hs[i][f] = f === "par" ? +el.value : el.value.slice(0, 40);
     commit(f === "chtype" && !hs[i].challenge.custom ? withChallenges(hs, i) : hs);
   });

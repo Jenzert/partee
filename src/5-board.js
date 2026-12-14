@@ -893,6 +893,7 @@ function tabTeams(G) {
     ${ticket(G, { qrOpen: !!view.qr })}
     ${me ? myTeamCard(G, me) : ""}
     <div class="lbl-row"><strong>${G.teams.length} lag</strong><span>${G.players.length} spillere</span></div>
+    ${picCount(G, me)}
     <div class="lteams" role="list">${teamsByPlace(G).map(t => lobbyTeam(G, t, me, host, true)).join("")}</div>
     ${!me ? `<button class="soft" data-go="team">Bli med som lag</button>` : ""}
     <button class="soft" data-rules><span aria-hidden="true">📜</span> Reglene</button>`;
@@ -1039,4 +1040,16 @@ function tieCap(rows, i, myT) {
   const who = mine ? `Dere og ${and(others)}` : grp.length > 3 ? `${nums[grp.length] || grp.length} lag` : and(others);
   const place = t.rank === 1 ? "i ledelsen" : `på ${t.rank}. plass`;
   return `<p class="tiecap${mine ? " mine" : ""}"><span aria-hidden="true">🤝</span><span>${who} står likt ${place} på ${fmtAvg(t.total)}. Neste bar avgjør.</span></p>`;
+}
+
+// v569: on Lagene, how many teams have a photo, and what the best one is worth, while there is still time to take one.
+function picCount(G, me) {
+  if (G.status !== "live") return "";
+  const ts = teamsByPlace(G).filter(t => t.players.length), has = ts.filter(t => t.photo).length;
+  if (ts.length < 2 || has === ts.length) return "";
+  const ai = G.meta.awards.findIndex(a => /bilde/i.test(a.title)), a = G.meta.awards[ai];
+  if (a && awardResult(G, ai).winner) return "";
+  const worth = a && +a.bonus ? ` «${esc(a.title)}» gir −${+a.bonus} slag.` : "";
+  const nudge = me && !me.photo ? " Dere mangler fortsatt deres." : "";
+  return `<p class="piccount"><span class="pcdots" aria-hidden="true">${ts.map((t, k) => `<i class="${t.photo ? "on" : ""}" style="--pk:${k}"></i>`).join("")}</span><span><b>${has} av ${ts.length} lag</b> har lagbilde.${worth}${nudge}</span></p>`;
 }

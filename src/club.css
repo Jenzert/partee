@@ -2352,3 +2352,15 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 }
 @keyframes etain{from{opacity:0;transform:translateY(3px)}}
 @keyframes etainend{from{opacity:0;transform:translateY(-30%)}}
+/* v569: Lagene counts the team photos, and a team without one says so */
+.piccount{display:flex;gap:10px;align-items:center;margin:-2px 2px 12px;font-size:.8rem;line-height:1.35;color:var(--ink-2)}
+.piccount b{color:var(--ink)}
+.piccount .pcdots{flex:none;display:flex;gap:3px}
+.piccount .pcdots i{width:10px;height:13px;border-radius:2px;border:1.5px dashed rgba(22,41,31,.45);background:transparent}
+.piccount .pcdots i.on{border:1.5px solid var(--ink);background:var(--gold)}
+.lteam .nopictag{display:inline-block;width:fit-content;margin-top:4px;padding:1px 7px;border-radius:8px;border:1px dashed rgba(22,41,31,.4);font-size:.7rem;font-weight:800;color:var(--ink-2)}
+.lteam.mine .nopictag{border-color:#b3381f;color:#b3381f}
+@media (prefers-reduced-motion:no-preference){
+  .piccount .pcdots i.on{animation:pcpop .35s calc(.2s + var(--pk,0) * 70ms) cubic-bezier(.2,1.5,.4,1) both}
+}
+@keyframes pcpop{from{transform:scale(.3);opacity:0}}

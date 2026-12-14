@@ -3045,6 +3045,18 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 }
 @keyframes etain{from{opacity:0;transform:translateY(3px)}}
 @keyframes etainend{from{opacity:0;transform:translateY(-30%)}}
+/* v569: Lagene counts the team photos, and a team without one says so */
+.piccount{display:flex;gap:10px;align-items:center;margin:-2px 2px 12px;font-size:.8rem;line-height:1.35;color:var(--ink-2)}
+.piccount b{color:var(--ink)}
+.piccount .pcdots{flex:none;display:flex;gap:3px}
+.piccount .pcdots i{width:10px;height:13px;border-radius:2px;border:1.5px dashed rgba(22,41,31,.45);background:transparent}
+.piccount .pcdots i.on{border:1.5px solid var(--ink);background:var(--gold)}
+.lteam .nopictag{display:inline-block;width:fit-content;margin-top:4px;padding:1px 7px;border-radius:8px;border:1px dashed rgba(22,41,31,.4);font-size:.7rem;font-weight:800;color:var(--ink-2)}
+.lteam.mine .nopictag{border-color:#b3381f;color:#b3381f}
+@media (prefers-reduced-motion:no-preference){
+  .piccount .pcdots i.on{animation:pcpop .35s calc(.2s + var(--pk,0) * 70ms) cubic-bezier(.2,1.5,.4,1) both}
+}
+@keyframes pcpop{from{transform:scale(.3);opacity:0}}
 </style>
 </head>
 <body>
@@ -4782,7 +4794,7 @@ function lobbyTeam(G, t, me, host, live = false) {
   const mv = live && hs[hk].at ? Date.now() - hs[hk].at : 1e9;
   return `<div class="lteam ${t.ready ? "ready" : ""} ${mine ? "mine" : ""} ${f.join >= 0 ? "fresh" : ""} ${f.ready >= 0 ? "justready" : ""}${live && t.photo ? " haspic" : ""}${live && t.players.length ? " tap" : ""}" style="--nc:${tint(t.k)};--ej:${Math.max(0, f.join)}ms;--er:${Math.max(0, f.ready)}ms" data-lt="${esc(t.id)}" role="listitem">
     ${teamBadge(t, "big")}
-    <div class="grow"><span class="mno">${live ? teamTag(G, t, me) : `Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}`}</span><strong class="tnm${longWord(t.name) >= 10 ? " lw" : ""}" title="${esc(t.name)}">${live && t.players.length ? `<button class="tnw tnbtn" data-tsheet="${esc(t.id)}" style="--lw:${longWord(t.name)}" aria-label="${esc(t.name)}: se spillerne">${esc(t.name)}</button>` : `<span class="tnw" style="--lw:${longWord(t.name)}">${esc(t.name)}</span>`}</strong><span class="small">${nameList(t.players) || "Ingen spillere ennå"}</span>${live && G.status === "live" ? claimTrack(G, t, mv < 1400) : ""}</div>
+    <div class="grow"><span class="mno">${live ? teamTag(G, t, me) : `Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}`}</span><strong class="tnm${longWord(t.name) >= 10 ? " lw" : ""}" title="${esc(t.name)}">${live && t.players.length ? `<button class="tnw tnbtn" data-tsheet="${esc(t.id)}" style="--lw:${longWord(t.name)}" aria-label="${esc(t.name)}: se spillerne">${esc(t.name)}</button>` : `<span class="tnw" style="--lw:${longWord(t.name)}">${esc(t.name)}</span>`}</strong><span class="small">${nameList(t.players) || "Ingen spillere ennå"}</span>${live && G.status === "live" && !t.photo && t.players.length ? `<span class="nopictag">📷 ${mine ? "Dere mangler lagbilde" : "Mangler lagbilde"}</span>` : ""}${live && G.status === "live" ? claimTrack(G, t, mv < 1400) : ""}</div>
     ${live ? `<span class="tstat"><span class="chip${mv < 1400 ? ` moved" style="--mv:-${mv}ms` : ""}">${t.done ? "🏁 I mål" : "Hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</span>${teamAvgChip(G, t)}</span>` : t.ready ? `<span class="readytag" aria-label="Klare">Klare<i>✓</i></span>` : `<span class="waitklar"><span class="dots3" aria-hidden="true"><i></i><i></i><i></i></span><small>ikke klare</small></span>`}
     ${host && !mine ? `<button class="ghost xbtn" data-rmteam="${esc(t.id)}" aria-label="Fjern ${esc(t.name)}">✕</button>` : ""}
   </div>`;
@@ -6563,6 +6575,7 @@ function tabTeams(G) {
     ${ticket(G, { qrOpen: !!view.qr })}
     ${me ? myTeamCard(G, me) : ""}
     <div class="lbl-row"><strong>${G.teams.length} lag</strong><span>${G.players.length} spillere</span></div>
+    ${picCount(G, me)}
     <div class="lteams" role="list">${teamsByPlace(G).map(t => lobbyTeam(G, t, me, host, true)).join("")}</div>
     ${!me ? `<button class="soft" data-go="team">Bli med som lag</button>` : ""}
     <button class="soft" data-rules><span aria-hidden="true">📜</span> Reglene</button>`;
@@ -6709,6 +6722,18 @@ function tieCap(rows, i, myT) {
   const who = mine ? `Dere og ${and(others)}` : grp.length > 3 ? `${nums[grp.length] || grp.length} lag` : and(others);
   const place = t.rank === 1 ? "i ledelsen" : `på ${t.rank}. plass`;
   return `<p class="tiecap${mine ? " mine" : ""}"><span aria-hidden="true">🤝</span><span>${who} står likt ${place} på ${fmtAvg(t.total)}. Neste bar avgjør.</span></p>`;
+}
+
+// v569: on Lagene, how many teams have a photo, and what the best one is worth, while there is still time to take one.
+function picCount(G, me) {
+  if (G.status !== "live") return "";
+  const ts = teamsByPlace(G).filter(t => t.players.length), has = ts.filter(t => t.photo).length;
+  if (ts.length < 2 || has === ts.length) return "";
+  const ai = G.meta.awards.findIndex(a => /bilde/i.test(a.title)), a = G.meta.awards[ai];
+  if (a && awardResult(G, ai).winner) return "";
+  const worth = a && +a.bonus ? ` «${esc(a.title)}» gir −${+a.bonus} slag.` : "";
+  const nudge = me && !me.photo ? " Dere mangler fortsatt deres." : "";
+  return `<p class="piccount"><span class="pcdots" aria-hidden="true">${ts.map((t, k) => `<i class="${t.photo ? "on" : ""}" style="--pk:${k}"></i>`).join("")}</span><span><b>${has} av ${ts.length} lag</b> har lagbilde.${worth}${nudge}</span></p>`;
 }
 
 </script>

@@ -2409,3 +2409,8 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .picshare.done{background:var(--green-d);color:#fbf3dc;border-color:var(--green-d)}
 @media (prefers-reduced-motion:no-preference){.picshare.done{animation:psdone .4s cubic-bezier(.2,1.5,.4,1)}}
 @keyframes psdone{from{transform:scale(.94)}}
+/* v577: teams still out say when they'll be in */
+.waitlist .wright{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.waitlist .weta{font-size:.72rem;font-weight:700;color:var(--ink-2);white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){.waitlist .weta{animation:wetain .4s calc(.3s + var(--k,0) * 80ms) ease-out both}}
+@keyframes wetain{from{opacity:0;transform:translateX(4px)}}

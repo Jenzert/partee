@@ -1000,12 +1000,13 @@ function voteCall(G, tm) {
 }
 // v444: a button that opens another tab can point at a section there, so «Stem på beste lagbilde» lands on the vote.
 function goTo(id) { if (!id) return; const go = () => { const el = document.getElementById(id); el?.scrollIntoView({ block: el.tagName === "BUTTON" ? "center" : "start" }); }; requestAnimationFrame(go); setTimeout(go, 450); } // again once the tab has settled
+// v577: each team still out says roughly when it will be in, from its own pace, so the wait has an end.
 function waitingFor(G, tm) {
   const out = playing(G).filter(t => !t.done && t.id !== tm.id); if (!out.length) return "";
   const n = G.holes.length, pic = G.meta.awards.some(a => /bilde/i.test(a.title));
   return `<div class="lbl-row"><strong>Mens dere venter</strong><span>${out.length} lag på banen</span></div>
     <section class="sheet waitlist">${out.map((t, k) => { const at = Math.min(t.hole, n - 1);
-      return `<div class="wrow" style="--nc:${tint(t.k)};--k:${k}"><span class="wemo" aria-hidden="true">${esc(t.emoji)}</span><span class="wname"><strong>${esc(t.name)}</strong><span>${whereLine(G, t, at)}</span></span><span class="wleft">${n - at === 1 ? "Siste hull" : `${n - at} hull igjen`}</span></div>`; }).join("")}
+      return `<div class="wrow" style="--nc:${tint(t.k)};--k:${k}"><span class="wemo" aria-hidden="true">${esc(t.emoji)}</span><span class="wname"><strong>${esc(t.name)}</strong><span>${whereLine(G, t, at)}</span></span><span class="wright"><span class="wleft">${n - at === 1 ? "Siste hull" : `${n - at} hull igjen`}</span>${(e => e ? `<small class="weta">i mål ca. ${hhmm(e.at(n))}</small>` : "")(mapEta(G, t))}</span></div>`; }).join("")}
     ${pic ? `<button class="soft tiny" data-go="board" data-to="awardsec">📸 Stem på beste lagbilde</button>` : ""}</section>`;
 }
 function others(G, tm) {

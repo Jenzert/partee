@@ -3102,6 +3102,11 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .picshare.done{background:var(--green-d);color:#fbf3dc;border-color:var(--green-d)}
 @media (prefers-reduced-motion:no-preference){.picshare.done{animation:psdone .4s cubic-bezier(.2,1.5,.4,1)}}
 @keyframes psdone{from{transform:scale(.94)}}
+/* v577: teams still out say when they'll be in */
+.waitlist .wright{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.waitlist .weta{font-size:.72rem;font-weight:700;color:var(--ink-2);white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){.waitlist .weta{animation:wetain .4s calc(.3s + var(--k,0) * 80ms) ease-out both}}
+@keyframes wetain{from{opacity:0;transform:translateX(4px)}}
 </style>
 </head>
 <body>
@@ -5393,12 +5398,13 @@ function voteCall(G, tm) {
 }
 // v444: a button that opens another tab can point at a section there, so «Stem på beste lagbilde» lands on the vote.
 function goTo(id) { if (!id) return; const go = () => { const el = document.getElementById(id); el?.scrollIntoView({ block: el.tagName === "BUTTON" ? "center" : "start" }); }; requestAnimationFrame(go); setTimeout(go, 450); } // again once the tab has settled
+// v577: each team still out says roughly when it will be in, from its own pace, so the wait has an end.
 function waitingFor(G, tm) {
   const out = playing(G).filter(t => !t.done && t.id !== tm.id); if (!out.length) return "";
   const n = G.holes.length, pic = G.meta.awards.some(a => /bilde/i.test(a.title));
   return `<div class="lbl-row"><strong>Mens dere venter</strong><span>${out.length} lag på banen</span></div>
     <section class="sheet waitlist">${out.map((t, k) => { const at = Math.min(t.hole, n - 1);
-      return `<div class="wrow" style="--nc:${tint(t.k)};--k:${k}"><span class="wemo" aria-hidden="true">${esc(t.emoji)}</span><span class="wname"><strong>${esc(t.name)}</strong><span>${whereLine(G, t, at)}</span></span><span class="wleft">${n - at === 1 ? "Siste hull" : `${n - at} hull igjen`}</span></div>`; }).join("")}
+      return `<div class="wrow" style="--nc:${tint(t.k)};--k:${k}"><span class="wemo" aria-hidden="true">${esc(t.emoji)}</span><span class="wname"><strong>${esc(t.name)}</strong><span>${whereLine(G, t, at)}</span></span><span class="wright"><span class="wleft">${n - at === 1 ? "Siste hull" : `${n - at} hull igjen`}</span>${(e => e ? `<small class="weta">i mål ca. ${hhmm(e.at(n))}</small>` : "")(mapEta(G, t))}</span></div>`; }).join("")}
     ${pic ? `<button class="soft tiny" data-go="board" data-to="awardsec">📸 Stem på beste lagbilde</button>` : ""}</section>`;
 }
 function others(G, tm) {
@@ -6569,7 +6575,7 @@ function routeLeft(G) {
 // «På vei til» while nobody on the team has a score on the hole yet, otherwise how long they've sat at the bar.
 function whereLine(G, t, k) {
   const bar = esc(G.holes[k]?.name || ""), walking = k > 0 && t.players.length && t.players.every(p => !Number.isFinite(p.scores[k]));
-  const m = Math.floor((Date.now() - holeStart(G, t)) / 60000), since = holeStart(G, t) && m >= 1 && m < 240 ? ` · ${m} min` : "";
+  const m = Math.floor((Date.now() - holeStart(G, t)) / 60000), since = holeStart(G, t) && m >= 1 && m < 240 ? ` · ${m < 60 ? m + " min" : `${Math.floor(m / 60)} t${m % 60 ? " " + (m % 60) + " min" : ""}`}` : ""; // v577: 80 min reads as «1 t 20 min»
   // Other phones can't see «Vi er fremme»: after 12 minutes on the way a team is most likely at the bar, so drop «På vei til».
   // v448: this phone knows whether its own team tapped «Vi er fremme», so the own row never guesses.
   if (walking && t.id === myTeamId(G.gid)) return view.arrived === `${t.id}:${k}` ? `${bar}${since}` : `<i class="wway">På vei til</i> ${bar}${since}`;

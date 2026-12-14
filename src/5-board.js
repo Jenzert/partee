@@ -830,7 +830,7 @@ function routeLeft(G) {
 // «På vei til» while nobody on the team has a score on the hole yet, otherwise how long they've sat at the bar.
 function whereLine(G, t, k) {
   const bar = esc(G.holes[k]?.name || ""), walking = k > 0 && t.players.length && t.players.every(p => !Number.isFinite(p.scores[k]));
-  const m = Math.floor((Date.now() - holeStart(G, t)) / 60000), since = holeStart(G, t) && m >= 1 && m < 240 ? ` · ${m} min` : "";
+  const m = Math.floor((Date.now() - holeStart(G, t)) / 60000), since = holeStart(G, t) && m >= 1 && m < 240 ? ` · ${m < 60 ? m + " min" : `${Math.floor(m / 60)} t${m % 60 ? " " + (m % 60) + " min" : ""}`}` : ""; // v577: 80 min reads as «1 t 20 min»
   // Other phones can't see «Vi er fremme»: after 12 minutes on the way a team is most likely at the bar, so drop «På vei til».
   // v448: this phone knows whether its own team tapped «Vi er fremme», so the own row never guesses.
   if (walking && t.id === myTeamId(G.gid)) return view.arrived === `${t.id}:${k}` ? `${bar}${since}` : `<i class="wway">På vei til</i> ${bar}${since}`;

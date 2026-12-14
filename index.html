@@ -3212,6 +3212,12 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .gldots i.in{border:1.5px solid var(--green);background:#e8f0de;animation:glin .45s cubic-bezier(.34,1.7,.64,1) calc(var(--k) * 80ms + 200ms) both}
 @keyframes glin{from{transform:scale(.3);opacity:0}}
 @media (prefers-reduced-motion:reduce){.gldots i.in{animation:none}}
+/* v588: jul – hullskiltet får snøhette og en tynn rød kant, så julemodus synes på hullet også */
+body.jul .holeno{position:relative;box-shadow:inset 0 0 0 3px var(--green),inset 0 0 0 4.5px #c8312f}
+body.jul .holeno::before{content:"";position:absolute;z-index:2;left:-3px;right:-3px;top:-7px;height:14px;border-radius:10px 10px 6px 6px/10px 10px 8px 8px;background:#fff;border:1.5px solid var(--ink);border-bottom:0;pointer-events:none;
+  clip-path:polygon(0 0,100% 0,100% 58%,90% 100%,78% 60%,64% 100%,50% 64%,36% 100%,22% 60%,10% 100%,0 80%);
+  animation:snowcap .55s cubic-bezier(.3,1.5,.5,1) .25s both}
+@media (prefers-reduced-motion:reduce){body.jul .holeno::before{animation:none}}
 </style>
 </head>
 <body>

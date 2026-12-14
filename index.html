@@ -3138,6 +3138,14 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .lbtick.next.fin{margin-left:-12px}
 @keyframes lbtpulse{0%{box-shadow:0 0 0 0 rgba(224,174,53,.6)}70%,100%{box-shadow:0 0 0 9px rgba(224,174,53,0)}}
 @media (prefers-reduced-motion:reduce){.lbtick.next{animation:none;box-shadow:0 0 0 3px rgba(224,174,53,.35)}}
+/* v581: the team sheet shows the team photo like a print, developing in; a team without one says so */
+.tsphoto{margin:4px auto 14px;padding:8px 8px 6px;max-width:260px;background:#fffdf6;border:1.5px solid var(--ink);border-radius:4px;box-shadow:0 10px 18px -10px rgba(22,41,31,.5);transform:rotate(-1.5deg);animation:tsdev .9s ease-out both}
+.tsphoto img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:2px;animation:tsdevimg 1.4s ease-out .1s both}
+.tsphoto figcaption{margin-top:6px;text-align:center;font:italic 600 14px/1.2 var(--serif,Georgia,serif);color:var(--ink)}
+.tsnopic{margin:2px 0 12px;padding:8px 12px;border:1.5px dashed rgba(22,41,31,.35);border-radius:10px;font-size:13px;color:var(--muted,#5b5b4f)}
+@keyframes tsdev{from{opacity:0;transform:rotate(-6deg) translateY(14px) scale(.92)}}
+@keyframes tsdevimg{from{filter:sepia(1) brightness(1.5) contrast(.6)}}
+@media (prefers-reduced-motion:reduce){.tsphoto,.tsphoto img{animation:none}}
 </style>
 </head>
 <body>
@@ -6077,6 +6085,7 @@ function teamSheet(G, tid) {
   const rows = t.players.map(p => ({ p, st: stats(p, G.holes) })).sort((a, b) => (b.st.thru > 0) - (a.st.thru > 0) || a.st.toPar - b.st.toPar || b.st.thru - a.st.thru);
   const where = t.done ? "I mål" : `Hull ${Math.min(t.hole, n - 1) + 1} av ${n}`;
   openSheet(`<div class="shead"><span class="aemo" aria-hidden="true">${esc(t.emoji)}</span><div><h3>${esc(t.name)}</h3><p class="small muted">${where} · ${teamTag(G, t, me ? t : null).replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ")}</p></div></div>
+    ${t.photo ? `<figure class="tsphoto"><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}"><figcaption>${esc(t.emoji)} ${me ? "Lagbildet deres" : "Lagbildet"}</figcaption></figure>` : G.mode === "teams" && G.status === "live" ? `<p class="tsnopic"><span aria-hidden="true">📷</span> ${me ? "Dere har ikke tatt lagbilde ennå." : "Laget har ikke tatt lagbilde ennå."}</p>` : ""}
     ${G.status === "live" ? `<div class="tsheettrack">${claimTrack(G, t)}</div>` : ""}
     <div class="stack tsplayers" role="list" aria-label="Spillerne, best først">${rows.map(({ p, st }, k) => `<button class="list-btn tsp${st.thru && st.toPar === rows[0].st.toPar && rows[0].st.thru ? " top" : ""}" data-pl="${esc(p.id)}" role="listitem" style="--k:${k}" aria-label="${esc(p.name)}: ${st.thru ? `${parWords(st.toPar, fmtPar)}, ${st.thru} av ${n} hull` : "ikke startet"}. Åpne scorekortet"><span class="tspn" aria-hidden="true">${st.thru ? rows.findIndex(r => r.st.thru && r.st.toPar === st.toPar) + 1 : "–"}</span><span class="grow"><strong>${esc(p.name)}</strong><span class="muted small">${st.thru ? `${st.thru} av ${n} hull · ${st.strokes} ${st.strokes === 1 ? "slurk" : "slurker"}` : "Ikke startet"}</span></span><span class="mk ${st.thru ? parClass(st.toPar) : ""}" aria-hidden="true">${st.thru ? fmtPar(st.toPar) : "–"}</span></button>`).join("")}</div>
     <p class="small muted tshint">Trykk på en spiller for å se scorekortet.</p>`, el => {

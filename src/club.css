@@ -2453,3 +2453,5 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 @keyframes tsdev{from{opacity:0;transform:rotate(-6deg) translateY(14px) scale(.92)}}
 @keyframes tsdevimg{from{filter:sepia(1) brightness(1.5) contrast(.6)}}
 @media (prefers-reduced-motion:reduce){.tsphoto,.tsphoto img{animation:none}}
+/* v582: two buttons side by side in a sheet («Ta et nytt» / «Bruk bildet ✓», «Vis vei» / «Vi går!») share the full width; .nowrap>button had pinned them to their text, leaving a gap on the right */
+.nowrap>.grow:is(button,.btn){flex:1 1 auto;min-width:0;justify-content:center;text-align:center}

@@ -2364,3 +2364,8 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
   .piccount .pcdots i.on{animation:pcpop .35s calc(.2s + var(--pk,0) * 70ms) cubic-bezier(.2,1.5,.4,1) both}
 }
 @keyframes pcpop{from{transform:scale(.3);opacity:0}}
+/* v571: the hint under an award confirms your vote */
+.award .myvoted{display:flex;gap:7px;align-items:flex-start;margin-top:8px;font-weight:700;color:var(--green-d);line-height:1.35}
+.award .myvoted i{flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--green-d);color:#fbf3dc;font-style:normal;font-size:.7rem;margin-top:1px}
+@media (prefers-reduced-motion:no-preference){.award .myvoted.fresh i{animation:mvpop .45s cubic-bezier(.2,1.6,.4,1) both}}
+@keyframes mvpop{from{transform:scale(.2)}}

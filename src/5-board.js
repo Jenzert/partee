@@ -28,7 +28,10 @@ function feedBlock(G, max = 8) {
   const picTag = f => isPic(f) && picAw && G.mode === "teams" && G.status !== "done" ? `<small class="fpictag">Med i kåringen · −${+picAw.bonus || 0} slag</small>` : "";
   // v538: a shout between teams reads as a shout: the team's name, then what they called out in a speech bubble.
   const shout = f => f.kind === "cheer" && /^(.{1,40}?): (.+)$/.exec(f.text || "");
-  const txt = f => { const m = shout(f); return m ? `<span class="grow"><b class="fwho">${esc(m[1])}</b><span class="sr-only"> roper: </span><q class="fshout">${esc(m[2])}</q></span>` : isPic(f) ? `<span class="grow">${esc(f.text)}${picTag(f)}</span>` : `<span class="grow">${esc(f.text)}</span>`; };
+  // v575: a team named at the start of a story is a button: it opens the team, the same sheet as on Lagene. A shout keeps its plain name, so it is still read as «X roper: …».
+  const byName = G.mode === "teams" ? [...G.teams].filter(t => t.name && t.players.length).sort((a, b) => b.name.length - a.name.length) : [];
+  const lead2 = (text, f) => { const t = (f && G.byId[f.team] && text.startsWith(G.byId[f.team].name) ? G.byId[f.team] : null) || byName.find(t => text.startsWith(t.name) && !/[\p{L}\p{N}]/u.test(text.charAt(t.name.length))); return t ? `<button class="fteam" data-fteam="${esc(t.id)}">${esc(t.name)}</button>${esc(text.slice(t.name.length))}` : esc(text); };
+  const txt = f => { const m = shout(f); return m ? `<span class="grow"><b class="fwho">${esc(m[1])}</b><span class="sr-only"> roper: </span><q class="fshout">${esc(m[2])}</q></span>` : isPic(f) ? `<span class="grow"><span>${lead2(f.text, f)}</span>${picTag(f)}</span>` : `<span class="grow">${lead2(f.text, f)}</span>`; };
   // A new front-page story drops in like a fresh print; the first one on screen just sits there.
   if (lead.id !== data.leadId) { data.leadAt = data.leadId ? Date.now() : 0; data.leadId = lead.id; }
   // Once every team is in, the paper is an archive: no live badge.
@@ -459,6 +462,7 @@ function flipRows() {
     if (b.i < a.i) { el.classList.remove("climb"); void el.offsetWidth; el.classList.add("climb"); } });
 }
 function bindBoard(G) {
+  app.querySelectorAll("[data-fteam]").forEach(b => b.onclick = e => { e.stopPropagation(); buzz(8); teamSheet(data.G || G, b.dataset.fteam); });
   // A scorecard wider than the phone fades out at the edge it continues past, so it reads as "swipe for more".
   // Tapping the leader line slides its photo into view and gives it a nudge: on a narrow phone it can sit off to the side.
   app.querySelectorAll("[data-seewin]").forEach(el => { const go = () => { const f = el.parentElement.querySelector(`.photorow figure[data-t="${CSS.escape(el.dataset.seewin)}"]`); if (!f) return; f.scrollIntoView({ inline: "center", block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); f.classList.remove("ping"); void f.offsetWidth; f.classList.add("ping"); setTimeout(() => f.classList.remove("ping"), 1100); }; el.onclick = go; el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });

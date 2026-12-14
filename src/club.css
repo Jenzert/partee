@@ -2399,3 +2399,8 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .refwho.unset select{color:var(--green-d)}
 @media (prefers-reduced-motion:no-preference){.refwho.unset .aemo{animation:refnod 1.4s .8s ease-in-out 2}}
 @keyframes refnod{25%{transform:rotate(-12deg)}75%{transform:rotate(10deg)}}
+/* v575: team names in Klubbavisa open the team */
+.feed .fteam{all:unset;display:inline;position:relative;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:rgba(22,41,31,.45);-webkit-tap-highlight-color:transparent}
+.feed .fteam::after{content:"";position:absolute;left:-4px;right:-4px;top:-14px;bottom:-14px}
+.feed .fteam:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:4px}
+.feed .fteam:active{color:var(--green-d)}

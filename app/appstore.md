@@ -9,7 +9,7 @@
 **Aldersgrense:** I spørreskjemaet svarer du «Hyppig/intenst» på alkohol, tabakk eller narkotika. Da blir appen 18+.
 
 **Nøkkelord** (maks 100 tegn):
-pubgolf,barrunde,vorspiel,lag,poengtavle,utdrikningslag,julebord,golf,venner,konkurranse,kåring
+pubgolf,barrunde,utepils,lag,poengtavle,utdrikningslag,julebord,golf,venner,konkurranse,kåring
 
 **Reklametekst** (maks 170 tegn, kan endres uten ny vurdering):
 Sett opp ruta, del koden, og la tavla gjøre resten. Lagbilde, kåringer og premieutdeling når siste lag er i mål.
@@ -19,7 +19,7 @@ Sett opp ruta, del koden, og la tavla gjøre resten. Lagbilde, kåringer og prem
 Partee er pubgolf for gjengen. Hver bar er et hull, hvert lag fører på sin egen mobil, og tavla oppdaterer seg live hos alle.
 
 SETT OPP RUNDEN PÅ ET MINUTT
-Velg barer i nærheten eller legg dem inn selv. Appen foreslår drink og par for hvert hull. Del koden eller QR-koden, så er de andre med.
+Velg barer i nærheten eller legg dem inn selv. Appen foreslår drink og par for hvert hull, og steder med uteservering er merket, så det er lett å finne en utepils. Del koden eller QR-koden, så er de andre med.
 
 LAGENE
 Hvert lag får navn, maskot og lagbilde. Lagbildene konkurrerer om «Beste lagbilde», og lagene stemmer på hverandres bilder.
@@ -51,3 +51,11 @@ Partee er et sosialt spill for voksne vennegjenger på barrunde. Det trengs inge
 
 **Tilgjengelighet (for vurderingen og «Accessibility» i App Store Connect):**
 Appen følger «Større tekst» i iOS-innstillingene (opp til dobbel størrelse) og fungerer med VoiceOver: knapper, tavle, scorekort og avstemning har norske etiketter. Banekartet på «Rute» er en tegning; samme informasjon står i lista over kartet.
+
+**Pris:** Gratis. **Tilgjengelighet:** Alle land, eller bare Norge hvis du vil starte smått.
+
+**Opphavsrett (Copyright):** «2026» og navnet ditt.
+
+**Innholdsrettigheter:** Svar «Nei» på at appen viser innhold fra tredjeparter. Barnavn og kart kommer fra OpenStreetMap, som er åpne data, og lagbildene tar brukerne selv.
+
+**Kryptering:** Info.plist har allerede `ITSAppUsesNonExemptEncryption = NO`, så spørsmålet om eksport dukker ikke opp ved opplasting.

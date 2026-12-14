@@ -297,7 +297,11 @@ function renderCreate() {
   }
 
   if (d.step === 2) {
-    setCta(`<button class="primary full" id="tonext" ${d.holes.length ? "" : "disabled"}>${d.holes.length ? "Ser bra ut" : "Legg til minst én bar"}</button>`);
+    // v564: the button says what «next» means. Short of the number they picked, it is «Videre med 3 av 9 barer», so nobody is surprised by a shorter night;
+    // the moment the last planned bar is in, it turns into «Ser bra ut» with a small pop.
+    const nH = d.holes.length, cH = d.count || 0, full = nH && (!cH || nH >= cH);
+    if (full && d.fullSeen === false) d.fullAt = Date.now(); d.fullSeen = !!full; const fa = Date.now() - (d.fullAt || 0);
+    setCta(`<button class="primary full${full && fa < 900 ? ` ctafull" style="--fa:-${fa}ms` : ""}" id="tonext" ${nH ? "" : "disabled"}>${!nH ? "Legg til minst én bar" : full ? "Ser bra ut" : `Videre med ${nH} av ${cH} barer`}</button>`);
     app.innerHTML = `
     <section class="hero"><h1>Ruta <span class="hl lime">deres.</span></h1><p class="muted">${d.holes.length ? "Bytt drikke, flytt eller fjern barer." : "Legg inn barene i den rekkefølgen dere går."}</p></section>
     ${planRow(d)}

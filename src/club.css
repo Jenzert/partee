@@ -2302,3 +2302,7 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 @keyframes nextin{0%{transform:translateX(-6px)}60%{transform:translateX(3px)}100%{transform:none}}
 @keyframes nexttag{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.refrow.nextin,.refrow.nextin .nexttag{animation:none}}
+/* v564: the route step's button pops once when the last planned bar is in */
+#ctabar .primary.ctafull{animation:ctafull .6s cubic-bezier(.34,1.6,.64,1) both;animation-delay:var(--fa,0ms)}
+@keyframes ctafull{0%{transform:scale(.94)}55%{transform:scale(1.04)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){#ctabar .primary.ctafull{animation:none}}

@@ -2324,3 +2324,20 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 .tnpar.over .tnpd{background:#fbe6df;border-color:#b3381f;color:#b3381f}
 @media (prefers-reduced-motion:no-preference){.tnpar .tnpd{animation:tnpin .5s .3s cubic-bezier(.2,1.4,.4,1) both}}
 @keyframes tnpin{from{transform:scale(.4);opacity:0}}
+/* v567: tied teams on Lagtavla are joined by a line between their rank badges, with a line of text under the group */
+.stand.tiea{position:relative;border-bottom-color:transparent}
+.stand.tiea::before{content:"";position:absolute;left:var(--tiex,20px);top:50%;height:100%;width:2px;margin-left:-1px;background:var(--ink);opacity:.55;transform-origin:top}
+.stand.me.tiea::before{left:30px}
+.stand.tiea .rk,.stand.tiez .rk{z-index:1}
+.stand.tiez{position:relative}
+.tiecap{display:flex;gap:8px;align-items:flex-start;margin:0;padding:2px 4px 12px 2px;font-size:.8rem;line-height:1.35;font-weight:700;color:var(--ink-2);border-bottom:2px dashed rgba(34,24,59,.18)}
+.tiecap:last-child{border-bottom:0;padding-bottom:4px}
+.tiecap>span:first-child{flex:none;width:36px;text-align:center}
+.tiecap.mine{color:var(--ink)}
+.stand.tiez:has(+.tiecap){border-bottom-color:transparent}
+@media (prefers-reduced-motion:no-preference){
+  .stand.tiea::before{animation:tiedraw .5s .35s cubic-bezier(.2,.8,.3,1) both}
+  .tiecap{animation:tiecapin .4s .6s ease-out both}
+}
+@keyframes tiedraw{from{transform:scaleY(0)}}
+@keyframes tiecapin{from{opacity:0;transform:translateY(-4px)}}

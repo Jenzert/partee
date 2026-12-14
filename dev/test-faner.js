@@ -13,7 +13,7 @@ let fails = 0; const check = (c, m) => { console.log(c ? "✓" : "✗", m); if (
   const p = await ctx.newPage(), errs = []; p.on("pageerror", e => errs.push(e.message));
   await p.goto("http://localhost:8080/#g-livexx"); await wait(1800);
   const cdp = await ctx.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-  const anchor = () => p.evaluate(() => { const el = document.elementFromPoint(180, 300); const r = el?.getBoundingClientRect(); return { y: Math.round(scrollY), sel: el ? (el.className || el.tagName) + ":" + (el.textContent || "").trim().slice(0, 20) : "", top: r ? Math.round(r.top) : 0 }; });
+  const anchor = () => p.evaluate(() => { let el = null; for (let y = 300; y < 420 && (!el || /^(MAIN|BODY|HTML|SECTION)$/.test(el.tagName)); y += 8) el = document.elementFromPoint(180, y); /* a gap between cards is not something you look at */ const r = el?.getBoundingClientRect(); return { y: Math.round(scrollY), sel: el ? (el.className || el.tagName) + ":" + (el.textContent || "").trim().slice(0, 20) : "", top: r ? Math.round(r.top) : 0 }; });
   const tab = async k => { await p.evaluate(() => { window.__ls = []; window.__cls = 0; }); const t0 = Date.now(); await p.click(`[data-tab="${k}"]`); await wait(1400); return { ms: Date.now() - t0, long: await p.evaluate(() => Math.max(0, ...window.__ls)), cls: await p.evaluate(() => window.__cls) }; };
   // 1. Board, scrolled deep, out to two other tabs and back.
   await tab("board"); await p.evaluate(() => window.scrollTo(0, 1400)); await wait(900);

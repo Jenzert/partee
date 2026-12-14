@@ -129,9 +129,9 @@ function tabBoard(G) {
     <span class="topar ${parClass(pod[k].total)}">${fmtAvg(pod[k].total)}</span><div class="blk">${pod[k].rank}${pod.filter(x => x.rank === pod[k].rank).length > 1 ? `<small class="pdelt">delt</small>` : ""}</div></div>` : "<div></div>").join("")}</div></section>` : ""}
   ${finished ? awardsBlock(G) : ""}
   ${(trend = teamTrend(G, teamRows), "")}${teamRows.length ? `<div class="lbl-row"><strong>Lagtavla</strong><span>Snitt mot par, minus bonus</span></div>
-  <section class="sheet" style="gap:0">${teamRows.map(t => { const on = t.started || t.bonus, late = lateTeam(G, t), arr = arrived(G, t.tm.id); return `<div data-fk="t:${esc(t.tm.id)}" class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}${late ? " late" : ""}${arr ? " arrive" : ""}"><span class="rk"><span aria-hidden="true">${on ? t.rank : "–"}</span><span class="sr-only">${on ? t.rank + ". plass:" : "Ikke startet:"}</span>${on && teamRows.filter(x => x.rank === t.rank && (x.started || x.bonus)).length > 1 ? `<b class="tie">delt</b>` : ""}${trend[t.tm.id] ? `<i class="trend ${trend[t.tm.id]}" aria-label="${trend[t.tm.id] === "up" ? "Klatret" : "Falt"} siden forrige hull">${trend[t.tm.id] === "up" ? "▲" : "▼"}</i>` : ""}</span>
+  <section class="sheet" style="gap:0">${teamRows.map((t, ti) => { const on = t.started || t.bonus, late = lateTeam(G, t), arr = arrived(G, t.tm.id), tie = tieSpot(teamRows, ti); return `<div data-fk="t:${esc(t.tm.id)}" class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}${late ? " late" : ""}${arr ? " arrive" : ""}${tie.next ? " tiea" : ""}${tie.prev ? " tiez" : ""}"><span class="rk"><span aria-hidden="true">${on ? t.rank : "–"}</span><span class="sr-only">${on ? t.rank + ". plass:" : "Ikke startet:"}</span>${on && teamRows.filter(x => x.rank === t.rank && (x.started || x.bonus)).length > 1 ? `<b class="tie">delt</b>` : ""}${trend[t.tm.id] ? `<i class="trend ${trend[t.tm.id]}" aria-label="${trend[t.tm.id] === "up" ? "Klatret" : "Falt"} siden forrige hull">${trend[t.tm.id] === "up" ? "▲" : "▼"}</i>` : ""}</span>
       <div class="who"><strong class="tn"><i aria-hidden="true">${esc(t.tm.emoji)}</i><em>${esc(t.tm.name)}</em>${late ? `<b class="newtag">Ny</b>` : ""}</strong><span>${t.n} ${t.n === 1 ? "spiller" : "spillere"}${G.mode === "teams" ? ` · ${t.tm.done ? "i mål" : "hull " + (Math.min(t.tm.hole, holes.length - 1) + 1)}` : ""}${t.bonus ? ` · bonus −${t.bonus}` : ""}</span></div>
-      <div class="sc"><span class="topar ${parClass(t.total)}" data-nk="t:${esc(t.tm.id)}">${on ? fmtAvg(t.total) : "–"}</span><span>${!t.started ? (late ? "starter nå" : "ikke startet") : t.bonus ? "snitt " + fmtAvg(t.avg) : "mot par"}</span></div></div>`; }).join("")}</section>` : ""}
+      <div class="sc"><span class="topar ${parClass(t.total)}" data-nk="t:${esc(t.tm.id)}">${on ? fmtAvg(t.total) : "–"}</span><span>${!t.started ? (late ? "starter nå" : "ikke startet") : t.bonus ? "snitt " + fmtAvg(t.avg) : "mot par"}</span></div></div>${tie.prev && !tie.next ? tieCap(teamRows, ti, myT) : ""}`; }).join("")}</section>` : ""}
   ${feedBlock(G)}
   <div class="lbl-row"><strong>Spillerne</strong><span>${rows.length} stk</span></div>
   ${rows.length && !rows.some(r => r.thru) ? `<section class="sheet plwait">
@@ -1013,3 +1013,19 @@ ageGate();
     document.documentElement.style.fontSize = k > 1.01 ? `${Math.round(k * 1000) / 10}%` : ""; document.documentElement.classList.toggle("dtbig", k > 1.01); };
   apply(); document.addEventListener("visibilitychange", () => { if (!document.hidden) apply(); });
 })();
+
+// v567: teams sharing a place are joined on Lagtavla: a line ties their rank badges together, and one line under the group says it in words.
+function tieSpot(rows, i) {
+  const on = r => r && (r.started || r.bonus), t = rows[i];
+  if (!on(t)) return {};
+  return { prev: on(rows[i - 1]) && rows[i - 1].rank === t.rank, next: on(rows[i + 1]) && rows[i + 1].rank === t.rank };
+}
+function tieCap(rows, i, myT) {
+  const t = rows[i], grp = rows.filter(r => (r.started || r.bonus) && r.rank === t.rank), mine = grp.some(r => r.tm.id === myT);
+  const others = grp.filter(r => r.tm.id !== myT).map(r => esc(r.tm.name));
+  const and = a => a.length > 1 ? a.slice(0, -1).join(", ") + " og " + a[a.length - 1] : a[0] || "";
+  const nums = ["", "", "To", "Tre", "Fire", "Fem", "Seks"];
+  const who = mine ? `Dere og ${and(others)}` : grp.length > 3 ? `${nums[grp.length] || grp.length} lag` : and(others);
+  const place = t.rank === 1 ? "i ledelsen" : `på ${t.rank}. plass`;
+  return `<p class="tiecap${mine ? " mine" : ""}"><span aria-hidden="true">🤝</span><span>${who} står likt ${place} på ${fmtAvg(t.total)}. Neste bar avgjør.</span></p>`;
+}

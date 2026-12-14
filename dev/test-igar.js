@@ -1,0 +1,47 @@
+// v583: back the day after, the hero says how the last round went («I går: Dere vant «Julebordgolf»») and opens its board on a tap.
+const { chromium } = require("/opt/node-tools/node_modules/playwright");
+const DB = "http://localhost:9000", wait = ms => new Promise(r => setTimeout(r, ms));
+const check = (c, m) => console.log(c ? "✓" : "✗", m);
+(async () => {
+  const D = 864e5, now = Date.now(), holes = ["Tilt", "Boca"].map(name => ({ name, drink: "Pils", par: 3 }));
+  await fetch(`${DB}/games/igdn.json`, { method: "PUT", body: JSON.stringify({ meta: { name: "Julebordgolf", createdAt: now - D, startedAt: now - D, holes, mode: "teams", status: "done", host: "x" }, teams: { t1: { name: "Bogeybanden", emoji: "🐸", hole: 2, done: true, joinedAt: 1 }, t2: { name: "Slurkene", emoji: "🦊", hole: 2, done: true, joinedAt: 2 } }, players: { a: { name: "Jens", tid: "t1", scores: { 0: 2, 1: 3 }, joinedAt: 1 }, b: { name: "Ola", tid: "t2", scores: { 0: 4, 1: 3 }, joinedAt: 2 } } }) });
+  const b = await chromium.launch(), errs = [];
+  const home = async (mine, rm = "no-preference", vw = 375) => {
+    const ctx = await b.newContext({ viewport: { width: vw, height: 812 }, isMobile: true, hasTouch: true, reducedMotion: rm });
+    await ctx.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.PARTEE_CONFIG={firebaseUrl:"${DB}"}` }));
+    await ctx.addInitScript(m => { localStorage.setItem("pubgolf.tip", "true"); localStorage.setItem("pubgolf.age18", "true"); localStorage.setItem("pubgolf.mine", JSON.stringify(m)); localStorage.setItem("pubgolf.team.igdn", '"t1"'); localStorage.setItem("pubgolf.cer.igdn", "true"); }, mine);
+    const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message)); await p.goto("http://localhost:8080/"); await wait(1500);
+    const r = await p.evaluate(() => { const l = document.querySelector(".homehero .lastnight"); if (!l) return null; const a = l.getBoundingClientRect(), h = l.closest(".homehero").getBoundingClientRect();
+      return { when: l.querySelector("small").textContent, txt: l.querySelector("span").textContent.replace(l.querySelector("small").textContent, "").trim(), med: l.querySelector("i").textContent, open: l.dataset.open, inside: a.left >= h.left && a.right <= h.right && a.bottom <= h.bottom, h: a.height, anim: getComputedStyle(l).animationName }; });
+    return { ctx, p, r };
+  };
+  const g = (o, extra) => ({ id: "igdn", name: "Julebordgolf", n: 2, mode: "teams", st: "done", win: "🐸 Bogeybanden", ...o, ...extra });
+  let { ctx, p, r } = await home([g({ createdAt: now - D }, { pl: 1, of: 2 })]);
+  check(r && r.when === "I går" && r.txt === "Dere vant «Julebordgolf»" && r.med === "🏆", `dagen etter en seier: «${r?.when}: ${r?.txt}» ${r?.med}`);
+  check(r && r.inside && r.h >= 44 && r.anim === "lnin", "linja står inne i velkomstkortet, er stor nok å trykke på og glir inn");
+  await p.click(".homehero .lastnight"); await wait(1500);
+  check(/Bogeybanden vant/.test(await p.evaluate(() => document.querySelector("#app").innerText)), "trykk åpner tavla til runden");
+  await ctx.close();
+  const wd = new Date(now - 3 * D).toLocaleDateString("nb-NO", { weekday: "long" });
+  ({ ctx, r } = await home([g({ createdAt: now - 3 * D, win: "🦊 Slurkene" }, { pl: 2, of: 4 })], "reduce"));
+  check(r && r.when.toLowerCase() === wd && r.txt === "Dere ble nr. 2 av 4 i «Julebordgolf»" && r.med === "🥈", `tre dager etter: «${r?.when}: ${r?.txt}» ${r?.med}`);
+  check(r && r.anim === "none", "redusert bevegelse: linja står stille");
+  await ctx.close();
+  ({ ctx, r } = await home([g({ createdAt: now - D, win: "🦊 Slurkene" }, {})]));
+  check(r && r.txt === "🦊 Slurkene vant «Julebordgolf»", `uten egen plassering sier den hvem som vant («${r?.txt}»)`);
+  await ctx.close();
+  ({ ctx, r } = await home([g({ createdAt: now - 2 * 3600e3 }, { pl: 1, of: 2 })]));
+  check(!r, "samme kveld: ingen linje (da er det «Én runde til?» som gjelder)");
+  await ctx.close();
+  ({ ctx, r } = await home([g({ createdAt: now - 10 * D }, { pl: 1, of: 2 })]));
+  check(!r, "mer enn en uke siden: ingen linje");
+  await ctx.close();
+  ({ ctx, r } = await home([{ id: "iglb", name: "Fredagsgolf", n: 2, mode: "teams", st: "lobby", createdAt: now - 3600e3 }, g({ createdAt: now - D }, { pl: 1, of: 2 })]));
+  check(!r, "nyeste runde er ikke ferdig: ingen linje");
+  await ctx.close();
+  ({ ctx, r } = await home([g({ createdAt: now - D, name: "Den aller lengste julebordrunden i manns minne" }, { pl: 3, of: 5 })], "reduce", 320));
+  check(r && r.inside, "320 px med langt navn: linja holder seg inne i kortet");
+  await ctx.close();
+  check(!errs.length, "ingen feil på siden" + (errs.length ? " (" + errs[0] + ")" : ""));
+  await b.close();
+})();

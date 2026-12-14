@@ -41,6 +41,16 @@ function myPlace(g) {
   const txt = pl === 1 ? (shared ? "Dere delte seieren" : "Dere vant!") : `Dere ble nr. ${pl} av ${of}`;
   return `<span class="gwin gme${pl === 1 ? " gold" : ""}${med ? "" : " plain"}">${med ? `<i aria-hidden="true">${med}</i>` : ""}${txt}${pl > 1 && g.win && g.win !== "Delt seier" ? `<small>Vinner: ${esc(g.win)}</small>` : ""}</span>`;
 }
+// v583: back the day after, the hero remembers how the last round went: «I går: Dere vant «Julebordgolf»», one tap from its board.
+function lastNight(mine, fresh) {
+  const g = mine[0]; if (!g || g.st !== "done" || fresh(g) || !g.createdAt) return "";
+  const day = d => new Date(new Date(d).getFullYear(), new Date(d).getMonth(), new Date(d).getDate()).getTime();
+  const ago = Math.round((day(Date.now()) - day(g.createdAt)) / 864e5); if (ago < 0 || ago > 6) return "";
+  const when = ago <= 1 ? "I går" : (w => w[0].toUpperCase() + w.slice(1))(new Date(g.createdAt).toLocaleDateString("nb-NO", { weekday: "long" }));
+  const pl = Math.round(g.pl), of = Math.round(g.of), nm = `«${esc(g.name)}»`;
+  const [med, txt] = pl === 1 ? ["🏆", g.win === "Delt seier" ? `Dere delte seieren i ${nm}` : `Dere vant ${nm}`] : pl >= 2 ? [pl === 2 ? "🥈" : pl === 3 ? "🥉" : "⛳", `Dere ble nr. ${pl}${of >= pl ? ` av ${of}` : ""} i ${nm}`] : g.win ? ["🏆", `${esc(g.win)} vant ${nm}`] : ["⛳", `Dere spilte ${nm}`];
+  return `<button class="lastnight" data-open="${esc(g.id)}"><i aria-hidden="true">${med}</i><span><small>${when}</small>${txt}</span><b aria-hidden="true">→</b></button>`;
+}
 // v548: the «Fortsett» bar on the home screen: where your team stands tonight, and a strip of the holes with the one you're on lit.
 const livePlace = g => { const p = Math.round(g.lp), of = Math.round(g.lof); if (!(p >= 1 && of > 1)) return ""; return " · " + (p === 1 ? (g.ltie ? "delt ledelse" : "dere leder") : `nr. ${p} av ${of}`); };
 function resumeTrack(g) {
@@ -177,6 +187,7 @@ function renderHome() {
   <section class="homehero ${mine.length ? "back" : ""}">${MASCOT}
     <span class="est">${mine.length ? "Velkommen tilbake" : "Medlemmer siden i kveld"}</span>
     <h1>Pubgolf med <em>gjengen.</em></h1>
+    ${lastNight(mine, fresh)}
     ${mine.length ? "" : `<div class="how"><span><b>1</b>Én bar er ett hull</span><span><b>2</b>Hvert lag fører på sin mobil</span><span><b>3</b>Færrest slurker vinner</span></div>`}
   </section>
   <form class="joinbox" id="join">

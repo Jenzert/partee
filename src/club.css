@@ -2455,3 +2455,13 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 @media (prefers-reduced-motion:reduce){.tsphoto,.tsphoto img{animation:none}}
 /* v582: two buttons side by side in a sheet («Ta et nytt» / «Bruk bildet ✓», «Vis vei» / «Vi går!») share the full width; .nowrap>button had pinned them to their text, leaving a gap on the right */
 .nowrap>.grow:is(button,.btn){flex:1 1 auto;min-width:0;justify-content:center;text-align:center}
+/* v583: the day after, the hero remembers the last round, a ticket stub you can tap */
+.homehero .lastnight{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 12px 8px 10px;max-width:calc(100% - 92px);min-height:44px;background:rgba(251,243,220,.1);border:1.5px dashed rgba(224,174,53,.6);border-radius:12px;color:#fbf3dc;text-align:left;font:600 13.5px/1.25 var(--f-body,inherit);box-shadow:none;animation:lnin .5s cubic-bezier(.34,1.5,.64,1) .25s both}
+.homehero .lastnight i{font-style:normal;font-size:22px;line-height:1;flex:0 0 auto;animation:lnmed .7s cubic-bezier(.34,1.8,.64,1) .55s both}
+.homehero .lastnight span{min-width:0;overflow-wrap:anywhere}
+.homehero .lastnight small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.homehero .lastnight b{margin-left:auto;padding-left:4px;color:var(--gold);font-size:16px}
+.homehero .lastnight:active{transform:translateY(1px)}
+@keyframes lnin{from{opacity:0;transform:translateY(8px)}}
+@keyframes lnmed{0%{transform:scale(.3) rotate(-20deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.homehero .lastnight,.homehero .lastnight i{animation:none}}

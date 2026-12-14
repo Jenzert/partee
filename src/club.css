@@ -2381,3 +2381,14 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 }
 @keyframes amup{50%{transform:translateY(-4px)}}
 @keyframes matehi{from{box-shadow:0 0 0 8px rgba(224,174,53,.0)}30%{box-shadow:0 0 0 4px var(--gold)}}
+/* v573: the round's name says what empty means and offers a few to tap */
+.nameideas{display:flex;flex-direction:column;gap:6px;margin:-4px 2px 14px}
+.nameideas.gone{display:none}
+.nameideas .nichips{display:flex;flex-wrap:wrap;gap:8px}
+.nameideas .camchip{min-height:36px;padding:6px 13px;font-size:.84rem}
+@media (prefers-reduced-motion:no-preference){
+  .nameideas .camchip{animation:niin .35s calc(.15s + var(--k,0) * 60ms) ease-out both}
+  #in-name.namein{animation:namein .6s ease-out}
+}
+@keyframes niin{from{opacity:0;transform:translateY(4px)}}
+@keyframes namein{30%{background:rgba(224,174,53,.25)}}

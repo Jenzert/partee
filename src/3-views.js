@@ -59,6 +59,12 @@ function rowTrack(g) {
   const n = Math.round(g.n), h = g.hole === "mål" ? n + 1 : Math.round(g.hole); if (!(n >= 2 && n <= 18 && h >= 1)) return "";
   return `<span class="gtrack" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i class="${k < h - 1 ? "on" : k === h - 1 ? "now" : ""}" style="--k:${k}"></i>`).join("")}</span>`;
 }
+// v573: what an empty name becomes, said out loud, and a few names to tap instead of typing.
+const defaultName = d => (d.jul ? "Julepubgolf " : "Pubgolf ") + new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long" });
+function nameIdeas(d) {
+  const day = ["Søndags", "Mandags", "Tirsdags", "Onsdags", "Torsdags", "Fredags", "Lørdags"][new Date().getDay()] + "golf";
+  return d.jul ? [day, "Julebordgolf", "Nissegolf"] : [day, "Vennegolf", "Kontorgolf"];
+}
 // v550: what a number of holes means for the evening, so a first-timer can pick 9 or 12 without guessing (about 20 minutes a bar, walk included).
 function roundTime(n) {
   const h = Math.round(n * 20 / 30) / 2, t = `${Math.floor(h) || ""}${h % 1 ? "½" : ""}`;
@@ -349,7 +355,8 @@ function renderCreate() {
     </button>
   </div>
   <div class="lbl-row"><strong>Navn på kvelden</strong><span>Valgfritt</span></div>
-  <label class="inputcard"><input id="in-name" value="${esc(d.name)}" placeholder="Fredagsgolf på Løkka" aria-label="Navn på kvelden"></label>
+  <label class="inputcard"><input id="in-name" value="${esc(d.name)}" placeholder="${esc(defaultName(d))}" aria-label="Navn på kvelden" aria-describedby="nameideas"></label>
+  <div class="nameideas${d.name.trim() ? " gone" : ""}" id="nameideas"><span class="small muted">Står det tomt, heter den «${esc(defaultName(d))}». Eller ta en:</span><span class="nichips">${nameIdeas(d).map((n, k) => `<button class="camchip" data-nidea="${esc(n)}" style="--k:${k}">${esc(n)}</button>`).join("")}</span></div>
   <button class="modecard julbtn" id="jul" aria-pressed="${!!d.jul}"><span class="memo" aria-hidden="true">🎄</span><span class="mtxt"><strong>Julemodus</strong><small>Juleutfordringer og konfetti i rødt og grønt.</small></span><span class="sw" aria-hidden="true"><i></i></span></button>
   ${(aws => `<div class="lbl-row"><strong>Kveldens kåringer</strong><span>${ref ? "Dommeren kårer" : "Lagene stemmer"}</span></div>
   <section class="sheet awprev${d.awSeen ? "" : " in"}"><div class="awpchips">${[...aws].sort((x, y) => /bilde/i.test(y.title) - /bilde/i.test(x.title)).map((a, k) => /bilde/i.test(a.title) ? `<span class="awp pic" style="--k:${k}"><b aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</b><span>${esc(a.title)}<small class="awfix">Alltid med</small></span><i>−${a.bonus}</i></span>`
@@ -377,7 +384,8 @@ function renderCreate() {
   d.awSeen = true;
   app.querySelectorAll("[data-awt]").forEach(b => b.onclick = () => { const t = b.dataset.awt, off = new Set(d.awOff || []); off.has(t) ? off.delete(t) : off.add(t); d.awOff = [...off]; buzz(8);
     const on = !off.has(t); b.classList.toggle("off", !on); b.setAttribute("aria-pressed", on); b.querySelector("i").textContent = on ? "−" + (DEFAULT_AWARDS.find(a => a.title === t)?.bonus || 1) : "av"; b.classList.remove("flip"); void b.offsetWidth; b.classList.add("flip"); });
-  $("in-name").oninput = e => d.name = e.target.value;
+  $("in-name").oninput = e => { d.name = e.target.value; $("nameideas")?.classList.toggle("gone", !!d.name.trim()); };
+  app.querySelectorAll("[data-nidea]").forEach(b => b.onclick = () => { d.name = b.dataset.nidea; const i = $("in-name"); i.value = d.name; i.classList.remove("namein"); void i.offsetWidth; i.classList.add("namein"); $("nameideas")?.classList.add("gone"); buzz(10); });
   app.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { if (b.disabled) return; d.mode = b.dataset.mode; d.modeTouched = true; buzz(); rerender(); app.querySelector(`[data-mode="${d.mode}"]`)?.focus({ preventScroll: true }); });
   if (ref) {
     $("in-pteam").oninput = e => d.teamDraft = e.target.value;
@@ -403,7 +411,7 @@ function renderCreate() {
     if (!d.holes.length) { d.step = 2; return rerender(); }
     let gid = gameCode();
     for (let k = 0; k < 3 && backend.exists && await backend.exists(gid); k++) gid = gameCode();
-    const meta = { name: d.name.trim() || (d.jul ? "Julepubgolf " : "Pubgolf ") + new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long" }), area: d.area.trim(), price: d.price, holes: withChallenges(d.holes), current: 0, createdAt: Date.now(), awards: (d.jul ? DEFAULT_AWARDS.map(a => a.title === "Beste antrekk" ? { ...a, title: "Beste julegenser" } : a) : DEFAULT_AWARDS).filter(a => /bilde/i.test(a.title) || !(d.awOff || []).includes(a.title)).map(a => ({ ...a, winner: "" })), mode: d.mode, status: d.mode === "teams" ? "lobby" : "live", ...(d.jul ? { jul: true } : {}), ...(d.mode === "teams" ? {} : { startedAt: Date.now() }), host: DEV, ...(d.prev ? { prev: d.prev } : {}) };
+    const meta = { name: d.name.trim() || defaultName(d), area: d.area.trim(), price: d.price, holes: withChallenges(d.holes), current: 0, createdAt: Date.now(), awards: (d.jul ? DEFAULT_AWARDS.map(a => a.title === "Beste antrekk" ? { ...a, title: "Beste julegenser" } : a) : DEFAULT_AWARDS).filter(a => /bilde/i.test(a.title) || !(d.awOff || []).includes(a.title)).map(a => ({ ...a, winner: "" })), mode: d.mode, status: d.mode === "teams" ? "lobby" : "live", ...(d.jul ? { jul: true } : {}), ...(d.mode === "teams" ? {} : { startedAt: Date.now() }), host: DEV, ...(d.prev ? { prev: d.prev } : {}) };
     put(gid, "", meta); remember(gid, meta);
     // A rematch leaves a signpost in the old round, so everyone on the finished board can follow.
     if (d.from) feedPost(d.from, `Revansj! Ny runde med samme barer, kode ${gid.toUpperCase()}`, "🔁", { kind: "rematch", next: gid });

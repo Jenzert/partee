@@ -1,0 +1,42 @@
+// v573: under «Navn på kvelden» står det hva runden heter hvis feltet er tomt, og tre navn å trykke på (ukedagen, og mer jul med julemodus). Trykk fyller feltet, forslagene går bort, og navnet blir lagret.
+const { chromium } = require("/opt/node-tools/node_modules/playwright");
+const DB = "http://localhost:9000", wait = ms => new Promise(r => setTimeout(r, ms));
+let fails = 0; const check = (c, m) => { console.log(c ? "✓" : "✗", m); if (!c) fails++; };
+(async () => {
+  const b = await chromium.launch(), errs = [];
+  const go = async rm => { const ctx = await b.newContext({ viewport: { width: Number(process.env.VW) || 375, height: 812 }, isMobile: true, hasTouch: true, reducedMotion: rm });
+    await ctx.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.PARTEE_CONFIG={firebaseUrl:"${DB}"}` }));
+    await ctx.addInitScript(() => { localStorage.setItem("pubgolf.age18", "true"); localStorage.setItem("pubgolf.tip", "true"); });
+    const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message)); await p.goto("http://localhost:8080/"); await wait(800);
+    await p.click("#new"); await wait(600); await p.fill("#in-area", "Grünerløkka"); await p.click("#manual"); await wait(500);
+    for (const bar of ["Tilt", "Boca"]) { await p.fill("#in-newhole", bar); await p.click("#addhole button"); await wait(350); }
+    await p.click("#tonext"); await wait(800); return [ctx, p]; };
+  const ideas = p => p.evaluate(() => { const n = document.getElementById("nameideas"); return { shown: !!n && getComputedStyle(n).display !== "none", txt: n?.querySelector(".small")?.textContent || "", chips: [...(n?.querySelectorAll("[data-nidea]") || [])].map(c => c.textContent), h: Math.min(...[...(n?.querySelectorAll("[data-nidea]") || [])].map(c => c.getBoundingClientRect().height)), ph: document.getElementById("in-name").placeholder, anim: n?.querySelector(".camchip") ? getComputedStyle(n.querySelector(".camchip")).animationName : "" }; });
+  const day = ["Søndags", "Mandags", "Tirsdags", "Onsdags", "Torsdags", "Fredags", "Lørdags"][new Date().getDay()] + "golf";
+  let [ctx, p] = await go("no-preference");
+  let r = await ideas(p);
+  const dflt = "Pubgolf " + new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long" });
+  check(r.shown && r.txt === `Står det tomt, heter den «${dflt}». Eller ta en:` && r.ph === dflt, `tomt navn forklart: «${r.txt}»`);
+  check(r.chips.join() === [day, "Vennegolf", "Kontorgolf"].join(), `forslag: ${r.chips.join(", ")}`);
+  check(r.h >= 34, `forslagene er til å treffe (${r.h}px)`);
+  check(r.anim === "niin", `forslagene glir inn (${r.anim})`);
+  await p.click("#jul"); await wait(500);
+  r = await ideas(p);
+  check(r.chips.includes("Julebordgolf") && /Julepubgolf/.test(r.txt), `julemodus gir julenavn: ${r.chips.join(", ")}`);
+  await p.click('[data-nidea="Julebordgolf"]'); await wait(300);
+  r = await ideas(p);
+  check(!r.shown && (await p.inputValue("#in-name")) === "Julebordgolf", "trykk fyller feltet og forslagene går bort");
+  await p.fill("#in-name", ""); await wait(200);
+  check((await ideas(p)).shown, "tømmes feltet, kommer forslagene tilbake");
+  await p.click('[data-nidea="Nissegolf"]'); await wait(200);
+  await p.click("#start"); await wait(1500);
+  const gid = await p.evaluate(() => data.G?.gid), meta = gid ? await fetch(`${DB}/games/${gid}/meta.json`).then(r => r.json()) : {};
+  check(meta.name === "Nissegolf", `navnet er lagret (${meta.name})`);
+  await ctx.close();
+  [ctx, p] = await go("reduce");
+  r = await ideas(p);
+  check(r.anim === "none", `redusert bevegelse: står stille (${r.anim})`);
+  await ctx.close();
+  check(!errs.length, "ingen feil " + errs.join(" | "));
+  await b.close(); process.exit(fails ? 1 : 0);
+})();

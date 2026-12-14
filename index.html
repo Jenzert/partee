@@ -3182,6 +3182,21 @@ main .walkcard.here.arrive.arrive{animation:wkhere .8s ease-out both}
 @keyframes utesun{to{transform:rotate(360deg)}}
 @keyframes uepop{0%{transform:scale(.5) rotate(-40deg)}100%{transform:rotate(25deg) scale(1.08)}}
 @media (prefers-reduced-motion:reduce){.chip.utechip span,.uteopt.bump[aria-pressed="true"] .ueemo{animation:none}.uteopt .ueemo,.uetog,.uetog i{transition:none}}
+/* v585: step 3 shows the route once more: the bars in order as a trail of tickets, with a way back to change it */
+.recap3{display:grid;gap:8px}
+.rcbars{display:flex;flex-wrap:wrap;gap:6px 4px;margin:0;padding:0;list-style:none}
+.rcbars li{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;border-radius:20px;background:var(--card,#fffdf6);border:1.5px solid var(--ink);box-shadow:0 2px 0 var(--ink);font-size:13.5px;font-weight:700;max-width:100%;animation:rcin .4s cubic-bezier(.34,1.5,.64,1) calc(var(--k) * 60ms + 150ms) both}
+.rcbars li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rcbars li b{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fbf3dc;font-size:12px}
+.rcbars li i{font-style:normal}
+.rcbars li:not(:last-child)::after{content:"→";margin-left:2px;color:var(--muted,#7a7a6a);font-weight:400}
+.rcbars li.rcend{background:#e8f0de}
+.rcbars li.rcend b{background:transparent;font-size:15px}
+.rcfacts{margin:0}
+@keyframes rcin{from{opacity:0;transform:translateY(6px) scale(.9)}}
+@media (prefers-reduced-motion:reduce){.rcbars li{animation:none}}
+.rcbars li{min-width:0}.rcbars li span{flex:0 1 auto}
+.recap3{grid-template-columns:minmax(0,1fr)}
 </style>
 </head>
 <body>
@@ -4177,6 +4192,15 @@ function modeBanner() {
 /* ---------- create ---------- */
 let draft = null;
 const PRICE_CARDS = { billig: ["🍺", "Billig pils", "snilt mot lommeboka"], blandet: ["🍹", "Blandet", "litt av alt"], egal: ["🥂", "Egal", "uansett pris"] };
+// v585: the last step shows the route once more before it is locked in a lobby: the bars in order, how far, and a way back to change it.
+function routeRecap(d) {
+  const hs = d.holes || []; if (!hs.length) return "";
+  const km_ = hs.filter(hasPos).length >= 2 ? routeKm(hs) : 0, ute = hs.filter(h => h.ute).length;
+  const facts = [`${hs.length} ${hs.length === 1 ? "bar" : "barer"}`, km_ ? `ca. ${fmtKm(km_)} å gå` : "", ute ? `☀️ ${ute} med uteservering` : ""].filter(Boolean);
+  return `<section class="recap3" aria-label="Ruta deres"><div class="lbl-row"><strong>Ruta deres</strong><button type="button" class="ghost tiny" id="recapedit">Endre ruta</button></div>
+    <ol class="rcbars">${hs.map((h, k) => `<li style="--k:${k}"><b>${k + 1}</b><span>${esc(h.name)}</span>${h.ute ? `<i aria-label=", uteservering">☀️</i>` : ""}</li>`).join("")}<li class="rcend" style="--k:${hs.length}" aria-hidden="true"><b>⛳</b><span>Mål</span></li></ol>
+    <p class="small muted rcfacts">${facts.join(" · ")}</p></section>`;
+}
 // v584: places with outdoor seating are easy to spot: a sun chip on the bar, and a line saying how many on the route.
 const uteChip = (small = "") => `<span class="chip utechip${small ? " " + small : ""}"><span aria-hidden="true">☀️</span> Uteservering</span>`;
 const uteLine = holes => { const n = holes.filter(h => h.ute).length; return n ? `<p class="uteline"><span aria-hidden="true">☀️</span> ${n === holes.length ? `Alle ${n} barene har uteservering` : `${n} av ${holes.length} barer har uteservering`}. Godt for en utepils.</p>` : ""; };
@@ -4300,7 +4324,9 @@ function renderCreate() {
     <div class="hstep"><b>1</b><span>Du får en kode og en QR-kode å vise fram.</span></div>
     <div class="hstep"><b>2</b><span>Hvert lag blir med på sin mobil, velger navn og maskot.</span></div>
     <div class="hstep"><b>3</b><span>Du trykker start. Lagene fører selv, tavla er live.</span></div>
-  </section>`}`;
+  </section>`}
+  ${routeRecap(d)}`;
+  $("recapedit") && ($("recapedit").onclick = () => { d.step = 2; buzz(); rerender(); window.scrollTo(0, 0); slideIn(-1); stepFocus(); });
   d.awSeen = true;
   app.querySelectorAll("[data-awt]").forEach(b => b.onclick = () => { const t = b.dataset.awt, off = new Set(d.awOff || []); off.has(t) ? off.delete(t) : off.add(t); d.awOff = [...off]; buzz(8);
     const on = !off.has(t); b.classList.toggle("off", !on); b.setAttribute("aria-pressed", on); b.querySelector("i").textContent = on ? "−" + (DEFAULT_AWARDS.find(a => a.title === t)?.bonus || 1) : "av"; b.classList.remove("flip"); void b.offsetWidth; b.classList.add("flip"); });

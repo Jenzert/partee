@@ -275,6 +275,15 @@ function modeBanner() {
 /* ---------- create ---------- */
 let draft = null;
 const PRICE_CARDS = { billig: ["🍺", "Billig pils", "snilt mot lommeboka"], blandet: ["🍹", "Blandet", "litt av alt"], egal: ["🥂", "Egal", "uansett pris"] };
+// v585: the last step shows the route once more before it is locked in a lobby: the bars in order, how far, and a way back to change it.
+function routeRecap(d) {
+  const hs = d.holes || []; if (!hs.length) return "";
+  const km_ = hs.filter(hasPos).length >= 2 ? routeKm(hs) : 0, ute = hs.filter(h => h.ute).length;
+  const facts = [`${hs.length} ${hs.length === 1 ? "bar" : "barer"}`, km_ ? `ca. ${fmtKm(km_)} å gå` : "", ute ? `☀️ ${ute} med uteservering` : ""].filter(Boolean);
+  return `<section class="recap3" aria-label="Ruta deres"><div class="lbl-row"><strong>Ruta deres</strong><button type="button" class="ghost tiny" id="recapedit">Endre ruta</button></div>
+    <ol class="rcbars">${hs.map((h, k) => `<li style="--k:${k}"><b>${k + 1}</b><span>${esc(h.name)}</span>${h.ute ? `<i aria-label=", uteservering">☀️</i>` : ""}</li>`).join("")}<li class="rcend" style="--k:${hs.length}" aria-hidden="true"><b>⛳</b><span>Mål</span></li></ol>
+    <p class="small muted rcfacts">${facts.join(" · ")}</p></section>`;
+}
 // v584: places with outdoor seating are easy to spot: a sun chip on the bar, and a line saying how many on the route.
 const uteChip = (small = "") => `<span class="chip utechip${small ? " " + small : ""}"><span aria-hidden="true">☀️</span> Uteservering</span>`;
 const uteLine = holes => { const n = holes.filter(h => h.ute).length; return n ? `<p class="uteline"><span aria-hidden="true">☀️</span> ${n === holes.length ? `Alle ${n} barene har uteservering` : `${n} av ${holes.length} barer har uteservering`}. Godt for en utepils.</p>` : ""; };
@@ -398,7 +407,9 @@ function renderCreate() {
     <div class="hstep"><b>1</b><span>Du får en kode og en QR-kode å vise fram.</span></div>
     <div class="hstep"><b>2</b><span>Hvert lag blir med på sin mobil, velger navn og maskot.</span></div>
     <div class="hstep"><b>3</b><span>Du trykker start. Lagene fører selv, tavla er live.</span></div>
-  </section>`}`;
+  </section>`}
+  ${routeRecap(d)}`;
+  $("recapedit") && ($("recapedit").onclick = () => { d.step = 2; buzz(); rerender(); window.scrollTo(0, 0); slideIn(-1); stepFocus(); });
   d.awSeen = true;
   app.querySelectorAll("[data-awt]").forEach(b => b.onclick = () => { const t = b.dataset.awt, off = new Set(d.awOff || []); off.has(t) ? off.delete(t) : off.add(t); d.awOff = [...off]; buzz(8);
     const on = !off.has(t); b.classList.toggle("off", !on); b.setAttribute("aria-pressed", on); b.querySelector("i").textContent = on ? "−" + (DEFAULT_AWARDS.find(a => a.title === t)?.bonus || 1) : "av"; b.classList.remove("flip"); void b.offsetWidth; b.classList.add("flip"); });

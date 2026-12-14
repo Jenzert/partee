@@ -308,11 +308,14 @@ function renderLobby(G) {
     ${G.teams.length ? `<div class="lteams" role="list">${G.teams.map(t => lobbyTeam(G, t, me, host)).join("")}</div>${(data.lobbyInit = true, "")}${seatCard(G)}`
       : `<section class="emptycard waiting"><span class="big">👀</span><div><h3>Ingen lag ennå</h3><p class="small">Vis koden til de andre, eller del lenken i gruppechatten.</p></div></section>`}
     ${!host && me ? `<section class="emptycard busycard">${MASCOT}<div><h3>${allReady ? "Alle er klare! Nå er det opp til verten" : me.ready ? "Klare! Venter på verten" : "Trykk «Vi er klare!» når laget er samlet"}</h3><p class="small">Runden starter på alle mobilene samtidig.</p>
+      ${!me.ready && me.players.length === 1 ? `<button class="addmore" id="addmore"><span class="amup" aria-hidden="true">↑</span><span class="grow"><b>Er dere flere på laget?</b><small>Skriv inn navnene, så får alle sine egne slurker. Nå er bare ${esc(me.players[0].name)} med.</small></span></button>` : ""}
       ${me.ready && G.holes[0] ? (h0 => { const ra = view.readyAt?.id === me.id ? Date.now() - view.readyAt.at : 1e9;
         return `<div class="firsttee${ra < 900 ? " in" : ""}"${ra < 900 ? ` style="--ti:-${ra}ms"` : ""}><span class="label">Første hull</span><strong>${esc(h0.name)}</strong><span class="small">${esc(h0.drink)} · par ${h0.par}</span><a class="btn soft tiny" target="_blank" rel="noopener" href="${esc(mapsSearch(h0))}" aria-label="Finn veien til ${esc(h0.name)}">Finn veien ↗</a></div>`; })(G.holes[0]) : ""}
       <button class="ghost tiny" id="forcestart">Verten borte? Start herfra</button></div></section>` : ""}
     ${guestFirst ? `<div class="lbl-row"><strong>Flere som skal være med?</strong><span></span></div>${ticket(G, { qrOpen: isQrOpen(G) })}` : ""}`;
   bindTicket(G); bindJoin(G); bindMyTeam(G, me); bindTeamRemove(G);
+  // v572: a team of one is often a team that forgot to add the others: the nudge takes you to the name field.
+  document.getElementById("addmore")?.addEventListener("click", () => { const f = document.getElementById("in-mate"); if (!f) return; f.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); f.focus({ preventScroll: true }); const form = f.closest("form"); form?.classList.remove("matehi"); void form?.offsetWidth; form?.classList.add("matehi"); buzz(10); });
   document.getElementById("seatshare")?.addEventListener("click", () => shareGame(G.gid, G.meta.name, G.meta));
   app.querySelectorAll("[data-startin]").forEach(b => b.onclick = () => {
     const at = Math.ceil((Date.now() + +b.dataset.startin * 60000) / 300000) * 300000; // round to the next five minutes

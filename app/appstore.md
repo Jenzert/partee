@@ -9,10 +9,10 @@
 **Aldersgrense:** I spørreskjemaet svarer du «Hyppig/intenst» på alkohol, tabakk eller narkotika. Da blir appen 18+.
 
 **Nøkkelord** (maks 100 tegn):
-pubgolf,barrunde,utepils,lag,poengtavle,utdrikningslag,julebord,golf,venner,konkurranse,kåring
+pubgolf,barrunde,utepils,lag,poengtavle,utdrikningslag,julebord,golf,venner,duell,kåring
 
 **Reklametekst** (maks 170 tegn, kan endres uten ny vurdering):
-Sett opp ruta, del koden, og la tavla gjøre resten. Lagbilde, kåringer og premieutdeling når siste lag er i mål.
+Sett opp ruta, del koden, og la tavla gjøre resten. Lagdueller, lagbilde, kåringer og premieutdeling når siste lag er i mål.
 
 **Beskrivelse:**
 
@@ -27,8 +27,11 @@ Hvert lag får navn, maskot og lagbilde. Lagbildene konkurrerer om «Beste lagbi
 UNDERVEIS
 Se hvor de andre lagene er på ruta, hvem som leder, og hva som skal til for å ta dem igjen. Utfordringer på veien kan gi trekk i poengsummen, og nyhetsstripa forteller hva som skjer på de andre barene.
 
+LAGDUELLER
+Hvert lag kan utfordre et annet lag til duell én gang i løpet av kvelden. Laget som tar færrest slurker i snitt på det hullet, får ett slag i trekk.
+
 PREMIEUTDELINGEN
-Når siste lag er i mål, kommer 3. plass, 2. plass og vinneren, med kåringene til slutt. Resultatet kan deles som bilde i gruppechatten.
+Når siste lag er i mål, kommer 3. plass, 2. plass og vinneren, med kåringene til slutt. Etterpå kan dere se kveldens historie: barene, kveldens slag, lagbildene, duellene og vinneren, kort for kort. Resultatet kan deles som bilde i gruppechatten.
 
 DOMMERMODUS
 Vil dere heller ha én som fører for alle, går det også, og da trengs det ikke nett.
@@ -50,7 +53,7 @@ Partee er for deg som er over 18 år. Drikk med vett, ta det i ditt eget tempo, 
 Partee er et sosialt spill for voksne vennegjenger på barrunde. Det trengs ingen innlogging. For å prøve alene: trykk «Jeg er over 18 år», så «Start en ny runde». Skriv et stedsnavn, trykk «Jeg vil legge inn barene selv» og legg inn tre barer. Velg «Én dommer fører alt» og trykk «Start runden». Legg til to spillere, trykk «Start på hull 1», og før tre hull med «Par for resten» og knappen nederst. Premieutdelingen kommer etter siste hull. Appen spør om alder ved første åpning og minner om å drikke med vett.
 
 **Tilgjengelighet (for vurderingen og «Accessibility» i App Store Connect):**
-Appen følger «Større tekst» i iOS-innstillingene (opp til dobbel størrelse) og fungerer med VoiceOver: knapper, tavle, scorekort og avstemning har norske etiketter. Banekartet på «Rute» er en tegning; samme informasjon står i lista over kartet.
+Appen følger «Større tekst» i iOS-innstillingene (opp til dobbel størrelse) og fungerer med VoiceOver: knapper, tavle, scorekort, avstemning og kveldens historie har norske etiketter, og historien kan blas med tastatur. Banekartet på «Rute» er en tegning; samme informasjon står i lista over kartet.
 
 **Pris:** Gratis. **Tilgjengelighet:** Alle land, eller bare Norge hvis du vil starte smått.
 

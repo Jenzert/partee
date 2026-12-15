@@ -26,6 +26,6 @@ Ikonet og oppstartsbildet lages med `node app/icons.js`. Skjermbildene lages med
 1. Logg inn på App Store Connect og lag en ny app: plattform iOS, navn fra `appstore.md`, språk norsk (bokmål), bundle-ID `no.partee.app`, SKU for eksempel `partee-1`.
 2. Bygg og last opp som beskrevet over (punkt 1 til 6). Det tar 10 til 30 minutter før bygget dukker opp under TestFlight.
 3. Prøv bygget selv i TestFlight på iPhonen før du sender det.
-4. Under versjon 1.0: lim inn tekstene, last opp de fem bildene fra `screenshots/` under 6,9" iPhone, og velg bygget.
+4. Under versjon 1.0: lim inn tekstene, last opp de sju bildene fra `screenshots/` under 6,9" iPhone, og velg bygget.
 5. Fyll ut «App Privacy», aldersgrense, pris og innholdsrettigheter slik det står i `appstore.md`.
 6. Lim inn merknaden til vurderingen og trykk «Add for Review», så «Submit». Første vurdering tar vanligvis ett til tre døgn.

@@ -3386,6 +3386,15 @@ body.storyon{overflow:hidden}
 .dlrow.done .dlst{background:var(--gold);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.dafoes span,.dafoes b,.dlrow.mine .dlmid>span{animation:none}}
 .ceremony button.cerstory{color:#fff;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.75);border-radius:999px;padding:10px 18px;align-self:center;box-shadow:none} /* v604 */
+/* v605: a long round (six bars or more) still fits the route card on a small phone: tighter rows, two columns past nine. */
+.stroute.many li{padding:3px 0;gap:10px}
+.stroute.many .srno{width:26px;height:26px;font-size:.85rem}
+.stroute.many li:not(:last-child)::after{left:12px;top:29px;bottom:-3px}
+.stroute.many strong{font-size:.95rem}
+.stroute.many small{font-size:.75rem;line-height:1.1}
+.stroute.two{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+.stroute.two li::after{display:none}
+@media (max-height:640px){.stroute.many small{display:none}}
 </style>
 </head>
 <body>
@@ -7269,7 +7278,7 @@ function storySlides(G) {
   S.push({ k: "cover", bg: "gold", html: `<span class="stk">Kveldens historie</span><h2>${esc(G.meta.name)}</h2><p class="stsub">${esc([G.meta.area, day].filter(Boolean).join(" · "))}</p>
     <div class="stnums"><span><b>${n}</b>${teams ? (n === 1 ? "lag" : "lag") : (n === 1 ? "spiller" : "spillere")}</span><span><b>${holes.length}</b>${holes.length === 1 ? "bar" : "barer"}</span>${sips ? `<span><b>${sips}</b>slurker</span>` : ""}</div>${MASCOT}` });
   S.push({ k: "route", bg: "green", html: `<span class="stk">Runden</span><h2>${holes.length} barer${dist ? `, ${fmtKm(dist)} til fots` : ""}</h2>
-    <ol class="stroute">${holes.map((h, i) => `<li style="--k:${i}"><span class="srno">${i + 1}</span><span class="grow"><strong>${esc(h.name)}</strong><small>${esc(h.drink)} · par ${h.par}${h.ute ? " · ☀️" : ""}</small></span></li>`).join("")}</ol>` });
+    <ol class="stroute${holes.length > 5 ? " many" : ""}${holes.length > 9 ? " two" : ""}">${holes.map((h, i) => `<li style="--k:${i}"><span class="srno">${i + 1}</span><span class="grow"><strong>${esc(h.name)}</strong><small>${esc(h.drink)} · par ${h.par}${h.ute ? " · ☀️" : ""}</small></span></li>`).join("")}</ol>` });
   let shot = null;
   played.forEach(r => holes.forEach((h, i) => { const s = r.p.scores[i]; if (!Number.isFinite(s)) return; const d = holeTotal(r.p, i) - h.par; if (!shot || d < shot.d || (d === shot.d && s < shot.s)) shot = { p: r.p, i, d, s }; }));
   if (shot && shot.d < 0) { const t = golfTerm(shot.d, shot.s)[0].replace("!", "");

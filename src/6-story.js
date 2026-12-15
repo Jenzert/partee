@@ -12,7 +12,7 @@ function storySlides(G) {
   S.push({ k: "cover", bg: "gold", html: `<span class="stk">Kveldens historie</span><h2>${esc(G.meta.name)}</h2><p class="stsub">${esc([G.meta.area, day].filter(Boolean).join(" · "))}</p>
     <div class="stnums"><span><b>${n}</b>${teams ? (n === 1 ? "lag" : "lag") : (n === 1 ? "spiller" : "spillere")}</span><span><b>${holes.length}</b>${holes.length === 1 ? "bar" : "barer"}</span>${sips ? `<span><b>${sips}</b>slurker</span>` : ""}</div>${MASCOT}` });
   S.push({ k: "route", bg: "green", html: `<span class="stk">Runden</span><h2>${holes.length} barer${dist ? `, ${fmtKm(dist)} til fots` : ""}</h2>
-    <ol class="stroute">${holes.map((h, i) => `<li style="--k:${i}"><span class="srno">${i + 1}</span><span class="grow"><strong>${esc(h.name)}</strong><small>${esc(h.drink)} · par ${h.par}${h.ute ? " · ☀️" : ""}</small></span></li>`).join("")}</ol>` });
+    <ol class="stroute${holes.length > 5 ? " many" : ""}${holes.length > 9 ? " two" : ""}">${holes.map((h, i) => `<li style="--k:${i}"><span class="srno">${i + 1}</span><span class="grow"><strong>${esc(h.name)}</strong><small>${esc(h.drink)} · par ${h.par}${h.ute ? " · ☀️" : ""}</small></span></li>`).join("")}</ol>` });
   let shot = null;
   played.forEach(r => holes.forEach((h, i) => { const s = r.p.scores[i]; if (!Number.isFinite(s)) return; const d = holeTotal(r.p, i) - h.par; if (!shot || d < shot.d || (d === shot.d && s < shot.s)) shot = { p: r.p, i, d, s }; }));
   if (shot && shot.d < 0) { const t = golfTerm(shot.d, shot.s)[0].replace("!", "");

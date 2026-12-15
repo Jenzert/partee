@@ -689,11 +689,11 @@ function savePlayers(G, ids, mut) {
   const nr = y0 != null && app.querySelector(sel); if (nr) { const dy = nr.getBoundingClientRect().top - y0; if (Math.abs(dy) > 2) window.scrollBy(0, dy); }
   return ok;
 }
-function teamAvgChip(G, tm) {
+function teamAvgChip(G, tm, lbl) {
   const rs = tm.players.map(p => stats(p, G.holes)).filter(r => r.thru);
   if (!rs.length) return "";
   const v = rs.reduce((a, r) => a + r.toPar, 0) / rs.length;
-  return `<span class="tscore ${parClass(v)}" title="Lagets snitt mot par"><span aria-hidden="true">${fmtAvg(v)}</span><span class="sr-only">, snitt ${parWords(v)}</span></span>`;
+  return `<span class="tscore ${parClass(v)}${lbl ? " tslab" : ""}" title="Lagets snitt mot par">${lbl ? `<small aria-hidden="true">snitt</small>` : ""}<span aria-hidden="true">${fmtAvg(v)}</span><span class="sr-only">, snitt ${parWords(v)}</span></span>`;
 }
 // v549: the row says what the penalty was for (💦 søl, 🚽 do-tur …), not only that there is one; the newest one pops in.
 function penWhy(p, i) {
@@ -734,8 +734,8 @@ function scoreGroup(G, tm, i, h, bare = false) {
   if (gk in gd && !gd[gk] && full) (view.grpAt ||= {})[gk] = Date.now(); gd[gk] = full;
   const ga = full && view.grpAt?.[gk] ? Date.now() - view.grpAt[gk] : 1e9, land = ga < 900;
   return `<section class="teamcard refteam ${bare ? "bare" : ""}${full ? " allscored" : ""}" data-tgrp="${esc(tm.id)}" style="--nc:${tint(tm.k)}${land ? `;--gl:-${ga}ms` : ""}">
-    ${bare ? "" : `<div class="teamhead"><span class="badge">${esc(tm.emoji)}</span><strong style="--lw:${Math.max(6, longWord(tm.name))}">${esc(tm.name)}</strong>${full ? `<span class="gstamp${land ? " land" : ""}" aria-label="Alle på laget er ført">✓ Ført</span>` : ""}${teamAvgChip(G, tm)}</div>`}
-    ${tm.players.length > 1 || h.challenge ? `<span class="row" style="gap:6px">${tm.players.length > 1 ? `<button class="pen" data-rpar="${esc(tm.id)}" title="Sett par for dem som mangler">Alle par</button>` : ""}${h.challenge && tm.players.length ? `<button class="pen ${all ? "won" : ""}" data-rteamch="${esc(tm.id)}">${(w => all ? `✓ ${w} klarte den` : `★ ${w} klarte den`)(tm.id === "" ? "Alle" : "Hele laget")}</button>` : ""}</span>` : ""}
+    ${bare ? "" : `<div class="teamhead"><span class="badge">${esc(tm.emoji)}</span><strong style="--lw:${Math.max(6, longWord(tm.name))}">${esc(tm.name)}</strong>${full ? `<span class="gstamp${land ? " land" : ""}" aria-label="Alle på laget er ført">✓ Ført</span>` : ""}${tm.players.length > 1 || h.challenge ? "" : teamAvgChip(G, tm, true)}</div>`}
+    ${tm.players.length > 1 || h.challenge ? `<span class="row refacts" style="gap:6px">${tm.players.length > 1 ? `<button class="pen" data-rpar="${esc(tm.id)}" title="Sett par for dem som mangler">Alle par</button>` : ""}${h.challenge && tm.players.length ? `<button class="pen ${all ? "won" : ""}" data-rteamch="${esc(tm.id)}">${(w => all ? `✓ ${w} klarte den` : `★ ${w} klarte den`)(tm.id === "" ? "Alle" : "Hele laget")}</button>` : ""}${bare ? "" : teamAvgChip(G, tm, true)}</span>` : ""}
     ${(nx => tm.players.map(p => scoreRow(G, p, i, h, p.id === nx ? nextAge(gk, nx) : -1)).join(""))(nextUp(tm.players, i)) || `<p class="small muted">Ingen spillere på laget.</p>`}
   </section>`;
 }

@@ -2525,3 +2525,8 @@ body.jul .holeno::before{content:"";position:absolute;z-index:2;left:-3px;right:
   clip-path:polygon(0 0,100% 0,100% 58%,90% 100%,78% 60%,64% 100%,50% 64%,36% 100%,22% 60%,10% 100%,0 80%);
   animation:snowcap .55s cubic-bezier(.3,1.5,.5,1) .25s both}
 @media (prefers-reduced-motion:reduce){body.jul .holeno::before{animation:none}}
+/* v589: dommer – lagets snitt står ikke lenger som et nakent tall; det sier «snitt» og står til høyre på knapperaden */
+.refteam .tscore.tslab{display:inline-flex;align-items:baseline;gap:5px;margin-left:auto;font-size:1rem;padding:5px 8px}
+.tscore.tslab small{font:800 .62rem/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.refteam .teamhead .gstamp+.tscore.tslab{margin-left:0}
+.refacts{flex-wrap:wrap;align-items:center}

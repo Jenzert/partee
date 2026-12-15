@@ -2546,3 +2546,5 @@ body.jul .holeno::before{content:"";position:absolute;z-index:2;left:-3px;right:
 @keyframes rsdotb{50%{transform:scale(1.25)}}
 .resume.hasemo{gap:10px}.resume.hasemo .rstxt{flex-basis:8em}
 @media (prefers-reduced-motion:reduce){.resume .rsemo,.resume .rsemo .rsdot{animation:none}}
+/* v592: lobbyen – lagkortene viser om laget har tatt lagbildet, så «Beste lagbilde» er i tankene før start */
+.lteam .picoktag{display:inline-block;width:fit-content;margin-top:4px;padding:1px 7px;border-radius:8px;border:1px solid var(--ink);background:var(--gold);font-size:.7rem;font-weight:800;color:var(--ink)}

@@ -450,6 +450,8 @@ function walkCompany(G, tm, i, here = false) { // v555: once they have arrived t
   if (!line) return "";
   return `<p class="wkco ${line[2]}">${line[0].length ? face(line[0]) : `<span class="wcf" aria-hidden="true"><i>🥇</i></span>`}<span>${line[1]}</span></p>`;
 }
+// v592: in the lobby too, each team card says whether the team has its photo for «Beste lagbilde» yet
+const picAwardOn = G => (G.meta.awards || []).some(a => /bilde/i.test(a.title));
 function lobbyTeam(G, t, me, host, live = false) {
   const mine = me && me.id === t.id, f = lobbyFresh(G, t);
   // v477: a team that moves on to the next bar gets its hole chip bumped, so the Lag tab shows who just moved
@@ -458,7 +460,7 @@ function lobbyTeam(G, t, me, host, live = false) {
   const mv = live && hs[hk].at ? Date.now() - hs[hk].at : 1e9;
   return `<div class="lteam ${t.ready ? "ready" : ""} ${mine ? "mine" : ""} ${f.join >= 0 ? "fresh" : ""} ${f.ready >= 0 ? "justready" : ""}${live && t.photo ? " haspic" : ""}${live && t.players.length ? " tap" : ""}" style="--nc:${tint(t.k)};--ej:${Math.max(0, f.join)}ms;--er:${Math.max(0, f.ready)}ms" data-lt="${esc(t.id)}" role="listitem">
     ${teamBadge(t, "big")}
-    <div class="grow"><span class="mno">${live ? teamTag(G, t, me) : `Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}`}</span><strong class="tnm${longWord(t.name) >= 10 ? " lw" : ""}" title="${esc(t.name)}">${live && t.players.length ? `<button class="tnw tnbtn" data-tsheet="${esc(t.id)}" style="--lw:${longWord(t.name)}" aria-label="${esc(t.name)}: se spillerne">${esc(t.name)}</button>` : `<span class="tnw" style="--lw:${longWord(t.name)}">${esc(t.name)}</span>`}</strong><span class="small">${nameList(t.players) || "Ingen spillere ennå"}</span>${live && G.status === "live" && !t.photo && t.players.length ? `<span class="nopictag">📷 ${mine ? "Dere mangler lagbilde" : "Mangler lagbilde"}</span>` : ""}${live && G.status === "live" ? claimTrack(G, t, mv < 1400) : ""}</div>
+    <div class="grow"><span class="mno">${live ? teamTag(G, t, me) : `Medlem nr. ${String(t.k + 1).padStart(2, "0")}${mine ? " · dere" : ""}`}</span><strong class="tnm${longWord(t.name) >= 10 ? " lw" : ""}" title="${esc(t.name)}">${live && t.players.length ? `<button class="tnw tnbtn" data-tsheet="${esc(t.id)}" style="--lw:${longWord(t.name)}" aria-label="${esc(t.name)}: se spillerne">${esc(t.name)}</button>` : `<span class="tnw" style="--lw:${longWord(t.name)}">${esc(t.name)}</span>`}</strong><span class="small">${nameList(t.players) || "Ingen spillere ennå"}</span>${live && G.status === "live" && !t.photo && t.players.length ? `<span class="nopictag">📷 ${mine ? "Dere mangler lagbilde" : "Mangler lagbilde"}</span>` : ""}${!live && G.status === "lobby" && picAwardOn(G) ? (t.photo ? `<span class="picoktag">📸 Lagbilde tatt</span>` : `<span class="nopictag">📷 ${mine ? "Dere mangler lagbilde" : "Mangler lagbilde"}</span>`) : ""}${live && G.status === "live" ? claimTrack(G, t, mv < 1400) : ""}</div>
     ${live ? `<span class="tstat"><span class="chip${mv < 1400 ? ` moved" style="--mv:-${mv}ms` : ""}">${t.done ? "🏁 I mål" : "Hull " + (Math.min(t.hole, G.holes.length - 1) + 1)}</span>${teamAvgChip(G, t)}</span>` : t.ready ? `<span class="readytag" aria-label="Klare">Klare<i>✓</i></span>` : `<span class="waitklar"><span class="dots3" aria-hidden="true"><i></i><i></i><i></i></span><small>ikke klare</small></span>`}
     ${host && !mine ? `<button class="ghost xbtn" data-rmteam="${esc(t.id)}" aria-label="Fjern ${esc(t.name)}">✕</button>` : ""}
   </div>`;

@@ -2702,3 +2702,4 @@ body.storyon{overflow:hidden}
 .stroute.two{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
 .stroute.two li::after{display:none}
 @media (max-height:640px){.stroute.many small{display:none}}
+@media (max-height:640px){.stslide{gap:8px;padding-top:40px}.stbig{font-size:3.6rem;margin:2px 0}.stpod li{padding:6px 12px}} /* v605: the winner card fits a 568 px tall phone */

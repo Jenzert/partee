@@ -2557,3 +2557,5 @@ body.jul .holeno::before{content:"";position:absolute;z-index:2;left:-3px;right:
 @media (prefers-reduced-motion:reduce){.waitlist .waitpic .pcam{animation:none}}
 /* v595: bildearket – ikonet står inntil tittelen («📸 Beste lagbilde») i stedet for alene i venstre kant */
 .picbig .label .pbt{display:inline-flex;align-items:baseline;gap:.4em;min-width:0}
+/* v596: dommer uten lag – ingen snarvei til kåringer som ikke finnes på tavla, bare en rolig linje på siste hull */
+.refawnone{display:flex;gap:8px;align-items:flex-start;margin:14px 4px 0}

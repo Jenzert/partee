@@ -1313,7 +1313,7 @@ function tabRef(G) {
     ${refJump(G, i, players)}
     ${G.teams.map(tm => scoreGroup(G, tm, i, h)).join("")}
     <p class="small muted legend">★ klarte utfordringen (−1) · ⚑ straff (+1)</p>
-    ${(aws => { if (!aws.length) return ""; // the referee hands out the awards on the board; a shortcut so they aren't forgotten
+    ${(aws => { if (!aws.length) return ""; if (!G.teams.some(t => t.id !== "" && t.players.length)) return i >= G.holes.length - 1 ? `<p class="small muted refawnone"><span aria-hidden="true">🏆</span> Kåringene deles ut til lag. Kvelden er uten lag, så de står over denne gangen.</p>` : ""; // the referee hands out the awards on the board; a shortcut so they aren't forgotten. v596: no teams, no awards section on the board, so no shortcut to nowhere
       const set = aws.filter((a, k) => awardResult(G, k).winner).length, last = i >= G.holes.length - 1;
       return `<button class="refaw${last && set < aws.length ? " due" : ""}" id="refaw"><span class="raemo" aria-hidden="true">🏆</span><span class="grow"><b>${last && set < aws.length ? "Del ut kåringene" : "Kveldens kåringer"}</b><small>${aws.map(a => `<span class="nw">${AWARD_EMO[a.title] || "⭐"} ${esc(a.title)}</span>`).join(" · ")}</small></span><span class="rachip">${set} av ${aws.length}</span></button>`; })(G.meta.awards || [])}
     <section class="refwho${G.meta.ref ? "" : " unset"}"><span class="aemo" aria-hidden="true">🧑‍⚖️</span>

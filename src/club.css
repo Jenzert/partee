@@ -2555,3 +2555,5 @@ body.jul .holeno::before{content:"";position:absolute;z-index:2;left:-3px;right:
 @keyframes wpcam{0%,80%,100%{transform:none}86%{transform:rotate(-12deg) scale(1.15)}93%{transform:rotate(8deg) scale(1.1)}}
 .waitlist .waitpicok{margin:10px 2px 0}
 @media (prefers-reduced-motion:reduce){.waitlist .waitpic .pcam{animation:none}}
+/* v595: bildearket – ikonet står inntil tittelen («📸 Beste lagbilde») i stedet for alene i venstre kant */
+.picbig .label .pbt{display:inline-flex;align-items:baseline;gap:.4em;min-width:0}

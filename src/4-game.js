@@ -1019,7 +1019,7 @@ function waitingFor(G, tm) {
   return `<div class="lbl-row"><strong>Mens dere venter</strong><span>${out.length} lag på banen</span></div>
     <section class="sheet waitlist">${out.map((t, k) => { const at = Math.min(t.hole, n - 1);
       return `<div class="wrow" style="--nc:${tint(t.k)};--k:${k}"><span class="wemo" aria-hidden="true">${esc(t.emoji)}</span><span class="wname"><strong>${esc(t.name)}</strong><span>${whereLine(G, t, at)}</span></span><span class="wright"><span class="wleft">${n - at === 1 ? "Siste hull" : `${n - at} hull igjen`}</span>${(e => e ? `<small class="weta">i mål ca. ${hhmm(e.at(n))}</small>` : "")(mapEta(G, t))}</span></div>`; }).join("")}
-    ${pic ? `<button class="soft tiny" data-go="board" data-to="awardsec">📸 Stem på beste lagbilde</button>` : ""}</section>`;
+    ${pic ? (tm.photo ? (G.teams.some(t => t.id !== tm.id && t.photo) ? `<button class="soft tiny" data-go="board" data-to="awardsec">📸 Stem på beste lagbilde</button>` : `<p class="small muted waitpicok">📸 Lagbildet deres er med. De andre har ikke tatt sitt ennå.</p>`) : `<button class="soft tiny waitpic" id="waitpic"><span class="pcam" aria-hidden="true">📸</span> Ta lagbildet nå <small>Dere har ikke tatt det ennå. Kan gi −${+G.meta.awards.find(a => /bilde/i.test(a.title)).bonus || 0} slag.</small></button>`) : ""}</section>`;
 }
 function others(G, tm) {
   const rest = G.teams.filter(t => t.id !== tm.id && t.players.length);
@@ -1057,6 +1057,7 @@ function bindTeam(G) {
   document.getElementById("arrived")?.addEventListener("click", () => { view.arrived = `${tm.id}:${i}`; view.arriveAt = { k: view.arrived, at: Date.now() }; buzz(); rerender(); { const bh = G.holes[i]; toast(`${bh.name}: ${bh.drink}, par ${bh.par}`, "🍻"); } const sl = app.querySelector(".refhead ~ .lbl-row"); if (sl) window.scrollTo({ top: scrollY + sl.getBoundingClientRect().top - 128, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }); // land on the score list, below the sticky header
   document.getElementById("holecam")?.addEventListener("click", () => takePhoto(G, tm, i));
   document.getElementById("picnow")?.addEventListener("click", () => takePhoto(G, tm));
+  document.getElementById("waitpic")?.addEventListener("click", () => takePhoto(G, tm)); // v594
   document.getElementById("lbchip")?.addEventListener("click", () => takePhoto(G, tm));
   document.getElementById("picoff")?.addEventListener("click", () => { view.picNudgeOff = tm.id; rerender(); });
   document.getElementById("gotit")?.addEventListener("click", () => { ls.set("pubgolf.tip", true); buzz(); rerender(); });

@@ -32,6 +32,9 @@ const toastOn = p => p.evaluate(() => { const t = document.getElementById("toast
   }
   await p.waitForTimeout(900);
   check(!/akkurat nå, akkurat/.test(await p.textContent("#app")), "i mål: ingen dobbel «akkurat»");
+  // v594: a team home without its photo is offered «Ta lagbildet nå» instead; give both teams a photo so there is something to vote on
+  { const px = "data:image/svg+xml;base64," + Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="20" height="15"><rect width="20" height="15" fill="#c33"/></svg>`).toString("base64");
+    for (const t of ["t1", "t2"]) await fetch(`${DB}/games/livexx/teams/${t}.json`, { method: "PATCH", body: JSON.stringify({ photo: px }) }); await p.waitForTimeout(1200); }
   await p.click("text=Stem på beste lagbilde"); await p.waitForTimeout(900);
   const top = await p.evaluate(() => document.getElementById("awardsec")?.getBoundingClientRect().top ?? -999);
   check(top > 0 && top < 200, `«Stem på beste lagbilde» viser kåringene øverst (top ${Math.round(top)})`);

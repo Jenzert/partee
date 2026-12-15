@@ -2548,3 +2548,10 @@ body.jul .holeno::before{content:"";position:absolute;z-index:2;left:-3px;right:
 @media (prefers-reduced-motion:reduce){.resume .rsemo,.resume .rsemo .rsdot{animation:none}}
 /* v592: lobbyen – lagkortene viser om laget har tatt lagbildet, så «Beste lagbilde» er i tankene før start */
 .lteam .picoktag{display:inline-block;width:fit-content;margin-top:4px;padding:1px 7px;border-radius:8px;border:1px solid var(--ink);background:var(--gold);font-size:.7rem;font-weight:800;color:var(--ink)}
+/* v594: «Mens dere venter» – et lag i mål uten lagbilde får ta det her, i stedet for å bli sendt til en avstemning uten bilder */
+.waitlist .waitpic{display:grid;grid-template-columns:auto 1fr;column-gap:6px;text-align:left;align-items:center;border-color:#b3381f}
+.waitlist .waitpic small{grid-column:1/-1;font-size:.72rem;font-weight:600;color:#8f2a17}
+.waitlist .waitpic .pcam{display:inline-block;animation:wpcam 2.4s ease-in-out 1s 2}
+@keyframes wpcam{0%,80%,100%{transform:none}86%{transform:rotate(-12deg) scale(1.15)}93%{transform:rotate(8deg) scale(1.1)}}
+.waitlist .waitpicok{margin:10px 2px 0}
+@media (prefers-reduced-motion:reduce){.waitlist .waitpic .pcam{animation:none}}

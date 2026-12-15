@@ -2692,3 +2692,4 @@ body.storyon{overflow:hidden}
 .dlst{grid-column:1/-1;justify-self:center;font:800 .7rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border-radius:6px;background:var(--ink);color:#fff}
 .dlrow.done .dlst{background:var(--gold);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.dafoes span,.dafoes b,.dlrow.mine .dlmid>span{animation:none}}
+.ceremony button.cerstory{color:#fff;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.75);border-radius:999px;padding:10px 18px;align-self:center;box-shadow:none} /* v604 */

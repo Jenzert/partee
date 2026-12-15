@@ -653,11 +653,12 @@ function ceremony(G) {
       ${mineLine}
       ${picWin ? `<div class="cerpic"><img src="${picWin.photo}" alt="Lagbildet til ${esc(picWin.name)}"><span><small>${esc(G.meta.awards[picI].title)}</small><b>${esc(picWin.emoji)} ${esc(picWin.name)}</b></span></div>` : ""}
       ${titles.length ? `<div class="certitles"><span class="ctl">Kveldens titler</span>${titles.map(x => `<span class="ct"><b>${x.e}</b><strong>${esc(x.t)}</strong>${esc(listNames(x.who.map(p => p.name)))}</span>`).join("")}</div>` : ""}
-      <button class="primary" id="cerclose">Se hele tavla</button><button class="ghost cershare" id="cershare">📸 Del resultatet som bilde</button></div>`;
+      <button class="primary" id="cerclose">Se hele tavla</button>${storySlides(G).length > 2 ? `<button class="ghost cerstory" id="cerstory"><span aria-hidden="true">▶</span> Se kveldens historie</button>` : ""}<button class="ghost cershare" id="cershare">📸 Del resultatet som bilde</button></div>`;
     confetti(200); buzz(120); setTimeout(() => confetti(140), 900);
     el.querySelector("#cerclose").onclick = close;
     // v468: a keyboard or screen reader user lands on «Se hele tavla» once the winner is out
     setTimeout(() => { const b = el.isConnected && el.querySelector("#cerclose"); if (b && !el.contains(document.activeElement)) b.focus({ preventScroll: true }); }, 400);
+    el.querySelector("#cerstory")?.addEventListener("click", e => { e.stopPropagation(); close(); setTimeout(() => storyOpen(data.G || G), 500); }); // v604
     el.querySelector("#cershare").onclick = () => { close(); setTimeout(() => { toast("Lager bildet …", "📸"); shareResult(data.G || G); }, 400); };
   };
   let at = 1900;

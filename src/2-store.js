@@ -276,7 +276,7 @@ function model(gid, raw) {
     .sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0) || a.name.localeCompare(b.name));
   let teams;
   if (mode === "teams") {
-    teams = Object.entries(t.teams).map(([id, x]) => ({ ...x, id, name: txt(x.name).trim() || "Lag uten navn", emoji: txt(x.emoji), hole: Math.max(0, Math.floor(+x.hole) || 0), done: !!x.done, ready: !!x.ready, holeAt: +x.holeAt || 0, times: asObj(x.times) })).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+    teams = Object.entries(t.teams).map(([id, x]) => ({ ...x, id, name: txt(x.name).trim() || "Lag uten navn", emoji: txt(x.emoji), hole: Math.max(0, Math.floor(+x.hole) || 0), done: !!x.done, ready: !!x.ready, holeAt: +x.holeAt || 0, times: asObj(x.times), duel: isO(x.duel) && typeof x.duel.to === "string" && Number.isFinite(+x.duel.hole) ? { to: x.duel.to, hole: Math.max(0, Math.floor(+x.duel.hole)), at: +x.duel.at || 0 } : null })).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
     players.forEach(p => { p.tkey = p.tid; });
   } else { // one-referee games: teams are just names typed on players
     players.forEach(p => { p.tkey = p.team || ""; });
@@ -295,7 +295,9 @@ function model(gid, raw) {
   // Snapshots from the bars live next to the team photos, keyed "<team>~<hole>".
   const album = Object.entries(t.photos).filter(([k, v]) => k.includes("~") && picUrl(v?.img) && byId[v.tid] && meta.holes[+v.hole])
     .map(([k, v]) => ({ id: k, img: picUrl(v.img), at: +v.at || 0, tid: v.tid, hole: +v.hole, tm: byId[v.tid] })).sort((a, b) => a.hole - b.hole || a.at - b.at);
-  return { gid, meta, mode, status: meta.status || "live", holes: meta.holes, players, teams, byId, feed, votes, album };
+  // v600: team duels. A team may challenge one other team once a night, on one hole; the duel lives on the challenger's team record.
+  const duels = mode === "teams" ? teams.filter(tm => tm.duel && byId[tm.duel.to] && tm.duel.to !== tm.id && meta.holes[tm.duel.hole]).map(tm => ({ from: tm.id, to: tm.duel.to, hole: tm.duel.hole, at: tm.duel.at })) : [];
+  return { gid, meta, mode, status: meta.status || "live", holes: meta.holes, players, teams, byId, feed, votes, album, duels };
 }
 function feedPost(gid, text, emo = "", extra = {}) {
   put(gid, "feed/" + sortKey(), { at: Date.now(), text: String(text).slice(0, 140), emo, dev: DEV, ...extra });
@@ -320,16 +322,24 @@ function awardResult(G, i) {
   }
   return { winner, counts };
 }
+// v600: a duel is settled once both teams have every player scored on the hole; fewest sips in average wins, a tie gives nobody the stroke.
+function duelResult(G, d) {
+  const avg = tid => { const tm = G.byId[tid], ps = tm?.players || []; return ps.length && ps.every(p => Number.isFinite(p.scores[d.hole])) ? ps.reduce((s, p) => s + holeTotal(p, d.hole), 0) / ps.length : null; };
+  const a = avg(d.from), b = avg(d.to), settled = a != null && b != null;
+  return { a, b, settled, winner: settled && Math.abs(a - b) > 1e-9 ? (a < b ? d.from : d.to) : "" };
+}
+const DUEL_BONUS = 1;
 function standings(G) {
   const rows = G.players.map(p => ({ p, ...stats(p, G.holes) }))
     .sort((a, b) => (b.thru > 0) - (a.thru > 0) || a.toPar - b.toPar || b.thru - a.thru);
   const bonus = {}, won = {};
   G.meta.awards.forEach((a, i) => { const { winner } = awardResult(G, i); if (winner) { bonus[winner] = (bonus[winner] || 0) + (+a.bonus || 0); (won[winner] ||= []).push(a.title); } });
+  const dw = {}; (G.duels || []).forEach(d => { const { winner } = duelResult(G, d); if (winner) { bonus[winner] = (bonus[winner] || 0) + DUEL_BONUS; dw[winner] = (dw[winner] || 0) + 1; } });
   const teamRows = G.teams.map(tm => {
     const rs = rows.filter(r => r.p.tkey === tm.id && r.thru);
     const avg = rs.length ? rs.reduce((s, r) => s + r.toPar, 0) / rs.length : 0;
     const thru = Math.max(0, ...rs.map(r => r.thru));
-    return { tm, n: tm.players.length, started: rs.length > 0, avg, bonus: bonus[tm.id] || 0, total: avg - (bonus[tm.id] || 0), won: won[tm.id] || [], thru };
+    return { tm, n: tm.players.length, started: rs.length > 0, avg, bonus: bonus[tm.id] || 0, total: avg - (bonus[tm.id] || 0), won: won[tm.id] || [], duels: dw[tm.id] || 0, thru };
   }).filter(r => r.n > 0 && (G.mode === "teams" || r.tm.id !== ""))
     .sort((a, b) => (b.started || b.bonus > 0) - (a.started || a.bonus > 0) || a.total - b.total || b.thru - a.thru);
   teamRows.forEach(r => { r.rank = 1 + teamRows.filter(x => (x.started || x.bonus) && x.total < r.total - 1e-9).length; });

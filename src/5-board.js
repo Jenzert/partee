@@ -133,7 +133,7 @@ function tabBoard(G) {
   ${finished ? awardsBlock(G) : ""}
   ${(trend = teamTrend(G, teamRows), "")}${teamRows.length ? `<div class="lbl-row"><strong>Lagtavla</strong><span>Snitt mot par, minus bonus</span></div>
   <section class="sheet" style="gap:0">${teamRows.map((t, ti) => { const on = t.started || t.bonus, late = lateTeam(G, t), arr = arrived(G, t.tm.id), tie = tieSpot(teamRows, ti); return `<div data-fk="t:${esc(t.tm.id)}" class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}${late ? " late" : ""}${arr ? " arrive" : ""}${tie.next ? " tiea" : ""}${tie.prev ? " tiez" : ""}"><span class="rk"><span aria-hidden="true">${on ? t.rank : "–"}</span><span class="sr-only">${on ? t.rank + ". plass:" : "Ikke startet:"}</span>${on && teamRows.filter(x => x.rank === t.rank && (x.started || x.bonus)).length > 1 ? `<b class="tie">delt</b>` : ""}${trend[t.tm.id] ? `<i class="trend ${trend[t.tm.id]}" aria-label="${trend[t.tm.id] === "up" ? "Klatret" : "Falt"} siden forrige hull">${trend[t.tm.id] === "up" ? "▲" : "▼"}</i>` : ""}</span>
-      <div class="who"><strong class="tn"><i aria-hidden="true">${esc(t.tm.emoji)}</i><em>${esc(t.tm.name)}</em>${late ? `<b class="newtag">Ny</b>` : ""}</strong><span>${t.n} ${t.n === 1 ? "spiller" : "spillere"}${G.mode === "teams" ? ` · ${t.tm.done ? "i mål" : "hull " + (Math.min(t.tm.hole, holes.length - 1) + 1)}` : ""}${t.bonus ? ` · bonus −${t.bonus}` : ""}</span></div>
+      <div class="who"><strong class="tn"><i aria-hidden="true">${esc(t.tm.emoji)}</i><em>${esc(t.tm.name)}</em>${late ? `<b class="newtag">Ny</b>` : ""}</strong><span>${t.n} ${t.n === 1 ? "spiller" : "spillere"}${G.mode === "teams" ? ` · ${t.tm.done ? "i mål" : "hull " + (Math.min(t.tm.hole, holes.length - 1) + 1)}` : ""}${t.bonus ? ` · bonus −${t.bonus}` : ""}${t.duels ? ` · <span class="dwon">⚔️ ${t.duels === 1 ? "vant duell" : `vant ${t.duels} dueller`}</span>` : ""}</span></div>
       <div class="sc"><span class="topar ${parClass(t.total)}" data-nk="t:${esc(t.tm.id)}">${on ? fmtAvg(t.total) : "–"}</span><span>${!t.started ? (late ? "starter nå" : "ikke startet") : t.bonus ? "snitt " + fmtAvg(t.avg) : "mot par"}</span></div></div>${tie.prev && !tie.next ? tieCap(teamRows, ti, myT, G) : ""}`; }).join("")}</section>` : ""}
   ${feedBlock(G)}
   <div class="lbl-row"><strong>Spillerne</strong><span>${rows.length} stk</span></div>
@@ -694,7 +694,9 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
     const nx = r.solo ? 226 : 282; // players have no team mascot, so the name moves in
     // v406: a shared place shows every team's mascot, small and overlapping, not just the first one
     if (!r.solo) { if (r.emos?.length > 1) { x.font = emo(26); r.emos.slice(0, 3).forEach((e, j) => x.fillText(e, 216 + j * 18, y - 8 + (j % 2) * 18)); } else { x.font = emo(38); x.fillText(r.tm.emoji, 222, y + 2); } }
-    x.fillText(clip(r.tm.name, 38, 32, r.spoon ? 380 + 282 - nx : 520 + 282 - nx, px => serif(px, 700)), nx, y);
+    const nm = clip(r.tm.name, 38, 32, r.spoon ? 380 + 282 - nx : 520 + 282 - nx, px => serif(px, 700)); x.fillText(nm, nx, y);
+    // v599: a team that won an award carries its mark on the list too (📸 next to the photo winner), so the picture tells the whole night
+    if (!r.solo && !(r.emos?.length > 1) && r.won?.length) { const ex = nx + x.measureText(nm).width + 14, ems = [...r.won].sort((a, b) => /bilde/i.test(b) - /bilde/i.test(a)).map(w => AWARD_EMO[w] || "⭐").slice(0, 3); x.font = emo(28); if (ex + ems.length * 36 <= (r.spoon ? 750 : 830)) ems.forEach((e, j) => x.fillText(e, ex + j * 36, y - 2)); x.fillStyle = ink; }
     if (r.spoon) { x.font = body(20, 800); x.fillStyle = "#8a6d1f"; spaced("TRESKJEEN", 770, y - 4, 3); x.fillStyle = ink; }
     x.textAlign = "right"; x.font = serif(46, 800); x.fillStyle = r.total < 0 ? green : r.total > 0 ? "#c03a25" : ink; x.fillText(fmtAvg(r.total).replace("−", "-"), 920, y + 2);
     x.strokeStyle = "rgba(22,41,31,.25)"; x.lineWidth = 2; x.setLineDash([3, 7]); x.beginPath(); x.moveTo(150, y + 28); x.lineTo(930, y + 28); x.stroke(); x.setLineDash([]);
@@ -721,8 +723,10 @@ function resultText(G) {
   on.forEach(r => lines.push((solo ? `${med(r.rank)} ${r.tm.name}  ${fmtPar(r.total)} (${r.strokes} slurker)` : `${med(r.rank)} ${r.tm.emoji} ${r.tm.name}  ${fmtAvg(r.total)}`) + (on.filter(x => x.rank === r.rank).length > 1 ? "  (delt)" : "") + (spoon && r.rank === lr ? "  🥄 Treskjeen" : "")));
   const T = computeTitles(G, rows);
   const won = (G.meta.awards || []).map((a, i) => ({ a, w: awardResult(G, i).winner })).filter(x => x.w && G.byId[x.w]).sort((x, y) => /bilde/i.test(y.a.title) - /bilde/i.test(x.a.title));
-  if (!solo && on.length) lines.push(won.some(x => x.a.bonus) ? "(snitt mot par per spiller, med slagene fra kåringene trukket fra)" : "(snitt mot par per spiller)");
+  if (!solo && on.length) lines.push(won.some(x => x.a.bonus) || (G.duels || []).some(d => duelResult(G, d).winner) ? "(snitt mot par per spiller, med slagene fra kåringer og dueller trukket fra)" : "(snitt mot par per spiller)");
   if (won.length) { lines.push("", "Kåringer:"); won.forEach(({ a, w }) => lines.push(`${AWARD_EMO[a.title] || "⭐"} ${a.title}: ${G.byId[w].emoji} ${G.byId[w].name}${a.bonus ? ` (−${a.bonus} slag)` : ""}`)); }
+  const du = (G.duels || []).map(d => ({ d, r: duelResult(G, d) })).filter(x => x.r.settled); // v600
+  if (du.length) { lines.push("", "Dueller:"); du.forEach(({ d, r }) => { const a = G.byId[d.from], b = G.byId[d.to], h = G.holes[d.hole]; lines.push(r.winner ? `⚔️ ${G.byId[r.winner].name} slo ${(r.winner === d.from ? b : a).name} på ${h.name} (−${DUEL_BONUS})` : `⚔️ ${a.name} og ${b.name} spilte likt på ${h.name}`); }); }
   if (T.length) { lines.push("", "Kveldens titler:"); T.forEach(x => lines.push(`${x.e} ${x.t}: ${listNames(x.who.map(p => p.name))}`)); }
   const vs = vsItems(G);
   if (vs.length) { lines.push("", "Mot forrige runde:"); vs.forEach(x => lines.push(`${x.label}: ${vsWord(x).replace(/^[▲▼] /, "")}`)); }

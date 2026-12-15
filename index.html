@@ -3260,6 +3260,28 @@ body.netoff .lbl-row .livechip::before{background:var(--ink-2);animation:none;op
 body.netoff .lbl-row .livechip .lvon{display:none}
 body.netoff .lbl-row .livechip .lvoff{display:inline}
 @media (prefers-reduced-motion:reduce){body.netoff .lbl-row .livechip{transition:none}}
+/* v600: lagdueller. The card sits under the hole head: crossed swords, the two teams, and what it takes to win. */
+.duelcard{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--ink);border-radius:14px;background:linear-gradient(100deg,#ffe9e4 0%,var(--card) 70%);box-shadow:0 2px 0 var(--ink)}
+.duelcard .dlico{font-size:1.5rem;flex:none;display:inline-block}
+.duelcard .grow{min-width:0;display:flex;flex-direction:column;gap:2px}
+.duelcard strong{font-size:.98rem;line-height:1.25}
+.duelcard strong i{font-style:normal;font-weight:600;color:var(--ink-2);font-size:.85em}
+.duelcard .small{color:var(--ink-2);line-height:1.3}
+.duelcard.in{animation:duelin .55s cubic-bezier(.34,1.6,.64,1) both}
+.duelcard.in .dlico{animation:duelclash .6s .15s ease-out both}
+.duelcard.won{background:linear-gradient(100deg,#fff1c2 0%,var(--card) 75%)}
+.duelcard.won .dlico{animation:popn .5s}
+.duelcard.tie,.duelcard.lost{background:var(--card);border-style:dashed;box-shadow:none}
+.duelcard .dlb{display:inline-block;background:var(--green);color:#fff;border:1.5px solid var(--ink);border-radius:8px;padding:0 6px;margin-left:2px;font-size:.85em;transform:rotate(-4deg)}
+.camchip.duelchip{background:#ffe9e4}
+.duelbox h3{margin:2px 0 6px}
+.duelbox .stack{margin-top:12px}
+.duelpick .pemo{font-size:1.4rem;flex:none}
+.duelpick .grow{display:flex;flex-direction:column;min-width:0;text-align:left}
+@keyframes duelin{from{opacity:0;transform:scale(.92) rotate(-1.5deg)}to{opacity:1;transform:none}}
+@keyframes duelclash{0%{transform:scale(.4) rotate(-40deg)}55%{transform:scale(1.35) rotate(12deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.duelcard.in,.duelcard.in .dlico,.duelcard.won .dlico{animation:none}}
+.stand .who .dwon{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -3911,7 +3933,7 @@ function model(gid, raw) {
     .sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0) || a.name.localeCompare(b.name));
   let teams;
   if (mode === "teams") {
-    teams = Object.entries(t.teams).map(([id, x]) => ({ ...x, id, name: txt(x.name).trim() || "Lag uten navn", emoji: txt(x.emoji), hole: Math.max(0, Math.floor(+x.hole) || 0), done: !!x.done, ready: !!x.ready, holeAt: +x.holeAt || 0, times: asObj(x.times) })).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+    teams = Object.entries(t.teams).map(([id, x]) => ({ ...x, id, name: txt(x.name).trim() || "Lag uten navn", emoji: txt(x.emoji), hole: Math.max(0, Math.floor(+x.hole) || 0), done: !!x.done, ready: !!x.ready, holeAt: +x.holeAt || 0, times: asObj(x.times), duel: isO(x.duel) && typeof x.duel.to === "string" && Number.isFinite(+x.duel.hole) ? { to: x.duel.to, hole: Math.max(0, Math.floor(+x.duel.hole)), at: +x.duel.at || 0 } : null })).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
     players.forEach(p => { p.tkey = p.tid; });
   } else { // one-referee games: teams are just names typed on players
     players.forEach(p => { p.tkey = p.team || ""; });
@@ -3930,7 +3952,9 @@ function model(gid, raw) {
   // Snapshots from the bars live next to the team photos, keyed "<team>~<hole>".
   const album = Object.entries(t.photos).filter(([k, v]) => k.includes("~") && picUrl(v?.img) && byId[v.tid] && meta.holes[+v.hole])
     .map(([k, v]) => ({ id: k, img: picUrl(v.img), at: +v.at || 0, tid: v.tid, hole: +v.hole, tm: byId[v.tid] })).sort((a, b) => a.hole - b.hole || a.at - b.at);
-  return { gid, meta, mode, status: meta.status || "live", holes: meta.holes, players, teams, byId, feed, votes, album };
+  // v600: team duels. A team may challenge one other team once a night, on one hole; the duel lives on the challenger's team record.
+  const duels = mode === "teams" ? teams.filter(tm => tm.duel && byId[tm.duel.to] && tm.duel.to !== tm.id && meta.holes[tm.duel.hole]).map(tm => ({ from: tm.id, to: tm.duel.to, hole: tm.duel.hole, at: tm.duel.at })) : [];
+  return { gid, meta, mode, status: meta.status || "live", holes: meta.holes, players, teams, byId, feed, votes, album, duels };
 }
 function feedPost(gid, text, emo = "", extra = {}) {
   put(gid, "feed/" + sortKey(), { at: Date.now(), text: String(text).slice(0, 140), emo, dev: DEV, ...extra });
@@ -3955,16 +3979,24 @@ function awardResult(G, i) {
   }
   return { winner, counts };
 }
+// v600: a duel is settled once both teams have every player scored on the hole; fewest sips in average wins, a tie gives nobody the stroke.
+function duelResult(G, d) {
+  const avg = tid => { const tm = G.byId[tid], ps = tm?.players || []; return ps.length && ps.every(p => Number.isFinite(p.scores[d.hole])) ? ps.reduce((s, p) => s + holeTotal(p, d.hole), 0) / ps.length : null; };
+  const a = avg(d.from), b = avg(d.to), settled = a != null && b != null;
+  return { a, b, settled, winner: settled && Math.abs(a - b) > 1e-9 ? (a < b ? d.from : d.to) : "" };
+}
+const DUEL_BONUS = 1;
 function standings(G) {
   const rows = G.players.map(p => ({ p, ...stats(p, G.holes) }))
     .sort((a, b) => (b.thru > 0) - (a.thru > 0) || a.toPar - b.toPar || b.thru - a.thru);
   const bonus = {}, won = {};
   G.meta.awards.forEach((a, i) => { const { winner } = awardResult(G, i); if (winner) { bonus[winner] = (bonus[winner] || 0) + (+a.bonus || 0); (won[winner] ||= []).push(a.title); } });
+  const dw = {}; (G.duels || []).forEach(d => { const { winner } = duelResult(G, d); if (winner) { bonus[winner] = (bonus[winner] || 0) + DUEL_BONUS; dw[winner] = (dw[winner] || 0) + 1; } });
   const teamRows = G.teams.map(tm => {
     const rs = rows.filter(r => r.p.tkey === tm.id && r.thru);
     const avg = rs.length ? rs.reduce((s, r) => s + r.toPar, 0) / rs.length : 0;
     const thru = Math.max(0, ...rs.map(r => r.thru));
-    return { tm, n: tm.players.length, started: rs.length > 0, avg, bonus: bonus[tm.id] || 0, total: avg - (bonus[tm.id] || 0), won: won[tm.id] || [], thru };
+    return { tm, n: tm.players.length, started: rs.length > 0, avg, bonus: bonus[tm.id] || 0, total: avg - (bonus[tm.id] || 0), won: won[tm.id] || [], duels: dw[tm.id] || 0, thru };
   }).filter(r => r.n > 0 && (G.mode === "teams" || r.tm.id !== ""))
     .sort((a, b) => (b.started || b.bonus > 0) - (a.started || a.bonus > 0) || a.total - b.total || b.thru - a.thru);
   teamRows.forEach(r => { r.rank = 1 + teamRows.filter(x => (x.started || x.bonus) && x.total < r.total - 1e-9).length; });
@@ -4235,6 +4267,7 @@ const RULES = `<ol class="rules emo">
       <li>Søl, do-tur, mobilen fram eller brudd på en husregel dere har funnet på: +1.</li>
       <li>Hvert hull har en utfordring. Alle som klarer den, får −1.</li>
       <li>Lagene stemmer på kåringer, som beste lagbilde og beste lagnavn. Ta lagbildet i appen, så er dere med. Eget lag teller ikke, og vinneren får slag i trekk.</li>
+      <li>Lagduell: én gang i løpet av kvelden kan laget utfordre et annet lag på et hull. Laget med færrest slurker i snitt der får −1.</li>
       <li>Laget teller snittet per spiller, så små og store lag kan spille mot hverandre. Lavest snitt mot par vinner. Er dere fire lag eller flere, får sistemann Treskjeen&nbsp;🥄.</li>
       <li>Vil noen gi seg tidlig, kan verten avslutte runden nederst på tavla.</li>
       <li>Revansj? Trykk «Revansj» på tavla: samme barer, nye utfordringer.</li>
@@ -4962,7 +4995,7 @@ function untilText(at) {
   const m = Math.ceil((at - Date.now()) / 60000);
   return m > 1 ? `om ${m} min` : m === 1 ? "om ett minutt" : "Tid for tee!";
 }
-const teamDoc = t => ({ name: t.name, emoji: t.emoji, joinedAt: t.joinedAt || Date.now(), ready: !!t.ready, hole: t.hole || 0, done: !!t.done, dev: t.dev || "", ...(t.holeAt ? { holeAt: t.holeAt } : {}), ...(t.times && Object.keys(t.times).length ? { times: t.times } : {}) });
+const teamDoc = t => ({ name: t.name, emoji: t.emoji, joinedAt: t.joinedAt || Date.now(), ready: !!t.ready, hole: t.hole || 0, done: !!t.done, dev: t.dev || "", ...(t.holeAt ? { holeAt: t.holeAt } : {}), ...(t.times && Object.keys(t.times).length ? { times: t.times } : {}), ...(t.duel ? { duel: t.duel } : {}) });
 // When did this team start its current hole? Falls back to the start of the round.
 const holeStart = (G, tm) => tm.holeAt || G.meta.startedAt || 0;
 const SLOW_MIN = 40;
@@ -5001,6 +5034,51 @@ function chCard(tm, i, h) {
   }
   (view.chSeen ||= new Set()).delete(key);
   return challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">${got ? `${got} av ${n} har klart den. Trykk ★ ved navnet for resten.` : "Klarte dere den? Trykk ★ ved navnet, eller «Hele laget» under."}</p>`);
+}
+// v600: team duels. On its current hole a team can challenge one other team that hasn't finished the same hole yet;
+// whichever team ends the hole with fewer sips per player gets −1 on the board. One challenge per team per night.
+const fmtSips = v => (Math.round(v * 10) / 10).toString().replace(".", ",");
+const duelPair = (G, a, b) => (G.duels || []).some(d => (d.from === a && d.to === b) || (d.from === b && d.to === a));
+function duelTargets(G, tm, i) {
+  if (G.mode !== "teams" || G.status === "done" || tm.done || tm.duel || Math.min(tm.hole, G.holes.length - 1) !== i) return [];
+  if (tm.players.length && tm.players.every(p => Number.isFinite(p.scores[i]))) return [];
+  return G.teams.filter(t => t.id !== tm.id && t.players.length && !t.done && t.hole <= i && !t.players.every(p => Number.isFinite(p.scores[i])) && !duelPair(G, tm.id, t.id));
+}
+function duelSheet(G, tm, i) {
+  const ts = duelTargets(G, tm, i), h = G.holes[i]; if (!ts.length) return;
+  openSheet(`<div class="duelbox"><span class="label">Lagduell på ${esc(h.name)}</span><h3>Hvem vil dere slå?</h3>
+      <p class="small muted">Laget med færrest slurker i snitt på dette hullet får −1. Uavgjort gir ingen noe. Dere har én utfordring i kveld, så velg med omhu.</p>
+      <div class="stack">${ts.map(t => `<button class="list-btn duelpick" data-duelto="${esc(t.id)}"><span class="pemo" aria-hidden="true">${esc(t.emoji)}</span><span class="grow"><strong>${esc(t.name)}</strong><span class="muted small">${t.hole < i ? `På hull ${t.hole + 1}, kommer etter` : "På samme hull nå"}</span></span><span class="chip">Utfordre</span></button>`).join("")}</div></div>`, el => {
+    el.querySelectorAll("[data-duelto]").forEach(b => b.onclick = () => {
+      const g = data.G || G, me = g.byId[tm.id], t = g.byId[b.dataset.duelto];
+      if (!me || !t || me.duel) { closeSheet(); return toast("Dere har allerede en duell i kveld", "⚔️"); }
+      if (put(g.gid, "teams/" + me.id, teamDoc({ ...me, duel: { to: t.id, hole: i, at: Date.now() } }))) feedPost(g.gid, `${me.name} utfordret ${t.name} til duell på ${h.name}`, "⚔️", { team: me.id, kind: "duel" });
+      view.duelAt = { k: me.id, at: Date.now() };
+      closeSheet(); buzz(50); toast(`Duellen er i gang! Færrest slurker vinner −${DUEL_BONUS}.`, "⚔️"); refresh();
+    });
+  });
+}
+// The duel card: shown on the duel's hole, and as a short reminder on the team's current hole while it is open.
+function duelCards(G, tm, i) {
+  const at = Math.min(tm.hole, G.holes.length - 1);
+  return (G.duels || []).filter(d => d.from === tm.id || d.to === tm.id).map(d => {
+    const r = duelResult(G, d), mine = d.from === tm.id, foe = G.byId[mine ? d.to : d.from], h = G.holes[d.hole];
+    if (!foe || !h) return "";
+    const us = mine ? r.a : r.b, them = mine ? r.b : r.a, k = d.from + ">" + d.to;
+    if (r.settled) { // tell the group chat once; any phone involved may be the one that sees it first
+      if (!(view.duelPosted ||= {})[k] && !(G.feed || []).some(f => f.once === "duel:" + k)) { view.duelPosted[k] = 1; const wf = r.winner === d.from, w = G.byId[r.winner], l = G.byId[wf ? d.to : d.from];
+        feedPost(G.gid, w ? `${w.name} vant duellen mot ${l.name} på ${h.name}, ${fmtSips(wf ? r.a : r.b)} mot ${fmtSips(wf ? r.b : r.a)} slurker` : `Duellen mellom ${G.byId[d.from].name} og ${G.byId[d.to].name} på ${h.name} endte uavgjort`, "⚔️", { team: r.winner || d.from, kind: "duel", once: "duel:" + k }); }
+      const seen = (view.duelSeen ||= {})[k] ??= Date.now();
+      if (d.hole !== i && !(i === at && Date.now() - seen < 90000)) return "";
+      const won = r.winner === tm.id, tie = !r.winner;
+      return `<section class="duelcard done ${won ? "won" : tie ? "tie" : "lost"}"><span class="dlico" aria-hidden="true">${won ? "🏆" : tie ? "🤝" : "⚔️"}</span><div class="grow"><span class="label">Duell mot ${esc(foe.name)} · ${esc(h.name)}</span><strong>${won ? `Dere vant duellen! <b class="dlb">−${DUEL_BONUS}</b>` : tie ? "Uavgjort. Ingen får noe" : `${esc(foe.name)} vant duellen`}</strong><span class="small">Dere ${fmtSips(us)} · ${esc(foe.name)} ${fmtSips(them)} slurker i snitt</span></div></section>`;
+    }
+    if (d.hole !== i && i !== at) return "";
+    const fresh = view.duelAt?.k === d.from && Date.now() - view.duelAt.at < 1200, other = d.hole !== i;
+    const st = other ? (d.hole > i ? `Duellen er på hull ${d.hole + 1}, ${esc(h.name)}` : us == null ? `Dere har ikke ført alle på hull ${d.hole + 1} ennå` : `Dere tok ${fmtSips(us)} i snitt. Venter på ${esc(foe.name)}`)
+      : them != null ? `${esc(foe.name)} tok ${fmtSips(them)} i snitt. Slå det!` : us != null ? `Dere tok ${fmtSips(us)} i snitt. Venter på ${esc(foe.name)}` : mine ? `Færrest slurker i snitt vinner −${DUEL_BONUS}` : `${esc(foe.name)} utfordret dere. Færrest slurker i snitt vinner −${DUEL_BONUS}`;
+    return `<section class="duelcard${fresh ? " in" : ""}"><span class="dlico" aria-hidden="true">⚔️</span><div class="grow"><span class="label">Duell${other ? "" : " på dette hullet"}</span><strong><span aria-hidden="true">${esc(tm.emoji)}</span> ${esc(tm.name)} <i>mot</i> <span aria-hidden="true">${esc(foe.emoji)}</span> ${esc(foe.name)}</strong><span class="small">${st}</span></div></section>`;
+  }).join("");
 }
 // A team that just joined slides into the list, and a team that just said "klare" gets its stamp; both only once.
 // Redraws inside the animation window (live echoes) carry on from where it was instead of restarting.
@@ -5558,7 +5636,8 @@ function tabTeam(G) {
   return `${rivalLine(G, tm)}
     ${tip}${picNudge || picDone}
     ${walk}
-    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek${i < at ? " fixing" : ""}">${i < at ? "✏️ Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${callChip(G, tm)}${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${picNudge ? "" : picChip}${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
+    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek${i < at ? " fixing" : ""}">${i < at ? "✏️ Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${callChip(G, tm)}${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${picNudge ? "" : picChip}${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${duelTargets(G, tm, i).length ? `<button class="camchip duelchip" id="duelbtn">⚔️ Utfordre et lag</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
+    ${duelCards(G, tm, i)}
     ${chCard(tm, i, h)}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
     ${scoreGroup(G, tm, i, h, true)}
@@ -5654,6 +5733,7 @@ function bindTeam(G) {
   });
   document.getElementById("whoorders")?.addEventListener("click", () => whoOrders(G, tm, i));
   document.getElementById("swapbar")?.addEventListener("click", () => swapBar(G, i));
+  document.getElementById("duelbtn")?.addEventListener("click", () => duelSheet(G, tm, i));
   document.getElementById("hostcall")?.addEventListener("click", e => {
     if (Date.now() - (view.lastCall || 0) < 60000) return toast("Du sa nettopp fra. Gi dem et minutt.", "⏰");
     if (e.currentTarget.classList.contains("sent") && !e.currentTarget.dataset.armed) { e.currentTarget.dataset.armed = 1; e.currentTarget.textContent = "Nedtellingen går. Trykk igjen for å starte den på nytt"; buzz(15); return; }
@@ -6080,7 +6160,7 @@ function tabBoard(G) {
   ${finished ? awardsBlock(G) : ""}
   ${(trend = teamTrend(G, teamRows), "")}${teamRows.length ? `<div class="lbl-row"><strong>Lagtavla</strong><span>Snitt mot par, minus bonus</span></div>
   <section class="sheet" style="gap:0">${teamRows.map((t, ti) => { const on = t.started || t.bonus, late = lateTeam(G, t), arr = arrived(G, t.tm.id), tie = tieSpot(teamRows, ti); return `<div data-fk="t:${esc(t.tm.id)}" class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}${late ? " late" : ""}${arr ? " arrive" : ""}${tie.next ? " tiea" : ""}${tie.prev ? " tiez" : ""}"><span class="rk"><span aria-hidden="true">${on ? t.rank : "–"}</span><span class="sr-only">${on ? t.rank + ". plass:" : "Ikke startet:"}</span>${on && teamRows.filter(x => x.rank === t.rank && (x.started || x.bonus)).length > 1 ? `<b class="tie">delt</b>` : ""}${trend[t.tm.id] ? `<i class="trend ${trend[t.tm.id]}" aria-label="${trend[t.tm.id] === "up" ? "Klatret" : "Falt"} siden forrige hull">${trend[t.tm.id] === "up" ? "▲" : "▼"}</i>` : ""}</span>
-      <div class="who"><strong class="tn"><i aria-hidden="true">${esc(t.tm.emoji)}</i><em>${esc(t.tm.name)}</em>${late ? `<b class="newtag">Ny</b>` : ""}</strong><span>${t.n} ${t.n === 1 ? "spiller" : "spillere"}${G.mode === "teams" ? ` · ${t.tm.done ? "i mål" : "hull " + (Math.min(t.tm.hole, holes.length - 1) + 1)}` : ""}${t.bonus ? ` · bonus −${t.bonus}` : ""}</span></div>
+      <div class="who"><strong class="tn"><i aria-hidden="true">${esc(t.tm.emoji)}</i><em>${esc(t.tm.name)}</em>${late ? `<b class="newtag">Ny</b>` : ""}</strong><span>${t.n} ${t.n === 1 ? "spiller" : "spillere"}${G.mode === "teams" ? ` · ${t.tm.done ? "i mål" : "hull " + (Math.min(t.tm.hole, holes.length - 1) + 1)}` : ""}${t.bonus ? ` · bonus −${t.bonus}` : ""}${t.duels ? ` · <span class="dwon">⚔️ ${t.duels === 1 ? "vant duell" : `vant ${t.duels} dueller`}</span>` : ""}</span></div>
       <div class="sc"><span class="topar ${parClass(t.total)}" data-nk="t:${esc(t.tm.id)}">${on ? fmtAvg(t.total) : "–"}</span><span>${!t.started ? (late ? "starter nå" : "ikke startet") : t.bonus ? "snitt " + fmtAvg(t.avg) : "mot par"}</span></div></div>${tie.prev && !tie.next ? tieCap(teamRows, ti, myT, G) : ""}`; }).join("")}</section>` : ""}
   ${feedBlock(G)}
   <div class="lbl-row"><strong>Spillerne</strong><span>${rows.length} stk</span></div>
@@ -6641,7 +6721,9 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
     const nx = r.solo ? 226 : 282; // players have no team mascot, so the name moves in
     // v406: a shared place shows every team's mascot, small and overlapping, not just the first one
     if (!r.solo) { if (r.emos?.length > 1) { x.font = emo(26); r.emos.slice(0, 3).forEach((e, j) => x.fillText(e, 216 + j * 18, y - 8 + (j % 2) * 18)); } else { x.font = emo(38); x.fillText(r.tm.emoji, 222, y + 2); } }
-    x.fillText(clip(r.tm.name, 38, 32, r.spoon ? 380 + 282 - nx : 520 + 282 - nx, px => serif(px, 700)), nx, y);
+    const nm = clip(r.tm.name, 38, 32, r.spoon ? 380 + 282 - nx : 520 + 282 - nx, px => serif(px, 700)); x.fillText(nm, nx, y);
+    // v599: a team that won an award carries its mark on the list too (📸 next to the photo winner), so the picture tells the whole night
+    if (!r.solo && !(r.emos?.length > 1) && r.won?.length) { const ex = nx + x.measureText(nm).width + 14, ems = [...r.won].sort((a, b) => /bilde/i.test(b) - /bilde/i.test(a)).map(w => AWARD_EMO[w] || "⭐").slice(0, 3); x.font = emo(28); if (ex + ems.length * 36 <= (r.spoon ? 750 : 830)) ems.forEach((e, j) => x.fillText(e, ex + j * 36, y - 2)); x.fillStyle = ink; }
     if (r.spoon) { x.font = body(20, 800); x.fillStyle = "#8a6d1f"; spaced("TRESKJEEN", 770, y - 4, 3); x.fillStyle = ink; }
     x.textAlign = "right"; x.font = serif(46, 800); x.fillStyle = r.total < 0 ? green : r.total > 0 ? "#c03a25" : ink; x.fillText(fmtAvg(r.total).replace("−", "-"), 920, y + 2);
     x.strokeStyle = "rgba(22,41,31,.25)"; x.lineWidth = 2; x.setLineDash([3, 7]); x.beginPath(); x.moveTo(150, y + 28); x.lineTo(930, y + 28); x.stroke(); x.setLineDash([]);
@@ -6668,8 +6750,10 @@ function resultText(G) {
   on.forEach(r => lines.push((solo ? `${med(r.rank)} ${r.tm.name}  ${fmtPar(r.total)} (${r.strokes} slurker)` : `${med(r.rank)} ${r.tm.emoji} ${r.tm.name}  ${fmtAvg(r.total)}`) + (on.filter(x => x.rank === r.rank).length > 1 ? "  (delt)" : "") + (spoon && r.rank === lr ? "  🥄 Treskjeen" : "")));
   const T = computeTitles(G, rows);
   const won = (G.meta.awards || []).map((a, i) => ({ a, w: awardResult(G, i).winner })).filter(x => x.w && G.byId[x.w]).sort((x, y) => /bilde/i.test(y.a.title) - /bilde/i.test(x.a.title));
-  if (!solo && on.length) lines.push(won.some(x => x.a.bonus) ? "(snitt mot par per spiller, med slagene fra kåringene trukket fra)" : "(snitt mot par per spiller)");
+  if (!solo && on.length) lines.push(won.some(x => x.a.bonus) || (G.duels || []).some(d => duelResult(G, d).winner) ? "(snitt mot par per spiller, med slagene fra kåringer og dueller trukket fra)" : "(snitt mot par per spiller)");
   if (won.length) { lines.push("", "Kåringer:"); won.forEach(({ a, w }) => lines.push(`${AWARD_EMO[a.title] || "⭐"} ${a.title}: ${G.byId[w].emoji} ${G.byId[w].name}${a.bonus ? ` (−${a.bonus} slag)` : ""}`)); }
+  const du = (G.duels || []).map(d => ({ d, r: duelResult(G, d) })).filter(x => x.r.settled); // v600
+  if (du.length) { lines.push("", "Dueller:"); du.forEach(({ d, r }) => { const a = G.byId[d.from], b = G.byId[d.to], h = G.holes[d.hole]; lines.push(r.winner ? `⚔️ ${G.byId[r.winner].name} slo ${(r.winner === d.from ? b : a).name} på ${h.name} (−${DUEL_BONUS})` : `⚔️ ${a.name} og ${b.name} spilte likt på ${h.name}`); }); }
   if (T.length) { lines.push("", "Kveldens titler:"); T.forEach(x => lines.push(`${x.e} ${x.t}: ${listNames(x.who.map(p => p.name))}`)); }
   const vs = vsItems(G);
   if (vs.length) { lines.push("", "Mot forrige runde:"); vs.forEach(x => lines.push(`${x.label}: ${vsWord(x).replace(/^[▲▼] /, "")}`)); }

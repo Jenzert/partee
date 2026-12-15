@@ -255,6 +255,7 @@ const RULES = `<ol class="rules emo">
       <li>Søl, do-tur, mobilen fram eller brudd på en husregel dere har funnet på: +1.</li>
       <li>Hvert hull har en utfordring. Alle som klarer den, får −1.</li>
       <li>Lagene stemmer på kåringer, som beste lagbilde og beste lagnavn. Ta lagbildet i appen, så er dere med. Eget lag teller ikke, og vinneren får slag i trekk.</li>
+      <li>Lagduell: én gang i løpet av kvelden kan laget utfordre et annet lag på et hull. Laget med færrest slurker i snitt der får −1.</li>
       <li>Laget teller snittet per spiller, så små og store lag kan spille mot hverandre. Lavest snitt mot par vinner. Er dere fire lag eller flere, får sistemann Treskjeen&nbsp;🥄.</li>
       <li>Vil noen gi seg tidlig, kan verten avslutte runden nederst på tavla.</li>
       <li>Revansj? Trykk «Revansj» på tavla: samme barer, nye utfordringer.</li>

@@ -375,7 +375,7 @@ function untilText(at) {
   const m = Math.ceil((at - Date.now()) / 60000);
   return m > 1 ? `om ${m} min` : m === 1 ? "om ett minutt" : "Tid for tee!";
 }
-const teamDoc = t => ({ name: t.name, emoji: t.emoji, joinedAt: t.joinedAt || Date.now(), ready: !!t.ready, hole: t.hole || 0, done: !!t.done, dev: t.dev || "", ...(t.holeAt ? { holeAt: t.holeAt } : {}), ...(t.times && Object.keys(t.times).length ? { times: t.times } : {}) });
+const teamDoc = t => ({ name: t.name, emoji: t.emoji, joinedAt: t.joinedAt || Date.now(), ready: !!t.ready, hole: t.hole || 0, done: !!t.done, dev: t.dev || "", ...(t.holeAt ? { holeAt: t.holeAt } : {}), ...(t.times && Object.keys(t.times).length ? { times: t.times } : {}), ...(t.duel ? { duel: t.duel } : {}) });
 // When did this team start its current hole? Falls back to the start of the round.
 const holeStart = (G, tm) => tm.holeAt || G.meta.startedAt || 0;
 const SLOW_MIN = 40;
@@ -414,6 +414,51 @@ function chCard(tm, i, h) {
   }
   (view.chSeen ||= new Set()).delete(key);
   return challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">${got ? `${got} av ${n} har klart den. Trykk ★ ved navnet for resten.` : "Klarte dere den? Trykk ★ ved navnet, eller «Hele laget» under."}</p>`);
+}
+// v600: team duels. On its current hole a team can challenge one other team that hasn't finished the same hole yet;
+// whichever team ends the hole with fewer sips per player gets −1 on the board. One challenge per team per night.
+const fmtSips = v => (Math.round(v * 10) / 10).toString().replace(".", ",");
+const duelPair = (G, a, b) => (G.duels || []).some(d => (d.from === a && d.to === b) || (d.from === b && d.to === a));
+function duelTargets(G, tm, i) {
+  if (G.mode !== "teams" || G.status === "done" || tm.done || tm.duel || Math.min(tm.hole, G.holes.length - 1) !== i) return [];
+  if (tm.players.length && tm.players.every(p => Number.isFinite(p.scores[i]))) return [];
+  return G.teams.filter(t => t.id !== tm.id && t.players.length && !t.done && t.hole <= i && !t.players.every(p => Number.isFinite(p.scores[i])) && !duelPair(G, tm.id, t.id));
+}
+function duelSheet(G, tm, i) {
+  const ts = duelTargets(G, tm, i), h = G.holes[i]; if (!ts.length) return;
+  openSheet(`<div class="duelbox"><span class="label">Lagduell på ${esc(h.name)}</span><h3>Hvem vil dere slå?</h3>
+      <p class="small muted">Laget med færrest slurker i snitt på dette hullet får −1. Uavgjort gir ingen noe. Dere har én utfordring i kveld, så velg med omhu.</p>
+      <div class="stack">${ts.map(t => `<button class="list-btn duelpick" data-duelto="${esc(t.id)}"><span class="pemo" aria-hidden="true">${esc(t.emoji)}</span><span class="grow"><strong>${esc(t.name)}</strong><span class="muted small">${t.hole < i ? `På hull ${t.hole + 1}, kommer etter` : "På samme hull nå"}</span></span><span class="chip">Utfordre</span></button>`).join("")}</div></div>`, el => {
+    el.querySelectorAll("[data-duelto]").forEach(b => b.onclick = () => {
+      const g = data.G || G, me = g.byId[tm.id], t = g.byId[b.dataset.duelto];
+      if (!me || !t || me.duel) { closeSheet(); return toast("Dere har allerede en duell i kveld", "⚔️"); }
+      if (put(g.gid, "teams/" + me.id, teamDoc({ ...me, duel: { to: t.id, hole: i, at: Date.now() } }))) feedPost(g.gid, `${me.name} utfordret ${t.name} til duell på ${h.name}`, "⚔️", { team: me.id, kind: "duel" });
+      view.duelAt = { k: me.id, at: Date.now() };
+      closeSheet(); buzz(50); toast(`Duellen er i gang! Færrest slurker vinner −${DUEL_BONUS}.`, "⚔️"); refresh();
+    });
+  });
+}
+// The duel card: shown on the duel's hole, and as a short reminder on the team's current hole while it is open.
+function duelCards(G, tm, i) {
+  const at = Math.min(tm.hole, G.holes.length - 1);
+  return (G.duels || []).filter(d => d.from === tm.id || d.to === tm.id).map(d => {
+    const r = duelResult(G, d), mine = d.from === tm.id, foe = G.byId[mine ? d.to : d.from], h = G.holes[d.hole];
+    if (!foe || !h) return "";
+    const us = mine ? r.a : r.b, them = mine ? r.b : r.a, k = d.from + ">" + d.to;
+    if (r.settled) { // tell the group chat once; any phone involved may be the one that sees it first
+      if (!(view.duelPosted ||= {})[k] && !(G.feed || []).some(f => f.once === "duel:" + k)) { view.duelPosted[k] = 1; const wf = r.winner === d.from, w = G.byId[r.winner], l = G.byId[wf ? d.to : d.from];
+        feedPost(G.gid, w ? `${w.name} vant duellen mot ${l.name} på ${h.name}, ${fmtSips(wf ? r.a : r.b)} mot ${fmtSips(wf ? r.b : r.a)} slurker` : `Duellen mellom ${G.byId[d.from].name} og ${G.byId[d.to].name} på ${h.name} endte uavgjort`, "⚔️", { team: r.winner || d.from, kind: "duel", once: "duel:" + k }); }
+      const seen = (view.duelSeen ||= {})[k] ??= Date.now();
+      if (d.hole !== i && !(i === at && Date.now() - seen < 90000)) return "";
+      const won = r.winner === tm.id, tie = !r.winner;
+      return `<section class="duelcard done ${won ? "won" : tie ? "tie" : "lost"}"><span class="dlico" aria-hidden="true">${won ? "🏆" : tie ? "🤝" : "⚔️"}</span><div class="grow"><span class="label">Duell mot ${esc(foe.name)} · ${esc(h.name)}</span><strong>${won ? `Dere vant duellen! <b class="dlb">−${DUEL_BONUS}</b>` : tie ? "Uavgjort. Ingen får noe" : `${esc(foe.name)} vant duellen`}</strong><span class="small">Dere ${fmtSips(us)} · ${esc(foe.name)} ${fmtSips(them)} slurker i snitt</span></div></section>`;
+    }
+    if (d.hole !== i && i !== at) return "";
+    const fresh = view.duelAt?.k === d.from && Date.now() - view.duelAt.at < 1200, other = d.hole !== i;
+    const st = other ? (d.hole > i ? `Duellen er på hull ${d.hole + 1}, ${esc(h.name)}` : us == null ? `Dere har ikke ført alle på hull ${d.hole + 1} ennå` : `Dere tok ${fmtSips(us)} i snitt. Venter på ${esc(foe.name)}`)
+      : them != null ? `${esc(foe.name)} tok ${fmtSips(them)} i snitt. Slå det!` : us != null ? `Dere tok ${fmtSips(us)} i snitt. Venter på ${esc(foe.name)}` : mine ? `Færrest slurker i snitt vinner −${DUEL_BONUS}` : `${esc(foe.name)} utfordret dere. Færrest slurker i snitt vinner −${DUEL_BONUS}`;
+    return `<section class="duelcard${fresh ? " in" : ""}"><span class="dlico" aria-hidden="true">⚔️</span><div class="grow"><span class="label">Duell${other ? "" : " på dette hullet"}</span><strong><span aria-hidden="true">${esc(tm.emoji)}</span> ${esc(tm.name)} <i>mot</i> <span aria-hidden="true">${esc(foe.emoji)}</span> ${esc(foe.name)}</strong><span class="small">${st}</span></div></section>`;
+  }).join("");
 }
 // A team that just joined slides into the list, and a team that just said "klare" gets its stamp; both only once.
 // Redraws inside the animation window (live echoes) carry on from where it was instead of restarting.
@@ -971,7 +1016,8 @@ function tabTeam(G) {
   return `${rivalLine(G, tm)}
     ${tip}${picNudge || picDone}
     ${walk}
-    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek${i < at ? " fixing" : ""}">${i < at ? "✏️ Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${callChip(G, tm)}${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${picNudge ? "" : picChip}${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
+    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek${i < at ? " fixing" : ""}">${i < at ? "✏️ Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${callChip(G, tm)}${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${picNudge ? "" : picChip}${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${duelTargets(G, tm, i).length ? `<button class="camchip duelchip" id="duelbtn">⚔️ Utfordre et lag</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
+    ${duelCards(G, tm, i)}
     ${chCard(tm, i, h)}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
     ${scoreGroup(G, tm, i, h, true)}
@@ -1067,6 +1113,7 @@ function bindTeam(G) {
   });
   document.getElementById("whoorders")?.addEventListener("click", () => whoOrders(G, tm, i));
   document.getElementById("swapbar")?.addEventListener("click", () => swapBar(G, i));
+  document.getElementById("duelbtn")?.addEventListener("click", () => duelSheet(G, tm, i));
   document.getElementById("hostcall")?.addEventListener("click", e => {
     if (Date.now() - (view.lastCall || 0) < 60000) return toast("Du sa nettopp fra. Gi dem et minutt.", "⏰");
     if (e.currentTarget.classList.contains("sent") && !e.currentTarget.dataset.armed) { e.currentTarget.dataset.armed = 1; e.currentTarget.textContent = "Nedtellingen går. Trykk igjen for å starte den på nytt"; buzz(15); return; }

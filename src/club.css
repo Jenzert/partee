@@ -2567,3 +2567,25 @@ body.netoff .lbl-row .livechip::before{background:var(--ink-2);animation:none;op
 body.netoff .lbl-row .livechip .lvon{display:none}
 body.netoff .lbl-row .livechip .lvoff{display:inline}
 @media (prefers-reduced-motion:reduce){body.netoff .lbl-row .livechip{transition:none}}
+/* v600: lagdueller. The card sits under the hole head: crossed swords, the two teams, and what it takes to win. */
+.duelcard{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--ink);border-radius:14px;background:linear-gradient(100deg,#ffe9e4 0%,var(--card) 70%);box-shadow:0 2px 0 var(--ink)}
+.duelcard .dlico{font-size:1.5rem;flex:none;display:inline-block}
+.duelcard .grow{min-width:0;display:flex;flex-direction:column;gap:2px}
+.duelcard strong{font-size:.98rem;line-height:1.25}
+.duelcard strong i{font-style:normal;font-weight:600;color:var(--ink-2);font-size:.85em}
+.duelcard .small{color:var(--ink-2);line-height:1.3}
+.duelcard.in{animation:duelin .55s cubic-bezier(.34,1.6,.64,1) both}
+.duelcard.in .dlico{animation:duelclash .6s .15s ease-out both}
+.duelcard.won{background:linear-gradient(100deg,#fff1c2 0%,var(--card) 75%)}
+.duelcard.won .dlico{animation:popn .5s}
+.duelcard.tie,.duelcard.lost{background:var(--card);border-style:dashed;box-shadow:none}
+.duelcard .dlb{display:inline-block;background:var(--green);color:#fff;border:1.5px solid var(--ink);border-radius:8px;padding:0 6px;margin-left:2px;font-size:.85em;transform:rotate(-4deg)}
+.camchip.duelchip{background:#ffe9e4}
+.duelbox h3{margin:2px 0 6px}
+.duelbox .stack{margin-top:12px}
+.duelpick .pemo{font-size:1.4rem;flex:none}
+.duelpick .grow{display:flex;flex-direction:column;min-width:0;text-align:left}
+@keyframes duelin{from{opacity:0;transform:scale(.92) rotate(-1.5deg)}to{opacity:1;transform:none}}
+@keyframes duelclash{0%{transform:scale(.4) rotate(-40deg)}55%{transform:scale(1.35) rotate(12deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.duelcard.in,.duelcard.in .dlico,.duelcard.won .dlico{animation:none}}
+.stand .who .dwon{white-space:nowrap}

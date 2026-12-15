@@ -131,6 +131,7 @@ function tabBoard(G) {
   <section class="sheet"><div class="podium">${[1, 0, 2].map(k => pod[k] ? `<div class="pl p${Math.min(pod[k].rank, 3)}">${pod[k].rank === 1 ? `<span class="crown">👑</span>` : ""}<span class="pemo">${esc(pod[k].tm.emoji)}</span><strong>${esc(pod[k].tm.name)}</strong>
     <span class="topar ${parClass(pod[k].total)}">${fmtAvg(pod[k].total)}</span><div class="blk">${pod[k].rank}${pod.filter(x => x.rank === pod[k].rank).length > 1 ? `<small class="pdelt">delt</small>` : ""}</div></div>` : "<div></div>").join("")}</div></section>` : ""}
   ${finished ? awardsBlock(G) : ""}
+  ${duelStrip(G)}
   ${(trend = teamTrend(G, teamRows), "")}${teamRows.length ? `<div class="lbl-row"><strong>Lagtavla</strong><span>Snitt mot par, minus bonus</span></div>
   <section class="sheet" style="gap:0">${teamRows.map((t, ti) => { const on = t.started || t.bonus, late = lateTeam(G, t), arr = arrived(G, t.tm.id), tie = tieSpot(teamRows, ti); return `<div data-fk="t:${esc(t.tm.id)}" class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}${late ? " late" : ""}${arr ? " arrive" : ""}${tie.next ? " tiea" : ""}${tie.prev ? " tiez" : ""}"><span class="rk"><span aria-hidden="true">${on ? t.rank : "–"}</span><span class="sr-only">${on ? t.rank + ". plass:" : "Ikke startet:"}</span>${on && teamRows.filter(x => x.rank === t.rank && (x.started || x.bonus)).length > 1 ? `<b class="tie">delt</b>` : ""}${trend[t.tm.id] ? `<i class="trend ${trend[t.tm.id]}" aria-label="${trend[t.tm.id] === "up" ? "Klatret" : "Falt"} siden forrige hull">${trend[t.tm.id] === "up" ? "▲" : "▼"}</i>` : ""}</span>
       <div class="who"><strong class="tn"><i aria-hidden="true">${esc(t.tm.emoji)}</i><em>${esc(t.tm.name)}</em>${late ? `<b class="newtag">Ny</b>` : ""}</strong><span>${t.n} ${t.n === 1 ? "spiller" : "spillere"}${G.mode === "teams" ? ` · ${t.tm.done ? "i mål" : "hull " + (Math.min(t.tm.hole, holes.length - 1) + 1)}` : ""}${t.bonus ? ` · bonus −${t.bonus}` : ""}${t.duels ? ` · <span class="dwon">⚔️ ${t.duels === 1 ? "vant duell" : `vant ${t.duels} dueller`}</span>` : ""}</span></div>
@@ -715,6 +716,15 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
 }
 const slugName = n => ("partee-" + String(n || "resultat").toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "o").replace(/å/g, "a").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).slice(0, 60);
 // The same result as plain text, for a group chat that would rather read than open a picture.
+// v603: the night's duels on the board while the round is on: who is up against whom, where, and how it stands.
+function duelStrip(G) {
+  const ds = G.mode === "teams" && G.status === "live" ? (G.duels || []) : []; if (!ds.length) return "";
+  const me = myTeamId(G.gid), f = v => v == null ? "–" : fmtSips(v);
+  return `<div class="lbl-row"><strong>Dueller</strong><span>Vinneren får −${DUEL_BONUS}</span></div>
+  <section class="sheet duellist">${ds.map((d, k) => { const r = duelResult(G, d), a = G.byId[d.from], b = G.byId[d.to], h = G.holes[d.hole], w = G.byId[r.winner];
+    const st = r.settled ? (w ? `${esc(w.name)} vant` : "Uavgjort") : r.a == null && r.b == null ? "Ikke spilt ennå" : "Pågår";
+    return `<div class="dlrow${r.settled ? " done" : " open"}${d.from === me || d.to === me ? " mine" : ""}" style="--k:${k}"><span class="dlteam${r.winner === d.from ? " w" : ""}"><i aria-hidden="true">${esc(a.emoji)}</i><b>${esc(a.name)}</b><small>${f(r.a)}</small></span><span class="dlmid"><span aria-hidden="true">⚔️</span><small>${esc(h.name)}</small></span><span class="dlteam r${r.winner === d.to ? " w" : ""}"><i aria-hidden="true">${esc(b.emoji)}</i><b>${esc(b.name)}</b><small>${f(r.b)}</small></span><span class="dlst">${st}</span></div>`; }).join("")}</section>`;
+}
 function resultText(G) {
   const { rows, teamRows } = standings(G), med = k => ["🥇", "🥈", "🥉"][k - 1] || `${k}.`;
   const lines = [`${G.meta.jul ? "🎄" : "⛳"} ${G.meta.name}${G.meta.area ? " · " + G.meta.area : ""}`, ""];

@@ -2666,3 +2666,29 @@ body.storyon{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.story,.story.out,.stslide>*,.stroute li,.stpics figure,.strow,.stpod li,.stcrown,.st-shot .stbig,.st-cover .mascot,.storybtn .sbplay{animation:none!important}.story{transition:none}.stbars i.now b{animation:none;width:100%;opacity:.5}}
 /* v602: «Ingen lagbilde ennå» ran in under the «Ta lagbilde» button on 360–375 px phones; the heading may now take two lines. */
 .picremind strong{white-space:normal;text-wrap:balance}
+/* v603: the challenge reaches the other team as a sheet, and the board lists tonight's duels. */
+.duelalert{text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}
+.duelalert h3{margin:0}
+.duelalert p{margin:0 0 6px;color:var(--ink-2);line-height:1.35}
+.dafoes{display:flex;align-items:center;gap:6px;font-size:2.6rem;line-height:1;margin:4px 0}
+.dafoes span{animation:dafoe .55s cubic-bezier(.3,1.6,.5,1) both}
+.dafoes span:first-child{--dx:-40px}.dafoes span:last-child{--dx:40px}
+.dafoes b{font-size:2rem;animation:duelclash .6s .3s ease-out both}
+@keyframes dafoe{from{opacity:0;transform:translateX(var(--dx)) scale(.6)}}
+.duellist{gap:0;padding:4px 12px}
+.dlrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:10px 0;border-bottom:1.5px dashed rgba(34,24,59,.18)}
+.dlrow:last-child{border-bottom:0}
+.dlrow.mine .dlmid>span{animation:popn .5s}
+.dlteam{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.dlteam.r{align-items:flex-end;text-align:right}
+.dlteam i{font-style:normal;font-size:1.3rem}
+.dlteam b{font-size:.9rem;line-height:1.15;overflow-wrap:anywhere}
+.dlteam small{font:800 .95rem var(--f-head);color:var(--ink-2)}
+.dlteam.w small{color:var(--green-d)}
+.dlteam.w b::after{content:" 🏆"}
+.dlmid{display:flex;flex-direction:column;align-items:center;max-width:96px;text-align:center}
+.dlmid>span{font-size:1.3rem}
+.dlmid small{font-size:.72rem;color:var(--ink-2);line-height:1.15}
+.dlst{grid-column:1/-1;justify-self:center;font:800 .7rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border-radius:6px;background:var(--ink);color:#fff}
+.dlrow.done .dlst{background:var(--gold);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.dafoes span,.dafoes b,.dlrow.mine .dlmid>span{animation:none}}

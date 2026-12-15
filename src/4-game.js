@@ -55,6 +55,10 @@ function onGameData() {
     if (feedSeen && !passed && !ch) { /* the board shows it */ }
     else if (ch || (news.length && !quiet)) { const f = ch || news[0]; toast(f.text, f.emo, f === ch ? "cheer" : ""); buzz(15); data.lastNewsToast = Date.now(); }
     if (ch) floatEmoji(ch.emo, 14);
+    // v603: a team that gets challenged hears about it loud and clear, once per duel and phone, while the duel is still open.
+    if (me && G.mode === "teams" && G.status === "live") { const dk = "pubgolf.duelin." + G.gid, seen = ls.get(dk, []);
+      const d = (G.duels || []).find(d => d.to === me.id && !seen.includes(d.from) && !duelResult(G, d).settled);
+      if (d) { ls.set(dk, [...seen, d.from]); if (Date.now() - (d.at || 0) < 30 * 60000) setTimeout(() => duelAlert(data.G || G, d), 300); } }
     if (data.lastStatus === "lobby" && G.status === "live") { countdown(); anim = true; }
     // Two teams finishing at the same second can both miss the end; whoever sees it first closes the round.
     if (G.mode === "teams" && G.status === "live" && playing(G).length && playing(G).every(t => t.done) && !data.closing) {
@@ -437,6 +441,14 @@ function duelSheet(G, tm, i) {
       closeSheet(); buzz(50); toast(`Duellen er i gang! Færrest slurker vinner −${DUEL_BONUS}.`, "⚔️"); refresh();
     });
   });
+}
+function duelAlert(G, d) {
+  const a = G.byId[d.from], me = G.byId[d.to], h = G.holes[d.hole]; if (!a || !me || !h || document.querySelector(".duelalert")) return;
+  buzz([30, 60, 30, 60, 80]);
+  openSheet(`<div class="duelalert"><div class="dafoes" aria-hidden="true"><span>${esc(a.emoji)}</span><b>⚔️</b><span>${esc(me.emoji)}</span></div>
+      <span class="label">Dere er utfordret</span><h3>${esc(a.name)} utfordrer dere til duell!</h3>
+      <p>På hull ${d.hole + 1}, ${esc(h.name)}, vinner laget med færrest slurker i snitt. Vinneren får −${DUEL_BONUS} på tavla.</p>
+      <button class="primary full" id="daok">Vi tar den! ⚔️</button></div>`, el => { el.querySelector("#daok").onclick = () => { buzz(); closeSheet(); }; });
 }
 // The duel card: shown on the duel's hole, and as a short reminder on the team's current hole while it is open.
 function duelCards(G, tm, i) {

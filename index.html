@@ -3359,6 +3359,32 @@ body.storyon{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.story,.story.out,.stslide>*,.stroute li,.stpics figure,.strow,.stpod li,.stcrown,.st-shot .stbig,.st-cover .mascot,.storybtn .sbplay{animation:none!important}.story{transition:none}.stbars i.now b{animation:none;width:100%;opacity:.5}}
 /* v602: «Ingen lagbilde ennå» ran in under the «Ta lagbilde» button on 360–375 px phones; the heading may now take two lines. */
 .picremind strong{white-space:normal;text-wrap:balance}
+/* v603: the challenge reaches the other team as a sheet, and the board lists tonight's duels. */
+.duelalert{text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}
+.duelalert h3{margin:0}
+.duelalert p{margin:0 0 6px;color:var(--ink-2);line-height:1.35}
+.dafoes{display:flex;align-items:center;gap:6px;font-size:2.6rem;line-height:1;margin:4px 0}
+.dafoes span{animation:dafoe .55s cubic-bezier(.3,1.6,.5,1) both}
+.dafoes span:first-child{--dx:-40px}.dafoes span:last-child{--dx:40px}
+.dafoes b{font-size:2rem;animation:duelclash .6s .3s ease-out both}
+@keyframes dafoe{from{opacity:0;transform:translateX(var(--dx)) scale(.6)}}
+.duellist{gap:0;padding:4px 12px}
+.dlrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:10px 0;border-bottom:1.5px dashed rgba(34,24,59,.18)}
+.dlrow:last-child{border-bottom:0}
+.dlrow.mine .dlmid>span{animation:popn .5s}
+.dlteam{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.dlteam.r{align-items:flex-end;text-align:right}
+.dlteam i{font-style:normal;font-size:1.3rem}
+.dlteam b{font-size:.9rem;line-height:1.15;overflow-wrap:anywhere}
+.dlteam small{font:800 .95rem var(--f-head);color:var(--ink-2)}
+.dlteam.w small{color:var(--green-d)}
+.dlteam.w b::after{content:" 🏆"}
+.dlmid{display:flex;flex-direction:column;align-items:center;max-width:96px;text-align:center}
+.dlmid>span{font-size:1.3rem}
+.dlmid small{font-size:.72rem;color:var(--ink-2);line-height:1.15}
+.dlst{grid-column:1/-1;justify-self:center;font:800 .7rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border-radius:6px;background:var(--ink);color:#fff}
+.dlrow.done .dlst{background:var(--gold);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.dafoes span,.dafoes b,.dlrow.mine .dlmid>span{animation:none}}
 </style>
 </head>
 <body>
@@ -4752,6 +4778,10 @@ function onGameData() {
     if (feedSeen && !passed && !ch) { /* the board shows it */ }
     else if (ch || (news.length && !quiet)) { const f = ch || news[0]; toast(f.text, f.emo, f === ch ? "cheer" : ""); buzz(15); data.lastNewsToast = Date.now(); }
     if (ch) floatEmoji(ch.emo, 14);
+    // v603: a team that gets challenged hears about it loud and clear, once per duel and phone, while the duel is still open.
+    if (me && G.mode === "teams" && G.status === "live") { const dk = "pubgolf.duelin." + G.gid, seen = ls.get(dk, []);
+      const d = (G.duels || []).find(d => d.to === me.id && !seen.includes(d.from) && !duelResult(G, d).settled);
+      if (d) { ls.set(dk, [...seen, d.from]); if (Date.now() - (d.at || 0) < 30 * 60000) setTimeout(() => duelAlert(data.G || G, d), 300); } }
     if (data.lastStatus === "lobby" && G.status === "live") { countdown(); anim = true; }
     // Two teams finishing at the same second can both miss the end; whoever sees it first closes the round.
     if (G.mode === "teams" && G.status === "live" && playing(G).length && playing(G).every(t => t.done) && !data.closing) {
@@ -5134,6 +5164,14 @@ function duelSheet(G, tm, i) {
       closeSheet(); buzz(50); toast(`Duellen er i gang! Færrest slurker vinner −${DUEL_BONUS}.`, "⚔️"); refresh();
     });
   });
+}
+function duelAlert(G, d) {
+  const a = G.byId[d.from], me = G.byId[d.to], h = G.holes[d.hole]; if (!a || !me || !h || document.querySelector(".duelalert")) return;
+  buzz([30, 60, 30, 60, 80]);
+  openSheet(`<div class="duelalert"><div class="dafoes" aria-hidden="true"><span>${esc(a.emoji)}</span><b>⚔️</b><span>${esc(me.emoji)}</span></div>
+      <span class="label">Dere er utfordret</span><h3>${esc(a.name)} utfordrer dere til duell!</h3>
+      <p>På hull ${d.hole + 1}, ${esc(h.name)}, vinner laget med færrest slurker i snitt. Vinneren får −${DUEL_BONUS} på tavla.</p>
+      <button class="primary full" id="daok">Vi tar den! ⚔️</button></div>`, el => { el.querySelector("#daok").onclick = () => { buzz(); closeSheet(); }; });
 }
 // The duel card: shown on the duel's hole, and as a short reminder on the team's current hole while it is open.
 function duelCards(G, tm, i) {
@@ -6235,6 +6273,7 @@ function tabBoard(G) {
   <section class="sheet"><div class="podium">${[1, 0, 2].map(k => pod[k] ? `<div class="pl p${Math.min(pod[k].rank, 3)}">${pod[k].rank === 1 ? `<span class="crown">👑</span>` : ""}<span class="pemo">${esc(pod[k].tm.emoji)}</span><strong>${esc(pod[k].tm.name)}</strong>
     <span class="topar ${parClass(pod[k].total)}">${fmtAvg(pod[k].total)}</span><div class="blk">${pod[k].rank}${pod.filter(x => x.rank === pod[k].rank).length > 1 ? `<small class="pdelt">delt</small>` : ""}</div></div>` : "<div></div>").join("")}</div></section>` : ""}
   ${finished ? awardsBlock(G) : ""}
+  ${duelStrip(G)}
   ${(trend = teamTrend(G, teamRows), "")}${teamRows.length ? `<div class="lbl-row"><strong>Lagtavla</strong><span>Snitt mot par, minus bonus</span></div>
   <section class="sheet" style="gap:0">${teamRows.map((t, ti) => { const on = t.started || t.bonus, late = lateTeam(G, t), arr = arrived(G, t.tm.id), tie = tieSpot(teamRows, ti); return `<div data-fk="t:${esc(t.tm.id)}" class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}${late ? " late" : ""}${arr ? " arrive" : ""}${tie.next ? " tiea" : ""}${tie.prev ? " tiez" : ""}"><span class="rk"><span aria-hidden="true">${on ? t.rank : "–"}</span><span class="sr-only">${on ? t.rank + ". plass:" : "Ikke startet:"}</span>${on && teamRows.filter(x => x.rank === t.rank && (x.started || x.bonus)).length > 1 ? `<b class="tie">delt</b>` : ""}${trend[t.tm.id] ? `<i class="trend ${trend[t.tm.id]}" aria-label="${trend[t.tm.id] === "up" ? "Klatret" : "Falt"} siden forrige hull">${trend[t.tm.id] === "up" ? "▲" : "▼"}</i>` : ""}</span>
       <div class="who"><strong class="tn"><i aria-hidden="true">${esc(t.tm.emoji)}</i><em>${esc(t.tm.name)}</em>${late ? `<b class="newtag">Ny</b>` : ""}</strong><span>${t.n} ${t.n === 1 ? "spiller" : "spillere"}${G.mode === "teams" ? ` · ${t.tm.done ? "i mål" : "hull " + (Math.min(t.tm.hole, holes.length - 1) + 1)}` : ""}${t.bonus ? ` · bonus −${t.bonus}` : ""}${t.duels ? ` · <span class="dwon">⚔️ ${t.duels === 1 ? "vant duell" : `vant ${t.duels} dueller`}</span>` : ""}</span></div>
@@ -6819,6 +6858,15 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
 }
 const slugName = n => ("partee-" + String(n || "resultat").toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "o").replace(/å/g, "a").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).slice(0, 60);
 // The same result as plain text, for a group chat that would rather read than open a picture.
+// v603: the night's duels on the board while the round is on: who is up against whom, where, and how it stands.
+function duelStrip(G) {
+  const ds = G.mode === "teams" && G.status === "live" ? (G.duels || []) : []; if (!ds.length) return "";
+  const me = myTeamId(G.gid), f = v => v == null ? "–" : fmtSips(v);
+  return `<div class="lbl-row"><strong>Dueller</strong><span>Vinneren får −${DUEL_BONUS}</span></div>
+  <section class="sheet duellist">${ds.map((d, k) => { const r = duelResult(G, d), a = G.byId[d.from], b = G.byId[d.to], h = G.holes[d.hole], w = G.byId[r.winner];
+    const st = r.settled ? (w ? `${esc(w.name)} vant` : "Uavgjort") : r.a == null && r.b == null ? "Ikke spilt ennå" : "Pågår";
+    return `<div class="dlrow${r.settled ? " done" : " open"}${d.from === me || d.to === me ? " mine" : ""}" style="--k:${k}"><span class="dlteam${r.winner === d.from ? " w" : ""}"><i aria-hidden="true">${esc(a.emoji)}</i><b>${esc(a.name)}</b><small>${f(r.a)}</small></span><span class="dlmid"><span aria-hidden="true">⚔️</span><small>${esc(h.name)}</small></span><span class="dlteam r${r.winner === d.to ? " w" : ""}"><i aria-hidden="true">${esc(b.emoji)}</i><b>${esc(b.name)}</b><small>${f(r.b)}</small></span><span class="dlst">${st}</span></div>`; }).join("")}</section>`;
+}
 function resultText(G) {
   const { rows, teamRows } = standings(G), med = k => ["🥇", "🥈", "🥉"][k - 1] || `${k}.`;
   const lines = [`${G.meta.jul ? "🎄" : "⛳"} ${G.meta.name}${G.meta.area ? " · " + G.meta.area : ""}`, ""];

@@ -7345,23 +7345,31 @@ function storySlides(G) {
       <div class="stacts"><button class="primary" id="stshare">📸 Del resultatet</button><button class="ghost" id="stagain">↺ Se igjen</button></div>`, end: true }); }
   return S;
 }
+// The words of a card, piece by piece with spaces between, leaving out what is hidden from screen readers (the emoji).
+function storyWords(el) {
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), t = []; let n;
+  while ((n = w.nextNode())) { const v = n.nodeValue.replace(/\s+/g, " ").trim(); if (v && !n.parentElement.closest('[aria-hidden="true"]:not(.stslide), svg')) t.push(v); }
+  return t.join(" ");
+}
 function storyOpen(G) {
   const S = storySlides(G); if (S.length < 2) return;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, back = document.activeElement;
   const el = document.createElement("div");
-  el.className = "story"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Kveldens historie");
+  el.className = "story"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Kveldens historie. Bla med piltastene.");
   el.innerHTML = `<div class="stbars" aria-hidden="true">${S.map(() => `<i><b></b></i>`).join("")}</div><button class="stx" aria-label="Lukk historien">✕</button>
     <div class="stslides">${S.map((s, k) => `<section class="stslide st-${s.k}" data-bg="${s.bg}" aria-hidden="true" aria-label="${k + 1} av ${S.length}">${s.html}</section>`).join("")}</div>
-    <button class="stnav stprev" aria-label="Forrige"></button><button class="stnav stnext" aria-label="Neste"></button>`;
+    <button class="stnav stprev" aria-label="Forrige"></button><button class="stnav stnext" aria-label="Neste"></button><p class="sr-only" aria-live="polite" id="stlive"></p>`;
   document.body.appendChild(el); document.body.classList.add("storyon");
   const slides = [...el.querySelectorAll(".stslide")], bars = [...el.querySelectorAll(".stbars i")];
   let cur = -1, timer = 0, startAt = 0, left = STORY_MS, held = false;
   const stopT = () => { clearTimeout(timer); timer = 0; };
-  const run = () => { stopT(); if (S[cur].end || calm) return; /* with reduced motion nothing moves by itself: tap to go on */ startAt = Date.now(); timer = setTimeout(() => show(cur + 1), left); };
+  let kb = false; const run = () => { stopT(); if (S[cur].end || calm || kb) return; /* with reduced motion nothing moves by itself: tap to go on */ startAt = Date.now(); timer = setTimeout(() => show(cur + 1), left); };
   function show(k) {
     if (k < 0) k = 0; if (k >= S.length) return close();
     slides.forEach((s, j) => { s.classList.toggle("on", j === k); s.setAttribute("aria-hidden", j === k ? "false" : "true"); });
     bars.forEach((b, j) => { b.className = j < k ? "done" : j === k ? (S[k].end ? "done" : "now") : ""; b.style.setProperty("--sd", STORY_MS + "ms"); });
+    // v608: a screen reader hears which card this is and what it says, since the card itself only changes its visibility
+    const live = el.querySelector("#stlive"); if (live) live.textContent = `Kort ${k + 1} av ${S.length}. ${storyWords(slides[k]).slice(0, 300)}`;
     el.dataset.bg = S[k].bg; cur = k; left = STORY_MS; el.classList.remove("held");
     if (S[k].k === "win" && !calm) setTimeout(() => { if (cur === k && el.isConnected) confetti(120); }, 450);
     buzz(6); run();
@@ -7369,7 +7377,12 @@ function storyOpen(G) {
   function close() { stopT(); document.removeEventListener("keydown", key); el.classList.add("out"); document.body.classList.remove("storyon"); setTimeout(() => el.remove(), calm ? 0 : 220); back?.focus?.(); }
   const hold = on => { if (S[cur]?.end) return; held = on; el.classList.toggle("held", on);
     if (on) { stopT(); left = Math.max(400, left - (Date.now() - startAt)); } else run(); };
-  const key = e => { if (e.key === "Escape") close(); else if (e.key === "ArrowRight") show(cur + 1); else if (e.key === "ArrowLeft") show(cur - 1); };
+  const key = e => {
+    // v608: with a keyboard nothing moves on by itself, and Tab stays inside the story
+    if (e.key !== "Escape" && !kb) { kb = true; stopT(); bars[cur]?.classList.replace("now", "done"); }
+    if (e.key === "Tab") { const f = [...el.querySelectorAll("button")].filter(b => b.offsetParent && !b.classList.contains("stnav")); const a = f.indexOf(document.activeElement);
+      e.preventDefault(); (f[(a + (e.shiftKey ? -1 : 1) + f.length) % f.length] || f[0])?.focus(); return; }
+    if (e.key === "Escape") close(); else if (e.key === "ArrowRight") show(cur + 1); else if (e.key === "ArrowLeft") show(cur - 1); };
   document.addEventListener("keydown", key);
   el.querySelector(".stx").onclick = close;
   // a short tap moves on; holding a finger down pauses the card, like any phone story

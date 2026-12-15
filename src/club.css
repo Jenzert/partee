@@ -2703,3 +2703,13 @@ body.storyon{overflow:hidden}
 .stroute.two li::after{display:none}
 @media (max-height:640px){.stroute.many small{display:none}}
 @media (max-height:640px){.stslide{gap:8px;padding-top:40px}.stbig{font-size:3.6rem;margin:2px 0}.stpod li{padding:6px 12px}} /* v605: the winner card fits a 568 px tall phone */
+/* v606: the lobby's «Dette spiller dere om i kveld» card */
+.stakes{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1.5px solid var(--ink);border-radius:16px;background:var(--card);box-shadow:var(--sh)}
+.stakes .label{margin-bottom:4px}
+.stk1{display:flex;align-items:center;gap:10px;padding:6px 0;animation:rise .35s calc(var(--k) * 60ms) ease-out both}
+.stk1+.stk1{border-top:1.5px dashed rgba(34,24,59,.15)}
+.stk1 .ske{font-size:1.4rem;flex:none;width:30px;text-align:center}
+.stk1 .grow{display:flex;flex-direction:column;min-width:0}
+.stk1 b{font-size:.95rem;line-height:1.2}
+.stk1 small{color:var(--ink-2);font-size:.82rem;line-height:1.3}
+@media (prefers-reduced-motion:reduce){.stk1{animation:none}}

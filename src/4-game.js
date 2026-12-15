@@ -306,6 +306,7 @@ function renderLobby(G) {
   app.innerHTML = `
     ${guestFirst ? "" : ticket(G, { qrOpen: isQrOpen(G) })}
     ${me ? myTeamCard(G, me) : host && G.teams.length >= 2 && !view.jd?.pre && !view.hostJoin ? `<button class="hostjoin" id="hostjoin"><span class="hjico" aria-hidden="true">🏌️</span><span class="grow"><b>Spiller du selv?</b><small>Lag ditt eget lag</small></span><span class="hjplus" aria-hidden="true">+</span></button>` : joinCard(G)}
+    ${me ? stakesCard(G) : ""}
     <div class="lbl-row"><strong>Lagene</strong><span>${G.teams.length ? `${ready} av ${G.teams.length} klare${(G.meta.awards || []).some(a => /bilde/i.test(a.title)) && G.teams.length > 1 ? ` · ${G.teams.filter(t => t.photo).length} med bilde` : ""}` : ""}</span></div>
     ${allReady ? `<section class="allready ${freshAll ? "fresh" : ""}" role="status"><span class="arflags" aria-hidden="true">${G.teams.map((t, k) => `<i style="--k:${k}">${esc(t.emoji)}</i>`).join("")}</span><strong>Alle ${G.teams.length} lag er klare!</strong><span>${host ? "Trykk start når dere vil gå til første bar." : "Nå venter vi bare på at verten trykker start."}</span></section>` : ""}
     ${G.teams.length && !allReady ? `<div class="readymeter" role="progressbar" aria-label="Lag som er klare" aria-valuemin="0" aria-valuemax="${G.teams.length}" aria-valuenow="${ready}" aria-valuetext="${ready} av ${G.teams.length} lag er klare">${G.teams.map(t => `<i class="${t.ready ? "on" : ""}${t.photo ? " pic" : ""}" title="${esc(t.name)}${t.photo ? ", har lagbilde" : ""}">${esc(t.emoji)}</i>`).join("")}${G.teams.length === 1 ? `<i class="seatseg" aria-hidden="true">+</i>` : ""}</div>` : ""}
@@ -409,6 +410,14 @@ function tickClocks() {
 setInterval(tickClocks, 20000);
 const playerDoc = p => ({ name: p.name, team: p.team || "", tid: p.tid, scores: p.scores || {}, pen: p.pen || {}, ch: p.ch || {}, ...(p.pw && Object.keys(p.pw).length ? { pw: p.pw } : {}), joinedAt: p.joinedAt || Date.now() });
 // The team's challenge card: a count while some have done it, an ink stamp once the whole team has.
+// v606: in the lobby, what the night is played for, in one card: the challenges, the duel, and the awards with what each is worth.
+function stakesCard(G) {
+  const aw = [...(G.meta.awards || [])].sort((x, y) => /bilde/i.test(y.title) - /bilde/i.test(x.title)), ch = G.holes.some(h => h.challenge);
+  const it = [ch && ["🎯", "Utfordring på hvert hull", "Klarer dere den, får dere −1 hver"], G.mode === "teams" && G.teams.length > 1 && ["⚔️", "Én duell per lag", `Utfordre et lag på et hull. Færrest slurker i snitt får −${DUEL_BONUS}`],
+    ...aw.map(a => [AWARD_EMO[a.title] || "⭐", a.title, /bilde/i.test(a.title) ? `Ta lagbildet i appen. Vinneren får −${+a.bonus || 0}` : `Lagene stemmer. Vinneren får −${+a.bonus || 0}`])].filter(Boolean);
+  if (it.length < 2) return "";
+  return `<section class="stakes"><span class="label">Dette spiller dere om i kveld</span>${it.map(([e, t, x], k) => `<div class="stk1" style="--k:${k}"><span class="ske" aria-hidden="true">${e}</span><span class="grow"><b>${esc(t)}</b><small>${esc(x)}</small></span></div>`).join("")}</section>`;
+}
 function chCard(tm, i, h) {
   if (!h.challenge) return "";
   const n = tm.players.length, got = tm.players.filter(p => p.ch?.[i]).length, key = `${tm.id}:${i}`;

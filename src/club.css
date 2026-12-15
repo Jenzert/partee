@@ -2530,3 +2530,12 @@ body.jul .holeno::before{content:"";position:absolute;z-index:2;left:-3px;right:
 .tscore.tslab small{font:800 .62rem/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;opacity:.7}
 .refteam .teamhead .gstamp+.tscore.tslab{margin-left:0}
 .refacts{flex-wrap:wrap;align-items:center}
+/* v590: rute – lagene som er i mål står ved flagget på banekartet, i stedet for å forsvinne fra det */
+.path .flagend.hasfin{margin-bottom:18px}
+.path .flagend span.here.fin{width:auto;height:auto;background:none;border:0;border-radius:0;box-shadow:none;position:absolute;left:50%;top:calc(100% - 14px);bottom:auto;transform:translateX(-50%);display:flex;z-index:2}
+.path .flagend .here.fin i{font-style:normal;font-size:1rem;width:26px;height:26px;margin-left:-6px;border-radius:50%;background:var(--gold);border:2px solid var(--ink);display:grid;place-items:center;animation:finpop .45s cubic-bezier(.3,1.6,.5,1) both}
+.path .flagend .here.fin i:first-child{margin-left:0}
+.path .flagend .here.fin i:nth-child(2){animation-delay:.08s}.path .flagend .here.fin i:nth-child(3){animation-delay:.16s}.path .flagend .here.fin i:nth-child(4){animation-delay:.24s}
+.path .flagend .here.fin i.more{font:800 .62rem/1 var(--f-body);background:var(--card)}
+@keyframes finpop{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.path .flagend .here.fin i{animation:none}}

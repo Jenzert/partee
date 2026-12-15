@@ -3223,6 +3223,15 @@ body.jul .holeno::before{content:"";position:absolute;z-index:2;left:-3px;right:
 .tscore.tslab small{font:800 .62rem/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;opacity:.7}
 .refteam .teamhead .gstamp+.tscore.tslab{margin-left:0}
 .refacts{flex-wrap:wrap;align-items:center}
+/* v590: rute – lagene som er i mål står ved flagget på banekartet, i stedet for å forsvinne fra det */
+.path .flagend.hasfin{margin-bottom:18px}
+.path .flagend span.here.fin{width:auto;height:auto;background:none;border:0;border-radius:0;box-shadow:none;position:absolute;left:50%;top:calc(100% - 14px);bottom:auto;transform:translateX(-50%);display:flex;z-index:2}
+.path .flagend .here.fin i{font-style:normal;font-size:1rem;width:26px;height:26px;margin-left:-6px;border-radius:50%;background:var(--gold);border:2px solid var(--ink);display:grid;place-items:center;animation:finpop .45s cubic-bezier(.3,1.6,.5,1) both}
+.path .flagend .here.fin i:first-child{margin-left:0}
+.path .flagend .here.fin i:nth-child(2){animation-delay:.08s}.path .flagend .here.fin i:nth-child(3){animation-delay:.16s}.path .flagend .here.fin i:nth-child(4){animation-delay:.24s}
+.path .flagend .here.fin i.more{font:800 .62rem/1 var(--f-body);background:var(--card)}
+@keyframes finpop{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.path .flagend .here.fin i{animation:none}}
 </style>
 </head>
 <body>
@@ -6667,6 +6676,7 @@ function levelPath(G) {
   const cur = teams ? Math.min(G.byId[myTeamId(G.gid)]?.hole ?? -1, holes.length - 1) : G.meta.current;
   const myTm = teams ? G.byId[myTeamId(G.gid)] : null, onWay = !!myTm && cur > 0 && myTm.players.every(p => !Number.isFinite(p.scores[cur]));
   const at = k => teams ? G.teams.filter(t => !t.done && Math.min(t.hole, holes.length - 1) === k) : [];
+  const fin = teams ? G.teams.filter(t => t.done) : []; // v590: teams that are home wait at the flag
   // v547: the holes your team has played carry how it went (the team's average against par), and the best one gets a star.
   const res = holes.map((h, k) => { if (!myTm || !(myTm.done || k < myTm.hole)) return null; const v = myTm.players.filter(p => Number.isFinite(p.scores[k])).map(p => holeTotal(p, k) - h.par); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; });
   const got = res.filter(v => v !== null), best = got.length >= 2 && Math.min(...got) < Math.max(...got) ? Math.min(...got) : null;
@@ -6676,7 +6686,7 @@ function levelPath(G) {
   return `<div class="pathwrap"><div class="path" data-cur="${cur}" data-gid="${esc(G.gid)}">${holes.map((h, k) => `<div class="lvl ${done(k) ? "done" : k === cur ? "now" : ""}${swapAge(k) < 1200 ? ` swapped" style="--sw:-${swapAge(k)}ms` : ""}">
     <button class="node" data-lvl="${k}" aria-label="Hull ${k + 1}: ${esc(h.name)}, ${esc(h.drink)}, par ${h.par}${h.ute ? ", har uteservering" : ""}${h.was && h.was !== h.name ? `, byttet fra ${esc(h.was)}` : ""}${done(k) ? ", ferdig" : ""}${resWords(k)}${k === cur && !done(k) && teams ? (onWay ? ", dere er på vei hit" : ", dere er her") : ""}${eta && k > cur && !done(k) ? `, dere er der ca. ${hhmm(eta.at(k))}` : ""}${(o => o.length ? `, her nå: ${o.map(t => esc(t.name)).join(", ")}` : "")(at(k).filter(t => t !== myTm))}">${k + 1}${done(k) ? `<span class="ck">✓</span>` : ""}
       ${at(k).length ? `<span class="here">${at(k).slice(0, 4).map(t => `<i>${esc(t.emoji)}</i>`).join("")}</span>` : ""}</button>
-    <div class="cap" aria-hidden="true">${k === cur && !done(k) ? `<em class="youtag">${teams ? (onWay ? "På vei hit" : "Dere er her") : "Nå"}</em>` : ""}<strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}${h.ute ? ` <i class="lvute" title="Uteservering">☀️</i>` : ""}</span>${swapNote(h)}${resTag(k)}${etaTag(k)}</div></div>`).join("")}<div class="flagend" aria-hidden="true"><span>${JUL ? "🎄" : "⛳"}</span>${eta ? `<b class="etaend">I mål ca. ${hhmm(eta.at(holes.length))}</b>` : ""}</div></div>${eta ? `<p class="etanote">${eta.own ? `Klokkeslettene bygger på farten deres så langt, ca. ${eta.min} min per bar.` : `Klokkeslettene regner med ca. ${eta.min} min per bar. De blir mer presise etter hvert hull.`}</p>` : ""}</div>`;
+    <div class="cap" aria-hidden="true">${k === cur && !done(k) ? `<em class="youtag">${teams ? (onWay ? "På vei hit" : "Dere er her") : "Nå"}</em>` : ""}<strong${longWord(h.name) >= 13 ? ` class="longname"` : ""}>${esc(h.name)}</strong><span>${esc(h.drink)} · par ${h.par}${h.ute ? ` <i class="lvute" title="Uteservering">☀️</i>` : ""}</span>${swapNote(h)}${resTag(k)}${etaTag(k)}</div></div>`).join("")}<div class="flagend${fin.length ? " hasfin" : ""}" aria-hidden="true"><span>${JUL ? "🎄" : "⛳"}</span>${fin.length ? `<span class="here fin">${fin.slice(0, 4).map(t => `<i>${esc(t.emoji)}</i>`).join("")}${fin.length > 4 ? `<i class="more">+${fin.length - 4}</i>` : ""}</span>` : ""}${eta ? `<b class="etaend">I mål ca. ${hhmm(eta.at(holes.length))}</b>` : ""}</div></div>${eta ? `<p class="etanote">${eta.own ? `Klokkeslettene bygger på farten deres så langt, ca. ${eta.min} min per bar.` : `Klokkeslettene regner med ca. ${eta.min} min per bar. De blir mer presise etter hvert hull.`}</p>` : ""}</div>`;
 }
 // v587: once the first team is in, the board says how many are home and who is last out, with a dot per team.
 function goalLine(G) {

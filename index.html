@@ -3406,6 +3406,15 @@ body.storyon{overflow:hidden}
 .stk1 b{font-size:.95rem;line-height:1.2}
 .stk1 small{color:var(--ink-2);font-size:.82rem;line-height:1.3}
 @media (prefers-reduced-motion:reduce){.stk1{animation:none}}
+/* v607: the duel suggestion on the hole card */
+.duelnudge{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1.5px dashed var(--ink);border-radius:14px;background:#fff4f1;animation:rise .35s ease-out both}
+.duelnudge .dnico{font-size:1.5rem;flex:none}
+.duelnudge .grow{min-width:0;flex:1 1 150px;display:flex;flex-direction:column;gap:2px}
+.duelnudge strong{font-size:.98rem;line-height:1.2}
+.duelnudge .small{color:var(--ink-2);line-height:1.3}
+.duelnudge .dnbtns{display:flex;flex-direction:column;align-items:stretch;gap:2px;flex:none;margin-left:auto}
+.duelnudge .soft{padding:8px 14px;min-height:40px}
+@media (prefers-reduced-motion:reduce){.duelnudge{animation:none}}
 </style>
 </head>
 <body>
@@ -5181,6 +5190,14 @@ function duelTargets(G, tm, i) {
   if (tm.players.length && tm.players.every(p => Number.isFinite(p.scores[i]))) return [];
   return G.teams.filter(t => t.id !== tm.id && t.players.length && !t.done && t.hole <= i && !t.players.every(p => Number.isFinite(p.scores[i])) && !duelPair(G, tm.id, t.id));
 }
+// v607: from the second bar on, a team that still has its duel gets one quiet suggestion per hole: the team on the same bar
+// (or the one right behind), with a button that opens the challenge. «Ikke nå» hides it for that hole.
+function duelNudge(G, tm, i) {
+  if (i < 1 || (view.duelNo ||= {})[G.gid + ":" + i]) return "";
+  const ts = duelTargets(G, tm, i); if (!ts.length) return "";
+  const t = ts.find(t => t.hole === i) || ts.sort((a, b) => b.hole - a.hole)[0], same = t.hole === i;
+  return `<section class="duelnudge"><span class="dnico" aria-hidden="true">⚔️</span><div class="grow"><strong>${same ? `${esc(t.name)} er på samme bar` : `${esc(t.name)} er like bak`}</strong><span class="small">Utfordre dem til duell. Færrest slurker i snitt her får −${DUEL_BONUS}.</span></div><div class="dnbtns"><button class="soft" id="dnyes">Utfordre</button><button class="ghost tiny" id="dnno">Ikke nå</button></div></section>`;
+}
 function duelSheet(G, tm, i) {
   const ts = duelTargets(G, tm, i), h = G.holes[i]; if (!ts.length) return;
   openSheet(`<div class="duelbox"><span class="label">Lagduell på ${esc(h.name)}</span><h3>Hvem vil dere slå?</h3>
@@ -5783,7 +5800,7 @@ function tabTeam(G) {
     ${tip}${picNudge || picDone}
     ${walk}
     ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek${i < at ? " fixing" : ""}">${i < at ? "✏️ Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${callChip(G, tm)}${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${picNudge ? "" : picChip}${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${duelTargets(G, tm, i).length ? `<button class="camchip duelchip" id="duelbtn">⚔️ Utfordre et lag</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
-    ${duelCards(G, tm, i)}
+    ${duelCards(G, tm, i)}${duelNudge(G, tm, i)}
     ${chCard(tm, i, h)}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
     ${scoreGroup(G, tm, i, h, true)}
@@ -5880,6 +5897,8 @@ function bindTeam(G) {
   document.getElementById("whoorders")?.addEventListener("click", () => whoOrders(G, tm, i));
   document.getElementById("swapbar")?.addEventListener("click", () => swapBar(G, i));
   document.getElementById("duelbtn")?.addEventListener("click", () => duelSheet(G, tm, i));
+  document.getElementById("dnyes")?.addEventListener("click", () => duelSheet(G, tm, i));
+  document.getElementById("dnno")?.addEventListener("click", () => { (view.duelNo ||= {})[G.gid + ":" + i] = 1; buzz(); rerender(); });
   document.getElementById("hostcall")?.addEventListener("click", e => {
     if (Date.now() - (view.lastCall || 0) < 60000) return toast("Du sa nettopp fra. Gi dem et minutt.", "⏰");
     if (e.currentTarget.classList.contains("sent") && !e.currentTarget.dataset.armed) { e.currentTarget.dataset.armed = 1; e.currentTarget.textContent = "Nedtellingen går. Trykk igjen for å starte den på nytt"; buzz(15); return; }

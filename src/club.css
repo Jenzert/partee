@@ -2713,3 +2713,12 @@ body.storyon{overflow:hidden}
 .stk1 b{font-size:.95rem;line-height:1.2}
 .stk1 small{color:var(--ink-2);font-size:.82rem;line-height:1.3}
 @media (prefers-reduced-motion:reduce){.stk1{animation:none}}
+/* v607: the duel suggestion on the hole card */
+.duelnudge{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1.5px dashed var(--ink);border-radius:14px;background:#fff4f1;animation:rise .35s ease-out both}
+.duelnudge .dnico{font-size:1.5rem;flex:none}
+.duelnudge .grow{min-width:0;flex:1 1 150px;display:flex;flex-direction:column;gap:2px}
+.duelnudge strong{font-size:.98rem;line-height:1.2}
+.duelnudge .small{color:var(--ink-2);line-height:1.3}
+.duelnudge .dnbtns{display:flex;flex-direction:column;align-items:stretch;gap:2px;flex:none;margin-left:auto}
+.duelnudge .soft{padding:8px 14px;min-height:40px}
+@media (prefers-reduced-motion:reduce){.duelnudge{animation:none}}

@@ -577,7 +577,7 @@ function ceremony(G) {
   const showPlace = rs => {
     const r = rs[0], one = rs.length === 1, me = !solo && rs.some(x => x.tm.id === myTeamId(G.gid)); // v553: your own podium moment says so
     el.innerHTML = `<div class="reveal place${me ? " mine" : ""}" data-rank="${r.rank}"><span class="pmed">${medal(r)}</span><span class="tag">${one ? "" : "DELT "}${r.rank}. PLASS</span>
-      ${one && r.tm.photo ? `<img class="pphoto" src="${r.tm.photo}" alt="">` : `<span class="pemo">${rs.map(x => esc(x.tm.emoji)).join(" ")}</span>`}<h2>${esc(listNames(rs.map(x => x.tm.name)))}</h2><p class="wsub">${vsPar(r)}</p>${me ? `<p class="cerdere">Det er dere! <span aria-hidden="true">🎉</span></p>` : ""}</div>`;
+      ${one && r.tm.photo ? `<img class="pphoto" src="${r.tm.photo}" alt="">` : `<span class="pemo">${rs.map(x => esc(x.tm.emoji)).join(" ")}</span>`}<h2>${esc(listNames(rs.map(x => x.tm.name)))}</h2><p class="wsub">${vsPar(r)}</p>${one && r.won?.length ? `<p class="wawards medaw">${[...r.won].sort((a, b) => /bilde/i.test(b) - /bilde/i.test(a)).map((w, j) => `<span style="--j:${j}">${AWARD_EMO[w] || "⭐"} ${esc(w)}</span>`).join("")}</p>` : ""}${me ? `<p class="cerdere">Det er dere! <span aria-hidden="true">🎉</span></p>` : ""}</div>`;
     buzz(me ? 80 : 40); confetti(me ? 90 : 30);
   };
   let awSeen = false;

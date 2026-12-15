@@ -3282,6 +3282,81 @@ body.netoff .lbl-row .livechip .lvoff{display:inline}
 @keyframes duelclash{0%{transform:scale(.4) rotate(-40deg)}55%{transform:scale(1.35) rotate(12deg)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.duelcard.in,.duelcard.in .dlico,.duelcard.won .dlico{animation:none}}
 .stand .who .dwon{white-space:nowrap}
+/* v601: Kveldens historie, a full-screen story of the night. Each card has its own colour; the bars on top fill as it plays. */
+.storybtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border:var(--bw) solid var(--ink);border-radius:18px;background:var(--ink);color:#fff;box-shadow:0 4px 0 var(--gold-d)}
+.storybtn .sbplay{flex:none;width:42px;height:42px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;font-size:1rem;border:2px solid #fff;animation:sbpulse 2.4s ease-in-out infinite}
+.storybtn .grow{display:flex;flex-direction:column;gap:2px;min-width:0}
+.storybtn b{font:800 1.05rem/1.15 var(--f-head)}
+.storybtn small{opacity:.8;font-size:.8rem;line-height:1.25}
+@keyframes sbpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,197,61,.6)}50%{box-shadow:0 0 0 8px rgba(255,197,61,0)}}
+body.storyon{overflow:hidden}
+.story{position:fixed;inset:0;z-index:60;--sbg:var(--gold);background:var(--sbg);color:var(--ink);transition:background .45s;animation:stin .28s ease-out both;padding:calc(env(safe-area-inset-top) + 14px) 0 calc(env(safe-area-inset-bottom) + 14px);display:flex;flex-direction:column;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.story.out{animation:stout .22s ease-in both}
+.story[data-bg=gold]{--sbg:var(--gold)}.story[data-bg=green]{--sbg:#bfe9cf}.story[data-bg=sky]{--sbg:#bfe8ff}.story[data-bg=pink]{--sbg:#ffd3ea}.story[data-bg=coral]{--sbg:#ffd0c8}.story[data-bg=lime]{--sbg:#e3f9a8}.story[data-bg=purple]{--sbg:#dcd0ff}
+@keyframes stin{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+@keyframes stout{to{opacity:0;transform:scale(.97)}}
+.stbars{display:flex;gap:4px;padding:0 14px;flex:none}
+.stbars i{flex:1;height:4px;border-radius:2px;background:rgba(34,24,59,.2);overflow:hidden}
+.stbars i b{display:block;height:100%;width:0;background:var(--ink);border-radius:2px}
+.stbars i.done b{width:100%}
+.stbars i.now b{animation:stfill var(--sd) linear forwards}
+.story.held .stbars i.now b{animation-play-state:paused}
+@keyframes stfill{to{width:100%}}
+.stx{position:absolute;top:calc(env(safe-area-inset-top) + 26px);right:10px;z-index:3;width:40px;height:40px;min-height:40px;border-radius:50%;padding:0;background:rgba(255,255,255,.7);border:2px solid var(--ink);font-size:1rem}
+.stslides{position:relative;flex:1;min-height:0}
+.stslide{position:absolute;inset:0;padding:44px 22px 20px;display:none;flex-direction:column;gap:12px;overflow:hidden}
+.stslide.on{display:flex}
+.stslide>*{animation:strise .5s cubic-bezier(.2,.9,.3,1.2) both}
+.stslide>*:nth-child(2){animation-delay:.08s}.stslide>*:nth-child(3){animation-delay:.16s}.stslide>*:nth-child(4){animation-delay:.24s}.stslide>*:nth-child(5){animation-delay:.32s}
+@keyframes strise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.stk{font:800 .78rem/1 var(--f-body);letter-spacing:.12em;text-transform:uppercase;align-self:flex-start;background:var(--ink);color:#fff;padding:7px 10px;border-radius:8px;transform:rotate(-2deg)}
+.stslide h2{font:800 clamp(1.9rem,9vw,2.7rem)/1.02 var(--f-head);margin:0;overflow-wrap:anywhere}
+.stsub{margin:0;font-size:1.05rem;line-height:1.35}
+.stnums{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.stnums span{flex:1;min-width:84px;background:#fff;border:var(--bw) solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);padding:10px 12px;display:flex;flex-direction:column;font-weight:700;font-size:.9rem}
+.stnums b{font:800 2rem/1 var(--f-head)}
+.st-cover .mascot{width:120px;height:auto;align-self:center;margin-top:auto;animation:strise .5s .4s both,bob 2.4s 1s ease-in-out infinite}
+.stbig{font-size:5rem;line-height:1;align-self:center;margin:10px 0}
+.st-shot .stbig{animation:stbounce .8s .1s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes stbounce{from{opacity:0;transform:scale(.2) rotate(-30deg)}to{opacity:1;transform:none}}
+.stroute{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:0;overflow:hidden}
+.stroute li{display:flex;align-items:center;gap:12px;padding:7px 0;position:relative;animation:strise .45s calc(.25s + var(--k) * .12s) both}
+.stroute li:not(:last-child)::after{content:"";position:absolute;left:16px;top:38px;bottom:-8px;border-left:3px dotted var(--ink)}
+.srno{flex:none;width:34px;height:34px;border-radius:50%;background:#fff;border:var(--bw) solid var(--ink);display:grid;place-items:center;font:800 1rem var(--f-head)}
+.stroute .grow{display:flex;flex-direction:column;min-width:0}
+.stroute strong{font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stroute small{color:var(--ink-2)}
+.stpics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;min-height:0}
+.stpics.n1{grid-template-columns:1fr}
+.stpics figure{margin:0;background:#fff;padding:6px 6px 4px;border:2px solid var(--ink);border-radius:6px;box-shadow:0 4px 0 var(--ink);transform:rotate(calc((var(--k) % 2 * 2 - 1) * 2.5deg));animation:stdrop .5s calc(.2s + var(--k) * .12s) cubic-bezier(.3,1.5,.5,1) both}
+.stpics img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:3px}
+.stpics.n1 img{aspect-ratio:1}
+.stpics figcaption{font-size:.78rem;font-weight:700;padding-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes stdrop{from{opacity:0;transform:translateY(-30px) rotate(-12deg) scale(1.1)}}
+.stlist{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.strow{display:flex;align-items:center;gap:12px;background:#fff;border:var(--bw) solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);padding:10px 12px;animation:strise .45s calc(.25s + var(--k) * .14s) both}
+.strow .sre{font-size:1.8rem;flex:none}
+.strow .grow{display:flex;flex-direction:column;min-width:0;gap:2px}
+.strow strong{font-size:1rem;line-height:1.2}
+.strow strong i{font-style:normal;color:var(--ink-2);font-weight:600}
+.strow small{color:var(--ink-2);font-size:.86rem}
+.stwinpic{width:100%;max-height:30vh;object-fit:cover;border:var(--bw) solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink)}
+.stcrown{animation:stbounce .9s .15s cubic-bezier(.3,1.8,.5,1) both;margin:0}
+.stwin{text-align:center}
+.st-win .stsub{text-align:center}
+.st-win .stk{align-self:center}
+.stpod{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.stpod li{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.75);border:2px solid var(--ink);border-radius:12px;padding:8px 12px;animation:strise .4s calc(.5s + var(--k) * .1s) both}
+.stpod li:first-child{background:#fff;box-shadow:0 3px 0 var(--ink)}
+.stpod strong{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stpod b{font:800 1.05rem var(--f-head)}
+.stacts{display:flex;flex-direction:column;gap:8px;margin-top:auto;position:relative;z-index:3}
+.stacts .ghost{background:rgba(255,255,255,.6)}
+.stnav{position:absolute;top:70px;bottom:0;z-index:2;background:none;border:0;box-shadow:none;padding:0;min-height:0;border-radius:0}
+.stnav:active{transform:none}
+.stprev{left:0;width:30%}.stnext{right:0;width:70%}
+.story:has(.st-win.on) .stnav{bottom:130px}
+@media (prefers-reduced-motion:reduce){.story,.story.out,.stslide>*,.stroute li,.stpics figure,.strow,.stpod li,.stcrown,.st-shot .stbig,.st-cover .mascot,.storybtn .sbplay{animation:none!important}.story{transition:none}.stbars i.now b{animation:none;width:100%;opacity:.5}}
 </style>
 </head>
 <body>
@@ -6139,7 +6214,7 @@ function tabBoard(G) {
   ${finished && scored.length ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !tie ? "KVELDENS JULEMESTER" : "FERDIG SPILT"}</span><h1>${tie ? "Uavgjort!" : `${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} vant!`}</h1>${tie ? `<p class="wnames">${esc(listNames(scored.filter(r => r.rank === 1).map(r => r.tm.name)))} deler seieren</p>` : ""}
     <p><span>${fmtAvg(scored[0].total) === "E" ? "Akkurat på par" : fmtAvg(scored[0].total) + " mot par"}</span>${bestP ? `<span>⭐ Kveldens golfer: ${esc(bestP.p.name)} (${fmtPar(bestP.toPar)})</span>` : ""}</p></section>${picHero(G)}`
     : finished && rows[0]?.thru ? "" : scored.length && !tie ? `<section class="hero"><h1${scored[0].tm.name.length > 16 ? ' class="longname"' : ""}>${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} <span class="hl">leder!</span></h1>${goalLine(G)}</section>` : `<section class="hero"><h1>Hvem <span class="hl">leder?</span></h1></section>`}
-  ${finished && rows.some(r => r.thru) ? `<button class="primary sharebtn" id="shareresult">📸 Del resultatet</button><button class="ghost sharetext" id="sharetext">📋 Kopier som tekst til gruppechatten</button>` : ""}
+  ${finished && rows.some(r => r.thru) ? `<button class="storybtn" id="storyopen"><span class="sbplay" aria-hidden="true">▶</span><span class="grow"><b>Se kveldens historie</b><small>Barene, bildene og vinneren, kort for kort</small></span></button><button class="primary sharebtn" id="shareresult">📸 Del resultatet</button><button class="ghost sharetext" id="sharetext">📋 Kopier som tekst til gruppechatten</button>` : ""}
   ${G.meta.prev && rows.some(r => r.thru) ? vsLast(G, teamRows, rows, finished) : ""}
   ${finished && rows.some(r => r.thru) ? `<button class="ghost tiny" id="replaycer">🏆 Se premieutdelingen igjen</button>` : ""}
   ${finished && G.holes.length && !rematchOf(G) ? `<button class="soft rematch" id="rematch">🔁 Revansj? Spill samme rute igjen</button>` : ""}
@@ -6547,6 +6622,7 @@ function bindBoard(G) {
   // Both share buttons answer the tap: the picture one shows it is working, the text one ticks off once copied.
   document.getElementById("shareresult")?.addEventListener("click", async e => { const b = e.currentTarget; if (b.classList.contains("busy")) return; buzz(); b.classList.add("busy"); const was = b.innerHTML; b.innerHTML = `Lager bildet <span class="spinner"></span>`;
     try { await shareResult(G); } finally { if (b.isConnected) { b.classList.remove("busy"); b.innerHTML = was; } } });
+  document.getElementById("storyopen")?.addEventListener("click", () => { buzz(); storyOpen(data.G || G); });
   document.getElementById("sharetext")?.addEventListener("click", async e => { const b = e.currentTarget; buzz(); const ok = await shareText(G); if (ok && b.isConnected) { const was = b.innerHTML; b.innerHTML = "✓ Kopiert, lim inn i chatten"; b.classList.add("done"); setTimeout(() => { if (b.isConnected) { b.innerHTML = was; b.classList.remove("done"); } }, 2400); } });
   // Same bars, fresh challenges, a new code: the losers usually want another go.
   document.getElementById("gorematch")?.addEventListener("click", () => { buzz(); go({ name: "game", gid: rematchOf(G), jd: lastTeam(G) }); window.scrollTo(0, 0); });
@@ -7125,6 +7201,89 @@ function picCount(G, me) {
 function voteNote(t, kind, i, id) {
   const fresh = view.voteAt && view.voteAt.k === i + ":" + id && Date.now() - view.voteAt.at < 900;
   return `<span class="small myvoted${fresh ? " fresh" : ""}"><i aria-hidden="true">✓</i><span>Dere stemte på ${esc(t.emoji)} ${esc(t.name)}. Trykk på et annet ${kind} for å bytte.</span></span>`;
+}
+
+// v601: Kveldens historie. Once the round is over the night plays back as a short story, one card at a time like
+// a phone story: the bars, the best shot, the photos, the duels, the awards and finally the winner. Tap right for the next
+// card, left for the one before; it also moves on by itself. The last card shares the result picture.
+const STORY_MS = 5200;
+function storySlides(G) {
+  const { rows, teamRows } = standings(G), holes = G.holes, played = rows.filter(r => r.thru), S = [];
+  const teams = G.mode === "teams", on = podium(G), solo = on[0]?.solo;
+  const sips = played.reduce((a, r) => a + r.strokes, 0);
+  let dist = 0; for (let i = 1; i < holes.length; i++) if (hasPos(holes[i - 1]) && hasPos(holes[i])) dist += km(holes[i - 1], holes[i]);
+  const day = G.meta.startedAt ? nbDate(G.meta.startedAt, { weekday: "long", day: "numeric", month: "long" }) : "";
+  const n = teams ? teamRows.length : played.length;
+  S.push({ k: "cover", bg: "gold", html: `<span class="stk">Kveldens historie</span><h2>${esc(G.meta.name)}</h2><p class="stsub">${esc([G.meta.area, day].filter(Boolean).join(" · "))}</p>
+    <div class="stnums"><span><b>${n}</b>${teams ? (n === 1 ? "lag" : "lag") : (n === 1 ? "spiller" : "spillere")}</span><span><b>${holes.length}</b>${holes.length === 1 ? "bar" : "barer"}</span>${sips ? `<span><b>${sips}</b>slurker</span>` : ""}</div>${MASCOT}` });
+  S.push({ k: "route", bg: "green", html: `<span class="stk">Runden</span><h2>${holes.length} barer${dist ? `, ${fmtKm(dist)} til fots` : ""}</h2>
+    <ol class="stroute">${holes.map((h, i) => `<li style="--k:${i}"><span class="srno">${i + 1}</span><span class="grow"><strong>${esc(h.name)}</strong><small>${esc(h.drink)} · par ${h.par}${h.ute ? " · ☀️" : ""}</small></span></li>`).join("")}</ol>` });
+  let shot = null;
+  played.forEach(r => holes.forEach((h, i) => { const s = r.p.scores[i]; if (!Number.isFinite(s)) return; const d = holeTotal(r.p, i) - h.par; if (!shot || d < shot.d || (d === shot.d && s < shot.s)) shot = { p: r.p, i, d, s }; }));
+  if (shot && shot.d < 0) { const t = golfTerm(shot.d, shot.s)[0].replace("!", "");
+    S.push({ k: "shot", bg: "sky", html: `<span class="stk">Kveldens slag</span><div class="stbig" aria-hidden="true">⛳</div><h2>${esc(t)}</h2><p class="stsub"><b>${esc(shot.p.name)}</b>${teams && shot.p.teamObj ? ` fra ${esc(shot.p.teamObj.name)}` : ""} på ${esc(holes[shot.i].name)}: ${shot.s} ${shot.s === 1 ? "slurk" : "slurker"} på par ${holes[shot.i].par}</p>` }); }
+  const pics = teams ? G.teams.filter(t => t.photo) : [], snaps = G.album || [];
+  if (pics.length || snaps.length >= 2) {
+    const imgs = [...pics.map(t => ({ img: t.photo, cap: `${t.emoji} ${t.name}` })), ...snaps.map(a => ({ img: a.img, cap: holes[a.hole]?.name || "" }))].slice(0, 6);
+    S.push({ k: "pics", bg: "pink", html: `<span class="stk">${pics.length ? "Lagbildene" : "Bildene"}</span><h2>${pics.length && snaps.length ? `${pics.length} lagbilder og ${snaps.length} fra barene` : pics.length ? (pics.length === 1 ? "Ett lagbilde" : `${pics.length} lagbilder`) : `${snaps.length} bilder fra barene`}</h2>
+      <div class="stpics n${imgs.length}">${imgs.map((x, k) => `<figure style="--k:${k}"><img src="${x.img}" alt=""><figcaption>${esc(x.cap)}</figcaption></figure>`).join("")}</div>` });
+  }
+  const du = (G.duels || []).map(d => ({ d, r: duelResult(G, d) })).filter(x => x.r.settled);
+  if (du.length) S.push({ k: "duels", bg: "coral", html: `<span class="stk">Duellene</span><h2>${du.length === 1 ? "Én duell" : `${du.length} dueller`}</h2>
+    <div class="stlist">${du.map(({ d, r }, k) => { const a = G.byId[d.from], b = G.byId[d.to], w = G.byId[r.winner]; return `<div class="strow" style="--k:${k}"><span class="sre" aria-hidden="true">⚔️</span><span class="grow"><strong>${esc(a.emoji)} ${esc(a.name)} <i>mot</i> ${esc(b.emoji)} ${esc(b.name)}</strong><small>${w ? `${esc(w.name)} vant på ${esc(holes[d.hole].name)}, −${DUEL_BONUS}` : `Uavgjort på ${esc(holes[d.hole].name)}`}</small></span></div>`; }).join("")}</div>` });
+  const T = computeTitles(G, rows).slice(0, 4);
+  if (T.length) S.push({ k: "titles", bg: "lime", html: `<span class="stk">Kveldens titler</span><h2>Tallene har talt</h2>
+    <div class="stlist">${T.map((x, k) => `<div class="strow" style="--k:${k}"><span class="sre" aria-hidden="true">${x.e}</span><span class="grow"><strong>${esc(x.t)}</strong><small>${esc(listNames(x.who.map(p => p.name)))} · ${esc(x.val)}</small></span></div>`).join("")}</div>` });
+  const won = (G.meta.awards || []).map((a, i) => ({ a, w: awardResult(G, i).winner })).filter(x => x.w && G.byId[x.w]).sort((x, y) => /bilde/i.test(y.a.title) - /bilde/i.test(x.a.title));
+  if (won.length) { const pw = won.find(x => /bilde/i.test(x.a.title)), ph = pw && G.byId[pw.w].photo;
+    S.push({ k: "awards", bg: "purple", html: `<span class="stk">Kåringene</span><h2>${won.length === 1 ? "Kveldens kåring" : `${won.length} kåringer`}</h2>${ph ? `<img class="stwinpic" src="${ph}" alt="Lagbildet til ${esc(G.byId[pw.w].name)}">` : ""}
+      <div class="stlist">${won.map(({ a, w }, k) => `<div class="strow" style="--k:${k}"><span class="sre" aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</span><span class="grow"><strong>${esc(a.title)}</strong><small>${esc(G.byId[w].emoji)} ${esc(G.byId[w].name)}${a.bonus ? ` · −${a.bonus} slag` : ""}</small></span></div>`).join("")}</div>` }); }
+  if (on.length) { const top = on[0], tie = on[1] && on[1].rank === top.rank, nm = solo ? top.tm.name : `${top.tm.emoji} ${top.tm.name}`;
+    S.push({ k: "win", bg: "gold", html: `<span class="stk">${tie ? "Det ble likt" : "Og vinneren er"}</span><div class="stbig stcrown" aria-hidden="true">🏆</div><h2 class="stwin">${tie ? esc(on.filter(r => r.rank === 1).map(r => r.tm.name).join(" og ")) : esc(nm)}</h2>
+      <p class="stsub">${solo ? `${fmtPar(top.total)} mot par` : `${fmtAvg(top.total) === "E" ? "Akkurat på par" : fmtAvg(top.total) + " i snitt mot par"}`}</p>
+      <ol class="stpod">${on.slice(0, 4).map((r, k) => `<li style="--k:${k}"><span>${["🥇", "🥈", "🥉"][r.rank - 1] || r.rank + "."}</span><strong>${esc(solo ? r.tm.name : r.tm.emoji + " " + r.tm.name)}</strong><b>${solo ? fmtPar(r.total) : fmtAvg(r.total)}</b></li>`).join("")}</ol>
+      <div class="stacts"><button class="primary" id="stshare">📸 Del resultatet</button><button class="ghost" id="stagain">↺ Se igjen</button></div>`, end: true }); }
+  return S;
+}
+function storyOpen(G) {
+  const S = storySlides(G); if (S.length < 2) return;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, back = document.activeElement;
+  const el = document.createElement("div");
+  el.className = "story"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Kveldens historie");
+  el.innerHTML = `<div class="stbars" aria-hidden="true">${S.map(() => `<i><b></b></i>`).join("")}</div><button class="stx" aria-label="Lukk historien">✕</button>
+    <div class="stslides">${S.map((s, k) => `<section class="stslide st-${s.k}" data-bg="${s.bg}" aria-hidden="true" aria-label="${k + 1} av ${S.length}">${s.html}</section>`).join("")}</div>
+    <button class="stnav stprev" aria-label="Forrige"></button><button class="stnav stnext" aria-label="Neste"></button>`;
+  document.body.appendChild(el); document.body.classList.add("storyon");
+  const slides = [...el.querySelectorAll(".stslide")], bars = [...el.querySelectorAll(".stbars i")];
+  let cur = -1, timer = 0, startAt = 0, left = STORY_MS, held = false;
+  const stopT = () => { clearTimeout(timer); timer = 0; };
+  const run = () => { stopT(); if (S[cur].end || calm) return; /* with reduced motion nothing moves by itself: tap to go on */ startAt = Date.now(); timer = setTimeout(() => show(cur + 1), left); };
+  function show(k) {
+    if (k < 0) k = 0; if (k >= S.length) return close();
+    slides.forEach((s, j) => { s.classList.toggle("on", j === k); s.setAttribute("aria-hidden", j === k ? "false" : "true"); });
+    bars.forEach((b, j) => { b.className = j < k ? "done" : j === k ? (S[k].end ? "done" : "now") : ""; b.style.setProperty("--sd", STORY_MS + "ms"); });
+    el.dataset.bg = S[k].bg; cur = k; left = STORY_MS; el.classList.remove("held");
+    if (S[k].k === "win" && !calm) setTimeout(() => { if (cur === k && el.isConnected) confetti(120); }, 450);
+    buzz(6); run();
+  }
+  function close() { stopT(); document.removeEventListener("keydown", key); el.classList.add("out"); document.body.classList.remove("storyon"); setTimeout(() => el.remove(), calm ? 0 : 220); back?.focus?.(); }
+  const hold = on => { if (S[cur]?.end) return; held = on; el.classList.toggle("held", on);
+    if (on) { stopT(); left = Math.max(400, left - (Date.now() - startAt)); } else run(); };
+  const key = e => { if (e.key === "Escape") close(); else if (e.key === "ArrowRight") show(cur + 1); else if (e.key === "ArrowLeft") show(cur - 1); };
+  document.addEventListener("keydown", key);
+  el.querySelector(".stx").onclick = close;
+  // a short tap moves on; holding a finger down pauses the card, like any phone story
+  let downAt = 0;
+  el.querySelectorAll(".stnav").forEach(b => {
+    b.addEventListener("pointerdown", () => { downAt = Date.now(); setTimeout(() => { if (downAt && Date.now() - downAt >= 280) hold(true); }, 300); });
+    b.addEventListener("pointerup", () => { b._long = held; downAt = 0; if (held) hold(false); });
+    b.addEventListener("pointercancel", () => { downAt = 0; if (held) hold(false); });
+    b.onclick = () => { if (b._long) { b._long = false; return; } show(cur + (b.classList.contains("stnext") ? 1 : -1)); };
+  });
+  el.querySelector("#stagain")?.addEventListener("click", () => show(0));
+  el.querySelector("#stshare")?.addEventListener("click", async e => { const b = e.currentTarget; if (b.classList.contains("busy")) return; b.classList.add("busy"); const was = b.innerHTML; b.innerHTML = `Lager bildet <span class="spinner"></span>`;
+    try { await shareResult(data.G || G); } finally { if (b.isConnected) { b.classList.remove("busy"); b.innerHTML = was; } } });
+  show(0); el.querySelector(".stx").focus({ preventScroll: true });
 }
 
 </script>

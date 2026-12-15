@@ -2589,3 +2589,78 @@ body.netoff .lbl-row .livechip .lvoff{display:inline}
 @keyframes duelclash{0%{transform:scale(.4) rotate(-40deg)}55%{transform:scale(1.35) rotate(12deg)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.duelcard.in,.duelcard.in .dlico,.duelcard.won .dlico{animation:none}}
 .stand .who .dwon{white-space:nowrap}
+/* v601: Kveldens historie, a full-screen story of the night. Each card has its own colour; the bars on top fill as it plays. */
+.storybtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border:var(--bw) solid var(--ink);border-radius:18px;background:var(--ink);color:#fff;box-shadow:0 4px 0 var(--gold-d)}
+.storybtn .sbplay{flex:none;width:42px;height:42px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;font-size:1rem;border:2px solid #fff;animation:sbpulse 2.4s ease-in-out infinite}
+.storybtn .grow{display:flex;flex-direction:column;gap:2px;min-width:0}
+.storybtn b{font:800 1.05rem/1.15 var(--f-head)}
+.storybtn small{opacity:.8;font-size:.8rem;line-height:1.25}
+@keyframes sbpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,197,61,.6)}50%{box-shadow:0 0 0 8px rgba(255,197,61,0)}}
+body.storyon{overflow:hidden}
+.story{position:fixed;inset:0;z-index:60;--sbg:var(--gold);background:var(--sbg);color:var(--ink);transition:background .45s;animation:stin .28s ease-out both;padding:calc(env(safe-area-inset-top) + 14px) 0 calc(env(safe-area-inset-bottom) + 14px);display:flex;flex-direction:column;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.story.out{animation:stout .22s ease-in both}
+.story[data-bg=gold]{--sbg:var(--gold)}.story[data-bg=green]{--sbg:#bfe9cf}.story[data-bg=sky]{--sbg:#bfe8ff}.story[data-bg=pink]{--sbg:#ffd3ea}.story[data-bg=coral]{--sbg:#ffd0c8}.story[data-bg=lime]{--sbg:#e3f9a8}.story[data-bg=purple]{--sbg:#dcd0ff}
+@keyframes stin{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+@keyframes stout{to{opacity:0;transform:scale(.97)}}
+.stbars{display:flex;gap:4px;padding:0 14px;flex:none}
+.stbars i{flex:1;height:4px;border-radius:2px;background:rgba(34,24,59,.2);overflow:hidden}
+.stbars i b{display:block;height:100%;width:0;background:var(--ink);border-radius:2px}
+.stbars i.done b{width:100%}
+.stbars i.now b{animation:stfill var(--sd) linear forwards}
+.story.held .stbars i.now b{animation-play-state:paused}
+@keyframes stfill{to{width:100%}}
+.stx{position:absolute;top:calc(env(safe-area-inset-top) + 26px);right:10px;z-index:3;width:40px;height:40px;min-height:40px;border-radius:50%;padding:0;background:rgba(255,255,255,.7);border:2px solid var(--ink);font-size:1rem}
+.stslides{position:relative;flex:1;min-height:0}
+.stslide{position:absolute;inset:0;padding:44px 22px 20px;display:none;flex-direction:column;gap:12px;overflow:hidden}
+.stslide.on{display:flex}
+.stslide>*{animation:strise .5s cubic-bezier(.2,.9,.3,1.2) both}
+.stslide>*:nth-child(2){animation-delay:.08s}.stslide>*:nth-child(3){animation-delay:.16s}.stslide>*:nth-child(4){animation-delay:.24s}.stslide>*:nth-child(5){animation-delay:.32s}
+@keyframes strise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.stk{font:800 .78rem/1 var(--f-body);letter-spacing:.12em;text-transform:uppercase;align-self:flex-start;background:var(--ink);color:#fff;padding:7px 10px;border-radius:8px;transform:rotate(-2deg)}
+.stslide h2{font:800 clamp(1.9rem,9vw,2.7rem)/1.02 var(--f-head);margin:0;overflow-wrap:anywhere}
+.stsub{margin:0;font-size:1.05rem;line-height:1.35}
+.stnums{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.stnums span{flex:1;min-width:84px;background:#fff;border:var(--bw) solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);padding:10px 12px;display:flex;flex-direction:column;font-weight:700;font-size:.9rem}
+.stnums b{font:800 2rem/1 var(--f-head)}
+.st-cover .mascot{width:120px;height:auto;align-self:center;margin-top:auto;animation:strise .5s .4s both,bob 2.4s 1s ease-in-out infinite}
+.stbig{font-size:5rem;line-height:1;align-self:center;margin:10px 0}
+.st-shot .stbig{animation:stbounce .8s .1s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes stbounce{from{opacity:0;transform:scale(.2) rotate(-30deg)}to{opacity:1;transform:none}}
+.stroute{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:0;overflow:hidden}
+.stroute li{display:flex;align-items:center;gap:12px;padding:7px 0;position:relative;animation:strise .45s calc(.25s + var(--k) * .12s) both}
+.stroute li:not(:last-child)::after{content:"";position:absolute;left:16px;top:38px;bottom:-8px;border-left:3px dotted var(--ink)}
+.srno{flex:none;width:34px;height:34px;border-radius:50%;background:#fff;border:var(--bw) solid var(--ink);display:grid;place-items:center;font:800 1rem var(--f-head)}
+.stroute .grow{display:flex;flex-direction:column;min-width:0}
+.stroute strong{font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stroute small{color:var(--ink-2)}
+.stpics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;min-height:0}
+.stpics.n1{grid-template-columns:1fr}
+.stpics figure{margin:0;background:#fff;padding:6px 6px 4px;border:2px solid var(--ink);border-radius:6px;box-shadow:0 4px 0 var(--ink);transform:rotate(calc((var(--k) % 2 * 2 - 1) * 2.5deg));animation:stdrop .5s calc(.2s + var(--k) * .12s) cubic-bezier(.3,1.5,.5,1) both}
+.stpics img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:3px}
+.stpics.n1 img{aspect-ratio:1}
+.stpics figcaption{font-size:.78rem;font-weight:700;padding-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes stdrop{from{opacity:0;transform:translateY(-30px) rotate(-12deg) scale(1.1)}}
+.stlist{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.strow{display:flex;align-items:center;gap:12px;background:#fff;border:var(--bw) solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);padding:10px 12px;animation:strise .45s calc(.25s + var(--k) * .14s) both}
+.strow .sre{font-size:1.8rem;flex:none}
+.strow .grow{display:flex;flex-direction:column;min-width:0;gap:2px}
+.strow strong{font-size:1rem;line-height:1.2}
+.strow strong i{font-style:normal;color:var(--ink-2);font-weight:600}
+.strow small{color:var(--ink-2);font-size:.86rem}
+.stwinpic{width:100%;max-height:30vh;object-fit:cover;border:var(--bw) solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink)}
+.stcrown{animation:stbounce .9s .15s cubic-bezier(.3,1.8,.5,1) both;margin:0}
+.stwin{text-align:center}
+.st-win .stsub{text-align:center}
+.st-win .stk{align-self:center}
+.stpod{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.stpod li{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.75);border:2px solid var(--ink);border-radius:12px;padding:8px 12px;animation:strise .4s calc(.5s + var(--k) * .1s) both}
+.stpod li:first-child{background:#fff;box-shadow:0 3px 0 var(--ink)}
+.stpod strong{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stpod b{font:800 1.05rem var(--f-head)}
+.stacts{display:flex;flex-direction:column;gap:8px;margin-top:auto;position:relative;z-index:3}
+.stacts .ghost{background:rgba(255,255,255,.6)}
+.stnav{position:absolute;top:70px;bottom:0;z-index:2;background:none;border:0;box-shadow:none;padding:0;min-height:0;border-radius:0}
+.stnav:active{transform:none}
+.stprev{left:0;width:30%}.stnext{right:0;width:70%}
+.story:has(.st-win.on) .stnav{bottom:130px}
+@media (prefers-reduced-motion:reduce){.story,.story.out,.stslide>*,.stroute li,.stpics figure,.strow,.stpod li,.stcrown,.st-shot .stbig,.st-cover .mascot,.storybtn .sbplay{animation:none!important}.story{transition:none}.stbars i.now b{animation:none;width:100%;opacity:.5}}

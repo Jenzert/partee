@@ -112,7 +112,7 @@ function tabBoard(G) {
   ${finished && scored.length ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !tie ? "KVELDENS JULEMESTER" : "FERDIG SPILT"}</span><h1>${tie ? "Uavgjort!" : `${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} vant!`}</h1>${tie ? `<p class="wnames">${esc(listNames(scored.filter(r => r.rank === 1).map(r => r.tm.name)))} deler seieren</p>` : ""}
     <p><span>${fmtAvg(scored[0].total) === "E" ? "Akkurat på par" : fmtAvg(scored[0].total) + " mot par"}</span>${bestP ? `<span>⭐ Kveldens golfer: ${esc(bestP.p.name)} (${fmtPar(bestP.toPar)})</span>` : ""}</p></section>${picHero(G)}`
     : finished && rows[0]?.thru ? "" : scored.length && !tie ? `<section class="hero"><h1${scored[0].tm.name.length > 16 ? ' class="longname"' : ""}>${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} <span class="hl">leder!</span></h1>${goalLine(G)}</section>` : `<section class="hero"><h1>Hvem <span class="hl">leder?</span></h1></section>`}
-  ${finished && rows.some(r => r.thru) ? `<button class="primary sharebtn" id="shareresult">📸 Del resultatet</button><button class="ghost sharetext" id="sharetext">📋 Kopier som tekst til gruppechatten</button>` : ""}
+  ${finished && rows.some(r => r.thru) ? `<button class="storybtn" id="storyopen"><span class="sbplay" aria-hidden="true">▶</span><span class="grow"><b>Se kveldens historie</b><small>Barene, bildene og vinneren, kort for kort</small></span></button><button class="primary sharebtn" id="shareresult">📸 Del resultatet</button><button class="ghost sharetext" id="sharetext">📋 Kopier som tekst til gruppechatten</button>` : ""}
   ${G.meta.prev && rows.some(r => r.thru) ? vsLast(G, teamRows, rows, finished) : ""}
   ${finished && rows.some(r => r.thru) ? `<button class="ghost tiny" id="replaycer">🏆 Se premieutdelingen igjen</button>` : ""}
   ${finished && G.holes.length && !rematchOf(G) ? `<button class="soft rematch" id="rematch">🔁 Revansj? Spill samme rute igjen</button>` : ""}
@@ -520,6 +520,7 @@ function bindBoard(G) {
   // Both share buttons answer the tap: the picture one shows it is working, the text one ticks off once copied.
   document.getElementById("shareresult")?.addEventListener("click", async e => { const b = e.currentTarget; if (b.classList.contains("busy")) return; buzz(); b.classList.add("busy"); const was = b.innerHTML; b.innerHTML = `Lager bildet <span class="spinner"></span>`;
     try { await shareResult(G); } finally { if (b.isConnected) { b.classList.remove("busy"); b.innerHTML = was; } } });
+  document.getElementById("storyopen")?.addEventListener("click", () => { buzz(); storyOpen(data.G || G); });
   document.getElementById("sharetext")?.addEventListener("click", async e => { const b = e.currentTarget; buzz(); const ok = await shareText(G); if (ok && b.isConnected) { const was = b.innerHTML; b.innerHTML = "✓ Kopiert, lim inn i chatten"; b.classList.add("done"); setTimeout(() => { if (b.isConnected) { b.innerHTML = was; b.classList.remove("done"); } }, 2400); } });
   // Same bars, fresh challenges, a new code: the losers usually want another go.
   document.getElementById("gorematch")?.addEventListener("click", () => { buzz(); go({ name: "game", gid: rematchOf(G), jd: lastTeam(G) }); window.scrollTo(0, 0); });

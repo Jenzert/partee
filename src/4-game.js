@@ -29,7 +29,8 @@ function onGameData() {
     if (b.st === "live") b.hole = G.mode === "teams" ? (me ? (me.done ? "mål" : me.hole + 1) : "") : (G.meta.current || 0) + 1;
     // v548: the live place too, so the «Fortsett» bar on the home screen can say «Dere leder» while the round is on.
     if (b.st === "live" && me) { const t = standings(G).teamRows.filter(r => r.started || r.bonus), r = t.find(x => x.tm.id === me.id); if (r && t.length > 1) { b.lp = r.rank; b.lof = t.length; b.ltie = t.filter(x => x.rank === r.rank).length > 1 ? 1 : 0; } }
-    const rk = b.st + ":" + (b.hole || "") + ":" + (b.win || "") + ":" + (b.pl || "") + ":" + (b.lp || "") + (b.ltie ? "d" : "");
+    if (me && b.st !== "done") { b.emo = me.emoji; b.tn = me.name; } // v591: the «Fortsett» bar shows which team this phone is on
+    const rk = b.st + ":" + (b.emo || "") + (b.tn || "") + ":" + (b.hole || "") + ":" + (b.win || "") + ":" + (b.pl || "") + ":" + (b.lp || "") + (b.ltie ? "d" : "");
     if (data.remembered !== rk) { remember(view.gid, G.meta, b); data.remembered = rk; }
     // Another phone swapped a bar: flip its sign here too, on the hole card and on the map.
     const names = G.holes.map(h => h.name);

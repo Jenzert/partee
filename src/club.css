@@ -2539,3 +2539,10 @@ body.jul .holeno::before{content:"";position:absolute;z-index:2;left:-3px;right:
 .path .flagend .here.fin i.more{font:800 .62rem/1 var(--f-body);background:var(--card)}
 @keyframes finpop{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.path .flagend .here.fin i{animation:none}}
+/* v591: forsiden – «Fortsett»-linja viser maskoten til laget ditt, med den røde live-prikken i hjørnet */
+.resume .rsemo{flex:none;position:relative;width:40px;height:40px;border-radius:50%;background:#fbf3dc;border:2px solid var(--gold);display:grid;place-items:center;font-size:1.3rem;line-height:1;animation:rsemoin .5s cubic-bezier(.3,1.6,.5,1) both}
+.resume .rsemo .rsdot{position:absolute;top:-2px;right:-2px;width:11px;height:11px;border:2px solid var(--green-d);box-sizing:content-box;box-shadow:none;animation:rsdotb 1.6s ease-in-out infinite}
+@keyframes rsemoin{0%{transform:scale(.5) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes rsdotb{50%{transform:scale(1.25)}}
+.resume.hasemo{gap:10px}.resume.hasemo .rstxt{flex-basis:8em}
+@media (prefers-reduced-motion:reduce){.resume .rsemo,.resume .rsemo .rsdot{animation:none}}

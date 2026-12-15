@@ -183,7 +183,7 @@ function renderHome() {
   const recentOn = mine.filter(g => (g.st === "live" || g.st === "lobby") && Date.now() - (g.createdAt || 0) < 14 * 3600e3);
   const on = recentOn.find(g => g.st === "live" && g.hole !== "mål") || recentOn.find(g => g.st === "live") || recentOn[0]; // a round being played beats one waiting in the lobby
   app.innerHTML = `
-  ${on ? `<button class="resume" data-open="${esc(on.id)}"><span class="rsdot" aria-hidden="true"></span><span class="rstxt"><small>${on.st === "live" ? (on.hole === "mål" ? "Dere er i mål" : on.hole ? `Hull ${esc(on.hole)} av ${on.n}${livePlace(on)}` : "Runden pågår") : "Lobbyen venter"}</small><strong>${esc(on.name)}</strong>${resumeTrack(on)}</span><span class="rsgo">Fortsett <span aria-hidden="true">→</span></span></button>` : ""}
+  ${on ? `<button class="resume${typeof on.emo === "string" && on.emo ? " hasemo" : ""}" data-open="${esc(on.id)}">${typeof on.emo === "string" && on.emo ? `<span class="rsemo" aria-hidden="true">${esc(on.emo)}<span class="rsdot"></span></span>` : `<span class="rsdot" aria-hidden="true"></span>`}<span class="rstxt"><small>${on.st === "live" ? (on.hole === "mål" ? "Dere er i mål" : on.hole ? `Hull ${esc(on.hole)} av ${on.n}${livePlace(on)}` : "Runden pågår") : "Lobbyen venter"}</small><strong>${esc(on.name)}</strong>${typeof on.tn === "string" && on.tn ? `<span class="sr-only">, dere er ${esc(on.tn)}</span>` : ""}${resumeTrack(on)}</span><span class="rsgo">Fortsett <span aria-hidden="true">→</span></span></button>` : ""}
   <section class="homehero ${mine.length ? "back" : ""}">${MASCOT}
     <span class="est">${mine.length ? "Velkommen tilbake" : "Medlemmer siden i kveld"}</span>
     <h1>Pubgolf med <em>gjengen.</em></h1>

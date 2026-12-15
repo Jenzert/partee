@@ -3252,6 +3252,14 @@ body.jul .holeno::before{content:"";position:absolute;z-index:2;left:-3px;right:
 .picbig .label .pbt{display:inline-flex;align-items:baseline;gap:.4em;min-width:0}
 /* v596: dommer uten lag – ingen snarvei til kåringer som ikke finnes på tavla, bare en rolig linje på siste hull */
 .refawnone{display:flex;gap:8px;align-items:flex-start;margin:14px 4px 0}
+/* v597: uten nett – «Live» på avisa lyver ikke lenger; den blir grå og sier «Uten nett» til nettet er tilbake */
+.livechip .lvoff{display:none}
+.lbl-row .livechip>span{color:inherit;font:inherit;letter-spacing:inherit}
+body.netoff .lbl-row .livechip{background:var(--card);color:var(--ink-2);box-shadow:inset 0 0 0 1.5px var(--ink-2);transition:background .3s,color .3s}
+body.netoff .lbl-row .livechip::before{background:var(--ink-2);animation:none;opacity:.6}
+body.netoff .lbl-row .livechip .lvon{display:none}
+body.netoff .lbl-row .livechip .lvoff{display:inline}
+@media (prefers-reduced-motion:reduce){body.netoff .lbl-row .livechip{transition:none}}
 </style>
 </head>
 <body>
@@ -3756,7 +3764,7 @@ function netNote() {
 // v428: what a toast adds when the thing just saved is still waiting for the network.
 const offNote = () => online && navigator.onLine !== false ? "" : ". Sendes når nettet er tilbake";
 function net(ok) {
-  if (ok === online) return; online = ok;
+  if (ok === online) return; online = ok; document.body.classList.toggle("netoff", !ok); // v597: «Live» on the board says «Uten nett» while the phone is offline
   const el = document.getElementById("netpill"); if (!el) return;
   const outFor = el.hidden ? 0 : Date.now() - (net.since || Date.now()); clearTimeout(net.t); clearInterval(net.poll);
   const b = el.querySelector("b"), sp = el.querySelector("span");
@@ -5952,7 +5960,7 @@ function raceTrack(G) {
     </div>`; }).join("")}</section>`;
 }
 function feedBlock(G, max = 8) {
-  if (!G.feed.length) return G.status === "live" && !standings(G).finished && !G.teams.filter(t => t.players.length).every(t => t.done) ? `<div class="lbl-row"><strong>Klubbavisa</strong><span class="chip livechip">Live</span></div>
+  if (!G.feed.length) return G.status === "live" && !standings(G).finished && !G.teams.filter(t => t.players.length).every(t => t.done) ? `<div class="lbl-row"><strong>Klubbavisa</strong><span class="chip livechip"><span class="lvon">Live</span><span class="lvoff">Uten nett</span></span></div>
   <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>${JUL ? "Juleutgave" : "Første utgave"}</i></div><p class="fempty">Ingen nyheter ennå. Første birdie havner på forsiden.</p></section>` : "";
   // v482: the front page goes to real news (a birdie, a photo, a team in), not to a shout between teams; the shouts follow below.
   const all = view.feedAll === G.gid, pool = G.feed.slice(0, all ? 200 : max), li = pool.findIndex(f => f.kind !== "cheer");
@@ -5975,7 +5983,7 @@ function feedBlock(G, max = 8) {
   if (lead.id !== data.leadId) { data.leadAt = data.leadId ? Date.now() : 0; data.leadId = lead.id; }
   // Once every team is in, the paper is an archive: no live badge.
   const over = G.status === "done" || standings(G).finished;
-  return `<div class="lbl-row"><strong>Klubbavisa</strong>${over ? `<span>${G.feed.length} saker</span>` : `<span class="chip livechip">Live</span>`}</div>
+  return `<div class="lbl-row"><strong>Klubbavisa</strong>${over ? `<span>${G.feed.length} saker</span>` : `<span class="chip livechip"><span class="lvon">Live</span><span class="lvoff">Uten nett</span></span>`}</div>
   <section class="sheet feed paper"><div class="masthead" role="heading" aria-level="3"><span>Partee Tidende</span><span class="sr-only">, </span><i>${JUL ? "Juleutgave" : nbDate(G.meta.startedAt || G.meta.createdAt || Date.now(), NB_DAY)}</i></div>
     <div class="fitems" role="list" aria-label="Nyheter, nyeste først"><div role="listitem" class="fitem flead${isPic(lead) ? " fpic" : ""}${shout(lead) ? " fcheer" : ""}${(age => age < 900 ? ` fresh" style="animation-delay:-${age}ms` : "")(Date.now() - (data.leadAt || 0))}"><span class="femo" aria-hidden="true">${esc(lead.emo || "•")}</span>${txt(lead)}${thumb(lead)}<span class="fago">${ago(lead.at)}</span></div>
     ${(sc => rest.map((f, i) => { const a = ago(f.at), rep = a === ago((i ? rest[i - 1] : lead).at), alt = shout(f) && sc++ % 2;

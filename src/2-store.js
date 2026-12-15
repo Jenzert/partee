@@ -129,7 +129,7 @@ function netNote() {
 // v428: what a toast adds when the thing just saved is still waiting for the network.
 const offNote = () => online && navigator.onLine !== false ? "" : ". Sendes når nettet er tilbake";
 function net(ok) {
-  if (ok === online) return; online = ok;
+  if (ok === online) return; online = ok; document.body.classList.toggle("netoff", !ok); // v597: «Live» on the board says «Uten nett» while the phone is offline
   const el = document.getElementById("netpill"); if (!el) return;
   const outFor = el.hidden ? 0 : Date.now() - (net.since || Date.now()); clearTimeout(net.t); clearInterval(net.poll);
   const b = el.querySelector("b"), sp = el.querySelector("span");

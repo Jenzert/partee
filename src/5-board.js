@@ -13,7 +13,7 @@ function raceTrack(G) {
     </div>`; }).join("")}</section>`;
 }
 function feedBlock(G, max = 8) {
-  if (!G.feed.length) return G.status === "live" && !standings(G).finished && !G.teams.filter(t => t.players.length).every(t => t.done) ? `<div class="lbl-row"><strong>Klubbavisa</strong><span class="chip livechip">Live</span></div>
+  if (!G.feed.length) return G.status === "live" && !standings(G).finished && !G.teams.filter(t => t.players.length).every(t => t.done) ? `<div class="lbl-row"><strong>Klubbavisa</strong><span class="chip livechip"><span class="lvon">Live</span><span class="lvoff">Uten nett</span></span></div>
   <section class="sheet feed paper"><div class="masthead"><span>Partee Tidende</span><i>${JUL ? "Juleutgave" : "Første utgave"}</i></div><p class="fempty">Ingen nyheter ennå. Første birdie havner på forsiden.</p></section>` : "";
   // v482: the front page goes to real news (a birdie, a photo, a team in), not to a shout between teams; the shouts follow below.
   const all = view.feedAll === G.gid, pool = G.feed.slice(0, all ? 200 : max), li = pool.findIndex(f => f.kind !== "cheer");
@@ -36,7 +36,7 @@ function feedBlock(G, max = 8) {
   if (lead.id !== data.leadId) { data.leadAt = data.leadId ? Date.now() : 0; data.leadId = lead.id; }
   // Once every team is in, the paper is an archive: no live badge.
   const over = G.status === "done" || standings(G).finished;
-  return `<div class="lbl-row"><strong>Klubbavisa</strong>${over ? `<span>${G.feed.length} saker</span>` : `<span class="chip livechip">Live</span>`}</div>
+  return `<div class="lbl-row"><strong>Klubbavisa</strong>${over ? `<span>${G.feed.length} saker</span>` : `<span class="chip livechip"><span class="lvon">Live</span><span class="lvoff">Uten nett</span></span>`}</div>
   <section class="sheet feed paper"><div class="masthead" role="heading" aria-level="3"><span>Partee Tidende</span><span class="sr-only">, </span><i>${JUL ? "Juleutgave" : nbDate(G.meta.startedAt || G.meta.createdAt || Date.now(), NB_DAY)}</i></div>
     <div class="fitems" role="list" aria-label="Nyheter, nyeste først"><div role="listitem" class="fitem flead${isPic(lead) ? " fpic" : ""}${shout(lead) ? " fcheer" : ""}${(age => age < 900 ? ` fresh" style="animation-delay:-${age}ms` : "")(Date.now() - (data.leadAt || 0))}"><span class="femo" aria-hidden="true">${esc(lead.emo || "•")}</span>${txt(lead)}${thumb(lead)}<span class="fago">${ago(lead.at)}</span></div>
     ${(sc => rest.map((f, i) => { const a = ago(f.at), rep = a === ago((i ? rest[i - 1] : lead).at), alt = shout(f) && sc++ % 2;

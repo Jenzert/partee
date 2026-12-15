@@ -2559,3 +2559,11 @@ body.jul .holeno::before{content:"";position:absolute;z-index:2;left:-3px;right:
 .picbig .label .pbt{display:inline-flex;align-items:baseline;gap:.4em;min-width:0}
 /* v596: dommer uten lag – ingen snarvei til kåringer som ikke finnes på tavla, bare en rolig linje på siste hull */
 .refawnone{display:flex;gap:8px;align-items:flex-start;margin:14px 4px 0}
+/* v597: uten nett – «Live» på avisa lyver ikke lenger; den blir grå og sier «Uten nett» til nettet er tilbake */
+.livechip .lvoff{display:none}
+.lbl-row .livechip>span{color:inherit;font:inherit;letter-spacing:inherit}
+body.netoff .lbl-row .livechip{background:var(--card);color:var(--ink-2);box-shadow:inset 0 0 0 1.5px var(--ink-2);transition:background .3s,color .3s}
+body.netoff .lbl-row .livechip::before{background:var(--ink-2);animation:none;opacity:.6}
+body.netoff .lbl-row .livechip .lvon{display:none}
+body.netoff .lbl-row .livechip .lvoff{display:inline}
+@media (prefers-reduced-motion:reduce){body.netoff .lbl-row .livechip{transition:none}}

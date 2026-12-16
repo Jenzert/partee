@@ -55,6 +55,13 @@ function onGameData() {
     if (feedSeen && !passed && !ch) { /* the board shows it */ }
     else if (ch || (news.length && !quiet)) { const f = ch || news[0]; toast(f.text, f.emo, f === ch ? "cheer" : ""); buzz(15); data.lastNewsToast = Date.now(); }
     if (ch) floatEmoji(ch.emo, 14);
+    // v609: the moment a duel this team is in gets settled, the phone says so: confetti for the winners, a nod to the losers.
+    if (me && G.mode === "teams") { const first = data.duelGid !== G.gid; data.duelGid = G.gid; const was = data.duelDone ||= new Set(); if (first) was.clear();
+      (G.duels || []).filter(d => d.from === me.id || d.to === me.id).forEach(d => { const k = d.from + ">" + d.to, r = duelResult(G, d); if (!r.settled || was.has(k)) return; was.add(k); if (first) return;
+        const foe = G.byId[d.from === me.id ? d.to : d.from]; if (!foe) return;
+        if (r.winner === me.id) { setTimeout(() => { confetti(110); buzz([30, 50, 30, 50, 120]); toast(`Dere vant duellen mot ${foe.name}! −${DUEL_BONUS} på tavla`, "🏆"); }, 900); }
+        else if (r.winner) setTimeout(() => toast(`${foe.name} vant duellen. Ta dem på neste bar!`, "⚔️"), 900);
+        else setTimeout(() => toast(`Duellen mot ${foe.name} endte likt`, "🤝"), 900); }); }
     // v603: a team that gets challenged hears about it loud and clear, once per duel and phone, while the duel is still open.
     if (me && G.mode === "teams" && G.status === "live") { const dk = "pubgolf.duelin." + G.gid, seen = ls.get(dk, []);
       const d = (G.duels || []).find(d => d.to === me.id && !seen.includes(d.from) && !duelResult(G, d).settled);

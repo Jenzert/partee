@@ -2722,3 +2722,12 @@ body.storyon{overflow:hidden}
 .duelnudge .dnbtns{display:flex;flex-direction:column;align-items:stretch;gap:2px;flex:none;margin-left:auto}
 .duelnudge .soft{padding:8px 14px;min-height:40px}
 @media (prefers-reduced-motion:reduce){.duelnudge{animation:none}}
+/* v611: the duel tug-of-war */
+.dltug{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin-top:8px;font:800 .82rem/1.1 var(--f-body)}
+.dltug small{display:block;font:600 .68rem/1.2 var(--f-body);color:var(--ink-2)}
+.dltug .tgthem{text-align:right;max-width:9em;overflow:hidden;text-overflow:ellipsis}
+.dltug .tgbar{position:relative;height:10px;border-radius:6px;border:1.5px solid var(--ink);background:linear-gradient(90deg,var(--green) 0 var(--p),var(--coral) var(--p) 100%)}
+.dltug .tgbar i{position:absolute;top:50%;left:var(--p);width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--gold);border:2px solid var(--ink);animation:tug .7s var(--td) cubic-bezier(.3,1.5,.5,1) both}
+.dltug.lus .tgus,.dltug.lthem .tgthem{color:var(--green-d)}
+@keyframes tug{from{left:var(--p0)}to{left:var(--p)}}
+@media (prefers-reduced-motion:reduce){.dltug .tgbar i{animation:none}}

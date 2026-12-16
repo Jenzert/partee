@@ -474,6 +474,17 @@ function duelAlert(G, d) {
       <p>På hull ${d.hole + 1}, ${esc(h.name)}, vinner laget med færrest slurker i snitt. Vinneren får −${DUEL_BONUS} på tavla.</p>
       <button class="primary full" id="daok">Vi tar den! ⚔️</button></div>`, el => { el.querySelector("#daok").onclick = () => { buzz(); closeSheet(); }; });
 }
+// v611: a tug-of-war under the open duel: each side's average so far (from the players already scored), and a marker
+// that leans toward whoever is ahead. It slides from where it was when a new score comes in.
+function duelTug(G, d, tm, foe) {
+  const part = t => { const ps = t.players.filter(p => Number.isFinite(p.scores[d.hole])); return { n: ps.length, of: t.players.length, v: ps.length ? ps.reduce((s, p) => s + holeTotal(p, d.hole), 0) / ps.length : null }; };
+  const a = part(tm), b = part(foe); if (!a.n && !b.n) return "";
+  const p = a.v != null && b.v != null ? Math.max(10, Math.min(90, 50 + (b.v - a.v) * 14)) : 50, k = d.from + ">" + d.to, o = (view.tug ||= {})[k];
+  if (!o || o.p !== p) view.tug[k] = { p, from: o ? o.p : 50, at: Date.now() };
+  const t = view.tug[k], age = Math.min(Date.now() - t.at, 700), lead = a.v != null && b.v != null && Math.abs(a.v - b.v) > 1e-9 ? (a.v < b.v ? "us" : "them") : "";
+  const side = (x, who) => `${who} ${x.v == null ? "–" : fmtSips(x.v)}<small>${x.n} av ${x.of} ført</small>`;
+  return `<div class="dltug${lead ? " l" + lead : ""}" style="--p:${p}%;--p0:${t.from}%;--td:-${age}ms" role="img" aria-label="Så langt: dere ${a.v == null ? "har ikke ført" : fmtSips(a.v) + " i snitt"}, ${esc(foe.name)} ${b.v == null ? "har ikke ført" : fmtSips(b.v) + " i snitt"}"><span class="tgus" aria-hidden="true">${side(a, "Dere")}</span><span class="tgbar" aria-hidden="true"><i></i></span><span class="tgthem" aria-hidden="true">${side(b, esc(foe.name))}</span></div>`;
+}
 // The duel card: shown on the duel's hole, and as a short reminder on the team's current hole while it is open.
 function duelCards(G, tm, i) {
   const at = Math.min(tm.hole, G.holes.length - 1);
@@ -493,7 +504,7 @@ function duelCards(G, tm, i) {
     const fresh = view.duelAt?.k === d.from && Date.now() - view.duelAt.at < 1200, other = d.hole !== i;
     const st = other ? (d.hole > i ? `Duellen er på hull ${d.hole + 1}, ${esc(h.name)}` : us == null ? `Dere har ikke ført alle på hull ${d.hole + 1} ennå` : `Dere tok ${fmtSips(us)} i snitt. Venter på ${esc(foe.name)}`)
       : them != null ? `${esc(foe.name)} tok ${fmtSips(them)} i snitt. Slå det!` : us != null ? `Dere tok ${fmtSips(us)} i snitt. Venter på ${esc(foe.name)}` : mine ? `Færrest slurker i snitt vinner −${DUEL_BONUS}` : `${esc(foe.name)} utfordret dere. Færrest slurker i snitt vinner −${DUEL_BONUS}`;
-    return `<section class="duelcard${fresh ? " in" : ""}"><span class="dlico" aria-hidden="true">⚔️</span><div class="grow"><span class="label">Duell${other ? "" : " på dette hullet"}</span><strong><span aria-hidden="true">${esc(tm.emoji)}</span> ${esc(tm.name)} <i>mot</i> <span aria-hidden="true">${esc(foe.emoji)}</span> ${esc(foe.name)}</strong><span class="small">${st}</span></div></section>`;
+    return `<section class="duelcard${fresh ? " in" : ""}"><span class="dlico" aria-hidden="true">⚔️</span><div class="grow"><span class="label">Duell${other ? "" : " på dette hullet"}</span><strong><span aria-hidden="true">${esc(tm.emoji)}</span> ${esc(tm.name)} <i>mot</i> <span aria-hidden="true">${esc(foe.emoji)}</span> ${esc(foe.name)}</strong><span class="small">${st}</span>${other ? "" : duelTug(G, d, tm, foe)}</div></section>`;
   }).join("");
 }
 // A team that just joined slides into the list, and a team that just said "klare" gets its stamp; both only once.

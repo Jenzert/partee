@@ -36,6 +36,18 @@
           }
         }
       }
+    },
+    "boards": {
+      "$route": {
+        ".read": "$route.matches(/^r[a-z0-9]+n[0-9]+$/)",
+        ".indexOn": [
+          "avg"
+        ],
+        "$entry": {
+          ".write": "$route.matches(/^r[a-z0-9]+n[0-9]+$/) && !data.exists() && $entry.matches(/^[A-Za-z0-9_-]{1,60}$/)",
+          ".validate": "newData.hasChildren(['name','avg','at']) && newData.child('name').isString() && newData.child('name').val().length <= 40 && newData.child('avg').isNumber() && newData.child('avg').val() > -20 && newData.child('avg').val() < 20 && newData.child('at').isNumber()"
+        }
+      }
     }
   }
 }

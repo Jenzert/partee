@@ -92,6 +92,55 @@ function arrived(G, id) {
   if (!seen.has(id)) { seen.add(id); (view.arriveAt ||= {})[id] = now; }
   return now - (view.arriveAt?.[id] || 0) < 1600;
 }
+// v612: a public leaderboard for each route. A route is its bars and pars in order; every team (or player, in a round
+// without teams) that played the whole route lands on it when the round ends, with its average against par per player.
+// Bonuses from awards and duels stay out, so it is the sips alone that count.
+function routeKey(holes) {
+  const t = holes.map(h => String(h.name || "").trim().toLowerCase() + ":" + (+h.par || 0)).join("|"); let x = 2166136261;
+  for (const c of t) { x ^= c.codePointAt(0); x = Math.imul(x, 16777619); }
+  return "r" + (x >>> 0).toString(36) + "n" + holes.length;
+}
+function boardEntries(G) {
+  const holes = G.holes, full = p => holes.every((h, i) => Number.isFinite(p.scores?.[i]));
+  const named = G.teams.filter(t => t.players.length && (G.mode === "teams" || t.id !== ""));
+  const groups = named.length ? named.map(t => ({ id: t.id, name: t.name, emoji: t.emoji || "", ps: t.players })) : G.players.map(p => ({ id: p.id, name: p.name, emoji: "", ps: [p] }));
+  return groups.filter(g => g.ps.length && g.ps.every(full)).map(g => ({ id: (G.gid + "-" + g.id).replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 60),
+    e: { name: String(g.name).slice(0, 40), emoji: String(g.emoji).slice(0, 8), avg: Math.round(g.ps.reduce((a, p) => a + stats(p, holes).toPar, 0) / g.ps.length * 100) / 100, n: g.ps.length, at: +G.meta.endedAt || Date.now(), gid: G.gid } }));
+}
+const boardOn = () => typeof backend.boardGet === "function";
+function boardLoad(G, force) {
+  if (!boardOn() || G.holes.length < 3) return null;
+  const k = routeKey(G.holes), c = (data.rboard ||= {})[k];
+  if (c && !force && (c.busy || Date.now() - c.at < 60000)) return c;
+  const n = data.rboard[k] = { ...(c || { list: null }), busy: true, at: Date.now() };
+  backend.boardGet(k).then(l => { n.list = l.filter(e => e && typeof e.name === "string" && Number.isFinite(+e.avg)).sort((a, b) => a.avg - b.avg || a.at - b.at); }).catch(() => { n.list ||= []; n.err = true; })
+    .finally(() => { n.busy = false; n.at = Date.now(); if (view.name === "game" && data.G?.gid === G.gid && (view.tab === "board" || view.tab === "route")) rerender(); });
+  return n;
+}
+function boardPost(G) {
+  const key = "pubgolf.rb." + G.gid; if (!boardOn() || G.status !== "done" || G.holes.length < 3 || ls.get(key, false)) return;
+  const es = boardEntries(G); ls.set(key, true); if (!es.length) return;
+  const k = routeKey(G.holes);
+  Promise.allSettled(es.map(x => backend.boardAdd(k, x.id, x.e))).then(() => boardLoad(G, true));
+}
+function routeBoard(G, finished) {
+  if (!boardOn() || G.holes.length < 3) return "";
+  if (finished && G.status === "done") boardPost(G);
+  const c = boardLoad(G); if (!c) return "";
+  const list = c.list || [], ours = e => e.gid === G.gid;
+  if (!finished) { // during the round: just the record to beat
+    const rec = list.find(e => !ours(e)); if (!rec) return "";
+    return `<p class="rbrecord"><span aria-hidden="true">🏆</span> Rekorden på denne ruta: <b>${esc(rec.emoji)} ${esc(rec.name)}</b> ${fmtAvg(rec.avg)} mot par</p>`;
+  }
+  if (!c.list) return `<div class="lbl-row" id="routeboard"><strong>Rutas toppliste</strong><span>Henter …</span></div>`;
+  if (!list.length) return "";
+  const top = list.slice(0, 10), mine = list.filter(ours), newRec = mine.length && ours(list[0]) && list.length > mine.length;
+  const extra = mine.filter(e => !top.includes(e)), place = e => 1 + list.filter(x => x.avg < e.avg - 1e-9).length;
+  const row = e => `<div class="rbrow${ours(e) ? " ours" : ""}"><span class="rbpl">${place(e)}</span><span class="rbname"><b>${esc(e.emoji)} ${esc(e.name)}</b><small>${ours(e) ? "I kveld" : nbDate(e.at, NB_DM)}${e.n > 1 ? ` · ${e.n} spillere` : ""}</small></span><span class="rbavg ${parClass(e.avg)}">${fmtAvg(e.avg)}</span></div>`;
+  return `<div class="lbl-row" id="routeboard"><strong>Rutas toppliste</strong><span>${list.length === 1 ? "Første lag på ruta" : `${list.length} lag har spilt ruta`}</span></div>
+  <section class="sheet rboard">${newRec ? `<p class="rbnew"><span aria-hidden="true">🏆</span> Ny rekord på ruta!</p>` : ""}${top.map(row).join("")}${extra.length ? `<div class="rbgap" aria-hidden="true">⋯</div>${extra.map(row).join("")}` : ""}
+  <p class="small muted rbnote">Snitt mot par per spiller, uten bonus fra kåringer og dueller. Lagnavnene vises for alle som spiller samme rute.</p></section>`;
+}
 function tabBoard(G) {
   const { rows, teamRows, finished } = standings(G), holes = G.holes; let trend = {};
   const scored = teamRows.filter(r => r.started || r.bonus); let pod = [];
@@ -131,6 +180,7 @@ function tabBoard(G) {
   <section class="sheet"><div class="podium">${[1, 0, 2].map(k => pod[k] ? `<div class="pl p${Math.min(pod[k].rank, 3)}">${pod[k].rank === 1 ? `<span class="crown">👑</span>` : ""}<span class="pemo">${esc(pod[k].tm.emoji)}</span><strong>${esc(pod[k].tm.name)}</strong>
     <span class="topar ${parClass(pod[k].total)}">${fmtAvg(pod[k].total)}</span><div class="blk">${pod[k].rank}${pod.filter(x => x.rank === pod[k].rank).length > 1 ? `<small class="pdelt">delt</small>` : ""}</div></div>` : "<div></div>").join("")}</div></section>` : ""}
   ${finished ? awardsBlock(G) : ""}
+  ${routeBoard(G, finished)}
   ${duelStrip(G)}
   ${(trend = teamTrend(G, teamRows), "")}${teamRows.length ? `<div class="lbl-row"><strong>Lagtavla</strong><span>Snitt mot par, minus bonus</span></div>
   <section class="sheet" style="gap:0">${teamRows.map((t, ti) => { const on = t.started || t.bonus, late = lateTeam(G, t), arr = arrived(G, t.tm.id), tie = tieSpot(teamRows, ti); return `<div data-fk="t:${esc(t.tm.id)}" class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}${late ? " late" : ""}${arr ? " arrive" : ""}${tie.next ? " tiea" : ""}${tie.prev ? " tiez" : ""}"><span class="rk"><span aria-hidden="true">${on ? t.rank : "–"}</span><span class="sr-only">${on ? t.rank + ". plass:" : "Ikke startet:"}</span>${on && teamRows.filter(x => x.rank === t.rank && (x.started || x.bonus)).length > 1 ? `<b class="tie">delt</b>` : ""}${trend[t.tm.id] ? `<i class="trend ${trend[t.tm.id]}" aria-label="${trend[t.tm.id] === "up" ? "Klatret" : "Falt"} siden forrige hull">${trend[t.tm.id] === "up" ? "▲" : "▼"}</i>` : ""}</span>
@@ -601,7 +651,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d"), ink = "#16291f", green = "#1f6b45", greenD = "#123f29", gold = "#e0ae35", cream = "#fbf3dc", paper = "#f6eedb";
   try { await document.fonts.ready; } catch {}
-  const serif = (px, w = 800, it = false) => `${it ? "italic " : ""}${w} ${px}px Fraunces, Georgia, serif`, body = (px, w = 700) => `${w} ${px}px Figtree, system-ui, sans-serif`;
+  const serif = (px, w = 800, it = false) => `${it ? "italic " : ""}${w} ${px}px Rokkitt, Georgia, serif`, body = (px, w = 700) => `${w} ${px}px Figtree, system-ui, sans-serif`;
   const emo = px => `${px}px system-ui, 'Apple Color Emoji', 'Noto Color Emoji'`;
   const rr = (X, Y, w, h, r, fill, stroke, lw = 0) => { x.beginPath(); x.roundRect(X, Y, w, h, r); if (fill) { x.fillStyle = fill; x.fill(); } if (lw) { x.lineWidth = lw; x.strokeStyle = stroke; x.stroke(); } };
   const fit = (t, px, maxW, font) => { let s = px; x.font = font(s); while (x.measureText(t).width > maxW && s > 20) x.font = font(--s); return s; };
@@ -886,6 +936,7 @@ function barSheet(G, k) {
 function tabRoute(G) {
   const holes = G.holes;
   return `<section class="hero"><h1>Banen <span class="hl sky">i kveld.</span></h1></section>
+  ${G.status === "live" ? routeBoard(G, false) : ""}
   ${(left => `${holes.length > 1 ? (left ? liveStats(G) : statRow(holes, true)) : ""}${left}`)(routeLeft(G))}
   ${whereTeams(G)}
   ${levelPath(G)}

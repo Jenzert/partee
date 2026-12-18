@@ -19,6 +19,8 @@ function dbBackend(db) { // claude.ai artifact database
     },
     put: (gid, rel, obj) => db.doc(docPath(gid, rel)).set(obj),
     remove: (gid, rel) => db.doc(docPath(gid, rel)).delete(),
+    boardAdd: (key, id, e) => db.doc(`boards/${key}/e/${id}`).set(e),
+    boardGet: key => new Promise((ok, no) => { let u = () => {}; u = db.collection(`boards/${key}/e`).orderBy("avg").limit(30).onSnapshot(q => { ok(q.docs.map(d => ({ id: d.id, ...d.data() }))); setTimeout(() => { try { u(); } catch {} }); }, no); }),
     recent(cb) { return db.collection("games").orderBy("createdAt", "desc").limit(12).onSnapshot(q => cb(q.docs.map(d => ({ id: d.id, ...d.data() }))), () => cb([])); },
   };
 }
@@ -75,6 +77,9 @@ function rtdbBackend(base) { // Firebase Realtime Database over REST + server-se
     put: (gid, rel, obj) => req("PUT", url(gid, rel), obj),
     async get(gid, rel) { const r = await fetch(url(gid, rel)); if (!r.ok) { const e = new Error("http " + r.status); e.code = "http"; throw e; } return r.json(); },
     remove: (gid, rel) => req("DELETE", url(gid, rel)),
+    // v612: the public leaderboard of a route lives outside the games, one entry per team that played the whole route
+    boardAdd: (key, id, e) => req("PUT", `${base}/boards/${key}/${id}.json`, e),
+    async boardGet(key) { const r = await fetch(`${base}/boards/${key}.json?orderBy=${encodeURIComponent('"avg"')}&limitToFirst=30`); if (!r.ok) throw new Error("http " + r.status); return Object.entries((await r.json()) || {}).map(([id, e]) => ({ id, ...e })); },
     async exists(gid) { try { const r = await fetch(url(gid, "") + "?shallow=true"); return r.ok && (await r.json()) !== null; } catch { return false; } },
   };
 }
@@ -110,6 +115,8 @@ function localBackend() { // this phone only; other tabs on the same phone stay 
       if (!c) delete s.games[gid]; else delete g[c]?.[id];
       save(s);
     },
+    async boardAdd(key, id, e) { const s = load(); ((s.boards ||= {})[key] ||= {})[id] ||= e; save(s); },
+    async boardGet(key) { return Object.entries(load().boards?.[key] || {}).map(([id, e]) => ({ id, ...e })); },
   };
 }
 

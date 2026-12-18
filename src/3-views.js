@@ -188,7 +188,7 @@ function renderHome() {
     <span class="est">${mine.length ? "Velkommen tilbake" : "Medlemmer siden i kveld"}</span>
     <h1>Pubgolf med <em>gjengen.</em></h1>
     ${lastNight(mine, fresh)}
-    ${mine.length ? "" : `<div class="how"><span><b>1</b>Én bar er ett hull</span><span><b>2</b>Hvert lag fører på sin mobil</span><span><b>3</b>Færrest slurker vinner</span></div>`}
+    ${mine.length ? "" : `<p class="howline">Én bar er ett hull, hvert lag fører på sin mobil, og <b>færrest slurker vinner.</b></p>`}
   </section>
   <form class="joinbox" id="join">
     <div><span class="label">Har dere fått en kode?</span><strong>Bli med i en runde</strong></div>

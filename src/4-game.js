@@ -393,8 +393,8 @@ const holeStart = (G, tm) => tm.holeAt || G.meta.startedAt || 0;
 const SLOW_MIN = 40;
 function clockText(since, walk) {
   const m = Math.max(0, Math.floor((Date.now() - since) / 60000));
-  if (walk) return m < 1 ? "⏱ Akkurat ferdig med forrige" : `⏱ ${m} min siden forrige hull`;
-  return m < 1 ? "⏱ Nettopp kommet" : m >= SLOW_MIN ? `⏱ ${m} min. Videre?` : `⏱ ${m} min her`;
+  if (walk) return m < 1 ? "Akkurat ferdig med forrige" : `${m} min siden forrige hull`;
+  return m < 1 ? "Nettopp kommet" : m >= SLOW_MIN ? `${m} min. Videre?` : `${m} min her`;
 }
 // v562: the host's «10 minutes to the next bar» becomes a countdown chip on every team that hasn't moved on since, instead of a toast that is gone in three seconds.
 const CALL_TXT = "Verten: 10 minutter til neste bar!", CALL_MS = 10 * 60000;
@@ -1064,7 +1064,7 @@ function tabTeam(G) {
   return `${rivalLine(G, tm)}
     ${tip}${picNudge || picDone}
     ${walk}
-    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek${i < at ? " fixing" : ""}">${i < at ? "✏️ Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${callChip(G, tm)}${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${picNudge ? "" : picChip}${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${duelTargets(G, tm, i).length ? `<button class="camchip duelchip" id="duelbtn">⚔️ Utfordre et lag</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
+    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek${i < at ? " fixing" : ""}">${i < at ? "✏️ Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${callChip(G, tm)}${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "Nytt bilde" : "Ta bilde"}</button>${picNudge ? "" : picChip}${tm.players.length > 1 ? `<button class="camchip" id="whoorders">Hvem bestiller?</button>` : ""}${duelTargets(G, tm, i).length ? `<button class="camchip duelchip" id="duelbtn">Utfordre et lag</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">Stengt? Bytt bar</button>` : ""}` })}
     ${duelCards(G, tm, i)}${duelNudge(G, tm, i)}
     ${chCard(tm, i, h)}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
@@ -1403,7 +1403,7 @@ function tabRef(G) {
   if (doneN >= players.length) dropMissingToast();
   setCta(`<button class="primary full${view.refArmed === i && !last ? " armed" : ""}" id="refnext">${last ? "Se resultatet 🏁" : doneN < players.length ? (view.refArmed === i ? `Videre likevel (${players.length - doneN} mangler)` : `Neste hull (${doneN}/${players.length} ført)`) : `Ferdig, til hull ${i + 2}`}</button>`, true);
   const since = (i === (G.meta.current || 0)) ? (G.meta.holeAt || G.meta.startedAt || 0) : 0;
-  return `${holeHead(G, i, { dotsDone: k => players.every(p => Number.isFinite(p.scores[k])), nowAt: G.meta.current, chips: since ? clockChip(since) + (players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : "") + (!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : "") : "" })}
+  return `${holeHead(G, i, { dotsDone: k => players.every(p => Number.isFinite(p.scores[k])), nowAt: G.meta.current, chips: since ? clockChip(since) + (players.length > 1 ? `<button class="camchip" id="whoorders">Hvem bestiller?</button>` : "") + (!holeTouched(G, i) ? `<button class="camchip" id="swapbar">Stengt? Bytt bar</button>` : "") : "" })}
     ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte de den? Trykk ★ ved navnet for −1.</p>`)}
     <div class="lbl-row"><strong>Slurker</strong>${G.teams.length > 1 && doneN < players.length ? `<button class="pen" id="allpar" title="Sett par for alle som ikke er ført">Par for resten</button>` : `<span>+ starter på par</span>`}</div>
     ${doneN === 0 && i === 0 ? `<p class="refhint"><b>+</b> setter par (${G.holes[0].par}), neste trykk er én over. <b>★</b> klarte utfordringen, <b>⚑</b> straff.</p>` : ""}

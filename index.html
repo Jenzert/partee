@@ -24,8 +24,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..900,0..100,0..1;1,9..144,400..900,0..100,0..1&family=Figtree:wght@500;600;700;800&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..900,0..100,0..1;1,9..144,400..900,0..100,0..1&family=Figtree:wght@500;600;700;800&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rokkitt:ital,wght@0,400..900;1,400..900&family=Gochi+Hand&family=Figtree:wght@500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rokkitt:ital,wght@0,400..900;1,400..900&family=Gochi+Hand&family=Figtree:wght@500;600;700;800&display=swap"></noscript>
 <script src="qrcode.js" defer></script>
 <script src="config.js"></script>
 <style>
@@ -3424,6 +3424,57 @@ body.storyon{overflow:hidden}
 .dltug.lus .tgus,.dltug.lthem .tgthem{color:var(--green-d)}
 @keyframes tug{from{left:var(--p0)}to{left:var(--p)}}
 @media (prefers-reduced-motion:reduce){.dltug .tgbar i{animation:none}}
+/* v612: the route's public leaderboard */
+.rbrecord{margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 12px;border:1.5px dashed var(--ink);border-radius:12px;background:#fff8e3;font-size:.9rem;line-height:1.3}
+.rbrecord b{font-weight:800}
+.rboard{gap:0;padding:6px 14px 10px}
+.rbnew{margin:6px 0 4px;align-self:flex-start;background:var(--gold);border:2px solid var(--ink);border-radius:10px;padding:6px 10px;font:800 .9rem var(--f-body);transform:rotate(-2deg);box-shadow:0 2px 0 var(--ink);animation:votepop .5s cubic-bezier(.34,1.8,.64,1) both}
+.rbrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1.5px dashed rgba(34,24,59,.15)}
+.rbrow.ours{background:linear-gradient(90deg,rgba(255,197,61,.28),transparent 85%);margin:0 -14px;padding-left:14px;padding-right:14px}
+.rbpl{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--ink);font:800 .85rem var(--f-head);background:var(--card)}
+.rbrow:first-of-type .rbpl,.rbnew+.rbrow .rbpl{background:var(--gold)}
+.rbname{flex:1;min-width:0;display:flex;flex-direction:column}
+.rbname b{font-size:.95rem;line-height:1.2;overflow-wrap:anywhere}
+.rbname small{color:var(--ink-2);font-size:.75rem}
+.rbrow.ours .rbname small{color:var(--green-d);font-weight:800}
+.rbavg{flex:none;font:800 1.1rem var(--f-head)}
+.rbgap{text-align:center;color:var(--ink-3);padding:2px 0}
+.rbnote{margin:8px 0 0}
+@media (prefers-reduced-motion:reduce){.rbnew{animation:none}}
+
+/* v613: håndlaget. A printed slab face instead of the soft display serif, labels in plain words instead of spaced
+   capitals, pencil notes beside the section heads, single ink frames instead of double gold rings, line icons on the
+   hole's buttons instead of emoji, and a hero that says the rules in one sentence. */
+:root{--f-head:"Rokkitt",Georgia,"Times New Roman",serif;--f-hand:"Gochi Hand","Bradley Hand","Segoe Print",cursive;--sh:0 1px 0 rgba(22,41,31,.08),0 6px 14px -10px rgba(22,41,31,.5)}
+h1,h2,h3,.lbl-row strong,.appbar .bartitle strong,.appbar .bartitle .brand{font-variation-settings:normal;letter-spacing:-.01em;hyphens:manual}
+.lbl-row strong{font-style:normal;font-weight:700;font-size:1.4rem}
+.lbl-row>span:not(.chip){font:400 1.02rem/1.05 var(--f-hand);text-transform:none;letter-spacing:0;color:var(--ink-2);transform:rotate(-1.5deg);text-align:right}
+.sheet::before{display:none}
+.homehero{background:var(--green);box-shadow:0 3px 0 var(--ink)}
+.homehero .est{font:400 1.1rem/1 var(--f-hand);text-transform:none;letter-spacing:0}
+.homehero h1 em{font-style:normal;color:#fbf3dc;position:relative;white-space:nowrap}
+.homehero h1 em::after{content:"";position:absolute;left:-2%;right:6%;bottom:-.13em;height:.28em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M2 9c18-5 40-7 62-5s38 1 54-3M10 12c22-3 48-4 80-2' fill='none' stroke='%23e0ae35' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.homehero .howline{position:relative;z-index:1;margin:14px 0 0;max-width:calc(100% - 20px);font:400 1.12rem/1.3 var(--f-hand);color:#f3e7c7}
+.homehero .howline b{font-weight:400;color:var(--gold-hi)}
+button.primary{box-shadow:0 3px 0 var(--green-d);font-family:var(--f-head);font-size:1.2rem}
+button.primary:active:not(:disabled){box-shadow:0 0 0 var(--green-d)}
+nav.tabs{box-shadow:0 3px 0 var(--ink)}
+.ticket,.winner{box-shadow:0 3px 0 var(--ink)}
+.resume{box-shadow:0 3px 0 var(--ink)}
+.resume:active{box-shadow:0 0 0 var(--ink)}
+.label,.appbar .bartitle .club,.lteam .mno,.seatcard .mno,.masthead i,.feed .fago,.hostline b,.titlecard .tv,.newsline .nl,.resume small,.gsep,.cerpic small,.orderslip .osh,.awrow small,.countdown .cdfirst,#startgame .stc,.feed .fpictag,.awp .awfix,.recap .ravg small,.vwait .vwl,.lastrop small,.cersteps li b,.homehero .lastnight small,.tscore.tslab small,.wpic small,.fitem.fcheer .fwho,.golfterm small,.wrow .whole small{text-transform:none;letter-spacing:.01em}
+.label,.lteam .mno,.seatcard .mno,.hostline b,.titlecard .tv,.resume small,.gsep,.awrow small,.recap .ravg small,.lastrop small,.homehero .lastnight small,.wrow .whole small{font-size:max(.76rem,12px)}
+.appbar .bartitle .club{font-size:.74rem}
+/* line icons on the hole's buttons, drawn in the chip's own colour */
+.clock::before,#holecam::before,#whoorders::before,#duelbtn::before,#swapbar::before{content:"";display:inline-block;flex:none;width:15px;height:15px;margin-right:4px;vertical-align:-3px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.clock{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l2.5 2M10 2.5h4'/%3E%3C/svg%3E")}
+#holecam{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5h3.8l1.8-2.6h5.8l1.8 2.6h3.8v10.2H3.5z'/%3E%3Ccircle cx='12' cy='13.4' r='3.3'/%3E%3C/svg%3E")}
+#whoorders{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='4' width='16' height='16' rx='3.5' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3Ccircle cx='9' cy='9' r='1.6'/%3E%3Ccircle cx='15' cy='15' r='1.6'/%3E%3Ccircle cx='12' cy='12' r='1.6'/%3E%3C/svg%3E")}
+#duelbtn{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 4l11 11M20 4L9 15M13.5 17.5l4 4M10.5 17.5l-4 4M15 15l-2 2.5M9 15l2 2.5'/%3E%3C/svg%3E")}
+#swapbar{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h14l-3.5-3.5M20 16H6l3.5 3.5'/%3E%3C/svg%3E")}
+.hchips .camchip,.hchips .clock{padding-left:8px;padding-right:9px}
+.refhead h2.longname{font-size:clamp(1.05rem,calc((100vw - 214px) / (var(--hl) * .5)),1.65rem)}
+.hchips .camchip,.hchips .clock{gap:0}
 </style>
 </head>
 <body>
@@ -3818,6 +3869,8 @@ function dbBackend(db) { // claude.ai artifact database
     },
     put: (gid, rel, obj) => db.doc(docPath(gid, rel)).set(obj),
     remove: (gid, rel) => db.doc(docPath(gid, rel)).delete(),
+    boardAdd: (key, id, e) => db.doc(`boards/${key}/e/${id}`).set(e),
+    boardGet: key => new Promise((ok, no) => { let u = () => {}; u = db.collection(`boards/${key}/e`).orderBy("avg").limit(30).onSnapshot(q => { ok(q.docs.map(d => ({ id: d.id, ...d.data() }))); setTimeout(() => { try { u(); } catch {} }); }, no); }),
     recent(cb) { return db.collection("games").orderBy("createdAt", "desc").limit(12).onSnapshot(q => cb(q.docs.map(d => ({ id: d.id, ...d.data() }))), () => cb([])); },
   };
 }
@@ -3874,6 +3927,9 @@ function rtdbBackend(base) { // Firebase Realtime Database over REST + server-se
     put: (gid, rel, obj) => req("PUT", url(gid, rel), obj),
     async get(gid, rel) { const r = await fetch(url(gid, rel)); if (!r.ok) { const e = new Error("http " + r.status); e.code = "http"; throw e; } return r.json(); },
     remove: (gid, rel) => req("DELETE", url(gid, rel)),
+    // v612: the public leaderboard of a route lives outside the games, one entry per team that played the whole route
+    boardAdd: (key, id, e) => req("PUT", `${base}/boards/${key}/${id}.json`, e),
+    async boardGet(key) { const r = await fetch(`${base}/boards/${key}.json?orderBy=${encodeURIComponent('"avg"')}&limitToFirst=30`); if (!r.ok) throw new Error("http " + r.status); return Object.entries((await r.json()) || {}).map(([id, e]) => ({ id, ...e })); },
     async exists(gid) { try { const r = await fetch(url(gid, "") + "?shallow=true"); return r.ok && (await r.json()) !== null; } catch { return false; } },
   };
 }
@@ -3909,6 +3965,8 @@ function localBackend() { // this phone only; other tabs on the same phone stay 
       if (!c) delete s.games[gid]; else delete g[c]?.[id];
       save(s);
     },
+    async boardAdd(key, id, e) { const s = load(); ((s.boards ||= {})[key] ||= {})[id] ||= e; save(s); },
+    async boardGet(key) { return Object.entries(load().boards?.[key] || {}).map(([id, e]) => ({ id, ...e })); },
   };
 }
 
@@ -4342,7 +4400,7 @@ function renderHome() {
     <span class="est">${mine.length ? "Velkommen tilbake" : "Medlemmer siden i kveld"}</span>
     <h1>Pubgolf med <em>gjengen.</em></h1>
     ${lastNight(mine, fresh)}
-    ${mine.length ? "" : `<div class="how"><span><b>1</b>Én bar er ett hull</span><span><b>2</b>Hvert lag fører på sin mobil</span><span><b>3</b>Færrest slurker vinner</span></div>`}
+    ${mine.length ? "" : `<p class="howline">Én bar er ett hull, hvert lag fører på sin mobil, og <b>færrest slurker vinner.</b></p>`}
   </section>
   <form class="joinbox" id="join">
     <div><span class="label">Har dere fått en kode?</span><strong>Bli med i en runde</strong></div>
@@ -5155,8 +5213,8 @@ const holeStart = (G, tm) => tm.holeAt || G.meta.startedAt || 0;
 const SLOW_MIN = 40;
 function clockText(since, walk) {
   const m = Math.max(0, Math.floor((Date.now() - since) / 60000));
-  if (walk) return m < 1 ? "⏱ Akkurat ferdig med forrige" : `⏱ ${m} min siden forrige hull`;
-  return m < 1 ? "⏱ Nettopp kommet" : m >= SLOW_MIN ? `⏱ ${m} min. Videre?` : `⏱ ${m} min her`;
+  if (walk) return m < 1 ? "Akkurat ferdig med forrige" : `${m} min siden forrige hull`;
+  return m < 1 ? "Nettopp kommet" : m >= SLOW_MIN ? `${m} min. Videre?` : `${m} min her`;
 }
 // v562: the host's «10 minutes to the next bar» becomes a countdown chip on every team that hasn't moved on since, instead of a toast that is gone in three seconds.
 const CALL_TXT = "Verten: 10 minutter til neste bar!", CALL_MS = 10 * 60000;
@@ -5826,7 +5884,7 @@ function tabTeam(G) {
   return `${rivalLine(G, tm)}
     ${tip}${picNudge || picDone}
     ${walk}
-    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek${i < at ? " fixing" : ""}">${i < at ? "✏️ Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${callChip(G, tm)}${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "📸 Nytt bilde" : "📸 Ta bilde"}</button>${picNudge ? "" : picChip}${tm.players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : ""}${duelTargets(G, tm, i).length ? `<button class="camchip duelchip" id="duelbtn">⚔️ Utfordre et lag</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : ""}` })}
+    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek${i < at ? " fixing" : ""}">${i < at ? "✏️ Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${callChip(G, tm)}${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "Nytt bilde" : "Ta bilde"}</button>${picNudge ? "" : picChip}${tm.players.length > 1 ? `<button class="camchip" id="whoorders">Hvem bestiller?</button>` : ""}${duelTargets(G, tm, i).length ? `<button class="camchip duelchip" id="duelbtn">Utfordre et lag</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">Stengt? Bytt bar</button>` : ""}` })}
     ${duelCards(G, tm, i)}${duelNudge(G, tm, i)}
     ${chCard(tm, i, h)}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
@@ -6165,7 +6223,7 @@ function tabRef(G) {
   if (doneN >= players.length) dropMissingToast();
   setCta(`<button class="primary full${view.refArmed === i && !last ? " armed" : ""}" id="refnext">${last ? "Se resultatet 🏁" : doneN < players.length ? (view.refArmed === i ? `Videre likevel (${players.length - doneN} mangler)` : `Neste hull (${doneN}/${players.length} ført)`) : `Ferdig, til hull ${i + 2}`}</button>`, true);
   const since = (i === (G.meta.current || 0)) ? (G.meta.holeAt || G.meta.startedAt || 0) : 0;
-  return `${holeHead(G, i, { dotsDone: k => players.every(p => Number.isFinite(p.scores[k])), nowAt: G.meta.current, chips: since ? clockChip(since) + (players.length > 1 ? `<button class="camchip" id="whoorders">🎲 Hvem bestiller?</button>` : "") + (!holeTouched(G, i) ? `<button class="camchip" id="swapbar">🔁 Stengt? Bytt bar</button>` : "") : "" })}
+  return `${holeHead(G, i, { dotsDone: k => players.every(p => Number.isFinite(p.scores[k])), nowAt: G.meta.current, chips: since ? clockChip(since) + (players.length > 1 ? `<button class="camchip" id="whoorders">Hvem bestiller?</button>` : "") + (!holeTouched(G, i) ? `<button class="camchip" id="swapbar">Stengt? Bytt bar</button>` : "") : "" })}
     ${challengeBlock(h, `<p class="small muted" style="margin:4px 0 0">Klarte de den? Trykk ★ ved navnet for −1.</p>`)}
     <div class="lbl-row"><strong>Slurker</strong>${G.teams.length > 1 && doneN < players.length ? `<button class="pen" id="allpar" title="Sett par for alle som ikke er ført">Par for resten</button>` : `<span>+ starter på par</span>`}</div>
     ${doneN === 0 && i === 0 ? `<p class="refhint"><b>+</b> setter par (${G.holes[0].par}), neste trykk er én over. <b>★</b> klarte utfordringen, <b>⚑</b> straff.</p>` : ""}
@@ -6311,6 +6369,55 @@ function arrived(G, id) {
   if (!seen.has(id)) { seen.add(id); (view.arriveAt ||= {})[id] = now; }
   return now - (view.arriveAt?.[id] || 0) < 1600;
 }
+// v612: a public leaderboard for each route. A route is its bars and pars in order; every team (or player, in a round
+// without teams) that played the whole route lands on it when the round ends, with its average against par per player.
+// Bonuses from awards and duels stay out, so it is the sips alone that count.
+function routeKey(holes) {
+  const t = holes.map(h => String(h.name || "").trim().toLowerCase() + ":" + (+h.par || 0)).join("|"); let x = 2166136261;
+  for (const c of t) { x ^= c.codePointAt(0); x = Math.imul(x, 16777619); }
+  return "r" + (x >>> 0).toString(36) + "n" + holes.length;
+}
+function boardEntries(G) {
+  const holes = G.holes, full = p => holes.every((h, i) => Number.isFinite(p.scores?.[i]));
+  const named = G.teams.filter(t => t.players.length && (G.mode === "teams" || t.id !== ""));
+  const groups = named.length ? named.map(t => ({ id: t.id, name: t.name, emoji: t.emoji || "", ps: t.players })) : G.players.map(p => ({ id: p.id, name: p.name, emoji: "", ps: [p] }));
+  return groups.filter(g => g.ps.length && g.ps.every(full)).map(g => ({ id: (G.gid + "-" + g.id).replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 60),
+    e: { name: String(g.name).slice(0, 40), emoji: String(g.emoji).slice(0, 8), avg: Math.round(g.ps.reduce((a, p) => a + stats(p, holes).toPar, 0) / g.ps.length * 100) / 100, n: g.ps.length, at: +G.meta.endedAt || Date.now(), gid: G.gid } }));
+}
+const boardOn = () => typeof backend.boardGet === "function";
+function boardLoad(G, force) {
+  if (!boardOn() || G.holes.length < 3) return null;
+  const k = routeKey(G.holes), c = (data.rboard ||= {})[k];
+  if (c && !force && (c.busy || Date.now() - c.at < 60000)) return c;
+  const n = data.rboard[k] = { ...(c || { list: null }), busy: true, at: Date.now() };
+  backend.boardGet(k).then(l => { n.list = l.filter(e => e && typeof e.name === "string" && Number.isFinite(+e.avg)).sort((a, b) => a.avg - b.avg || a.at - b.at); }).catch(() => { n.list ||= []; n.err = true; })
+    .finally(() => { n.busy = false; n.at = Date.now(); if (view.name === "game" && data.G?.gid === G.gid && (view.tab === "board" || view.tab === "route")) rerender(); });
+  return n;
+}
+function boardPost(G) {
+  const key = "pubgolf.rb." + G.gid; if (!boardOn() || G.status !== "done" || G.holes.length < 3 || ls.get(key, false)) return;
+  const es = boardEntries(G); ls.set(key, true); if (!es.length) return;
+  const k = routeKey(G.holes);
+  Promise.allSettled(es.map(x => backend.boardAdd(k, x.id, x.e))).then(() => boardLoad(G, true));
+}
+function routeBoard(G, finished) {
+  if (!boardOn() || G.holes.length < 3) return "";
+  if (finished && G.status === "done") boardPost(G);
+  const c = boardLoad(G); if (!c) return "";
+  const list = c.list || [], ours = e => e.gid === G.gid;
+  if (!finished) { // during the round: just the record to beat
+    const rec = list.find(e => !ours(e)); if (!rec) return "";
+    return `<p class="rbrecord"><span aria-hidden="true">🏆</span> Rekorden på denne ruta: <b>${esc(rec.emoji)} ${esc(rec.name)}</b> ${fmtAvg(rec.avg)} mot par</p>`;
+  }
+  if (!c.list) return `<div class="lbl-row" id="routeboard"><strong>Rutas toppliste</strong><span>Henter …</span></div>`;
+  if (!list.length) return "";
+  const top = list.slice(0, 10), mine = list.filter(ours), newRec = mine.length && ours(list[0]) && list.length > mine.length;
+  const extra = mine.filter(e => !top.includes(e)), place = e => 1 + list.filter(x => x.avg < e.avg - 1e-9).length;
+  const row = e => `<div class="rbrow${ours(e) ? " ours" : ""}"><span class="rbpl">${place(e)}</span><span class="rbname"><b>${esc(e.emoji)} ${esc(e.name)}</b><small>${ours(e) ? "I kveld" : nbDate(e.at, NB_DM)}${e.n > 1 ? ` · ${e.n} spillere` : ""}</small></span><span class="rbavg ${parClass(e.avg)}">${fmtAvg(e.avg)}</span></div>`;
+  return `<div class="lbl-row" id="routeboard"><strong>Rutas toppliste</strong><span>${list.length === 1 ? "Første lag på ruta" : `${list.length} lag har spilt ruta`}</span></div>
+  <section class="sheet rboard">${newRec ? `<p class="rbnew"><span aria-hidden="true">🏆</span> Ny rekord på ruta!</p>` : ""}${top.map(row).join("")}${extra.length ? `<div class="rbgap" aria-hidden="true">⋯</div>${extra.map(row).join("")}` : ""}
+  <p class="small muted rbnote">Snitt mot par per spiller, uten bonus fra kåringer og dueller. Lagnavnene vises for alle som spiller samme rute.</p></section>`;
+}
 function tabBoard(G) {
   const { rows, teamRows, finished } = standings(G), holes = G.holes; let trend = {};
   const scored = teamRows.filter(r => r.started || r.bonus); let pod = [];
@@ -6350,6 +6457,7 @@ function tabBoard(G) {
   <section class="sheet"><div class="podium">${[1, 0, 2].map(k => pod[k] ? `<div class="pl p${Math.min(pod[k].rank, 3)}">${pod[k].rank === 1 ? `<span class="crown">👑</span>` : ""}<span class="pemo">${esc(pod[k].tm.emoji)}</span><strong>${esc(pod[k].tm.name)}</strong>
     <span class="topar ${parClass(pod[k].total)}">${fmtAvg(pod[k].total)}</span><div class="blk">${pod[k].rank}${pod.filter(x => x.rank === pod[k].rank).length > 1 ? `<small class="pdelt">delt</small>` : ""}</div></div>` : "<div></div>").join("")}</div></section>` : ""}
   ${finished ? awardsBlock(G) : ""}
+  ${routeBoard(G, finished)}
   ${duelStrip(G)}
   ${(trend = teamTrend(G, teamRows), "")}${teamRows.length ? `<div class="lbl-row"><strong>Lagtavla</strong><span>Snitt mot par, minus bonus</span></div>
   <section class="sheet" style="gap:0">${teamRows.map((t, ti) => { const on = t.started || t.bonus, late = lateTeam(G, t), arr = arrived(G, t.tm.id), tie = tieSpot(teamRows, ti); return `<div data-fk="t:${esc(t.tm.id)}" class="stand ${on ? "m" + Math.min(t.rank, 4) : "ns"} ${on && t.rank === 1 ? "lead" : ""} ${t.tm.id === myT ? "me" : ""}${late ? " late" : ""}${arr ? " arrive" : ""}${tie.next ? " tiea" : ""}${tie.prev ? " tiez" : ""}"><span class="rk"><span aria-hidden="true">${on ? t.rank : "–"}</span><span class="sr-only">${on ? t.rank + ". plass:" : "Ikke startet:"}</span>${on && teamRows.filter(x => x.rank === t.rank && (x.started || x.bonus)).length > 1 ? `<b class="tie">delt</b>` : ""}${trend[t.tm.id] ? `<i class="trend ${trend[t.tm.id]}" aria-label="${trend[t.tm.id] === "up" ? "Klatret" : "Falt"} siden forrige hull">${trend[t.tm.id] === "up" ? "▲" : "▼"}</i>` : ""}</span>
@@ -6820,7 +6928,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d"), ink = "#16291f", green = "#1f6b45", greenD = "#123f29", gold = "#e0ae35", cream = "#fbf3dc", paper = "#f6eedb";
   try { await document.fonts.ready; } catch {}
-  const serif = (px, w = 800, it = false) => `${it ? "italic " : ""}${w} ${px}px Fraunces, Georgia, serif`, body = (px, w = 700) => `${w} ${px}px Figtree, system-ui, sans-serif`;
+  const serif = (px, w = 800, it = false) => `${it ? "italic " : ""}${w} ${px}px Rokkitt, Georgia, serif`, body = (px, w = 700) => `${w} ${px}px Figtree, system-ui, sans-serif`;
   const emo = px => `${px}px system-ui, 'Apple Color Emoji', 'Noto Color Emoji'`;
   const rr = (X, Y, w, h, r, fill, stroke, lw = 0) => { x.beginPath(); x.roundRect(X, Y, w, h, r); if (fill) { x.fillStyle = fill; x.fill(); } if (lw) { x.lineWidth = lw; x.strokeStyle = stroke; x.stroke(); } };
   const fit = (t, px, maxW, font) => { let s = px; x.font = font(s); while (x.measureText(t).width > maxW && s > 20) x.font = font(--s); return s; };
@@ -7105,6 +7213,7 @@ function barSheet(G, k) {
 function tabRoute(G) {
   const holes = G.holes;
   return `<section class="hero"><h1>Banen <span class="hl sky">i kveld.</span></h1></section>
+  ${G.status === "live" ? routeBoard(G, false) : ""}
   ${(left => `${holes.length > 1 ? (left ? liveStats(G) : statRow(holes, true)) : ""}${left}`)(routeLeft(G))}
   ${whereTeams(G)}
   ${levelPath(G)}

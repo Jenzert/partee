@@ -37,7 +37,7 @@ function storySlides(G) {
     S.push({ k: "win", bg: "gold", html: `<span class="stk">${tie ? "Det ble likt" : "Og vinneren er"}</span><div class="stbig stcrown" aria-hidden="true">🏆</div><h2 class="stwin">${tie ? esc(on.filter(r => r.rank === 1).map(r => r.tm.name).join(" og ")) : esc(nm)}</h2>
       <p class="stsub">${solo ? `${fmtPar(top.total)} mot par` : `${fmtAvg(top.total) === "E" ? "Akkurat på par" : fmtAvg(top.total) + " i snitt mot par"}`}</p>
       <ol class="stpod">${on.slice(0, 4).map((r, k) => `<li style="--k:${k}"><span>${["🥇", "🥈", "🥉"][r.rank - 1] || r.rank + "."}</span><strong>${esc(solo ? r.tm.name : r.tm.emoji + " " + r.tm.name)}</strong><b>${solo ? fmtPar(r.total) : fmtAvg(r.total)}</b></li>`).join("")}</ol>
-      <div class="stacts"><button class="primary" id="stshare">📸 Del resultatet</button><button class="ghost" id="stagain">↺ Se igjen</button></div>`, end: true }); }
+      <div class="stacts"><button class="primary" id="stshare">Del resultatet</button><button class="ghost" id="stagain">↺ Se igjen</button></div>`, end: true }); }
   return S;
 }
 // The words of a card, piece by piece with spaces between, leaving out what is hidden from screen readers (the emoji).

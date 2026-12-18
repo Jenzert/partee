@@ -3475,6 +3475,23 @@ nav.tabs{box-shadow:0 3px 0 var(--ink)}
 .hchips .camchip,.hchips .clock{padding-left:8px;padding-right:9px}
 .refhead h2.longname{font-size:clamp(1.05rem,calc((100vw - 214px) / (var(--hl) * .5)),1.65rem)}
 .hchips .camchip,.hchips .clock{gap:0}
+
+/* v614: håndlaget, runde 2. Flat green instead of argyle, upright headings instead of swashy italics, a pencil
+   underline instead of a highlighter blob, the code as plain stamped letters, and line icons instead of emoji on
+   the board's buttons. */
+:root{--argyle:none}
+.hl{font-style:normal;font-variation-settings:normal}
+.hl::after{left:0;right:4%;bottom:-.1em;height:.26em;opacity:1;border-radius:0;transform:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M2 9c18-5 40-7 62-5s38 1 54-3M10 12c22-3 48-4 80-2' fill='none' stroke='%23e0ae35' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.hl.coral::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M2 9c18-5 40-7 62-5s38 1 54-3M10 12c22-3 48-4 80-2' fill='none' stroke='%23e6a49c' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.winner h1{font-style:normal;font-variation-settings:normal}
+.codetiles span{transform:none!important;box-shadow:0 2px 0 var(--green-d);border-radius:4px}
+#shareresult::before,#stshare::before,#sharetext::before,#replaycer::before,#rematch::before{content:"";display:inline-block;flex:none;width:18px;height:18px;margin-right:6px;vertical-align:-3px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+#sharetext::before,#replaycer::before{width:15px;height:15px;margin-right:5px;vertical-align:-2px}
+#shareresult,#stshare{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3.5M7.5 8L12 3.5 16.5 8M5 12.5v7h14v-7'/%3E%3C/svg%3E")}
+#sharetext{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round'%3E%3Crect x='8' y='3.5' width='12' height='14' rx='2'/%3E%3Cpath d='M16 20.5H6a2 2 0 0 1-2-2V7.5'/%3E%3C/svg%3E")}
+#replaycer{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4h10v5a5 5 0 0 1-10 0zM12 14v4M8 20.5h8M7 6H4v1.5A3 3 0 0 0 7 10.5M17 6h3v1.5a3 3 0 0 1-3 3'/%3E%3C/svg%3E")}
+#rematch{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4'/%3E%3C/svg%3E")}
+.ticket .label{font:400 1.08rem/1 var(--f-hand);letter-spacing:0;text-transform:none}
 </style>
 </head>
 <body>
@@ -5884,7 +5901,7 @@ function tabTeam(G) {
   return `${rivalLine(G, tm)}
     ${tip}${picNudge || picDone}
     ${walk}
-    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek${i < at ? " fixing" : ""}">${i < at ? "✏️ Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${callChip(G, tm)}${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "Nytt bilde" : "Ta bilde"}</button>${picNudge ? "" : picChip}${tm.players.length > 1 ? `<button class="camchip" id="whoorders">Hvem bestiller?</button>` : ""}${duelTargets(G, tm, i).length ? `<button class="camchip duelchip" id="duelbtn">Utfordre et lag</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">Stengt? Bytt bar</button>` : ""}` })}
+    ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek${i < at ? " fixing" : ""}">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${callChip(G, tm)}${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "Nytt bilde" : "Ta bilde"}</button>${picNudge ? "" : picChip}${tm.players.length > 1 ? `<button class="camchip" id="whoorders">Hvem bestiller?</button>` : ""}${duelTargets(G, tm, i).length ? `<button class="camchip duelchip" id="duelbtn">Utfordre et lag</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">Stengt? Bytt bar</button>` : ""}` })}
     ${duelCards(G, tm, i)}${duelNudge(G, tm, i)}
     ${chCard(tm, i, h)}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
@@ -6180,7 +6197,7 @@ function nextTee(gid, tid, k) {
         <div><h2>${esc(h.name)}</h2><span class="drink">${PINT}${esc(h.drink)}<i>par ${h.par}</i></span>${h.ute ? uteChip("hute") : ""}</div></div>
       <p class="teemeta">${dist ? `🚶 ${fmtKm(dist)} · ca. ${walkMin(dist)} min å gå` : "🚶 Bar " + (k + 1) + " av " + G.holes.length}${mine && (mine.started || mine.bonus) ? ` · ${mine.rank === 1 ? (standings(G).teamRows.filter(r => r.rank === 1).length > 1 ? "dere deler ledelsen" : "<b>dere leder</b>") : `dere er nr. <b>${mine.rank}</b>`} (${fmtAvg(mine.total)})` : ""}${lead ? (ls1 => ls1.length > 1 ? ` · ${ls1.length > 3 ? `${ls1.length} deler ledelsen` : `<b>${esc(listNames(ls1))}</b> deler ledelsen`} (${fmtPar(lead.toPar)})` : ` · <b>${esc(lead.p.name)}</b> leder (${fmtPar(lead.toPar)})`)(standings(G).rows.filter(r => r.thru && r.toPar === lead.toPar).map(r => r.p.name)) : ""}</p>
       ${road ? (() => { const won = (tm ? tm.players : G.players).every(p => p.ch[k - 1]); return `<div class="challenge teeroadch${won ? " cleared" : ""}">${won ? `<span class="chstamp" aria-hidden="true">Klart<i>−1</i></span>` : ""}<span class="label">Utfordring på veien</span><p>${esc(road)}</p><button class="pen${won ? " won" : ""}" id="teeroad">${won ? "✓ Klart! −1 hver" : "★ Vi klarte den"}</button></div>`; })() : ""}
-      ${h.challenge?.type === "bar" ? `<p class="teenext"><span>🎯</span><span>Venter ved baren: <b>${esc(h.challenge.text)}</b></span></p>` : ""}
+      ${h.challenge?.type === "bar" ? `<p class="teenext"><span>Venter ved baren: <b>${esc(h.challenge.text)}</b></span></p>` : ""}
     </div>
     ${!holeTouched(G, k) ? `<button class="ghost tiny" id="teeswap">Stengt eller fullt der? Bytt bar</button>` : ""}
     <div class="row nowrap"><a class="btn soft grow" target="_blank" rel="noopener" href="${esc(mapsRoute([prev, h]))}">Vis vei ↗</a><button class="primary grow" id="teego">Vi går! 🚶</button></div>
@@ -6436,12 +6453,12 @@ function tabBoard(G) {
   ${finished && !scored.length && rows[0]?.thru ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !(rows[1]?.thru && rows[1].toPar === rows[0].toPar) ? "KVELDENS JULEMESTER" : "FERDIG SPILT"}</span><h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? "Uavgjort!" : esc(rows[0].p.name) + " vant!"}</h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? `<p class="wnames">${esc(listNames(rows.filter(r => r.thru && r.toPar === rows[0].toPar).map(r => r.p.name)))} deler seieren</p>` : ""}
     <p><span>${rows[0].toPar === 0 ? "Akkurat på par" : fmtPar(rows[0].toPar) + " mot par"}</span><span>${rows[0].strokes} slurker på ${holes.length} hull</span></p></section>` : ""}
   ${finished && scored.length ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !tie ? "KVELDENS JULEMESTER" : "FERDIG SPILT"}</span><h1>${tie ? "Uavgjort!" : `${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} vant!`}</h1>${tie ? `<p class="wnames">${esc(listNames(scored.filter(r => r.rank === 1).map(r => r.tm.name)))} deler seieren</p>` : ""}
-    <p><span>${fmtAvg(scored[0].total) === "E" ? "Akkurat på par" : fmtAvg(scored[0].total) + " mot par"}</span>${bestP ? `<span>⭐ Kveldens golfer: ${esc(bestP.p.name)} (${fmtPar(bestP.toPar)})</span>` : ""}</p></section>${picHero(G)}`
+    <p><span>${fmtAvg(scored[0].total) === "E" ? "Akkurat på par" : fmtAvg(scored[0].total) + " mot par"}</span>${bestP ? `<span>Kveldens golfer: ${esc(bestP.p.name)} (${fmtPar(bestP.toPar)})</span>` : ""}</p></section>${picHero(G)}`
     : finished && rows[0]?.thru ? "" : scored.length && !tie ? `<section class="hero"><h1${scored[0].tm.name.length > 16 ? ' class="longname"' : ""}>${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} <span class="hl">leder!</span></h1>${goalLine(G)}</section>` : `<section class="hero"><h1>Hvem <span class="hl">leder?</span></h1></section>`}
-  ${finished && rows.some(r => r.thru) ? `<button class="storybtn" id="storyopen"><span class="sbplay" aria-hidden="true">▶</span><span class="grow"><b>Se kveldens historie</b><small>Barene, bildene og vinneren, kort for kort</small></span></button><button class="primary sharebtn" id="shareresult">📸 Del resultatet</button><button class="ghost sharetext" id="sharetext">📋 Kopier som tekst til gruppechatten</button>` : ""}
+  ${finished && rows.some(r => r.thru) ? `<button class="storybtn" id="storyopen"><span class="sbplay" aria-hidden="true">▶</span><span class="grow"><b>Se kveldens historie</b><small>Barene, bildene og vinneren, kort for kort</small></span></button><button class="primary sharebtn" id="shareresult">Del resultatet</button><button class="ghost sharetext" id="sharetext">Kopier som tekst til gruppechatten</button>` : ""}
   ${G.meta.prev && rows.some(r => r.thru) ? vsLast(G, teamRows, rows, finished) : ""}
-  ${finished && rows.some(r => r.thru) ? `<button class="ghost tiny" id="replaycer">🏆 Se premieutdelingen igjen</button>` : ""}
-  ${finished && G.holes.length && !rematchOf(G) ? `<button class="soft rematch" id="rematch">🔁 Revansj? Spill samme rute igjen</button>` : ""}
+  ${finished && rows.some(r => r.thru) ? `<button class="ghost tiny" id="replaycer">Se premieutdelingen igjen</button>` : ""}
+  ${finished && G.holes.length && !rematchOf(G) ? `<button class="soft rematch" id="rematch">Revansj? Spill samme rute igjen</button>` : ""}
   ${!finished && !rows.some(r => r.thru) ? `<section class="emptycard busycard">${MASCOT}<div><h3>Ingen slurker ennå</h3><p class="small">${G.mode === "teams" ? "Lagene fører under «Vårt lag» på sine mobiler." : "Dommeren fører under «Dommer»."} Tavla oppdaterer seg selv.</p>${atStart && holes[0] ? `<p class="firststop"><span class="fsemo" aria-hidden="true">${G.teams.filter(t => t.players.length).map(t => `<i>${esc(t.emoji)}</i>`).join("")}</span><span>Alle starter på <b>${esc(holes[0].name)}</b><small>${esc(holes[0].drink)} · par ${holes[0].par}</small></span></p>` : ""}</div></section>` : ""}
   ${cur ? `<section class="sheet nowcard"><span class="no">${(G.meta.current || 0) + 1}</span>
     <div><span class="label">Nå · hull ${(G.meta.current || 0) + 1} av ${holes.length}</span><h3>${esc(cur.name)}</h3><p class="small muted">${PINT}${esc(cur.drink)} · par ${cur.par}</p></div>
@@ -7217,7 +7234,7 @@ function tabRoute(G) {
   ${(left => `${holes.length > 1 ? (left ? liveStats(G) : statRow(holes, true)) : ""}${left}`)(routeLeft(G))}
   ${whereTeams(G)}
   ${levelPath(G)}
-  ${canEditRoute(G) ? `<button class="soft" id="editroute">${view.editRoute ? "Ferdig med å endre" : "✏️ Endre ruta"}</button>` : ""}
+  ${canEditRoute(G) ? `<button class="soft" id="editroute">${view.editRoute ? "Ferdig med å endre" : "Endre ruta"}</button>` : ""}
   ${view.editRoute && canEditRoute(G) ? `${G.mode === "teams" ? `<p class="small muted">Endringer gjelder alle lagene. Ikke flytt hull som noen lag allerede har spilt.</p>` : ""}${holeEditor(holes, "r", G.mode === "ref" ? G.meta.current : -1)}
   ${G.mode === "ref" ? `<section class="sheet"><label class="field small">Hullet dere er på nå
       <select id="in-cur">${holes.map((h, i) => `<option value="${i}" ${i === G.meta.current ? "selected" : ""}>${i + 1}. ${esc(h.name)}</option>`).join("")}</select></label>
@@ -7478,7 +7495,7 @@ function storySlides(G) {
     S.push({ k: "win", bg: "gold", html: `<span class="stk">${tie ? "Det ble likt" : "Og vinneren er"}</span><div class="stbig stcrown" aria-hidden="true">🏆</div><h2 class="stwin">${tie ? esc(on.filter(r => r.rank === 1).map(r => r.tm.name).join(" og ")) : esc(nm)}</h2>
       <p class="stsub">${solo ? `${fmtPar(top.total)} mot par` : `${fmtAvg(top.total) === "E" ? "Akkurat på par" : fmtAvg(top.total) + " i snitt mot par"}`}</p>
       <ol class="stpod">${on.slice(0, 4).map((r, k) => `<li style="--k:${k}"><span>${["🥇", "🥈", "🥉"][r.rank - 1] || r.rank + "."}</span><strong>${esc(solo ? r.tm.name : r.tm.emoji + " " + r.tm.name)}</strong><b>${solo ? fmtPar(r.total) : fmtAvg(r.total)}</b></li>`).join("")}</ol>
-      <div class="stacts"><button class="primary" id="stshare">📸 Del resultatet</button><button class="ghost" id="stagain">↺ Se igjen</button></div>`, end: true }); }
+      <div class="stacts"><button class="primary" id="stshare">Del resultatet</button><button class="ghost" id="stagain">↺ Se igjen</button></div>`, end: true }); }
   return S;
 }
 // The words of a card, piece by piece with spaces between, leaving out what is hidden from screen readers (the emoji).

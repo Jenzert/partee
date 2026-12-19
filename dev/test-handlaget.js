@@ -1,5 +1,5 @@
 // v613: håndlaget. The hero says the rules in one handwritten sentence instead of a three-box grid; the hole's buttons
-// carry line icons instead of emoji; the clock chip has no ⏱ in its words; section heads have pencil notes, not spaced
+// carry line icons instead of emoji; the clock chip has no ⏱ in its words; section heads have a plain note under them, not spaced
 // capitals; and a long bar name still sits on one line at 360 px with the printed slab face.
 const { chromium } = require("/opt/node-tools/node_modules/playwright");
 const DB = "http://localhost:9000", SITE = "http://localhost:8080/", wait = ms => new Promise(r => setTimeout(r, ms)), SHOT = process.env.SHOT;
@@ -34,7 +34,9 @@ const EMO = /\p{Extended_Pictographic}/u;
   const h2 = await p.evaluate(() => { const h = document.querySelector(".refhead h2"), r = h.getBoundingClientRect(); return { lines: Math.round(r.height / parseFloat(getComputedStyle(h).lineHeight)), fs: parseFloat(getComputedStyle(h).fontSize) }; });
   check(h2.lines === 1 && h2.fs >= 17, "«Schouskjelleren» står på én linje: " + JSON.stringify(h2));
   const lbl = await p.evaluate(() => { const s = document.querySelector(".lbl-row>span:not(.chip)"); const c = getComputedStyle(s); return { tt: c.textTransform, ff: c.fontFamily }; });
-  check(lbl.tt === "none" && /Gochi Hand/.test(lbl.ff), "notatet ved overskriften er skrevet for hånd: " + JSON.stringify(lbl));
+  check(lbl.tt === "none" && !/Gochi Hand/.test(lbl.ff), "notatet ved overskriften står i vanlig skrift: " + JSON.stringify(lbl));
+  const pos = await p.evaluate(() => { const r = document.querySelector(".lbl-row"), h = r.querySelector("strong").getBoundingClientRect(), s = r.querySelector(":scope>span:not(.chip)").getBoundingClientRect(); return { below: s.top >= h.bottom - 2, left: Math.abs(s.left - h.left) < 2, tilt: getComputedStyle(r.querySelector(":scope>span:not(.chip)")).transform }; });
+  check(pos.below && pos.left && pos.tilt === "none", "notatet står rett under overskriften, venstrejustert og rett: " + JSON.stringify(pos));
   const ow = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   check(ow <= 0, "ingenting stikker ut: " + ow);
   if (SHOT) await p.screenshot({ path: SHOT + "/handlaget-hull.png" });

@@ -8,6 +8,7 @@ const ghosts = p => p.evaluate(() => {
   const out = [];
   for (const el of document.querySelectorAll("body *")) {
     if (el.children.length || !el.textContent.trim() || el.closest("[hidden],[aria-hidden=true],template,script,style,noscript")) continue;
+    if (document.querySelector(".refmini.show") && el.closest(".appbar .bartitle")) continue; // scrolled past the hole: the mini header stands in for the title on purpose
     const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
     let o = 1, n = el; while (n && n.nodeType === 1) { const cs = getComputedStyle(n); o *= +cs.opacity; if (cs.visibility === "hidden" || cs.display === "none") o = 0; const t = cs.transform; if (/matrix\(0, 0, 0, 0/.test(t)) o = 0; n = n.parentElement; }
     if (o < 0.15) out.push(`«${el.textContent.trim().slice(0, 28)}» (${(el.className || el.tagName).toString().slice(0, 30)}, ${o.toFixed(2)})`);

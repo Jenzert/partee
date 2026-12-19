@@ -24,8 +24,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rokkitt:ital,wght@0,400..900;1,400..900&family=Gochi+Hand&family=Figtree:wght@500;600;700;800&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rokkitt:ital,wght@0,400..900;1,400..900&family=Gochi+Hand&family=Figtree:wght@500;600;700;800&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rokkitt:ital,wght@0,400..900;1,400..900&family=Figtree:wght@500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rokkitt:ital,wght@0,400..900;1,400..900&family=Figtree:wght@500;600;700;800&display=swap"></noscript>
 <script src="qrcode.js" defer></script>
 <script src="config.js"></script>
 <style>
@@ -3509,6 +3509,19 @@ nav.tabs{box-shadow:0 3px 0 var(--ink)}
 .challenge::before{content:"";width:22px;height:22px;top:11px;left:12px;font-size:0;background:var(--coral);-webkit-mask:var(--ic-target) center/contain no-repeat;mask:var(--ic-target) center/contain no-repeat}
 :root{--ic-target:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='5'/%3E%3Ccircle cx='12' cy='12' r='1.4' fill='%23000'/%3E%3C/svg%3E")}
 .challenge.inked::after{content:"Lagt inn";text-transform:none;letter-spacing:0;font:400 .95rem/1 var(--f-hand)}
+
+/* v617: text where you expect it. The note under a section head sits right below the heading, left-aligned in the
+   ordinary text face, instead of a tilted handwritten scrawl pushed to the far right; the hand face is gone. */
+.lbl-row{flex-wrap:wrap;row-gap:2px}
+.lbl-row>strong{margin-right:auto}
+.lbl-row>span:not(.chip){order:3;flex:0 0 100%;font:600 .84rem/1.3 var(--f-body);color:var(--ink-2);transform:none;text-align:left}
+.lbl-row>span:not(.chip):empty{display:none}
+.homehero .est{font:700 .86rem/1.2 var(--f-body)}
+.homehero .howline{font:600 1rem/1.4 var(--f-body);max-width:none}
+.homehero .howline b{font-weight:800}
+.ticket .label{font:700 .86rem/1 var(--f-body)}
+.rules.emo li:nth-child(n)::before{font:700 .95rem/1 var(--f-head)}
+.challenge.inked::after{font:800 .7rem/1 var(--f-body)}
 </style>
 </head>
 <body>

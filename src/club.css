@@ -2809,3 +2809,10 @@ nav.tabs{box-shadow:0 3px 0 var(--ink)}
 .stakes .ske.ic-ch,.stakes .ske.ic-duel{width:26px;height:26px;background:var(--coral);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
 .stakes .ske.ic-ch{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='5'/%3E%3Ccircle cx='12' cy='12' r='1.4' fill='%23000'/%3E%3C/svg%3E")}
 .stakes .ske.ic-duel{background:var(--ink);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round'%3E%3Cpath d='M4 4l11 11M20 4L9 15M13.5 17.5l4 4M10.5 17.5l-4 4M15 15l-2 2.5M9 15l2 2.5'/%3E%3C/svg%3E")}
+
+/* v616: håndlaget, runde 4. The rules count 1, 2, 3 in pencil instead of a row of emoji, the challenge card has a
+   drawn target, and «Lagt inn» is just the words. */
+.rules.emo li:nth-child(n)::before{content:counter(r);font:400 1.25rem/1 var(--f-hand);background:var(--card);border-width:1.5px;border-radius:50%;color:var(--green)}
+.challenge::before{content:"";width:22px;height:22px;top:11px;left:12px;font-size:0;background:var(--coral);-webkit-mask:var(--ic-target) center/contain no-repeat;mask:var(--ic-target) center/contain no-repeat}
+:root{--ic-target:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='5'/%3E%3Ccircle cx='12' cy='12' r='1.4' fill='%23000'/%3E%3C/svg%3E")}
+.challenge.inked::after{content:"Lagt inn";text-transform:none;letter-spacing:0;font:400 .95rem/1 var(--f-hand)}

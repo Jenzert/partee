@@ -5193,7 +5193,7 @@ function renderLobby(G) {
   app.innerHTML = `
     ${guestFirst ? "" : ticket(G, { qrOpen: isQrOpen(G) })}
     ${me ? myTeamCard(G, me) : host && G.teams.length >= 2 && !view.jd?.pre && !view.hostJoin ? `<button class="hostjoin" id="hostjoin"><span class="hjico" aria-hidden="true">🏌️</span><span class="grow"><b>Spiller du selv?</b><small>Lag ditt eget lag</small></span><span class="hjplus" aria-hidden="true">+</span></button>` : joinCard(G)}
-    ${me ? stakesCard(G) : ""}
+    ${me ? stakesCard(G) : ""}${routeBoard(G, false)}
     <div class="lbl-row"><strong>Lagene</strong><span>${G.teams.length ? `${ready} av ${G.teams.length} klare${(G.meta.awards || []).some(a => /bilde/i.test(a.title)) && G.teams.length > 1 ? ` · ${G.teams.filter(t => t.photo).length} med bilde` : ""}` : ""}</span></div>
     ${allReady ? `<section class="allready ${freshAll ? "fresh" : ""}" role="status"><span class="arflags" aria-hidden="true">${G.teams.map((t, k) => `<i style="--k:${k}">${esc(t.emoji)}</i>`).join("")}</span><strong>Alle ${G.teams.length} lag er klare!</strong><span>${host ? "Trykk start når dere vil gå til første bar." : "Nå venter vi bare på at verten trykker start."}</span></section>` : ""}
     ${G.teams.length && !allReady ? `<div class="readymeter" role="progressbar" aria-label="Lag som er klare" aria-valuemin="0" aria-valuemax="${G.teams.length}" aria-valuenow="${ready}" aria-valuetext="${ready} av ${G.teams.length} lag er klare">${G.teams.map(t => `<i class="${t.ready ? "on" : ""}${t.photo ? " pic" : ""}" title="${esc(t.name)}${t.photo ? ", har lagbilde" : ""}">${esc(t.emoji)}</i>`).join("")}${G.teams.length === 1 ? `<i class="seatseg" aria-hidden="true">+</i>` : ""}</div>` : ""}
@@ -6451,7 +6451,7 @@ function boardLoad(G, force) {
   if (c && !force && (c.busy || Date.now() - c.at < 60000)) return c;
   const n = data.rboard[k] = { ...(c || { list: null }), busy: true, at: Date.now() };
   backend.boardGet(k).then(l => { n.list = l.filter(e => e && typeof e.name === "string" && Number.isFinite(+e.avg)).sort((a, b) => a.avg - b.avg || a.at - b.at); }).catch(() => { n.list ||= []; n.err = true; })
-    .finally(() => { n.busy = false; n.at = Date.now(); if (view.name === "game" && data.G?.gid === G.gid && (view.tab === "board" || view.tab === "route")) rerender(); });
+    .finally(() => { n.busy = false; n.at = Date.now(); if (view.name === "game" && data.G?.gid === G.gid && (view.tab === "board" || view.tab === "route" || G.status === "lobby")) rerender(); });
   return n;
 }
 function boardPost(G) {
@@ -6467,7 +6467,7 @@ function routeBoard(G, finished) {
   const list = c.list || [], ours = e => e.gid === G.gid;
   if (!finished) { // during the round: just the record to beat
     const rec = list.find(e => !ours(e)); if (!rec) return "";
-    return `<p class="rbrecord"><span aria-hidden="true">🏆</span> Rekorden på denne ruta: <b>${esc(rec.emoji)} ${esc(rec.name)}</b> ${fmtAvg(rec.avg)} mot par</p>`;
+    return `<p class="rbrecord"><span aria-hidden="true">🏆</span> ${G.status === "lobby" ? "Rekorden dere skal slå" : "Rekorden på denne ruta"}: <b>${esc(rec.emoji)} ${esc(rec.name)}</b> ${fmtAvg(rec.avg)} mot par</p>`;
   }
   if (!c.list) return `<div class="lbl-row" id="routeboard"><strong>Rutas toppliste</strong><span>Henter …</span></div>`;
   if (!list.length) return "";

@@ -114,7 +114,7 @@ function boardLoad(G, force) {
   if (c && !force && (c.busy || Date.now() - c.at < 60000)) return c;
   const n = data.rboard[k] = { ...(c || { list: null }), busy: true, at: Date.now() };
   backend.boardGet(k).then(l => { n.list = l.filter(e => e && typeof e.name === "string" && Number.isFinite(+e.avg)).sort((a, b) => a.avg - b.avg || a.at - b.at); }).catch(() => { n.list ||= []; n.err = true; })
-    .finally(() => { n.busy = false; n.at = Date.now(); if (view.name === "game" && data.G?.gid === G.gid && (view.tab === "board" || view.tab === "route")) rerender(); });
+    .finally(() => { n.busy = false; n.at = Date.now(); if (view.name === "game" && data.G?.gid === G.gid && (view.tab === "board" || view.tab === "route" || G.status === "lobby")) rerender(); });
   return n;
 }
 function boardPost(G) {
@@ -130,7 +130,7 @@ function routeBoard(G, finished) {
   const list = c.list || [], ours = e => e.gid === G.gid;
   if (!finished) { // during the round: just the record to beat
     const rec = list.find(e => !ours(e)); if (!rec) return "";
-    return `<p class="rbrecord"><span aria-hidden="true">🏆</span> Rekorden på denne ruta: <b>${esc(rec.emoji)} ${esc(rec.name)}</b> ${fmtAvg(rec.avg)} mot par</p>`;
+    return `<p class="rbrecord"><span aria-hidden="true">🏆</span> ${G.status === "lobby" ? "Rekorden dere skal slå" : "Rekorden på denne ruta"}: <b>${esc(rec.emoji)} ${esc(rec.name)}</b> ${fmtAvg(rec.avg)} mot par</p>`;
   }
   if (!c.list) return `<div class="lbl-row" id="routeboard"><strong>Rutas toppliste</strong><span>Henter …</span></div>`;
   if (!list.length) return "";

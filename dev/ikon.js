@@ -1,80 +1,91 @@
-// Tegner app-ikonet: en pils der skummet er en golfball, på mørk green. Lagres som app/ikon-1024.png; kjør så node app/icons.js.
+// Tegner app-ikonet: en pils der skummet er en golfball, på grønn bakgrunn. Lagres som app/ikon-1024.png; kjør så node app/icons.js.
 const { chromium } = require("/opt/node-tools/node_modules/playwright");
-const rnd = (i, k = 1) => Math.abs(Math.sin(i * 12.9898 * k + 78.233) * 43758.5453) % 1;
-// dimples: fibonacci sphere gives an even, natural pattern; tilt it toward the viewer
-function dimples(cx, cy, r, clipY) {
-  let out = ""; const N = 340, ga = Math.PI * (3 - Math.sqrt(5));
+const R = (i, k = 1) => Math.abs(Math.sin(i * 12.9898 * k + 78.233 * k) * 43758.5453) % 1;
+const f = n => n.toFixed(1);
+function dimples(cx, cy, r) {
+  let out = ""; const N = 420, ga = Math.PI * (3 - Math.sqrt(5));
   for (let i = 0; i < N; i++) {
     const y = 1 - (i / (N - 1)) * 2, rad = Math.sqrt(1 - y * y), th = ga * i;
-    let x = Math.cos(th) * rad, z = Math.sin(th) * rad;
-    const t = -0.45, y2 = y * Math.cos(t) - z * Math.sin(t), z2 = y * Math.sin(t) + z * Math.cos(t);
-    if (z2 < 0.08) continue;
-    const px = cx + x * r, py = cy - y2 * r; if (py > clipY) continue;
-    const s = r * 0.052, fx = Math.sqrt(Math.max(0, 1 - x * x)), fy = Math.sqrt(Math.max(0, 1 - y2 * y2));
-    const ang = Math.atan2(-y2, x) * 180 / Math.PI;
-    const rx = s * (0.35 + 0.65 * Math.hypot(fx * Math.cos(ang * Math.PI / 180), Math.sin(ang * Math.PI / 180))), ry = s;
-    out += `<g transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${(ang + 90).toFixed(0)})" opacity="${(0.25 + z2 * 0.75).toFixed(2)}"><ellipse rx="${(s * z2 + s * .2).toFixed(2)}" ry="${ry.toFixed(2)}" fill="#b4a98c"/><ellipse cx="${(-s * .18).toFixed(2)}" rx="${(s * z2 * .7 + s * .1).toFixed(2)}" ry="${(ry * .78).toFixed(2)}" fill="#e9e2cf"/></g>`;
+    const x = Math.cos(th) * rad, z = Math.sin(th) * rad, t = -0.5;
+    const y2 = y * Math.cos(t) - z * Math.sin(t), z2 = y * Math.sin(t) + z * Math.cos(t);
+    if (z2 < 0.05) continue;
+    const px = cx + x * r, py = cy - y2 * r, s = r * 0.05, ang = Math.atan2(-y2, x) * 180 / Math.PI;
+    const light = Math.max(0, (-x * .5 + y2 * .6 + z2 * .6));
+    out += `<g transform="translate(${f(px)} ${f(py)}) rotate(${(ang + 90).toFixed(0)})"><ellipse rx="${f(s * (z2 * .85 + .15))}" ry="${f(s)}" fill="#a3977a" opacity="${(.25 + .6 * z2).toFixed(2)}"/><ellipse cx="${f(-s * .22 * z2)}" rx="${f(s * (z2 * .6 + .08))}" ry="${f(s * .75)}" fill="#f4efe2" opacity="${(.35 + .5 * light).toFixed(2)}"/></g>`;
   }
   return out;
 }
 function icon(o = {}) {
-  const cx = 512, top = 395, bot = 905, wt = 236, wb = 182, bulgeY = top + 95, bulge = 16, base = 46, br = 150, by = top - 66;
-  const half = y => y < bulgeY ? wt + bulge * ((y - top) / (bulgeY - top)) : (wt + bulge) - (wt + bulge - wb) * ((y - bulgeY) / (bot - bulgeY));
-  const outer = `M${cx - wt} ${top} C${cx - wt - 6} ${top + 50}, ${cx - wt - bulge} ${bulgeY - 30}, ${cx - wt - bulge} ${bulgeY} L${cx - wb} ${bot - 30} Q${cx - wb + 2} ${bot} ${cx - wb + 32} ${bot} L${cx + wb - 32} ${bot} Q${cx + wb - 2} ${bot} ${cx + wb} ${bot - 30} L${cx + wt + bulge} ${bulgeY} C${cx + wt + bulge} ${bulgeY - 30}, ${cx + wt + 6} ${top + 50}, ${cx + wt} ${top} Z`;
-  const ins = 11, bb = bot - base;
-  const inner = `M${cx - wt + ins} ${top} C${cx - wt + ins - 6} ${top + 50}, ${cx - wt - bulge + ins} ${bulgeY - 30}, ${cx - wt - bulge + ins} ${bulgeY} L${cx - half(bb) + ins} ${bb - 16} Q${cx - half(bb) + ins + 4} ${bb} ${cx - half(bb) + ins + 26} ${bb} L${cx + half(bb) - ins - 26} ${bb} Q${cx + half(bb) - ins - 4} ${bb} ${cx + half(bb) - ins} ${bb - 16} L${cx + wt + bulge - ins} ${bulgeY} C${cx + wt + bulge - ins} ${bulgeY - 30}, ${cx + wt - ins + 6} ${top + 50}, ${cx + wt - ins} ${top} Z`;
-  let stripes = ""; for (let k = -6; k < 12; k++) stripes += `<rect x="${k * 150}" y="-400" width="75" height="2000" fill="#fff" opacity=".035" transform="rotate(32 512 512)"/>`;
-  let bubbles = ""; [-.55, -.2, .25, .6].forEach((f, c) => { for (let j = 0; j < 9; j++) { const y = bb - 30 - j * 48 - rnd(c * 9 + j) * 20; if (y < top + 70) break; const x = cx + f * half(y) * .8 + Math.sin(j * 1.3 + c) * 5; bubbles += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(2 + j * .45).toFixed(1)}" fill="none" stroke="#fff3c4" stroke-width="1.6" opacity="${(.75 - j * .05).toFixed(2)}"/>`; } });
-  let drops = ""; for (let i = 0; i < 46; i++) { const y = bulgeY + 30 + rnd(i, 3) * (bot - bulgeY - 70), sx = (rnd(i, 7) * 2 - 1), x = cx + sx * (half(y) - 22), s = 3 + rnd(i, 11) * 7; if (Math.abs(sx) < .25 && rnd(i, 5) > .4) continue; drops += `<ellipse cx="${x.toFixed(0)}" cy="${(y + s * .35).toFixed(0)}" rx="${(s * .8).toFixed(1)}" ry="${s.toFixed(1)}" fill="#5a2c05" opacity=".22"/><ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${(s * .8).toFixed(1)}" ry="${s.toFixed(1)}" fill="#fff6dc" opacity=".38"/><circle cx="${(x - s * .25).toFixed(1)}" cy="${(y - s * .35).toFixed(1)}" r="${(s * .25).toFixed(1)}" fill="#fff" opacity=".85"/>`; }
-  // foam: a crown that overflows the rim a little, with a drip on the right
-  const ft = top - 30, fb = top + 64;
-  const foam = `M${cx - wt - 14} ${top + 8} C${cx - wt - 34} ${top - 30}, ${cx - wt + 6} ${top - 74}, ${cx - wt + 58} ${top - 56} C${cx - 140} ${top - 70}, ${cx - 150} ${top - 18}, ${cx - 70} ${top - 14} C${cx - 20} ${top - 2}, ${cx + 30} ${top - 6}, ${cx + 80} ${top - 16} C${cx + 160} ${top - 22}, ${cx + 150} ${top - 76}, ${cx + wt - 52} ${top - 58} C${cx + wt + 8} ${top - 74}, ${cx + wt + 36} ${top - 24}, ${cx + wt + 14} ${top + 10} C${cx + wt + 20} ${top + 40}, ${cx + wt + 24} ${top + 70}, ${cx + wt + 10} ${top + 96} C${cx + wt + 2} ${top + 112}, ${cx + wt - 14} ${top + 96}, ${cx + wt - 12} ${fb + 8} C${cx + 120} ${fb + 14}, ${cx + 90} ${fb - 8}, ${cx + 30} ${fb + 4} C${cx - 40} ${fb + 16}, ${cx - 90} ${fb - 6}, ${cx - 150} ${fb + 6} C${cx - 200} ${fb + 12}, ${cx - wt} ${fb}, ${cx - wt - 4} ${fb - 6} Z`;
-  let fb_ = ""; for (let i = 0; i < 34; i++) { const x = cx + (rnd(i, 13) * 2 - 1) * (wt - 10), y = top + 6 + rnd(i, 17) * 50, s = 2 + rnd(i, 19) * 6; fb_ += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${s.toFixed(1)}" fill="none" stroke="#e3cf9f" stroke-width="1.4" opacity=".7"/>`; }
+  const cx = 512, rimY = 372, rimRx = 226, rimRy = 34, bulY = 452, bulH = 242, botY = 862, botH = 176, baseY = 912, ery = 26;
+  const halfAt = y => y < bulY ? rimRx + (bulH - rimRx) * Math.sin(((y - rimY) / (bulY - rimY)) * Math.PI / 2) : bulH - (bulH - botH) * ((y - bulY) / (botY - bulY));
+  const side = (sgn, y0, y1, inset = 0) => { let d = ""; for (let y = y0; y <= y1; y += 8) d += ` L${f(cx + sgn * (halfAt(y) - inset))} ${f(y)}`; return d; };
+  const sideUp = (sgn, y1, y0, inset = 0) => { let d = ""; for (let y = y1; y >= y0; y -= 8) d += ` L${f(cx + sgn * (halfAt(y) - inset))} ${f(y)}`; return d; };
+  const outer = `M${f(cx - rimRx)} ${rimY}${side(-1, rimY, botY)} L${f(cx - botH + 4)} ${baseY - 10} A${botH} ${ery} 0 0 0 ${f(cx + botH - 4)} ${baseY - 10} L${f(cx + botH)} ${botY}${sideUp(1, botY, rimY)} Z`;
+  const beerBot = botY - 12;
+  const beer = `M${f(cx - rimRx + 10)} ${rimY + 6}${side(-1, rimY + 6, beerBot, 11)} A${f(botH - 11)} ${ery - 4} 0 0 0 ${f(cx + botH - 11)} ${beerBot}${sideUp(1, beerBot, rimY + 6, 11)} Z`;
+  let stripes = ""; for (let k = -6; k < 12; k++) stripes += `<rect x="${k * 160}" y="-400" width="80" height="2000" fill="#fff" opacity=".03" transform="rotate(30 512 512)"/>`;
+  let bokeh = ""; for (let i = 0; i < 14; i++) { const x = R(i, 2) * 1024, y = 60 + R(i, 3) * 380, r = 18 + R(i, 4) * 46; if (Math.abs(x - cx) < 200 && y > 120) continue; bokeh += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="#ffcf6e" opacity="${(.05 + R(i, 5) * .07).toFixed(2)}" filter="url(#b8)"/>`; }
+  let bubbles = ""; [-.62, -.3, .05, .38, .66].forEach((p, c) => { for (let j = 0; j < 11; j++) { const y = beerBot - 24 - j * 40 - R(c * 11 + j, 6) * 16; if (y < rimY + 70) break; const x = cx + p * (halfAt(y) - 30) + Math.sin(j * 1.1 + c) * 5, r = 1.8 + j * .42; bubbles += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="#fff4cf" fill-opacity=".18" stroke="#fff4cf" stroke-width="1.4" stroke-opacity="${(.85 - j * .05).toFixed(2)}"/>`; } });
+  let fizz = ""; for (let i = 0; i < 70; i++) { const y = rimY + 60 + R(i, 9) * (beerBot - rimY - 90), x = cx + (R(i, 10) * 2 - 1) * (halfAt(y) - 26); fizz += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(.8 + R(i, 11) * 1.6)}" fill="#fff6d6" opacity="${(.25 + R(i, 12) * .4).toFixed(2)}"/>`; }
+  let drops = ""; for (let i = 0; i < 60; i++) { const y = bulY + 40 + R(i, 13) * (botY - bulY - 70), side_ = R(i, 14) > .5 ? 1 : -1, t = .45 + R(i, 15) * .55, x = cx + side_ * t * (halfAt(y) - 10), s = 2.5 + R(i, 16) * 7.5; drops += `<ellipse cx="${f(x + 1)}" cy="${f(y + s * .45)}" rx="${f(s * .78)}" ry="${f(s)}" fill="#4a2304" opacity=".2"/><ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(s * .78)}" ry="${f(s)}" fill="#fff5d8" opacity=".3"/><ellipse cx="${f(x - s * .25)}" cy="${f(y - s * .4)}" rx="${f(s * .24)}" ry="${f(s * .3)}" fill="#fff" opacity=".9"/>`; }
+  // a trickle of condensation running down
+  const trick = `<path d="M${cx - 150} ${bulY + 120} C${cx - 154} ${bulY + 200}, ${cx - 146} ${bulY + 260}, ${cx - 150} ${bulY + 330}" stroke="#fff3cf" stroke-width="7" stroke-linecap="round" fill="none" opacity=".35"/><circle cx="${cx - 150}" cy="${bulY + 334}" r="7" fill="#fff6dc" opacity=".55"/>`;
+  const ballR = 148, ballY = rimY - 96, ballX = cx - 6;
+  const foamTop = `M${cx - rimRx - 18} ${rimY + 4} C${cx - rimRx - 40} ${rimY - 34}, ${cx - rimRx + 2} ${rimY - 82}, ${cx - rimRx + 62} ${rimY - 66} C${cx - 168} ${rimY - 96}, ${cx - 132} ${rimY - 60}, ${cx - 118} ${rimY - 54} L${cx + 112} ${rimY - 56} C${cx + 136} ${rimY - 64}, ${cx + 170} ${rimY - 96}, ${cx + rimRx - 56} ${rimY - 70} C${cx + rimRx + 6} ${rimY - 84}, ${cx + rimRx + 44} ${rimY - 34}, ${cx + rimRx + 18} ${rimY + 6} Z`;
+  const foamFront = `M${cx - rimRx - 18} ${rimY + 2} C${cx - rimRx - 22} ${rimY - 26}, ${cx - 150} ${rimY - 32}, ${cx - 120} ${rimY - 28} C${cx - 60} ${rimY - 12}, ${cx + 60} ${rimY - 14}, ${cx + 118} ${rimY - 30} C${cx + 160} ${rimY - 34}, ${cx + rimRx + 24} ${rimY - 24}, ${cx + rimRx + 18} ${rimY + 6} C${cx + rimRx + 26} ${rimY + 40}, ${cx + rimRx + 28} ${rimY + 78}, ${cx + rimRx + 12} ${rimY + 108} C${cx + rimRx + 2} ${rimY + 124}, ${cx + rimRx - 16} ${rimY + 108}, ${cx + rimRx - 14} ${rimY + 70} C${cx + 120} ${rimY + 86}, ${cx + 60} ${rimY + 66}, ${cx} ${rimY + 78} C${cx - 70} ${rimY + 90}, ${cx - 130} ${rimY + 66}, ${cx - rimRx + 6} ${rimY + 70} C${cx - rimRx - 6} ${rimY + 64}, ${cx - rimRx - 16} ${rimY + 40}, ${cx - rimRx - 18} ${rimY + 2} Z`;
+  let foamTex = ""; for (let i = 0; i < 60; i++) { const x = cx + (R(i, 21) * 2 - 1) * (rimRx - 6), y = rimY - 10 + R(i, 22) * 78, r = 1.5 + R(i, 23) * 6.5; if (y > rimY + 66) continue; foamTex += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="#fff" fill-opacity=".5" stroke="#dcc48d" stroke-width="1.2" stroke-opacity=".55"/>`; }
   return `<defs>
-    <radialGradient id="bg" cx=".5" cy=".38" r=".85"><stop offset="0" stop-color="${o.bg1 || "#2f8a5b"}"/><stop offset=".65" stop-color="${o.bg2 || "#145036"}"/><stop offset="1" stop-color="${o.bg3 || "#08291a"}"/></radialGradient>
-    <linearGradient id="beer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf52"/><stop offset=".35" stop-color="#f3a826"/><stop offset=".75" stop-color="#d77f12"/><stop offset="1" stop-color="#9d4f07"/></linearGradient>
-    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5c2a03" stop-opacity=".55"/><stop offset=".16" stop-color="#5c2a03" stop-opacity="0"/><stop offset=".55" stop-color="#fff0b0" stop-opacity=".12"/><stop offset=".84" stop-color="#5c2a03" stop-opacity="0"/><stop offset="1" stop-color="#5c2a03" stop-opacity=".65"/></linearGradient>
-    <radialGradient id="glow" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#ffe08a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient>
-    <linearGradient id="baseg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c869" stop-opacity=".7"/><stop offset="1" stop-color="#fff2cc" stop-opacity=".35"/></linearGradient>
-    <radialGradient id="ball" cx=".34" cy=".28" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#faf6ec"/><stop offset=".78" stop-color="#e2d9c3"/><stop offset="1" stop-color="#a99d80"/></radialGradient>
-    <linearGradient id="foam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffef9"/><stop offset=".55" stop-color="#fbf3df"/><stop offset="1" stop-color="#efdcb0"/></linearGradient>
-    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .07 0"/></filter>
-    <filter id="blur16"><feGaussianBlur stdDeviation="16"/></filter><filter id="blur6"><feGaussianBlur stdDeviation="6"/></filter><filter id="blur40"><feGaussianBlur stdDeviation="40"/></filter>
-    <clipPath id="bc"><circle cx="${cx}" cy="${by}" r="${br - 3}"/></clipPath><clipPath id="gi"><path d="${inner}"/></clipPath><clipPath id="go"><path d="${outer}"/></clipPath>
-  </defs>
-  <rect width="1024" height="1024" fill="url(#bg)"/>${stripes}<ellipse cx="512" cy="560" rx="360" ry="400" fill="${o.glow || "#ffb32e"}" opacity="${o.glowA ?? .2}" filter="url(#blur40)"/><g transform="translate(512 ${o.ty ?? 586}) scale(${o.sc ?? 1.06}) translate(-512 -560)">
-  <ellipse cx="${cx}" cy="${bot + 40}" rx="330" ry="70" fill="#ffd36b" opacity=".07" filter="url(#blur40)"/>
-  <ellipse cx="${cx + 30}" cy="${bot + 10}" rx="${wb + 80}" ry="26" fill="#03130a" opacity=".55" filter="url(#blur16)"/>
-  <path d="${outer}" fill="#fff6dc" opacity=".14"/>
-  <g clip-path="url(#go)"><rect x="0" y="${bb - 6}" width="1024" height="${base + 10}" fill="url(#baseg)"/><ellipse cx="${cx}" cy="${bb + 4}" rx="${wb - 30}" ry="10" fill="#fff" opacity=".35"/></g>
-  <g clip-path="url(#gi)">
-    <rect x="0" y="${top}" width="1024" height="${bb - top}" fill="url(#beer)"/>
-    <rect x="${cx - wt - bulge}" y="${top}" width="${2 * (wt + bulge)}" height="${bb - top}" fill="url(#edge)"/>
-    <ellipse cx="${cx + 20}" cy="${top + 300}" rx="150" ry="210" fill="url(#glow)"/>
-    ${bubbles}
-  </g>
-  <g clip-path="url(#go)">
-    <path d="M${cx - wt + 34} ${top + 60} L${cx - wb + 26} ${bot - 54}" stroke="#fffaf0" stroke-width="26" stroke-linecap="round" opacity=".5" filter="url(#blur6)"/>
-    <path d="M${cx - wt + 30} ${top + 60} L${cx - wb + 22} ${bot - 54}" stroke="#fffaf0" stroke-width="7" stroke-linecap="round" opacity=".75"/>
-    <path d="M${cx - wt + 78} ${top + 120} L${cx - wb + 62} ${bot - 300}" stroke="#fffaf0" stroke-width="5" stroke-linecap="round" opacity=".35"/>
-    <path d="M${cx + wt - 20} ${top + 110} L${cx + wb - 16} ${bot - 70}" stroke="#fffaf0" stroke-width="10" stroke-linecap="round" opacity=".22"/>
-    ${drops}
-  </g>
-  <path d="${outer}" fill="none" stroke="#fff6e0" stroke-opacity=".55" stroke-width="4"/>
-  <ellipse cx="${cx + 18}" cy="${by + br - 18}" rx="${br * .95}" ry="34" fill="#9c7d3e" opacity=".35" filter="url(#blur16)"/>
-  <clipPath id="bt"><rect x="0" y="0" width="1024" height="${top + 30}"/></clipPath><g clip-path="url(#bt)"><circle cx="${cx}" cy="${by}" r="${br}" fill="url(#ball)"/>
-  <g clip-path="url(#bc)">${dimples(cx, by, br, top + 16)}</g>
-  <path d="M${cx + br * .62} ${by - br * .78} A${br} ${br} 0 0 1 ${cx + br * .98} ${by + br * .1}" stroke="#ffffff" stroke-width="5" fill="none" opacity=".55" stroke-linecap="round"/>
-  <ellipse cx="${cx - 54}" cy="${by - 82}" rx="40" ry="20" fill="#fff" opacity=".85" transform="rotate(-30 ${cx - 54} ${by - 82})" filter="url(#blur6)"/></g>
-  <path d="${foam}" fill="url(#foam)"/>
-  ${fb_}
-  <path d="M${cx - wt - 14} ${top + 8} C${cx - wt - 34} ${top - 30}, ${cx - wt + 6} ${top - 74}, ${cx - wt + 58} ${top - 56}" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".9"/>
-  <path d="M${cx - 70} ${top - 14} C${cx - 20} ${top - 2}, ${cx + 30} ${top - 6}, ${cx + 80} ${top - 16}" stroke="#d9c38f" stroke-width="5" fill="none" opacity=".45"/>
-  ${o.flag === false ? "" : `<g transform="rotate(14 ${cx + 150} ${top + 20})"><path d="M${cx + 150} ${top + 30} L${cx + 150} ${top - 250}" stroke="#2a2a22" stroke-width="9" stroke-linecap="round"/><path d="M${cx + 150} ${top - 250} C${cx + 200} ${top - 262}, ${cx + 230} ${top - 220}, ${cx + 268} ${top - 228} L${cx + 252} ${top - 186} C${cx + 222} ${top - 180}, ${cx + 190} ${top - 214}, ${cx + 150} ${top - 196} Z" fill="#d83b26"/><path d="M${cx + 150} ${top - 250} C${cx + 200} ${top - 262}, ${cx + 230} ${top - 220}, ${cx + 268} ${top - 228}" stroke="#ff7a5c" stroke-width="4" fill="none" opacity=".6"/></g><path d="M${cx + 128} ${top + 6} q22 -16 46 0" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/>`}
-  </g><rect width="1024" height="1024" filter="url(#grain)"/>`;
+  <radialGradient id="bg" cx=".5" cy=".36" r=".85"><stop offset="0" stop-color="${o.bg1 || "#2c8a59"}"/><stop offset=".6" stop-color="${o.bg2 || "#135235"}"/><stop offset="1" stop-color="${o.bg3 || "#062417"}"/></radialGradient>
+  <linearGradient id="beer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd257"/><stop offset=".3" stop-color="#f6ad27"/><stop offset=".72" stop-color="#da8212"/><stop offset="1" stop-color="#9a4b06"/></linearGradient>
+  <linearGradient id="beerEdge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4f2302" stop-opacity=".6"/><stop offset=".14" stop-color="#4f2302" stop-opacity="0"/><stop offset=".5" stop-color="#ffe9a0" stop-opacity=".14"/><stop offset=".86" stop-color="#4f2302" stop-opacity="0"/><stop offset="1" stop-color="#4f2302" stop-opacity=".7"/></linearGradient>
+  <radialGradient id="core" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a3" stop-opacity=".65"/><stop offset="1" stop-color="#ffe9a3" stop-opacity="0"/></radialGradient>
+  <linearGradient id="glassBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7cf72" stop-opacity=".75"/><stop offset=".5" stop-color="#e9f0d8" stop-opacity=".45"/><stop offset="1" stop-color="#ffffff" stop-opacity=".35"/></linearGradient>
+  <radialGradient id="ball" cx=".33" cy=".27" r=".92"><stop offset="0" stop-color="#fff"/><stop offset=".42" stop-color="#fbf8ef"/><stop offset=".76" stop-color="#e4dcc7"/><stop offset=".94" stop-color="#b9ad90"/><stop offset="1" stop-color="#a09477"/></radialGradient>
+  <linearGradient id="foamG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffefa"/><stop offset=".6" stop-color="#fbf2dc"/><stop offset="1" stop-color="#ecd6a4"/></linearGradient>
+  <linearGradient id="foamTopG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f1e6c8"/></linearGradient>
+  <filter id="b4"><feGaussianBlur stdDeviation="4"/></filter><filter id="b8"><feGaussianBlur stdDeviation="8"/></filter><filter id="b20"><feGaussianBlur stdDeviation="20"/></filter><filter id="b50"><feGaussianBlur stdDeviation="50"/></filter>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .07 0"/></filter>
+  <clipPath id="cOuter"><path d="${outer}"/></clipPath><clipPath id="cBeer"><path d="${beer}"/></clipPath>
+  <clipPath id="cBall"><circle cx="${ballX}" cy="${ballY}" r="${ballR - 2}"/></clipPath>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>${stripes}${bokeh}<g transform="translate(512 548) scale(1.07) translate(-512 548) translate(0 -1096)">
+<ellipse cx="${cx}" cy="600" rx="330" ry="380" fill="#ffb02a" opacity=".2" filter="url(#b50)"/>
+<ellipse cx="${cx + 26}" cy="${baseY + 6}" rx="${botH + 90}" ry="30" fill="#02110a" opacity=".6" filter="url(#b20)"/>
+<ellipse cx="${cx}" cy="${baseY + 22}" rx="${botH + 40}" ry="22" fill="#ffb02a" opacity=".22" filter="url(#b20)"/>
+<path d="${outer}" fill="#0b3a24" opacity=".35"/>
+<g clip-path="url(#cBeer)">
+  <rect x="0" y="${rimY}" width="1024" height="${beerBot - rimY + 30}" fill="url(#beer)"/>
+  <rect x="${cx - bulH}" y="${rimY}" width="${2 * bulH}" height="${beerBot - rimY + 30}" fill="url(#beerEdge)"/>
+  <ellipse cx="${cx + 18}" cy="${rimY + 300}" rx="150" ry="230" fill="url(#core)"/>
+  ${fizz}${bubbles}
+  <ellipse cx="${cx}" cy="${beerBot}" rx="${botH - 11}" ry="${ery - 4}" fill="#7a3a04" opacity=".35"/>
+</g>
+<g clip-path="url(#cOuter)">
+  <rect x="0" y="${beerBot - 4}" width="1024" height="${baseY - beerBot + 20}" fill="url(#glassBase)"/>
+  <ellipse cx="${cx}" cy="${beerBot + 6}" rx="${botH - 26}" ry="12" fill="#fff" opacity=".35"/>
+  <path d="M${cx - halfAt(rimY + 70) + 30} ${rimY + 70} L${cx - botH + 26} ${botY - 30}" stroke="#fff" stroke-width="30" stroke-linecap="round" opacity=".3" filter="url(#b8)"/>
+  <path d="M${cx - halfAt(rimY + 70) + 26} ${rimY + 70} L${cx - botH + 22} ${botY - 30}" stroke="#fffdf4" stroke-width="7" stroke-linecap="round" opacity=".85"/>
+  <path d="M${cx + halfAt(rimY + 90) - 22} ${rimY + 90} L${cx + botH - 18} ${botY - 40}" stroke="#fff3c8" stroke-width="12" stroke-linecap="round" opacity=".28" filter="url(#b4)"/>
+  ${drops}${trick}
+</g>
+<path d="${outer}" fill="none" stroke="#fff4dc" stroke-opacity=".55" stroke-width="3.5"/>
+<path d="M${cx - botH + 6} ${baseY - 12} A${botH - 6} ${ery - 2} 0 0 0 ${cx + botH - 6} ${baseY - 12}" fill="none" stroke="#fff" stroke-width="4" opacity=".55"/>
+<path d="${foamTop}" fill="url(#foamTopG)"/>
+<ellipse cx="${ballX + 22}" cy="${ballY + ballR - 34}" rx="${ballR * .92}" ry="30" fill="#a8884a" opacity=".45" filter="url(#b8)"/>
+<circle cx="${ballX}" cy="${ballY}" r="${ballR}" fill="url(#ball)"/>
+<g clip-path="url(#cBall)">${dimples(ballX, ballY, ballR)}
+  <path d="M${ballX + ballR * .5} ${ballY - ballR * .86} A${ballR} ${ballR} 0 0 1 ${ballX + ballR * .99} ${ballY + ballR * .05}" stroke="#fff" stroke-width="9" fill="none" opacity=".5" filter="url(#b4)"/>
+</g>
+<ellipse cx="${ballX - 52}" cy="${ballY - 80}" rx="46" ry="24" fill="#fff" opacity=".9" transform="rotate(-30 ${ballX - 52} ${ballY - 80})" filter="url(#b8)"/>
+<path d="${foamFront}" fill="url(#foamG)"/>
+${foamTex}
+<path d="M${cx - rimRx - 18} ${rimY + 2} C${cx - rimRx - 22} ${rimY - 26}, ${cx - 150} ${rimY - 32}, ${cx - 120} ${rimY - 28}" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".95"/>
+<path d="M${cx - rimRx + 2} ${rimY + 66} C${cx - 130} ${rimY + 66}, ${cx - 70} ${rimY + 90}, ${cx} ${rimY + 78}" stroke="#c9a868" stroke-width="3" fill="none" opacity=".5"/>
+${o.flag ? `<g transform="rotate(12 ${cx + 150} ${rimY})"><path d="M${cx + 150} ${rimY + 10} L${cx + 150} ${rimY - 270}" stroke="#262620" stroke-width="9" stroke-linecap="round"/><path d="M${cx + 150} ${rimY - 270} C${cx + 200} ${rimY - 282}, ${cx + 232} ${rimY - 240}, ${cx + 272} ${rimY - 248} L${cx + 256} ${rimY - 204} C${cx + 224} ${rimY - 198}, ${cx + 192} ${rimY - 232}, ${cx + 150} ${rimY - 214} Z" fill="#d83b26"/></g>` : ""}
+</g><rect width="1024" height="1024" filter="url(#grain)"/>`;
 }
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1024, height: 1024 } });
-  for (const [k, o] of Object.entries({ [__dirname + "/../app/ikon-1024"]: { bg1: "#1c5a3c", bg2: "#0d3324", bg3: "#04140c", flag: false } })) { await p.setContent(`<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">${icon(o)}</svg></body>`); await p.screenshot({ path: `${k}.png` }); }
+  for (const [k, o] of Object.entries({ [__dirname + "/../app/ikon-1024"]: {} })) { await p.setContent(`<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">${icon(o)}</svg></body>`); await p.screenshot({ path: `${k}.png` }); }
   await b.close();
 })();

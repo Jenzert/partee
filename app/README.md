@@ -13,7 +13,7 @@ Bundle-ID er `no.partee.app`. Den kan byttes i Xcode under Signing & Capabilitie
 6. Når arkivet er ferdig, velg Distribute App → App Store Connect → Upload.
 7. I App Store Connect fyller du inn teksten fra `appstore.md`, laster opp skjermbildene fra `screenshots/`, og sender til vurdering.
 
-Ikonet og oppstartsbildet lages med `node app/icons.js`. Skjermbildene lages med `node app/screenshots.js` mens dev-serverne kjører (`bash dev/up.sh`).
+Ikonet tegnes med `node dev/ikon.js` (lagres som `app/ikon-1024.png`), og `node app/icons.js` lager app-ikonet, icon.png og oppstartsbildet fra det. Skjermbildene lages med `node app/screenshots.js` mens dev-serverne kjører (`bash dev/up.sh`).
 
 ## Det appen gjør annerledes enn nettsiden
 

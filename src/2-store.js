@@ -2,7 +2,7 @@
  A game is a small tree: { meta, teams:{}, players:{}, feed:{}, votes:{} }.
  Docs are addressed relative to the game: "" is meta, "teams/abc" is one team.
  Each backend implements watch(gid, cb), put(gid, rel, obj), remove(gid, rel). */
-const COLLS = ["teams", "players", "feed", "votes", "photos"];
+const COLLS = ["teams", "players", "feed", "votes", "photos", "reports"];
 
 function dbBackend(db) { // claude.ai artifact database
   const docPath = (gid, rel) => rel ? `games/${gid}/${rel}` : `games/${gid}`;
@@ -298,9 +298,13 @@ function model(gid, raw) {
     // v454: two phones on one team can tap «Ferdig» in the same second; both post, but the paper shows the first one only.
     .reverse().filter(function (f) { return !f.once || (this.has(f.once) ? false : this.add(f.once)); }, new Set()).reverse();
   const votes = Object.fromEntries(Object.entries(t.votes).map(([tid, v]) => [tid, asObj(v)]));
-  teams.forEach(tm => { const ph = picUrl(t.photos[tm.id]?.img); if (ph) tm.photo = ph; });
+  // v620: content a player has reported or hidden stays hidden on that phone (App Store 1.2): a hidden team shows as
+  // «Skjult lag» with no photo and no player names, a hidden photo is left out.
+  const hid = new Set(ls.get("pubgolf.hide." + gid, []) || []);
+  teams.forEach(tm => { const ph = picUrl(t.photos[tm.id]?.img); if (ph && !hid.has("photo:" + tm.id)) tm.photo = ph; });
+  teams.forEach(tm => { if (!hid.has("team:" + tm.id)) return; const was = tm.name; tm.hidden = true; tm.name = "Skjult lag"; delete tm.photo; tm.players.forEach((p, k) => { p.name = `Spiller ${k + 1}`; }); feed.forEach(f => { if (was && f.text.includes(was)) f.text = f.text.split(was).join("Skjult lag"); }); });
   // Snapshots from the bars live next to the team photos, keyed "<team>~<hole>".
-  const album = Object.entries(t.photos).filter(([k, v]) => k.includes("~") && picUrl(v?.img) && byId[v.tid] && meta.holes[+v.hole])
+  const album = Object.entries(t.photos).filter(([k, v]) => k.includes("~") && picUrl(v?.img) && byId[v.tid] && meta.holes[+v.hole] && !hid.has("photo:" + k) && !hid.has("team:" + v.tid))
     .map(([k, v]) => ({ id: k, img: picUrl(v.img), at: +v.at || 0, tid: v.tid, hole: +v.hole, tm: byId[v.tid] })).sort((a, b) => a.hole - b.hole || a.at - b.at);
   // v600: team duels. A team may challenge one other team once a night, on one hole; the duel lives on the challenger's team record.
   const duels = mode === "teams" ? teams.filter(tm => tm.duel && byId[tm.duel.to] && tm.duel.to !== tm.id && meta.holes[tm.duel.hole]).map(tm => ({ from: tm.id, to: tm.duel.to, hole: tm.duel.hole, at: tm.duel.at })) : [];

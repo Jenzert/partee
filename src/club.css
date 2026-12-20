@@ -2830,9 +2830,8 @@ nav.tabs{box-shadow:0 3px 0 var(--ink)}
 .rules.emo li:nth-child(n)::before{font:700 .95rem/1 var(--f-head)}
 .challenge.inked::after{font:800 .7rem/1 var(--f-body)}
 
-/* v618: the stag/hen-night pack that is not built yet */
-.soonbtn{margin-top:10px;align-items:center}
-.soonbtn .soontag{display:inline-block;vertical-align:2px;margin-left:6px;font:700 .7rem var(--f-body);padding:2px 6px;border-radius:3px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);white-space:nowrap}
-.soonbtn[aria-pressed="true"]{background:#fff6da;color:var(--ink);border-color:#a87a10;box-shadow:0 3px 0 #a87a10;transform:none}
-.soonbtn[aria-pressed="true"] small{color:var(--ink)}
-.soonbtn[aria-pressed="true"] .soontag{background:#e0ae35}
+/* v618: theme packs in the set-up */
+.packs{display:grid;gap:10px}
+.packbtn{align-items:center;padding-top:12px;padding-bottom:12px}
+.packbtn .memo{width:46px;height:46px;font-size:1.35rem}
+.packbtn .packtag{display:inline-block;vertical-align:2px;margin-left:6px;font:700 .72rem var(--f-body);padding:2px 6px;border-radius:3px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);white-space:nowrap}

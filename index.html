@@ -3523,12 +3523,11 @@ nav.tabs{box-shadow:0 3px 0 var(--ink)}
 .rules.emo li:nth-child(n)::before{font:700 .95rem/1 var(--f-head)}
 .challenge.inked::after{font:800 .7rem/1 var(--f-body)}
 
-/* v618: the stag/hen-night pack that is not built yet */
-.soonbtn{margin-top:10px;align-items:center}
-.soonbtn .soontag{display:inline-block;vertical-align:2px;margin-left:6px;font:700 .7rem var(--f-body);padding:2px 6px;border-radius:3px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);white-space:nowrap}
-.soonbtn[aria-pressed="true"]{background:#fff6da;color:var(--ink);border-color:#a87a10;box-shadow:0 3px 0 #a87a10;transform:none}
-.soonbtn[aria-pressed="true"] small{color:var(--ink)}
-.soonbtn[aria-pressed="true"] .soontag{background:#e0ae35}
+/* v618: theme packs in the set-up */
+.packs{display:grid;gap:10px}
+.packbtn{align-items:center;padding-top:12px;padding-bottom:12px}
+.packbtn .memo{width:46px;height:46px;font-size:1.35rem}
+.packbtn .packtag{display:inline-block;vertical-align:2px;margin-left:6px;font:700 .72rem var(--f-body);padding:2px 6px;border-radius:3px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -3635,7 +3634,132 @@ const DEFAULT_AWARDS = [
   { title: "Beste antrekk", bonus: 1 },
   { title: "Beste skål", bonus: 1 },
 ];
-const AWARD_EMO = { "Beste lagnavn": "🏷️", "Beste lagbilde": "📸", "Beste antrekk": "👕", "Beste skål": "🥂", "Beste dansemove": "🕺", "Beste lagrop": "📣", "Kveldens comeback": "🔥", "Beste historie": "📖", "Mest sjarmerende": "😇", "Beste allsang": "🎤", "Beste julegenser": "🧶", "Kveldens nisse": "🎅", "Beste juletale": "🎙️", "Mest julestemt": "🎄" };
+// v618: theme packs. The host buys one in the iPhone app and picks it in the set-up; everyone who joins plays it for free.
+// {N} is the person the night is about. A challenge with {N} is only drawn when the host has typed a name.
+// "only" packs draw every challenge from the pack; the others mix in a few of the ordinary ones.
+let PACK = null, PACK_WHO = "";
+const PACKS = {
+  utdrikning: {
+    title: "Utdrikningslag", emo: "💍", price: "79 kr", product: "no.partee.app.pakke.utdrikning",
+    blurb: "Utfordringer om bruden eller brudgommen, egne kåringer og navnet i premieutdelingen.",
+    ask: "Hvem skal giftes?", ph: "Navnet til bruden eller brudgommen",
+    name: w => w ? `Utdrikningslaget til ${w}` : "Utdrikningslag",
+    awards: [{ title: "Beste antrekk", bonus: 1, emo: "👕" }, { title: "Beste tale til {N}", alt: "Beste bryllupstale", bonus: 2, emo: "🎙️" }],
+    ch: {
+      bar: [
+        "{N} svarer på fem spørsmål om den hen skal gifte seg med. Under tre riktige, og den er røket.",
+        "Alle forteller hvordan de møtte {N} første gang. Laget kårer den beste historien.",
+        "Få bartenderen til å gi {N} et ekteskapsråd. Laget skriver det ned.",
+        "{N} frir til en fremmed, på kne, med en serviettring. Bildet teller.",
+        "{N} holder en tale til seg selv om ti år. Ett minutt, ingen pauser.",
+        "Få fem fremmede til å skrive en hilsen til {N} på en serviett.",
+        "Lag et bryllupsbilde der {N} og en fremmed er brudeparet.",
+        "Laget lager en regel for ekteskapet til {N}. {N} må skrive den under.",
+      ],
+      vei: [
+        "Få tre fremmede til å rope «Gratulerer!» til {N}.",
+        "Laget går bak {N} som brudefølge og nynner bryllupsmarsjen.",
+        "{N} får bare svare «Ja, jeg vil» på alt laget sier på veien.",
+        "Finn noe gammelt, noe nytt, noe lånt og noe blått før dere er fremme.",
+        "{N} lærer en fremmed brudevals i ti sekunder.",
+        "{N} spør en fremmed om veien til nærmeste kirke.",
+        "{N} går først og vinker kongelig til alle dere møter.",
+        "Ta et bilde av {N} sammen med noe hvitt.",
+      ],
+    },
+  },
+  bursdag: {
+    title: "Gutta-tur og bursdag", emo: "🎂", price: "49 kr", product: "no.partee.app.pakke.bursdag",
+    blurb: "Utfordringer for gjengen, med egne for bursdagsbarnet hvis det er en.",
+    ask: "Har noen bursdag?", ph: "Navnet til bursdagsbarnet (valgfritt)",
+    name: w => w ? `Bursdagsgolf for ${w}` : "Gutta-tur",
+    awards: [{ title: "Kveldens tale", bonus: 2, emo: "🎙️" }, { title: "Beste turminne", bonus: 1, emo: "📖" }],
+    ch: {
+      bar: [
+        "Få hele baren til å synge «Hurra for deg» for {N}.",
+        "{N} forteller det pinligste som skjedde i fjor. Laget stemmer om det er sant.",
+        "Alle sier én ting de har lært av {N}. Ingen får gjenta en annen.",
+        "Gjenskap et gammelt bilde av gjengen så likt som dere klarer.",
+        "Lag et håndtrykk for gjengen. Alle må kunne det før neste hull.",
+        "Den som har vært med i gjengen lengst, holder tale for resten.",
+        "Lag en sang om turen på melodien til en barnesang, og fremfør den.",
+        "Alle bytter en ting med den til venstre og har den resten av kvelden.",
+      ],
+      vei: [
+        "Få en fremmed til å gratulere {N} med dagen.",
+        "{N} bestemmer veien til neste bar. Ingen kart.",
+        "Hver på laget får ett ord. Sammen blir det en tale til {N} ved neste bar.",
+        "Gå i formasjon som et boyband og ta bildet.",
+        "Ta et lagbilde der alle hopper samtidig. Prøv til det sitter.",
+        "Del laget i to. Første halvdel som får high five av en fremmed, vinner.",
+        "Finn det verste turminnet dere har, og spill det av på fortauet.",
+        "Lag et lagrop på veien og rop det idet dere går inn.",
+      ],
+    },
+  },
+  fadder: {
+    title: "Fadderuke", emo: "🎓", price: "59 kr", product: "no.partee.app.pakke.fadder",
+    blurb: "Bli kjent-utfordringer for nye studenter, heiarop og kåringer for fadderlagene.",
+    name: () => "Fadderpubgolf",
+    awards: [{ title: "Beste heiarop", bonus: 2, emo: "📣" }, { title: "Kveldens fadder", bonus: 1, emo: "🎓" }],
+    ch: {
+      bar: [
+        "Alle sier navn, studie og én ting ingen ville gjettet. Laget tester hverandre før dere går.",
+        "Finn en på baren som har gått samme studie, og få det beste tipset deres.",
+        "Lag et heiarop for linja deres og rop det før dere setter dere.",
+        "Fadderen får tre spørsmål fra laget og må svare ærlig.",
+        "Lær dere navnene på alle på et annet lag. Ett feil navn, og den er røket.",
+        "Ta et lagbilde sammen med et annet lag.",
+        "Den som kommer lengst unna, lærer bort et ord på dialekten eller språket sitt.",
+        "Lag en reklame for studiet deres på tolv sekunder, og spill den inn.",
+      ],
+      vei: [
+        "Gå i rekke med hendene på skuldrene til den foran. Fadderen leder.",
+        "Spør en fremmed om hvor det er billigst å spise i byen.",
+        "Finn noe du har felles med den ved siden av før neste hull.",
+        "Syng linjesangen. Har dere ingen, lag en.",
+        "Ta et lagbilde ved det nærmeste skiltet med navnet på byen eller skolen.",
+        "Bytt plass i rekka, så ingen går ved siden av noen de kjente fra før.",
+        "Lær en fremmed heiaropet deres.",
+        "Alle forteller på ti sekunder hvorfor de valgte akkurat denne byen.",
+      ],
+    },
+  },
+  noshame: {
+    title: "No Shame", emo: "🔥", price: "59 kr", product: "no.partee.app.pakke.noshame", only: true,
+    blurb: "Bare drøye utfordringer. Har du skam i livet, blir den igjen hjemme.",
+    name: () => "No Shame-golf",
+    awards: [{ title: "Mest skamløs", bonus: 2, emo: "🔥" }, { title: "Kveldens øyeblikk", bonus: 1, emo: "📸" }],
+    ch: {
+      bar: [
+        "Syng et refreng høyt for hele baren, uten musikk.",
+        "Fri til bartenderen. På kne, med ring av serviett.",
+        "Les høyt den siste meldingen du sendte. Hele laget hører på.",
+        "Vis laget det femtende siste bildet i kamerarullen din.",
+        "Dans midt på gulvet i 20 sekunder. Laget filmer.",
+        "Rapp om laget ditt i 30 sekunder til noen dere ikke kjenner.",
+        "Ring en forelder og fortell om den nye hobbyen din. Laget velger hobbyen.",
+        "Laget skriver en melding fra mobilen din til den siste du snakket med. Du kan si nei én gang.",
+      ],
+      vei: [
+        "Gå som på catwalk hele veien. Laget kommenterer som på TV.",
+        "Spør tre fremmede om de vil bli med i bandet deres.",
+        "Les et kjærlighetsdikt til en lyktestolpe. Laget filmer.",
+        "Hele laget fryser i en positur i 30 sekunder midt på fortauet.",
+        "Rop «Ja, jeg kommer!» hver gang noen på laget sier navnet ditt, hele veien.",
+        "Spør en fremmed om veien til neste bar på så dårlig engelsk du klarer.",
+        "Den som taper stein, saks, papir, bærer jakkene til alle til neste bar.",
+        "Gi en fremmed et kompliment som er så presist og rart som mulig.",
+      ],
+    },
+  },
+};
+const packFill = t => t.includes("{N}") ? (PACK_WHO ? t.split("{N}").join(PACK_WHO) : null) : t;
+const packPool = want => PACKS[PACK] ? PACKS[PACK].ch[want].map(packFill).filter(Boolean) : [];
+// The awards a pack night starts with: the two pack awards take the places of «Beste antrekk» and «Beste skål».
+const packAwards = (key, who) => { const p = PACKS[key]; if (!p) return null; return [...DEFAULT_AWARDS.filter(a => a.title === "Beste lagnavn" || a.title === "Beste lagbilde"), ...p.awards.map(a => ({ title: a.title.includes("{N}") ? (who ? a.title.split("{N}").join(who) : a.alt) : a.title, bonus: a.bonus }))]; };
+const AWARD_EMO = new Proxy({ "Beste lagnavn": "🏷️", "Beste lagbilde": "📸", "Beste antrekk": "👕", "Beste skål": "🥂", "Beste dansemove": "🕺", "Beste lagrop": "📣", "Kveldens comeback": "🔥", "Beste historie": "📖", "Mest sjarmerende": "😇", "Beste allsang": "🎤", "Beste julegenser": "🧶", "Kveldens nisse": "🎅", "Beste juletale": "🎙️", "Mest julestemt": "🎄" , ...Object.fromEntries(Object.values(PACKS).flatMap(p => p.awards).flatMap(a => [[a.title, a.emo], ...(a.alt ? [[a.alt, a.emo]] : [])]))
+}, { get: (t, k) => t[k] ?? (typeof k === "string" && /^Beste tale til /.test(k) ? "🎙️" : undefined) }); // the pack award with a name in it gets its microphone too
 // One-tap ideas for the host's own awards.
 const AWARD_IDEAS = ["Beste dansemove", "Beste lagrop", "Kveldens comeback", "Beste historie", "Mest sjarmerende", "Beste allsang"];
 // In julemodus these come first.
@@ -3665,7 +3789,9 @@ function withChallenges(holes, reroll = -1) {
     if (c?.custom && i !== reroll) { c = i === holes.length - 1 && c.type === "vei" ? { ...c, type: "bar" } : c; used.push(c.text); return { ...h, challenge: c }; }
     // v464: in julemodus two of every three holes get a Christmas challenge for sure (while unused ones last), the third may be any.
     const julLeft = JUL_CHALLENGES[want].filter(t => !used.includes(t) && t !== c?.text);
-    if (i === reroll || !c || c.type !== want) c = { type: want, text: pick(JUL ? (i % 3 !== 2 && julLeft.length ? julLeft : [...JUL_CHALLENGES[want], ...JUL_CHALLENGES[want], ...CHALLENGES[want]]) : CHALLENGES[want], [...used, c?.text]) };
+    // v618: a theme pack works the same way; a pack marked «only» never falls back to the ordinary challenges.
+    const pp = packPool(want), packLeft = pp.filter(t => !used.includes(t) && t !== c?.text);
+    if (i === reroll || !c || c.type !== want) c = { type: want, text: pick(pp.length ? (PACKS[PACK].only ? pp : i % 3 !== 2 && packLeft.length ? packLeft : [...pp, ...pp, ...CHALLENGES[want]]) : JUL ? (i % 3 !== 2 && julLeft.length ? julLeft : [...JUL_CHALLENGES[want], ...JUL_CHALLENGES[want], ...CHALLENGES[want]]) : CHALLENGES[want], [...used, c?.text]) };
     used.push(c.text);
     return { ...h, challenge: c };
   });
@@ -3984,8 +4110,6 @@ function rtdbBackend(base) { // Firebase Realtime Database over REST + server-se
     // v612: the public leaderboard of a route lives outside the games, one entry per team that played the whole route
     boardAdd: (key, id, e) => req("PUT", `${base}/boards/${key}/${id}.json`, e),
     async boardGet(key) { const r = await fetch(`${base}/boards/${key}.json?orderBy=${encodeURIComponent('"avg"')}&limitToFirst=30`); if (!r.ok) throw new Error("http " + r.status); return Object.entries((await r.json()) || {}).map(([id, e]) => ({ id, ...e })); },
-    // v618: counts how many hosts see and tap a pack that is not built yet, once per phone
-    mark: (what, v) => req("PUT", `${base}/interest/${what}/${DEV}.json`, v),
     async exists(gid) { try { const r = await fetch(url(gid, "") + "?shallow=true"); return r.ok && (await r.json()) !== null; } catch { return false; } },
   };
 }
@@ -4338,9 +4462,10 @@ function rowTrack(g) {
   return `<span class="gtrack" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i class="${k < h - 1 ? "on" : k === h - 1 ? "now" : ""}" style="--k:${k}"></i>`).join("")}</span>`;
 }
 // v573: what an empty name becomes, said out loud, and a few names to tap instead of typing.
-const defaultName = d => (d.jul ? "Julepubgolf " : "Pubgolf ") + new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long" });
+const defaultName = d => PACKS[d.pack] ? PACKS[d.pack].name((d.who || "").trim()) : (d.jul ? "Julepubgolf " : "Pubgolf ") + new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long" });
 function nameIdeas(d) {
   const day = ["Søndags", "Mandags", "Tirsdags", "Onsdags", "Torsdags", "Fredags", "Lørdags"][new Date().getDay()] + "golf";
+  if (PACKS[d.pack]) return [...new Set([PACKS[d.pack].name((d.who || "").trim()), day, "Vennegolf"])];
   return d.jul ? [day, "Julebordgolf", "Nissegolf"] : [day, "Vennegolf", "Kontorgolf"];
 }
 // v550: what a number of holes means for the evening, so a first-timer can pick 9 or 12 without guessing (about 20 minutes a bar, walk included).
@@ -4433,7 +4558,7 @@ function sweepRounds() {
 }
 let swept = false;
 function renderHome() {
-  JUL = false;
+  JUL = false; PACK = null; PACK_WHO = "";
   document.body.classList.toggle("jul", JUL);
   if (!swept) { swept = true; sweepRounds(); }
   tabsEl.hidden = true; setBar({}); setCta(`<button class="primary full" id="new">Start en ny runde</button>`);
@@ -4565,24 +4690,62 @@ const statRow = (holes, maps = true) => {
   ${uteLine(holes)}
   ${maps ? `<a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute(holes))}">🗺️ Åpne ruta i Google Maps</a>` : ""}`;
 };
-// v618: a test before the stag/hen-night pack is built. The host sees a card in the set-up; the database counts
-// how many phones saw it (interest/utdrikning/seen) and how many tapped it (interest/utdrikning/want), once per phone.
-const SOON = "utdrikning", soonWanted = () => !!ls.get("pubgolf.want." + SOON, false);
-const soonCard = () => `<button class="modecard soonbtn${soonWanted() ? " wanted" : ""}" id="soon" aria-pressed="${soonWanted()}"><span class="memo" aria-hidden="true">💍</span><span class="mtxt"><strong>Utdrikningslag <span class="soontag">Kommer snart</span></strong><small id="soontxt">${soonWanted() ? "Takk! Den kommer i en senere versjon." : "Utfordringer om bruden eller brudgommen, egne kåringer og premieutdeling med navnet. Vil du ha den?"}</small></span></button>`;
-function bindSoon() {
-  const b = document.getElementById("soon"); if (!b || !backend.mark) return;
-  if (!ls.get("pubgolf.seen." + SOON, false)) backend.mark(SOON + "/seen", { at: Date.now() }).then(() => ls.set("pubgolf.seen." + SOON, true), () => {});
-  b.addEventListener("click", () => {
-    if (soonWanted()) return;
-    ls.set("pubgolf.want." + SOON, true); buzz(12);
-    b.classList.add("wanted"); b.setAttribute("aria-pressed", "true");
-    document.getElementById("soontxt").textContent = "Takk! Den kommer i en senere versjon.";
-    announce("Takk! Utdrikningslag-pakken kommer i en senere versjon.");
-    backend.mark(SOON + "/want", { at: Date.now(), app: NATIVE }).catch(() => ls.set("pubgolf.want." + SOON, null));
+// v618: theme packs. The iPhone app sells them through a small StoreKit plugin (app/partee-store); the purchase stays on the phone
+// (StoreKit knows it, and «Gjenopprett kjøp» brings it back). On the website and in claude.ai they are only shown.
+const PACK_KEY = "pubgolf.packs";
+const packStore = () => NATIVE ? window.Capacitor?.Plugins?.ParteeStore : null;
+const ownedPacks = () => { const v = ls.get(PACK_KEY, []); return Array.isArray(v) ? v.filter(k => PACKS[k]) : []; };
+const owns = k => ownedPacks().includes(k);
+const setOwned = ids => ls.set(PACK_KEY, Object.keys(PACKS).filter(k => ids.includes(PACKS[k].product)));
+const packPrice = {};
+let packsSynced = false;
+async function syncPacks(force) {
+  const st = packStore(); if (!st || (packsSynced && !force)) return;
+  packsSynced = true;
+  try { const r = await st.owned(); if (Array.isArray(r?.ids)) setOwned(r.ids); } catch {}
+  try { const r = await st.products({ ids: Object.values(PACKS).map(p => p.product) }); (r?.products || []).forEach(x => { const k = Object.keys(PACKS).find(k => PACKS[k].product === x.id); if (k && x.price) packPrice[k] = x.price; }); } catch {}
+  if (view.name === "create") rerender();
+}
+async function buyPack(k) {
+  const st = packStore();
+  if (!st) { toast("Pakkene kjøpes i Partee-appen på iPhone.", "📱"); return false; }
+  try {
+    const r = await st.buy({ id: PACKS[k].product });
+    if (r?.ok) { setOwned([...ownedPacks().map(x => PACKS[x].product), PACKS[k].product]); confetti(50); toast(`${PACKS[k].title} er din. God kveld!`, PACKS[k].emo); return true; }
+    if (r?.pending) toast("Kjøpet venter på godkjenning.", "⏳");
+  } catch { toast("Kjøpet gikk ikke gjennom. Prøv igjen om litt.", "⚠️"); }
+  return false;
+}
+const baseAwards = d => packAwards(d.pack, (d.who || "").trim()) || (d.jul ? DEFAULT_AWARDS.map(a => a.title === "Beste antrekk" ? { ...a, title: "Beste julegenser" } : a) : DEFAULT_AWARDS);
+const packCard = (k, p, d) => { const own = owns(k), on = d.pack === k;
+  return `<button class="modecard packbtn" data-pack="${k}" aria-pressed="${on}"><span class="memo" aria-hidden="true">${p.emo}</span><span class="mtxt"><strong>${esc(p.title)}${own ? "" : ` <span class="packtag">${esc(packPrice[k] || p.price)}</span>`}</strong><small>${esc(p.blurb)}</small></span></button>`; };
+const packSection = d => `<div class="lbl-row"><strong>Temapakker</strong><span>${packStore() ? "Kjøpes én gang, brukes hver gang" : "Kjøpes i iPhone-appen"}</span></div>
+  <div class="packs">${Object.entries(PACKS).map(([k, p]) => packCard(k, p, d)).join("")}</div>
+  ${PACKS[d.pack]?.ask ? `<label class="lbl-row" for="in-who"><strong>${esc(PACKS[d.pack].ask)}</strong><span></span></label><label class="inputcard"><input id="in-who" value="${esc(d.who || "")}" placeholder="${esc(PACKS[d.pack].ph)}" maxlength="40" enterkeyhint="done"></label>` : ""}
+  ${packStore() ? `<button class="ghost" id="restore" style="align-self:center">Gjenopprett kjøp</button>` : ""}`;
+function bindPacks(d) {
+  const $ = id => document.getElementById(id);
+  const redraw = () => { d.holes = withChallenges(d.holes.map(h => h.challenge?.custom ? h : { ...h, challenge: undefined })); };
+  app.querySelectorAll("[data-pack]").forEach(b => b.addEventListener("click", async () => {
+    const k = b.dataset.pack;
+    if (d.pack !== k && !owns(k) && !(await buyPack(k))) return;
+    d.pack = d.pack === k ? null : k; PACK = d.pack;
+    if (d.pack && d.jul) { d.jul = false; JUL = false; document.body.classList.remove("jul"); }
+    buzz(); redraw();
+    if (d.pack) toast(`${PACKS[k].title} er valgt. Utfordringene er byttet ut.`, PACKS[k].emo);
+    rerender(); app.querySelector(`[data-pack="${k}"]`)?.focus({ preventScroll: true });
+  }));
+  $("in-who")?.addEventListener("input", e => { d.who = e.target.value; });
+  $("in-who")?.addEventListener("change", e => { d.who = e.target.value; PACK_WHO = d.who.trim(); redraw(); rerender(); });
+  $("restore")?.addEventListener("click", async () => {
+    const st = packStore(); if (!st) return;
+    try { const r = await st.restore(); if (Array.isArray(r?.ids)) setOwned(r.ids); toast(ownedPacks().length ? "Kjøpene dine er hentet." : "Fant ingen kjøp på denne Apple-ID-en.", "🧾"); } catch { toast("Fikk ikke kontakt med App Store.", "⚠️"); }
+    rerender();
   });
+  syncPacks();
 }
 function renderCreate() {
-  JUL = !!draft?.jul;
+  JUL = !!draft?.jul; PACK = PACKS[draft?.pack] ? draft.pack : null; PACK_WHO = (draft?.who || "").trim();
   document.body.classList.toggle("jul", JUL);
   tabsEl.hidden = true;
   draft ||= { step: 1, name: "", area: "", count: 9, price: "blandet", ute: false, holes: [], busy: false, note: "", players: [], mode: backend.live ? "teams" : "ref" };
@@ -4670,11 +4833,11 @@ function renderCreate() {
   <label class="inputcard"><input id="in-name" value="${esc(d.name)}" placeholder="${esc(defaultName(d))}" aria-label="Navn på kvelden" aria-describedby="nameideas"></label>
   <div class="nameideas${d.name.trim() ? " gone" : ""}" id="nameideas"><span class="small muted">Står det tomt, heter den «${esc(defaultName(d))}». Eller ta en:</span><span class="nichips">${nameIdeas(d).map((n, k) => `<button class="camchip" data-nidea="${esc(n)}" style="--k:${k}">${esc(n)}</button>`).join("")}</span></div>
   <button class="modecard julbtn" id="jul" aria-pressed="${!!d.jul}"><span class="memo" aria-hidden="true">🎄</span><span class="mtxt"><strong>Julemodus</strong><small>Juleutfordringer og konfetti i rødt og grønt.</small></span><span class="sw" aria-hidden="true"><i></i></span></button>
-  ${backend.mark ? soonCard() : ""}
+  ${packSection(d)}
   ${(aws => `<div class="lbl-row"><strong>Kveldens kåringer</strong><span>${ref ? "Dommeren kårer" : "Lagene stemmer"}</span></div>
   <section class="sheet awprev${d.awSeen ? "" : " in"}"><div class="awpchips">${[...aws].sort((x, y) => /bilde/i.test(y.title) - /bilde/i.test(x.title)).map((a, k) => /bilde/i.test(a.title) ? `<span class="awp pic" style="--k:${k}"><b aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</b><span>${esc(a.title)}<small class="awfix">Alltid med</small></span><i>−${a.bonus}</i></span>`
       : (off => `<button type="button" class="awp${off ? " off" : ""}" data-awt="${esc(a.title)}" aria-pressed="${!off}" style="--k:${k}"><em class="awck" aria-hidden="true">${off ? "" : "✓"}</em><b aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</b><span>${esc(a.title)}</span><i>${off ? "av" : "−" + a.bonus}</i></button>`)((d.awOff || []).includes(a.title))).join("")}</div>
-    <p class="small muted">${ref ? "Lagbildet er alltid med. Vinnerne får slag i trekk." : "Lagbildet er alltid med. Lagene stemmer på de andres bilder."} Resten slår du av og på. Flere kan legges til underveis.</p></section>`)(d.jul ? DEFAULT_AWARDS.map(a => a.title === "Beste antrekk" ? { ...a, title: "Beste julegenser" } : a) : DEFAULT_AWARDS)}
+    <p class="small muted">${ref ? "Lagbildet er alltid med. Vinnerne får slag i trekk." : "Lagbildet er alltid med. Lagene stemmer på de andres bilder."} Resten slår du av og på. Flere kan legges til underveis.</p></section>`)(baseAwards(d))}
   ${ref ? `
   <div class="lbl-row"><strong>Spillere og lag</strong><span>${d.players.length ? d.players.length + " med" : "Kan legges til senere"}</span></div>
   ${d.players.length ? `<div class="teams">${(tl => (emos => tl.map((t, k) => `
@@ -4698,7 +4861,7 @@ function renderCreate() {
   $("recapedit") && ($("recapedit").onclick = () => { d.step = 2; buzz(); rerender(); window.scrollTo(0, 0); slideIn(-1); stepFocus(); });
   d.awSeen = true;
   app.querySelectorAll("[data-awt]").forEach(b => b.onclick = () => { const t = b.dataset.awt, off = new Set(d.awOff || []); off.has(t) ? off.delete(t) : off.add(t); d.awOff = [...off]; buzz(8);
-    const on = !off.has(t); b.classList.toggle("off", !on); b.setAttribute("aria-pressed", on); b.querySelector("i").textContent = on ? "−" + (DEFAULT_AWARDS.find(a => a.title === t)?.bonus || 1) : "av"; b.classList.remove("flip"); void b.offsetWidth; b.classList.add("flip"); });
+    const on = !off.has(t); b.classList.toggle("off", !on); b.setAttribute("aria-pressed", on); b.querySelector("i").textContent = on ? "−" + (baseAwards(d).find(a => a.title === t)?.bonus || 1) : "av"; b.classList.remove("flip"); void b.offsetWidth; b.classList.add("flip"); });
   $("in-name").oninput = e => { d.name = e.target.value; $("nameideas")?.classList.toggle("gone", !!d.name.trim()); };
   app.querySelectorAll("[data-nidea]").forEach(b => b.onclick = () => { d.name = b.dataset.nidea; const i = $("in-name"); i.value = d.name; i.classList.remove("namein"); void i.offsetWidth; i.classList.add("namein"); $("nameideas")?.classList.add("gone"); buzz(10); });
   app.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { if (b.disabled) return; d.mode = b.dataset.mode; d.modeTouched = true; buzz(); rerender(); app.querySelector(`[data-mode="${d.mode}"]`)?.focus({ preventScroll: true }); });
@@ -4714,9 +4877,10 @@ function renderCreate() {
     };
     app.querySelectorAll("[data-rmp]").forEach(b => b.onclick = () => { d.players = d.players.filter((_, i) => i !== +b.dataset.rmp); rerender(); });
   }
-  bindSoon();
+  bindPacks(d);
   $("jul")?.addEventListener("click", () => {
     d.jul = !d.jul; JUL = d.jul; document.body.classList.toggle("jul", JUL); buzz();
+    if (d.jul && d.pack) { d.pack = null; PACK = null; }
     // Redraw the drawn challenges in the new spirit; ones the host wrote stay.
     d.holes = withChallenges(d.holes.map(h => h.challenge?.custom ? h : { ...h, challenge: undefined }));
     if (d.jul) { confetti(60); toast("Julemodus er på. Utfordringene er byttet ut.", "🎄"); }
@@ -4727,7 +4891,7 @@ function renderCreate() {
     if (!d.holes.length) { d.step = 2; return rerender(); }
     let gid = gameCode();
     for (let k = 0; k < 3 && backend.exists && await backend.exists(gid); k++) gid = gameCode();
-    const meta = { name: d.name.trim() || defaultName(d), area: d.area.trim(), price: d.price, holes: withChallenges(d.holes), current: 0, createdAt: Date.now(), awards: (d.jul ? DEFAULT_AWARDS.map(a => a.title === "Beste antrekk" ? { ...a, title: "Beste julegenser" } : a) : DEFAULT_AWARDS).filter(a => /bilde/i.test(a.title) || !(d.awOff || []).includes(a.title)).map(a => ({ ...a, winner: "" })), mode: d.mode, status: d.mode === "teams" ? "lobby" : "live", ...(d.jul ? { jul: true } : {}), ...(d.mode === "teams" ? {} : { startedAt: Date.now() }), host: DEV, ...(d.prev ? { prev: d.prev } : {}) };
+    const meta = { name: d.name.trim() || defaultName(d), area: d.area.trim(), price: d.price, holes: withChallenges(d.holes), current: 0, createdAt: Date.now(), awards: baseAwards(d).filter(a => /bilde/i.test(a.title) || !(d.awOff || []).includes(a.title)).map(a => ({ ...a, winner: "" })), mode: d.mode, status: d.mode === "teams" ? "lobby" : "live", ...(d.jul ? { jul: true } : {}), ...(d.pack && PACKS[d.pack] ? { pack: d.pack, ...((d.who || "").trim() ? { packWho: d.who.trim().slice(0, 40) } : {}) } : {}), ...(d.mode === "teams" ? {} : { startedAt: Date.now() }), host: DEV, ...(d.prev ? { prev: d.prev } : {}) };
     put(gid, "", meta); remember(gid, meta);
     // A rematch leaves a signpost in the old round, so everyone on the finished board can follow.
     if (d.from) feedPost(d.from, `Revansj! Ny runde med samme barer, kode ${gid.toUpperCase()}`, "🔁", { kind: "rematch", next: gid });
@@ -6930,7 +7094,7 @@ function bindBoard(G) {
   document.getElementById("rematch")?.addEventListener("click", () => {
     const base = G.meta.name.replace(/^Revansj: /, "");
     draft = { step: 2, name: ("Revansj: " + base).slice(0, 60), area: G.meta.area || "", count: G.holes.length, price: G.meta.price || "blandet",
-      holes: withChallenges(G.holes.map(({ challenge, ...h }) => ({ ...h }))), busy: false, note: "Samme barer som sist. Nye utfordringer og ny kode.", players: G.mode === "teams" ? [] : G.players.map(p => ({ name: p.name, team: p.team || "" })), mode: G.mode, from: G.gid, jd: lastTeam(G), prev: resultSnap(G), jul: !!G.meta.jul };
+      holes: (PACK = G.meta.pack && owns(G.meta.pack) ? G.meta.pack : null, PACK_WHO = PACK ? G.meta.packWho || "" : "", withChallenges(G.holes.map(({ challenge, ...h }) => ({ ...h })))), busy: false, note: "Samme barer som sist. Nye utfordringer og ny kode.", players: G.mode === "teams" ? [] : G.players.map(p => ({ name: p.name, team: p.team || "" })), mode: G.mode, from: G.gid, jd: lastTeam(G), prev: resultSnap(G), jul: !!G.meta.jul, ...(G.meta.pack && owns(G.meta.pack) ? { pack: G.meta.pack, who: G.meta.packWho || "" } : {}) };
     buzz(); go({ name: "create" }); window.scrollTo(0, 0);
   });
   document.getElementById("feedmore")?.addEventListener("click", () => { view.feedAll = G.gid; buzz(); rerender(); });

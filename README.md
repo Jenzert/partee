@@ -22,6 +22,7 @@ Appen ser ut som en gammel golfklubb: krempapir, mørk fairway-grønn, messing o
 - Tavla viser løpet hull for hull, kveldens titler som premiesløyfer og et album med bilder fra barene.
 ### Funksjoner underveis
 
+- **Temapakker:** utdrikningslag, gutta-tur og bursdag, fadderuke og No Shame. Verten kjøper dem én gang i iPhone-appen og velger dem i siste steg av oppsettet. Pakken bytter ut utfordringene og to av kåringene, og navnet til bruden, brudgommen eller bursdagsbarnet havner i utfordringene. De som blir med, betaler ingenting. Innholdet ligger i `PACKS` i `src/1-core.js`.
 - **Lobbyen:** viser hvem som er vert og hvor mange lag som er klare. Verten kan sette starttid, og alle lagene ser en nedtelling.
 - **Hullet:** har en klokke for hvor lenge laget har vært der, og knappene «Ta bilde» og «Hvem bestiller?». Med «Stengt? Bytt bar» kan laget bytte ut en full eller stengt bar, med forslag fra OpenStreetMap i nærheten.
 - **Neste tee:** viser hvordan hullet gikk, hvor laget havnet på baren, veien videre og utfordringen på veien.
@@ -42,8 +43,6 @@ Appen ser ut som en gammel golfklubb: krempapir, mørk fairway-grønn, messing o
 ## Databasen
 
 Lagringen ligger under `games/{kode}` med `meta`, `teams`, `players`, `feed`, `votes` og `photos`.
-Under `interest/utdrikning` telles en test av utdrikningslag-pakken før den bygges: `seen` får én post per mobil som har sett kortet i oppsettet, og `want` én per mobil som trykket på det. Tallene leses i Firebase-konsollen.
-
 Testmodusen i Firebase stenger 2. januar 2027. Lim inn reglene fra `database.rules.json` under
 **Realtime Database → Rules** i Firebase-konsollen før det, eller kjør `firebase deploy --only database`.
 

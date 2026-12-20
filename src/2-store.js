@@ -80,8 +80,6 @@ function rtdbBackend(base) { // Firebase Realtime Database over REST + server-se
     // v612: the public leaderboard of a route lives outside the games, one entry per team that played the whole route
     boardAdd: (key, id, e) => req("PUT", `${base}/boards/${key}/${id}.json`, e),
     async boardGet(key) { const r = await fetch(`${base}/boards/${key}.json?orderBy=${encodeURIComponent('"avg"')}&limitToFirst=30`); if (!r.ok) throw new Error("http " + r.status); return Object.entries((await r.json()) || {}).map(([id, e]) => ({ id, ...e })); },
-    // v618: counts how many hosts see and tap a pack that is not built yet, once per phone
-    mark: (what, v) => req("PUT", `${base}/interest/${what}/${DEV}.json`, v),
     async exists(gid) { try { const r = await fetch(url(gid, "") + "?shallow=true"); return r.ok && (await r.json()) !== null; } catch { return false; } },
   };
 }

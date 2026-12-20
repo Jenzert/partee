@@ -70,9 +70,10 @@ function rowTrack(g) {
   return `<span class="gtrack" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i class="${k < h - 1 ? "on" : k === h - 1 ? "now" : ""}" style="--k:${k}"></i>`).join("")}</span>`;
 }
 // v573: what an empty name becomes, said out loud, and a few names to tap instead of typing.
-const defaultName = d => (d.jul ? "Julepubgolf " : "Pubgolf ") + new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long" });
+const defaultName = d => PACKS[d.pack] ? PACKS[d.pack].name((d.who || "").trim()) : (d.jul ? "Julepubgolf " : "Pubgolf ") + new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long" });
 function nameIdeas(d) {
   const day = ["Søndags", "Mandags", "Tirsdags", "Onsdags", "Torsdags", "Fredags", "Lørdags"][new Date().getDay()] + "golf";
+  if (PACKS[d.pack]) return [...new Set([PACKS[d.pack].name((d.who || "").trim()), day, "Vennegolf"])];
   return d.jul ? [day, "Julebordgolf", "Nissegolf"] : [day, "Vennegolf", "Kontorgolf"];
 }
 // v550: what a number of holes means for the evening, so a first-timer can pick 9 or 12 without guessing (about 20 minutes a bar, walk included).
@@ -165,7 +166,7 @@ function sweepRounds() {
 }
 let swept = false;
 function renderHome() {
-  JUL = false;
+  JUL = false; PACK = null; PACK_WHO = "";
   document.body.classList.toggle("jul", JUL);
   if (!swept) { swept = true; sweepRounds(); }
   tabsEl.hidden = true; setBar({}); setCta(`<button class="primary full" id="new">Start en ny runde</button>`);
@@ -297,24 +298,62 @@ const statRow = (holes, maps = true) => {
   ${uteLine(holes)}
   ${maps ? `<a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute(holes))}">🗺️ Åpne ruta i Google Maps</a>` : ""}`;
 };
-// v618: a test before the stag/hen-night pack is built. The host sees a card in the set-up; the database counts
-// how many phones saw it (interest/utdrikning/seen) and how many tapped it (interest/utdrikning/want), once per phone.
-const SOON = "utdrikning", soonWanted = () => !!ls.get("pubgolf.want." + SOON, false);
-const soonCard = () => `<button class="modecard soonbtn${soonWanted() ? " wanted" : ""}" id="soon" aria-pressed="${soonWanted()}"><span class="memo" aria-hidden="true">💍</span><span class="mtxt"><strong>Utdrikningslag <span class="soontag">Kommer snart</span></strong><small id="soontxt">${soonWanted() ? "Takk! Den kommer i en senere versjon." : "Utfordringer om bruden eller brudgommen, egne kåringer og premieutdeling med navnet. Vil du ha den?"}</small></span></button>`;
-function bindSoon() {
-  const b = document.getElementById("soon"); if (!b || !backend.mark) return;
-  if (!ls.get("pubgolf.seen." + SOON, false)) backend.mark(SOON + "/seen", { at: Date.now() }).then(() => ls.set("pubgolf.seen." + SOON, true), () => {});
-  b.addEventListener("click", () => {
-    if (soonWanted()) return;
-    ls.set("pubgolf.want." + SOON, true); buzz(12);
-    b.classList.add("wanted"); b.setAttribute("aria-pressed", "true");
-    document.getElementById("soontxt").textContent = "Takk! Den kommer i en senere versjon.";
-    announce("Takk! Utdrikningslag-pakken kommer i en senere versjon.");
-    backend.mark(SOON + "/want", { at: Date.now(), app: NATIVE }).catch(() => ls.set("pubgolf.want." + SOON, null));
+// v618: theme packs. The iPhone app sells them through a small StoreKit plugin (app/partee-store); the purchase stays on the phone
+// (StoreKit knows it, and «Gjenopprett kjøp» brings it back). On the website and in claude.ai they are only shown.
+const PACK_KEY = "pubgolf.packs";
+const packStore = () => NATIVE ? window.Capacitor?.Plugins?.ParteeStore : null;
+const ownedPacks = () => { const v = ls.get(PACK_KEY, []); return Array.isArray(v) ? v.filter(k => PACKS[k]) : []; };
+const owns = k => ownedPacks().includes(k);
+const setOwned = ids => ls.set(PACK_KEY, Object.keys(PACKS).filter(k => ids.includes(PACKS[k].product)));
+const packPrice = {};
+let packsSynced = false;
+async function syncPacks(force) {
+  const st = packStore(); if (!st || (packsSynced && !force)) return;
+  packsSynced = true;
+  try { const r = await st.owned(); if (Array.isArray(r?.ids)) setOwned(r.ids); } catch {}
+  try { const r = await st.products({ ids: Object.values(PACKS).map(p => p.product) }); (r?.products || []).forEach(x => { const k = Object.keys(PACKS).find(k => PACKS[k].product === x.id); if (k && x.price) packPrice[k] = x.price; }); } catch {}
+  if (view.name === "create") rerender();
+}
+async function buyPack(k) {
+  const st = packStore();
+  if (!st) { toast("Pakkene kjøpes i Partee-appen på iPhone.", "📱"); return false; }
+  try {
+    const r = await st.buy({ id: PACKS[k].product });
+    if (r?.ok) { setOwned([...ownedPacks().map(x => PACKS[x].product), PACKS[k].product]); confetti(50); toast(`${PACKS[k].title} er din. God kveld!`, PACKS[k].emo); return true; }
+    if (r?.pending) toast("Kjøpet venter på godkjenning.", "⏳");
+  } catch { toast("Kjøpet gikk ikke gjennom. Prøv igjen om litt.", "⚠️"); }
+  return false;
+}
+const baseAwards = d => packAwards(d.pack, (d.who || "").trim()) || (d.jul ? DEFAULT_AWARDS.map(a => a.title === "Beste antrekk" ? { ...a, title: "Beste julegenser" } : a) : DEFAULT_AWARDS);
+const packCard = (k, p, d) => { const own = owns(k), on = d.pack === k;
+  return `<button class="modecard packbtn" data-pack="${k}" aria-pressed="${on}"><span class="memo" aria-hidden="true">${p.emo}</span><span class="mtxt"><strong>${esc(p.title)}${own ? "" : ` <span class="packtag">${esc(packPrice[k] || p.price)}</span>`}</strong><small>${esc(p.blurb)}</small></span></button>`; };
+const packSection = d => `<div class="lbl-row"><strong>Temapakker</strong><span>${packStore() ? "Kjøpes én gang, brukes hver gang" : "Kjøpes i iPhone-appen"}</span></div>
+  <div class="packs">${Object.entries(PACKS).map(([k, p]) => packCard(k, p, d)).join("")}</div>
+  ${PACKS[d.pack]?.ask ? `<label class="lbl-row" for="in-who"><strong>${esc(PACKS[d.pack].ask)}</strong><span></span></label><label class="inputcard"><input id="in-who" value="${esc(d.who || "")}" placeholder="${esc(PACKS[d.pack].ph)}" maxlength="40" enterkeyhint="done"></label>` : ""}
+  ${packStore() ? `<button class="ghost" id="restore" style="align-self:center">Gjenopprett kjøp</button>` : ""}`;
+function bindPacks(d) {
+  const $ = id => document.getElementById(id);
+  const redraw = () => { d.holes = withChallenges(d.holes.map(h => h.challenge?.custom ? h : { ...h, challenge: undefined })); };
+  app.querySelectorAll("[data-pack]").forEach(b => b.addEventListener("click", async () => {
+    const k = b.dataset.pack;
+    if (d.pack !== k && !owns(k) && !(await buyPack(k))) return;
+    d.pack = d.pack === k ? null : k; PACK = d.pack;
+    if (d.pack && d.jul) { d.jul = false; JUL = false; document.body.classList.remove("jul"); }
+    buzz(); redraw();
+    if (d.pack) toast(`${PACKS[k].title} er valgt. Utfordringene er byttet ut.`, PACKS[k].emo);
+    rerender(); app.querySelector(`[data-pack="${k}"]`)?.focus({ preventScroll: true });
+  }));
+  $("in-who")?.addEventListener("input", e => { d.who = e.target.value; });
+  $("in-who")?.addEventListener("change", e => { d.who = e.target.value; PACK_WHO = d.who.trim(); redraw(); rerender(); });
+  $("restore")?.addEventListener("click", async () => {
+    const st = packStore(); if (!st) return;
+    try { const r = await st.restore(); if (Array.isArray(r?.ids)) setOwned(r.ids); toast(ownedPacks().length ? "Kjøpene dine er hentet." : "Fant ingen kjøp på denne Apple-ID-en.", "🧾"); } catch { toast("Fikk ikke kontakt med App Store.", "⚠️"); }
+    rerender();
   });
+  syncPacks();
 }
 function renderCreate() {
-  JUL = !!draft?.jul;
+  JUL = !!draft?.jul; PACK = PACKS[draft?.pack] ? draft.pack : null; PACK_WHO = (draft?.who || "").trim();
   document.body.classList.toggle("jul", JUL);
   tabsEl.hidden = true;
   draft ||= { step: 1, name: "", area: "", count: 9, price: "blandet", ute: false, holes: [], busy: false, note: "", players: [], mode: backend.live ? "teams" : "ref" };
@@ -402,11 +441,11 @@ function renderCreate() {
   <label class="inputcard"><input id="in-name" value="${esc(d.name)}" placeholder="${esc(defaultName(d))}" aria-label="Navn på kvelden" aria-describedby="nameideas"></label>
   <div class="nameideas${d.name.trim() ? " gone" : ""}" id="nameideas"><span class="small muted">Står det tomt, heter den «${esc(defaultName(d))}». Eller ta en:</span><span class="nichips">${nameIdeas(d).map((n, k) => `<button class="camchip" data-nidea="${esc(n)}" style="--k:${k}">${esc(n)}</button>`).join("")}</span></div>
   <button class="modecard julbtn" id="jul" aria-pressed="${!!d.jul}"><span class="memo" aria-hidden="true">🎄</span><span class="mtxt"><strong>Julemodus</strong><small>Juleutfordringer og konfetti i rødt og grønt.</small></span><span class="sw" aria-hidden="true"><i></i></span></button>
-  ${backend.mark ? soonCard() : ""}
+  ${packSection(d)}
   ${(aws => `<div class="lbl-row"><strong>Kveldens kåringer</strong><span>${ref ? "Dommeren kårer" : "Lagene stemmer"}</span></div>
   <section class="sheet awprev${d.awSeen ? "" : " in"}"><div class="awpchips">${[...aws].sort((x, y) => /bilde/i.test(y.title) - /bilde/i.test(x.title)).map((a, k) => /bilde/i.test(a.title) ? `<span class="awp pic" style="--k:${k}"><b aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</b><span>${esc(a.title)}<small class="awfix">Alltid med</small></span><i>−${a.bonus}</i></span>`
       : (off => `<button type="button" class="awp${off ? " off" : ""}" data-awt="${esc(a.title)}" aria-pressed="${!off}" style="--k:${k}"><em class="awck" aria-hidden="true">${off ? "" : "✓"}</em><b aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</b><span>${esc(a.title)}</span><i>${off ? "av" : "−" + a.bonus}</i></button>`)((d.awOff || []).includes(a.title))).join("")}</div>
-    <p class="small muted">${ref ? "Lagbildet er alltid med. Vinnerne får slag i trekk." : "Lagbildet er alltid med. Lagene stemmer på de andres bilder."} Resten slår du av og på. Flere kan legges til underveis.</p></section>`)(d.jul ? DEFAULT_AWARDS.map(a => a.title === "Beste antrekk" ? { ...a, title: "Beste julegenser" } : a) : DEFAULT_AWARDS)}
+    <p class="small muted">${ref ? "Lagbildet er alltid med. Vinnerne får slag i trekk." : "Lagbildet er alltid med. Lagene stemmer på de andres bilder."} Resten slår du av og på. Flere kan legges til underveis.</p></section>`)(baseAwards(d))}
   ${ref ? `
   <div class="lbl-row"><strong>Spillere og lag</strong><span>${d.players.length ? d.players.length + " med" : "Kan legges til senere"}</span></div>
   ${d.players.length ? `<div class="teams">${(tl => (emos => tl.map((t, k) => `
@@ -430,7 +469,7 @@ function renderCreate() {
   $("recapedit") && ($("recapedit").onclick = () => { d.step = 2; buzz(); rerender(); window.scrollTo(0, 0); slideIn(-1); stepFocus(); });
   d.awSeen = true;
   app.querySelectorAll("[data-awt]").forEach(b => b.onclick = () => { const t = b.dataset.awt, off = new Set(d.awOff || []); off.has(t) ? off.delete(t) : off.add(t); d.awOff = [...off]; buzz(8);
-    const on = !off.has(t); b.classList.toggle("off", !on); b.setAttribute("aria-pressed", on); b.querySelector("i").textContent = on ? "−" + (DEFAULT_AWARDS.find(a => a.title === t)?.bonus || 1) : "av"; b.classList.remove("flip"); void b.offsetWidth; b.classList.add("flip"); });
+    const on = !off.has(t); b.classList.toggle("off", !on); b.setAttribute("aria-pressed", on); b.querySelector("i").textContent = on ? "−" + (baseAwards(d).find(a => a.title === t)?.bonus || 1) : "av"; b.classList.remove("flip"); void b.offsetWidth; b.classList.add("flip"); });
   $("in-name").oninput = e => { d.name = e.target.value; $("nameideas")?.classList.toggle("gone", !!d.name.trim()); };
   app.querySelectorAll("[data-nidea]").forEach(b => b.onclick = () => { d.name = b.dataset.nidea; const i = $("in-name"); i.value = d.name; i.classList.remove("namein"); void i.offsetWidth; i.classList.add("namein"); $("nameideas")?.classList.add("gone"); buzz(10); });
   app.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { if (b.disabled) return; d.mode = b.dataset.mode; d.modeTouched = true; buzz(); rerender(); app.querySelector(`[data-mode="${d.mode}"]`)?.focus({ preventScroll: true }); });
@@ -446,9 +485,10 @@ function renderCreate() {
     };
     app.querySelectorAll("[data-rmp]").forEach(b => b.onclick = () => { d.players = d.players.filter((_, i) => i !== +b.dataset.rmp); rerender(); });
   }
-  bindSoon();
+  bindPacks(d);
   $("jul")?.addEventListener("click", () => {
     d.jul = !d.jul; JUL = d.jul; document.body.classList.toggle("jul", JUL); buzz();
+    if (d.jul && d.pack) { d.pack = null; PACK = null; }
     // Redraw the drawn challenges in the new spirit; ones the host wrote stay.
     d.holes = withChallenges(d.holes.map(h => h.challenge?.custom ? h : { ...h, challenge: undefined }));
     if (d.jul) { confetti(60); toast("Julemodus er på. Utfordringene er byttet ut.", "🎄"); }
@@ -459,7 +499,7 @@ function renderCreate() {
     if (!d.holes.length) { d.step = 2; return rerender(); }
     let gid = gameCode();
     for (let k = 0; k < 3 && backend.exists && await backend.exists(gid); k++) gid = gameCode();
-    const meta = { name: d.name.trim() || defaultName(d), area: d.area.trim(), price: d.price, holes: withChallenges(d.holes), current: 0, createdAt: Date.now(), awards: (d.jul ? DEFAULT_AWARDS.map(a => a.title === "Beste antrekk" ? { ...a, title: "Beste julegenser" } : a) : DEFAULT_AWARDS).filter(a => /bilde/i.test(a.title) || !(d.awOff || []).includes(a.title)).map(a => ({ ...a, winner: "" })), mode: d.mode, status: d.mode === "teams" ? "lobby" : "live", ...(d.jul ? { jul: true } : {}), ...(d.mode === "teams" ? {} : { startedAt: Date.now() }), host: DEV, ...(d.prev ? { prev: d.prev } : {}) };
+    const meta = { name: d.name.trim() || defaultName(d), area: d.area.trim(), price: d.price, holes: withChallenges(d.holes), current: 0, createdAt: Date.now(), awards: baseAwards(d).filter(a => /bilde/i.test(a.title) || !(d.awOff || []).includes(a.title)).map(a => ({ ...a, winner: "" })), mode: d.mode, status: d.mode === "teams" ? "lobby" : "live", ...(d.jul ? { jul: true } : {}), ...(d.pack && PACKS[d.pack] ? { pack: d.pack, ...((d.who || "").trim() ? { packWho: d.who.trim().slice(0, 40) } : {}) } : {}), ...(d.mode === "teams" ? {} : { startedAt: Date.now() }), host: DEV, ...(d.prev ? { prev: d.prev } : {}) };
     put(gid, "", meta); remember(gid, meta);
     // A rematch leaves a signpost in the old round, so everyone on the finished board can follow.
     if (d.from) feedPost(d.from, `Revansj! Ny runde med samme barer, kode ${gid.toUpperCase()}`, "🔁", { kind: "rematch", next: gid });

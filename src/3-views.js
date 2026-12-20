@@ -297,6 +297,22 @@ const statRow = (holes, maps = true) => {
   ${uteLine(holes)}
   ${maps ? `<a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute(holes))}">🗺️ Åpne ruta i Google Maps</a>` : ""}`;
 };
+// v618: a test before the stag/hen-night pack is built. The host sees a card in the set-up; the database counts
+// how many phones saw it (interest/utdrikning/seen) and how many tapped it (interest/utdrikning/want), once per phone.
+const SOON = "utdrikning", soonWanted = () => !!ls.get("pubgolf.want." + SOON, false);
+const soonCard = () => `<button class="modecard soonbtn${soonWanted() ? " wanted" : ""}" id="soon" aria-pressed="${soonWanted()}"><span class="memo" aria-hidden="true">💍</span><span class="mtxt"><strong>Utdrikningslag <span class="soontag">Kommer snart</span></strong><small id="soontxt">${soonWanted() ? "Takk! Den kommer i en senere versjon." : "Utfordringer om bruden eller brudgommen, egne kåringer og premieutdeling med navnet. Vil du ha den?"}</small></span></button>`;
+function bindSoon() {
+  const b = document.getElementById("soon"); if (!b || !backend.mark) return;
+  if (!ls.get("pubgolf.seen." + SOON, false)) backend.mark(SOON + "/seen", { at: Date.now() }).then(() => ls.set("pubgolf.seen." + SOON, true), () => {});
+  b.addEventListener("click", () => {
+    if (soonWanted()) return;
+    ls.set("pubgolf.want." + SOON, true); buzz(12);
+    b.classList.add("wanted"); b.setAttribute("aria-pressed", "true");
+    document.getElementById("soontxt").textContent = "Takk! Den kommer i en senere versjon.";
+    announce("Takk! Utdrikningslag-pakken kommer i en senere versjon.");
+    backend.mark(SOON + "/want", { at: Date.now(), app: NATIVE }).catch(() => ls.set("pubgolf.want." + SOON, null));
+  });
+}
 function renderCreate() {
   JUL = !!draft?.jul;
   document.body.classList.toggle("jul", JUL);
@@ -386,6 +402,7 @@ function renderCreate() {
   <label class="inputcard"><input id="in-name" value="${esc(d.name)}" placeholder="${esc(defaultName(d))}" aria-label="Navn på kvelden" aria-describedby="nameideas"></label>
   <div class="nameideas${d.name.trim() ? " gone" : ""}" id="nameideas"><span class="small muted">Står det tomt, heter den «${esc(defaultName(d))}». Eller ta en:</span><span class="nichips">${nameIdeas(d).map((n, k) => `<button class="camchip" data-nidea="${esc(n)}" style="--k:${k}">${esc(n)}</button>`).join("")}</span></div>
   <button class="modecard julbtn" id="jul" aria-pressed="${!!d.jul}"><span class="memo" aria-hidden="true">🎄</span><span class="mtxt"><strong>Julemodus</strong><small>Juleutfordringer og konfetti i rødt og grønt.</small></span><span class="sw" aria-hidden="true"><i></i></span></button>
+  ${backend.mark ? soonCard() : ""}
   ${(aws => `<div class="lbl-row"><strong>Kveldens kåringer</strong><span>${ref ? "Dommeren kårer" : "Lagene stemmer"}</span></div>
   <section class="sheet awprev${d.awSeen ? "" : " in"}"><div class="awpchips">${[...aws].sort((x, y) => /bilde/i.test(y.title) - /bilde/i.test(x.title)).map((a, k) => /bilde/i.test(a.title) ? `<span class="awp pic" style="--k:${k}"><b aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</b><span>${esc(a.title)}<small class="awfix">Alltid med</small></span><i>−${a.bonus}</i></span>`
       : (off => `<button type="button" class="awp${off ? " off" : ""}" data-awt="${esc(a.title)}" aria-pressed="${!off}" style="--k:${k}"><em class="awck" aria-hidden="true">${off ? "" : "✓"}</em><b aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</b><span>${esc(a.title)}</span><i>${off ? "av" : "−" + a.bonus}</i></button>`)((d.awOff || []).includes(a.title))).join("")}</div>
@@ -429,6 +446,7 @@ function renderCreate() {
     };
     app.querySelectorAll("[data-rmp]").forEach(b => b.onclick = () => { d.players = d.players.filter((_, i) => i !== +b.dataset.rmp); rerender(); });
   }
+  bindSoon();
   $("jul")?.addEventListener("click", () => {
     d.jul = !d.jul; JUL = d.jul; document.body.classList.toggle("jul", JUL); buzz();
     // Redraw the drawn challenges in the new spirit; ones the host wrote stay.

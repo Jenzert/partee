@@ -42,6 +42,8 @@ Appen ser ut som en gammel golfklubb: krempapir, mørk fairway-grønn, messing o
 ## Databasen
 
 Lagringen ligger under `games/{kode}` med `meta`, `teams`, `players`, `feed`, `votes` og `photos`.
+Under `interest/utdrikning` telles en test av utdrikningslag-pakken før den bygges: `seen` får én post per mobil som har sett kortet i oppsettet, og `want` én per mobil som trykket på det. Tallene leses i Firebase-konsollen.
+
 Testmodusen i Firebase stenger 2. januar 2027. Lim inn reglene fra `database.rules.json` under
 **Realtime Database → Rules** i Firebase-konsollen før det, eller kjør `firebase deploy --only database`.
 

@@ -37,6 +37,16 @@
         }
       }
     },
+    "interest": {
+      "$pack": {
+        "$what": {
+          "$dev": {
+            ".write": "$pack.matches(/^[a-z]{3,20}$/) && ($what === 'seen' || $what === 'want') && $dev.matches(/^[a-z0-9]{4,12}$/) && !data.exists()",
+            ".validate": "newData.hasChildren(['at']) && newData.child('at').isNumber()"
+          }
+        }
+      }
+    },
     "boards": {
       "$route": {
         ".read": "$route.matches(/^r[a-z0-9]+n[0-9]+$/)",

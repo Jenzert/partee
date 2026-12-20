@@ -34,6 +34,11 @@
           "$tid": {
             ".validate": "newData.hasChildren(['img']) && newData.child('img').isString() && newData.child('img').val().length < 200000 && newData.child('img').val().beginsWith('data:image/')"
           }
+        },
+        "reports": {
+          "$rid": {
+            ".validate": "newData.hasChildren(['at','kind','target']) && newData.child('kind').isString() && newData.child('kind').val().matches(/^(team|photo)$/) && newData.child('target').isString() && newData.child('target').val().length <= 80 && newData.child('at').isNumber()"
+          }
         }
       }
     },

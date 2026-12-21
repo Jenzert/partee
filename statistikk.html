@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light">
+<title>Partee · statistikk</title>
+<script src="config.js"></script>
+<style>
+  :root{--bg:#f2e8d0;--card:#fbf3dc;--ink:#1c2a20;--muted:#5d6656;--line:#d9ccab;--green:#1f6b45;--green2:#8fbf9f;--coral:#b8432c}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+  h1{font:700 1.7rem/1.2 Georgia,serif;margin:0;color:var(--green)}
+  h2{font:700 1.1rem/1.3 Georgia,serif;margin:0 0 2px}
+  .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .muted{color:var(--muted)} small{font-size:.82rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+  .card > p.muted{margin:0 0 12px;font-size:.88rem}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .tile b{display:block;font:700 1.9rem/1.1 Georgia,serif;font-variant-numeric:tabular-nums}
+  .tile span{font-size:.85rem;color:var(--muted)}
+  .tile.bad b{color:var(--coral)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px} .grid2 .card{margin:0}
+  @media (max-width:700px){.grid2{grid-template-columns:1fr}}
+  svg{display:block;width:100%;height:auto;overflow:visible}
+  svg text{font:11px system-ui,sans-serif;fill:var(--muted)}
+  .bar{fill:var(--green)} .bar.dim{fill:var(--green2)} .hit{fill:transparent;cursor:default}
+  .hit:hover + .bar,.bar.on{fill:#164f33}
+  .gl{stroke:var(--line);stroke-width:1}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-weight:600;font-size:.82rem;color:var(--muted)} td.n,th.n{text-align:right}
+  details summary{cursor:pointer;color:var(--green);font-size:.85rem;margin-top:8px}
+  pre{white-space:pre-wrap;word-break:break-word;font-size:.75rem;background:#f4ead2;border-radius:6px;padding:8px;margin:6px 0 0}
+  .tip{position:fixed;pointer-events:none;background:var(--ink);color:#fbf3dc;font-size:.8rem;padding:5px 8px;border-radius:6px;white-space:nowrap;z-index:9;display:none}
+  .err td:first-child{max-width:420px;word-break:break-word}
+  .tag{display:inline-block;font-size:.72rem;border:1px solid var(--line);border-radius:4px;padding:0 5px;margin:2px 3px 0 0;color:var(--muted)}
+  button{font:inherit;background:none;border:1px solid var(--green);color:var(--green);border-radius:8px;padding:4px 10px;cursor:pointer}
+  .empty{color:var(--muted);font-size:.9rem;padding:8px 0}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>Partee · statistikk</h1><small class="muted">Anonyme tall fra appen og nettsiden. Ingen navn, koder eller enheter.</small></div>
+    <div><small class="muted" id="upd">Henter …</small> <button id="again">Oppdater</button></div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="card"><h2>Brukere per dag</h2><p class="muted">Unike mobiler og nettlesere som åpnet Partee, siste 30 dager. Lys stolpe er i dag.</p><div id="users"></div></div>
+  <div class="grid2">
+    <div class="card"><h2>Runder laget per dag</h2><p class="muted">Siste 30 dager</p><div id="rounds"></div></div>
+    <div class="card"><h2>Når på døgnet</h2><p class="muted">Åpninger per time, siste 30 dager</p><div id="hours"></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h2>Hva folk gjør</h2><p class="muted">Antall ganger hver ting skjedde</p><div id="events"></div></div>
+  <div class="grid2">
+    <div class="card"><h2>Hvor rundene spilles</h2><p class="muted">Området verten skrev inn, denne og forrige måned</p><div id="areas"></div></div>
+    <div class="card"><h2>Brukere per uke og måned</h2><p class="muted">Unike brukere</p><div id="periods"></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h2>Feilmeldinger</h2><p class="muted">Like feil er slått sammen. Nyeste først, de siste 300 meldingene.</p><div id="errors"></div></div>
+</main>
+<div class="tip" id="tip"></div>
+<script>
+const BASE = (window.PARTEE_CONFIG?.firebaseUrl || "").replace(/\/+$/, "");
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const z = n => String(n).padStart(2, "0");
+const dayKey = d => `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
+const fmt = n => (Math.round(n * 10) / 10).toLocaleString("nb-NO");
+const LABELS = {
+  apnet: "Appen åpnet", brukere: "Unike brukere", nye: "Nye brukere", tilbake: "Kom tilbake (brukt før)",
+  brukere_ios: "Brukere i iOS-appen", brukere_web: "Brukere på nettsiden", brukere_pwa: "Brukere med nettsiden på hjemskjermen",
+  minutter: "Minutter med appen åpen", runde_laget: "Runder laget", runde_laget_teams: "… der lagene fører selv", runde_laget_ref: "… med én dommer",
+  runde_startet: "Runder startet", runde_ferdig: "Runder fullført", revansj: "Revansjer", lag_laget: "Lag meldt på", spillere: "Spillere meldt på",
+  hull_ferdig: "Hull spilt (lag)", hull_ferdig_dommer: "Hull spilt (dommer)", lag_i_maal: "Lag i mål", lagbilde: "Lagbilder", bilde_album: "Bilder til albumet",
+  stemme: "Stemmer i kåringene", duell: "Dueller", inviter: "Invitasjoner delt", del_resultat_tekst: "Resultat delt som tekst", del_resultat_bilde: "Resultat delt som bilde",
+  toppliste: "Lag lagt på topplista", rapport: "Rapporter om innhold", feil: "Feil",
+};
+const ORDER = Object.keys(LABELS);
+async function get(path, q = "") { const r = await fetch(`${BASE}/${path}.json${q}`); if (!r.ok) throw new Error(`${path}: ${r.status}`); return (await r.json()) || {}; }
+
+// Bars: one series, so one hue; the value is shown on hover and in the table under each chart.
+function bars(el, items, { h = 160, dimLast = false, every = 1 } = {}) {
+  if (!items.some(x => x.v)) { el.innerHTML = `<div class="empty">Ingen tall ennå.</div>`; return; }
+  const W = Math.max(280, Math.round(el.clientWidth || 640)), pad = 30, max = Math.max(...items.map(x => x.v), 1), step = niceStep(max), top = Math.ceil(max / step) * step;
+  every = Math.max(every, Math.ceil(items.length * 24 / W));
+  const bw = (W - pad) / items.length, y = v => h - (v / top) * (h - 10);
+  let s = `<svg viewBox="0 0 ${W} ${h + 20}" role="img" aria-label="Søylediagram">`;
+  for (let v = 0; v <= top; v += step) s += `<line class="gl" x1="${pad}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="${pad - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  items.forEach((x, i) => {
+    const bx = pad + i * bw + 1, w = Math.max(2, bw - 2), bh = h - y(x.v);
+    s += `<rect class="hit" x="${pad + i * bw}" y="0" width="${bw}" height="${h}" data-tip="${esc(x.tip || `${x.label}: ${x.v}`)}"/>`;
+    s += `<path class="bar${dimLast && i === items.length - 1 ? " dim" : ""}" d="${bh > 0 ? roundTop(bx, y(x.v), w, bh) : ""}"/>`;
+    if (i % every === 0) s += `<text x="${bx + w / 2}" y="${h + 14}" text-anchor="middle">${esc(x.short ?? x.label)}</text>`;
+  });
+  el.innerHTML = s + `</svg><details><summary>Vis som tabell</summary><table>${items.map(x => `<tr><td>${esc(x.label)}</td><td class="n">${x.v}</td></tr>`).join("")}</table></details>`;
+}
+function roundTop(x, y, w, h) { const r = Math.min(4, w / 2, h); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
+function niceStep(max) { const raw = max / 4, p = 10 ** Math.floor(Math.log10(raw)), f = raw / p; return Math.max(1, (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p); }
+
+const tip = $("tip");
+document.addEventListener("pointermove", e => { const t = e.target.closest?.("[data-tip]"); document.querySelectorAll(".bar.on").forEach(b => b.classList.remove("on"));
+  if (!t) { tip.style.display = "none"; return; } t.nextElementSibling?.classList.add("on");
+  tip.textContent = t.dataset.tip; tip.style.display = "block"; const r = tip.getBoundingClientRect();
+  tip.style.left = Math.min(innerWidth - r.width - 8, Math.max(8, e.clientX - r.width / 2)) + "px"; tip.style.top = (e.clientY - r.height - 12) + "px"; });
+
+async function load() {
+  $("upd").textContent = "Henter …";
+  const now = new Date(), days = Array.from({ length: 30 }, (_, i) => { const d = new Date(now); d.setDate(d.getDate() - 29 + i); return d; });
+  const keys = days.map(dayKey), today = keys.at(-1), from = keys[0];
+  const [D, Wk, Mo, A, E] = await Promise.all([
+    get("stats/d", `?orderBy=%22$key%22&startAt=%22${from}%22`), get("stats/w", "?orderBy=%22$key%22&limitToLast=8"),
+    get("stats/m", "?orderBy=%22$key%22&limitToLast=6"), get("stats/a", "?orderBy=%22$key%22&limitToLast=2"),
+    get("errors", "?orderBy=%22at%22&limitToLast=300").catch(() => ({})),
+  ]);
+  const val = (k, ev) => +(D[k]?.[ev] || 0), sum = (ev, n = 30) => keys.slice(-n).reduce((a, k) => a + val(k, ev), 0);
+  const wkNow = Object.keys(Wk).sort().at(-1), moNow = today.slice(0, 7);
+  const mins = sum("minutter"), usersSum = sum("brukere");
+  const errToday = val(today, "feil");
+  $("tiles").innerHTML = [
+    [val(today, "brukere"), "brukere i dag"], [wkNow ? +(Wk[wkNow]?.brukere || 0) : 0, "brukere denne uka"], [+(Mo[moNow]?.brukere || 0), "brukere denne måneden"],
+    [val(today, "nye"), "nye i dag"], [val(today, "runde_laget"), "runder laget i dag"], [sum("runde_laget"), "runder siste 30 dager"],
+    [usersSum ? fmt(mins / usersSum) : 0, "minutter per bruker og dag"], [errToday, "feil i dag", errToday > 0],
+  ].map(([v, t, bad]) => `<div class="tile${bad ? " bad" : ""}"><b>${v}</b><span>${t}</span></div>`).join("");
+  const dl = d => d.toLocaleDateString("nb-NO", { weekday: "short", day: "numeric", month: "short" });
+  bars($("users"), days.map((d, i) => { const k = keys[i]; return { label: dl(d), short: d.getDate(), v: val(k, "brukere"), tip: `${dl(d)}: ${val(k, "brukere")} brukere (${val(k, "nye")} nye, ${val(k, "brukere_ios")} i appen)` }; }), { dimLast: true, every: 2 });
+  bars($("rounds"), days.map((d, i) => ({ label: dl(d), short: d.getDate(), v: val(keys[i], "runde_laget"), tip: `${dl(d)}: ${val(keys[i], "runde_laget")} runder laget, ${val(keys[i], "runde_ferdig")} fullført` })), { dimLast: true, every: 5, h: 140 });
+  bars($("hours"), Array.from({ length: 24 }, (_, h) => ({ label: `kl. ${z(h)}`, short: h, v: sum("t" + z(h)) })), { every: 3, h: 140 });
+  const evs = [...new Set(keys.flatMap(k => Object.keys(D[k] || {})))].filter(e => !/^t\d\d$/.test(e) && !/^hull_\d+$/.test(e))
+    .sort((a, b) => (ORDER.indexOf(a) + 1 || 999) - (ORDER.indexOf(b) + 1 || 999) || a.localeCompare(b));
+  $("events").innerHTML = evs.length ? `<table><tr><th>Hva</th><th class="n">I dag</th><th class="n">7 dager</th><th class="n">30 dager</th></tr>${evs.map(e => `<tr><td>${esc(LABELS[e] || e)}</td><td class="n">${val(today, e)}</td><td class="n">${sum(e, 7)}</td><td class="n">${sum(e)}</td></tr>`).join("")}</table>
+    ${(() => { const hl = [...new Set(keys.flatMap(k => Object.keys(D[k] || {})).filter(e => /^hull_\d+$/.test(e)))].sort((a, b) => a.slice(5) - b.slice(5)); return hl.length ? `<p class="muted" style="margin:10px 0 0;font-size:.88rem">Antall hull i rundene som ble laget: ${hl.map(e => `${e.slice(5)} hull × ${sum(e)}`).join(", ")}</p>` : ""; })()}` : `<div class="empty">Ingen tall ennå.</div>`;
+  const areas = {}; Object.values(A).forEach(m => Object.entries(m || {}).forEach(([k, n]) => areas[k] = (areas[k] || 0) + n));
+  const ar = Object.entries(areas).sort((a, b) => b[1] - a[1]).slice(0, 15);
+  $("areas").innerHTML = ar.length ? `<table>${ar.map(([k, n]) => `<tr><td>${esc(k.replace(/_/g, " ").replace(/^./, c => c.toUpperCase()))}</td><td class="n">${n}</td></tr>`).join("")}</table>` : `<div class="empty">Ingen runder med område ennå.</div>`;
+  $("periods").innerHTML = `<table><tr><th>Uke</th><th class="n">Brukere</th></tr>${Object.keys(Wk).sort().reverse().map(w => `<tr><td>${esc(w.replace(/^(\d+)-W0?(\d+)$/, "Uke $2, $1"))}</td><td class="n">${+(Wk[w]?.brukere || 0)}</td></tr>`).join("")}
+    <tr><th>Måned</th><th class="n">Brukere</th></tr>${Object.keys(Mo).sort().reverse().map(m => `<tr><td>${esc(new Date(m + "-01T12:00").toLocaleDateString("nb-NO", { month: "long", year: "numeric" }))}</td><td class="n">${+(Mo[m]?.brukere || 0)}</td></tr>`).join("")}</table>`;
+  const groups = {};
+  Object.values(E).forEach(e => { const k = `${e.kind}|${e.msg}|${e.src || ""}:${e.line || ""}`; const g = groups[k] ||= { ...e, n: 0, last: 0, plats: new Set(), oss: new Set(), vs: new Set(), views: new Set() };
+    g.n++; if (e.at > g.last) { g.last = e.at; g.stack = e.stack || g.stack; } g.plats.add(e.plat); g.oss.add(e.os); g.vs.add(e.v); g.views.add(e.view); });
+  const gl = Object.values(groups).sort((a, b) => b.last - a.last);
+  const when = t => new Date(t).toLocaleString("nb-NO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const tags = s => [...s].filter(Boolean).map(x => `<span class="tag">${esc(x)}</span>`).join("");
+  $("errors").innerHTML = gl.length ? `<table class="err"><tr><th>Feil</th><th class="n">Antall</th><th>Sist</th></tr>${gl.map(g => `<tr><td><b>${esc(g.msg)}</b><br><small class="muted">${esc(g.kind)}${g.src ? ` · ${esc(g.src)}:${g.line}${g.col ? ":" + g.col : ""}` : ""}</small><br>${tags(g.vs)}${tags(g.plats)}${tags(g.oss)}${tags(g.views)}${g.stack ? `<details><summary>Stack</summary><pre>${esc(g.stack)}</pre></details>` : ""}</td><td class="n">${g.n}</td><td><small>${when(g.last)}</small></td></tr>`).join("")}</table>` : `<div class="empty">Ingen feil meldt. Bra!</div>`;
+  $("upd").textContent = "Oppdatert " + new Date().toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" });
+}
+const run = () => load().catch(e => { $("upd").textContent = "Fikk ikke hentet tallene (" + e.message + ")"; });
+$("again").addEventListener("click", run); run(); setInterval(run, 60000);
+</script>
+</body>
+</html>

@@ -30,7 +30,10 @@ function rtdbBackend(base) { // Firebase Realtime Database over REST + server-se
   const url = (gid, rel) => `${base}/games/${gid}/${rel || "meta"}.json`;
   const req = async (method, u, body) => {
     const r = await fetch(u, { method, body: body === undefined ? undefined : JSON.stringify(body) });
-    if (!r.ok) { const e = new Error("http " + r.status); e.code = r.status === 401 || r.status === 403 ? "denied" : r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429 ? "rejected" : "http"; throw e; }
+    if (!r.ok) { const e = new Error("http " + r.status); e.code = r.status === 401 || r.status === 403 ? "denied" : r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429 ? "rejected" : "http";
+      // A write the database refuses is a bug on our side (or rules out of step with the app): report which kind of write, never the round.
+      if (e.code !== "http") TRACK.report("db", `${method} ${r.status} ${u.slice(base.length).replace(/^\/games\/[^/]+/, "").replace(/\/[^/]+\.json.*$/, "").replace(/\.json.*$/, "") || "/meta"}`);
+      throw e; }
   };
   const applyAt = (root, path, val, merge) => {
     const segs = path.split("/").filter(Boolean);

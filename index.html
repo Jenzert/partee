@@ -3541,6 +3541,76 @@ nav.tabs{box-shadow:0 3px 0 var(--ink)}
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <canvas id="confetti" hidden></canvas>
 <script>
+// v622: anonymous activity counts and error reports, so we can see how Partee is used once it is out.
+// Nothing here identifies a person or a phone: no device number, no names, no round codes, no position.
+// Activity is only counters per day (stats/d/{dag}/{nøkkel}), unique users are counted with a «seen today/this week/this month»
+// mark that stays on the phone. Errors go to errors/{key} with the message, where in the code, app version and platform.
+// Off in local development and in claude.ai. Read it all on statistikk.html.
+const APP_V = "v622";
+const TRACK = (() => {
+  const cfg = window.PARTEE_CONFIG || {}, base = (cfg.firebaseUrl || "").replace(/\/+$/, "");
+  let forced = null; try { forced = localStorage.getItem("partee.track"); } catch {}
+  const local = /^https?:$/.test(location.protocol) && /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname);
+  const on = !!base && forced !== "0" && (!local || forced === "1");
+  const isNew = (() => { try { return !localStorage.getItem("pubgolf.dev"); } catch { return false; } })();
+  const pad = n => String(n).padStart(2, "0");
+  const day = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const week = (d = new Date()) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), wd = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - wd); const y = t.getUTCFullYear(); return `${y}-W${pad(Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7))}`; };
+  const plat = () => location.protocol === "capacitor:" || window.Capacitor?.isNativePlatform?.() ? "ios" : matchMedia?.("(display-mode: standalone)").matches || navigator.standalone ? "pwa" : "web";
+  const os = () => { const u = navigator.userAgent, m = u.match(/OS (\d+)[_.](\d+)/); return /iPhone|iPad|iPod/.test(u) && m ? `iOS ${m[1]}.${m[2]}` : /Android (\d+)/.test(u) ? `Android ${u.match(/Android (\d+)/)[1]}` : /Mac OS X/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows" : "annet"; };
+  const browser = () => { const u = navigator.userAgent; return plat() === "ios" ? "app" : /CriOS|Chrome\//.test(u) && !/Edg/.test(u) ? "Chrome" : /FBAN|FBAV|Instagram|Snapchat/.test(u) ? "innebygd" : /Safari\//.test(u) ? "Safari" : /Firefox|FxiOS/.test(u) ? "Firefox" : "annet"; };
+  const keyOf = s => String(s).toLowerCase().replace(/æ/g, "ae").replace(/[øö]/g, "o").replace(/[åä]/g, "a").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40);
+  // Counts wait a moment and go together in one request; a counter can only grow by up to 50 at a time (the rules say so).
+  let q = {}, timer = 0;
+  const inc = (path, n = 1) => { if (!on) return; q[path] = Math.min(50, (q[path] || 0) + n); clearTimeout(timer); timer = setTimeout(flush, 4000); };
+  function flush(leaving) {
+    clearTimeout(timer); const body = {};
+    Object.entries(q).forEach(([k, n]) => { body[k] = { ".sv": { increment: n } }; }); q = {};
+    if (!on || !Object.keys(body).length) return;
+    try { fetch(`${base}/stats.json`, { method: "PATCH", body: JSON.stringify(body), keepalive: !!leaving }).catch(() => {}); } catch {}
+  }
+  function track(ev, n = 1) { const k = keyOf(ev); if (k && n > 0) inc(`d/${day()}/${k}`, n); }
+  // Unique users without knowing who: the phone remembers the last day, week and month it was counted.
+  function seen() {
+    let m = {}; try { m = JSON.parse(localStorage.getItem("partee.seen") || "{}") || {}; } catch {}
+    const d = day(), w = week(), mo = d.slice(0, 7), p = plat();
+    if (m.d !== d) { inc(`d/${d}/brukere`); inc(`d/${d}/brukere_${p}`); if (m.d) inc(`d/${d}/tilbake`); }
+    if (m.w !== w) inc(`w/${w}/brukere`);
+    if (m.m !== mo) inc(`m/${mo}/brukere`);
+    if (isNew) inc(`d/${d}/nye`);
+    try { localStorage.setItem("partee.seen", JSON.stringify({ d, w, m: mo })); } catch {}
+  }
+  // Time with the app open, in whole minutes, counted when it goes to the background.
+  let shown = document.visibilityState === "visible" ? Date.now() : 0, carry = 0;
+  addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") { if (!shown) { shown = Date.now(); track("apnet"); inc(`d/${day()}/t${pad(new Date().getHours())}`); seen(); } return; }
+    if (shown) { carry += Date.now() - shown; shown = 0; const mins = Math.floor(carry / 60000); if (mins > 0) { carry -= mins * 60000; inc(`d/${day()}/minutter`, Math.min(50, mins)); } }
+    flush(true);
+  });
+  addEventListener("pagehide", () => flush(true));
+  // Errors: each distinct one once per session, at most 15, without round codes or names.
+  const sent = new Set(); let errN = 0;
+  const scrub = s => String(s || "").replace(/#g-[a-z0-9]+/gi, "#g-…").replace(/games\/[a-z0-9]{4,12}/gi, "games/…").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "…@…");
+  const where = () => { try { return typeof view === "object" && view ? [view.name, view.tab].filter(Boolean).join("/") : "start"; } catch { return "start"; } };
+  function report(kind, msg, extra = {}) {
+    if (!on) return; msg = scrub(msg).slice(0, 300); if (!msg) return;
+    if (/^Script error\.?$/i.test(msg) || /ResizeObserver loop|AbortError|The operation was aborted|Load failed$|Failed to fetch$|NetworkError/i.test(msg)) return;
+    const sig = kind + "|" + msg + "|" + (extra.line || ""); if (sent.has(sig) || errN >= 15) return; sent.add(sig); errN++;
+    const e = { at: Date.now(), kind, msg, v: APP_V, plat: plat(), os: os(), br: browser(), view: where() };
+    if (extra.stack) e.stack = scrub(extra.stack).slice(0, 1500);
+    if (extra.src) e.src = scrub(String(extra.src).replace(/^.*\//, "")).slice(0, 80);
+    if (extra.line) e.line = +extra.line || 0;
+    if (extra.col) e.col = +extra.col || 0;
+    inc(`d/${day()}/feil`);
+    try { fetch(`${base}/errors.json`, { method: "POST", body: JSON.stringify(e), keepalive: true }).catch(() => {}); } catch {}
+  }
+  addEventListener("error", ev => { if (ev.target && ev.target !== window) return; const er = ev.error; report("js", ev.message || er?.message || String(er), { stack: er?.stack, src: ev.filename, line: ev.lineno, col: ev.colno }); });
+  addEventListener("unhandledrejection", ev => { const r = ev.reason; report("promise", r?.message || String(r), { stack: r?.stack }); });
+  if (on) { if (document.visibilityState === "visible") { track("apnet"); inc(`d/${day()}/t${pad(new Date().getHours())}`); seen(); } else shown = 0; }
+  return { track, report, flush, on, area: a => { const k = keyOf(a); if (k) inc(`a/${day().slice(0, 7)}/${k}`); } };
+})();
+const track = TRACK.track;
+
 // Partee: pubgolf for gjengen. One file, three backends (claude.ai db, Firebase RTDB, this phone).
 // Set after first publish so share links and QR codes point at this page inside claude.ai.
 const ARTIFACT_URL = "https://claude.ai/artifact/AMnkSoa91Kq831acgToiST";
@@ -3891,6 +3961,7 @@ function qrSvg(text, cell = 5) {
 }
 // The invite for the group chat: what, where, when, and the code, so it reads well even without the link preview.
 async function shareGame(gid, name, meta = {}) {
+  track("inviter");
   const url = shareLink(gid), n = (meta.holes || []).length;
   const when = meta.startAt && meta.startAt > Date.now() ? ` Første tee kl. ${new Date(meta.startAt).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" })}.` : "";
   const text = `${meta.jul ? "🎄 Bli med på julepubgolf" : "⛳ Bli med på pubgolf"}: ${name || "Pubgolf"}!${n ? ` ${n} hull${meta.area ? " på " + meta.area : ""}.` : ""}${when} Kode: ${gid.toUpperCase()}`;
@@ -3936,7 +4007,10 @@ function rtdbBackend(base) { // Firebase Realtime Database over REST + server-se
   const url = (gid, rel) => `${base}/games/${gid}/${rel || "meta"}.json`;
   const req = async (method, u, body) => {
     const r = await fetch(u, { method, body: body === undefined ? undefined : JSON.stringify(body) });
-    if (!r.ok) { const e = new Error("http " + r.status); e.code = r.status === 401 || r.status === 403 ? "denied" : r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429 ? "rejected" : "http"; throw e; }
+    if (!r.ok) { const e = new Error("http " + r.status); e.code = r.status === 401 || r.status === 403 ? "denied" : r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429 ? "rejected" : "http";
+      // A write the database refuses is a bug on our side (or rules out of step with the app): report which kind of write, never the round.
+      if (e.code !== "http") TRACK.report("db", `${method} ${r.status} ${u.slice(base.length).replace(/^\/games\/[^/]+/, "").replace(/\/[^/]+\.json.*$/, "").replace(/\.json.*$/, "") || "/meta"}`);
+      throw e; }
   };
   const applyAt = (root, path, val, merge) => {
     const segs = path.split("/").filter(Boolean);
@@ -4714,7 +4788,7 @@ function renderCreate() {
     let gid = gameCode();
     for (let k = 0; k < 3 && backend.exists && await backend.exists(gid); k++) gid = gameCode();
     const meta = { name: d.name.trim() || defaultName(d), area: d.area.trim(), price: d.price, holes: withChallenges(d.holes), current: 0, createdAt: Date.now(), awards: (d.jul ? DEFAULT_AWARDS.map(a => a.title === "Beste antrekk" ? { ...a, title: "Beste julegenser" } : a) : DEFAULT_AWARDS).filter(a => /bilde/i.test(a.title) || !(d.awOff || []).includes(a.title)).map(a => ({ ...a, winner: "" })), mode: d.mode, status: d.mode === "teams" ? "lobby" : "live", ...(d.jul ? { jul: true } : {}), ...(d.mode === "teams" ? {} : { startedAt: Date.now() }), host: DEV, ...(d.prev ? { prev: d.prev } : {}) };
-    put(gid, "", meta); remember(gid, meta);
+    put(gid, "", meta); remember(gid, meta); track("runde_laget"); track("runde_laget_" + (meta.mode || "ref")); if (d.from) track("revansj"); TRACK.area(meta.area); track(`hull_${meta.holes.length}`);
     // A rematch leaves a signpost in the old round, so everyone on the finished board can follow.
     if (d.from) feedPost(d.from, `Revansj! Ny runde med samme barer, kode ${gid.toUpperCase()}`, "🔁", { kind: "rematch", next: gid });
     if (ref) d.players.forEach((p, k) => put(gid, "players/" + uid(8), { name: p.name, team: p.team, scores: {}, pen: {}, ch: {}, joinedAt: Date.now() + k }));
@@ -5119,7 +5193,8 @@ function bindJoin(G) {
     if (G.teams.some(t => t.name.toLowerCase() === name.toLowerCase())) { toast("Det lagnavnet er tatt. Prøv 🎲", "🙅"); return; }
     const tid = uid(6), now = Date.now();
     if (!put(G.gid, "teams/" + tid, { name, emoji: j.emo, joinedAt: now, ready: false, hole: 0, done: false, dev: DEV })) return;
-    j.names.forEach((n, k) => put(G.gid, "players/" + uid(8), { name: n, tid, team: name, scores: {}, pen: {}, ch: {}, joinedAt: now + k }));
+    track("lag_laget");
+    j.names.forEach((n, k) => put(G.gid, "players/" + uid(8), { name: n, tid, team: name, scores: {}, pen: {}, ch: {}, joinedAt: now + k })); track("spillere", j.names.length);
     ls.set(myTeamKey(G.gid), tid);
     const late = G.status === "live";
     feedPost(G.gid, late ? `${name} kom inn sent og starter på hull 1` : `${name} er med!`, j.emo);
@@ -5164,7 +5239,7 @@ function takePhoto(G, tm, hole) { // no hole: the team photo; a hole number: a s
       if (url.length > 190000) return toast("Bildet ble for stort. Prøv et annet.", "📸");
       if (album) {
         const bar = G.holes[hole]?.name || "baren";
-        if (put(G.gid, "photos/" + tm.id + "~" + hole, { img: url, at: Date.now(), tid: tm.id, hole })) { feedPost(G.gid, `${tm.name} la ut et bilde fra ${bar}`, "📸", { team: tm.id }); confetti(30); toast("Bildet er med i kveldens album" + offNote(), "📸"); }
+        if (put(G.gid, "photos/" + tm.id + "~" + hole, { img: url, at: Date.now(), tid: tm.id, hole })) { track("bilde_album"); feedPost(G.gid, `${tm.name} la ut et bilde fra ${bar}`, "📸", { team: tm.id }); confetti(30); toast("Bildet er med i kveldens album" + offNote(), "📸"); }
       } else return previewPhoto(G, tm, url);
       refresh();
     } catch { toast(heic ? "Mobilen har lagret bildet som HEIC, og det kan ikke leses her. Ta bildet med kameraet i stedet." : "Fikk ikke lest bildet. Ta det på nytt, eller velg et annet.", "📸"); }
@@ -5219,7 +5294,7 @@ function renderLobby(G) {
   const start = (take) => {
     if (!G.teams.length) return;
     // v469: a team that starts for a missing host becomes the host, so someone can still end the round and settle ties
-    if (put(G.gid, "", { ...G.meta, status: "live", startedAt: Date.now(), ...(take && me ? { host: DEV } : {}) })) { if (take && me) feedPost(G.gid, `${me.name} tok over som vert`, "🎩"); feedPost(G.gid, "Runden er i gang. Lykke til!", "⛳"); }
+    if (put(G.gid, "", { ...G.meta, status: "live", startedAt: Date.now(), ...(take && me ? { host: DEV } : {}) })) { if (take && me) feedPost(G.gid, `${me.name} tok over som vert`, "🎩"); feedPost(G.gid, "Runden er i gang. Lykke til!", "⛳"); track("runde_startet"); }
     refresh();
   };
   // Teams that are not ready yet: one more tap to be sure, so nobody starts the round by accident.
@@ -5340,7 +5415,7 @@ function duelSheet(G, tm, i) {
     el.querySelectorAll("[data-duelto]").forEach(b => b.onclick = () => {
       const g = data.G || G, me = g.byId[tm.id], t = g.byId[b.dataset.duelto];
       if (!me || !t || me.duel) { closeSheet(); return toast("Dere har allerede en duell i kveld", "⚔️"); }
-      if (put(g.gid, "teams/" + me.id, teamDoc({ ...me, duel: { to: t.id, hole: i, at: Date.now() } }))) feedPost(g.gid, `${me.name} utfordret ${t.name} til duell på ${h.name}`, "⚔️", { team: me.id, kind: "duel" });
+      if (put(g.gid, "teams/" + me.id, teamDoc({ ...me, duel: { to: t.id, hole: i, at: Date.now() } }))) { track("duell"); feedPost(g.gid, `${me.name} utfordret ${t.name} til duell på ${h.name}`, "⚔️", { team: me.id, kind: "duel" }); }
       view.duelAt = { k: me.id, at: Date.now() };
       closeSheet(); buzz(50); toast(`Duellen er i gang! Færrest slurker vinner −${DUEL_BONUS}.`, "⚔️"); refresh();
     });
@@ -5462,6 +5537,7 @@ function previewPhoto(G, tm, url) {
       const g = data.G || G, t = g.byId?.[tm.id] || tm, btn = e.currentTarget;
       if (btn.disabled) return; btn.disabled = true; el.querySelector("#picagain").disabled = true;
       if (!put(g.gid, "photos/" + t.id, { img: url, at: Date.now() })) { btn.disabled = false; el.querySelector("#picagain").disabled = false; return; }
+      track("lagbilde");
       // The print gets a stamp and tips into the pile before the sheet goes, so «sent» is something you see.
       buzz(30); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { el.querySelector(".ppol")?.classList.add("sent"); btn.textContent = "Lagt ut ✓"; await new Promise(r => setTimeout(r, 520)); }
       closeSheet(); view.picIn = { tid: t.id, at: Date.now() };
@@ -6081,6 +6157,7 @@ function finishHole(G, tm, i) {
   const now = Date.now(), began = holeStart(G, tm), times = { ...tm.times };
   if (began && !times[i]) times[i] = Math.max(0, now - began);
   if (!put(G.gid, "teams/" + tm.id, { ...teamDoc(tm), hole: last ? i : i + 1, done: last, holeAt: now, times })) return;
+  track("hull_ferdig"); if (last) track("lag_i_maal");
   view.finAt = { i, at: now };
   toastHide(); // the "… mangler, trykk igjen" warning has been answered; don't let it sit over the next tee
   const word = best ? golfTerm(best.d, best.p.scores[i])[0] : "";
@@ -6089,7 +6166,7 @@ function finishHole(G, tm, i) {
   if (last) {
     feedPost(G.gid, oneOf([`${tm.name} er i mål!`, `${tm.name} er i mål og venter på applaus`, `${tm.name} spilte siste hull og er i mål`]), "🏁", { team: tm.id, once: `${tm.id}:end` });
     const allDone = playing(G).every(t => t.id === tm.id || t.done);
-    if (allDone) put(G.gid, "", { ...G.meta, status: "done", endedAt: Date.now() });
+    if (allDone && put(G.gid, "", { ...G.meta, status: "done", endedAt: Date.now() })) track("runde_ferdig");
     confetti(160); buzz(80); view.justDone = Date.now();
     view.thole = null; view.reviewing = false;
     refresh(); window.scrollTo(0, 0); animateIn();
@@ -6323,12 +6400,12 @@ function bindRef(G) {
       return; }
     view.refArmed = null; toastHide();
     // Last hole with everyone scored: the round is over, so the home list, the spectators and the paper stop calling it live.
-    if (i >= holes.length - 1) { const over = !missing.length && G.status === "live"; if (G.meta.current !== i || over) put(G.gid, "", { ...G.meta, current: i, ...(over ? { status: "done", endedAt: Date.now() } : {}) }); confetti(); view.tab = "board"; refresh(); window.scrollTo(0, 0); animateIn(); return; }
+    if (i >= holes.length - 1) { const over = !missing.length && G.status === "live"; if (G.meta.current !== i || over) put(G.gid, "", { ...G.meta, current: i, ...(over ? { status: "done", endedAt: Date.now() } : {}) }); if (over) { track("hull_ferdig_dommer"); track("runde_ferdig"); } confetti(); view.tab = "board"; refresh(); window.scrollTo(0, 0); animateIn(); return; }
     const res = players.filter(p => Number.isFinite(p.scores[i])).map(p => ({ p, d: holeTotal(p, i) - h.par })).sort((a, b) => a.d - b.d), best = res[0];
     if (best) { const tied = res.filter(r => r.d === best.d); // a shared best names everyone, not whoever sorted first
       showTerm(best.d, best.p.scores[i], res.length === 1 ? best.p.name : tied.length === res.length ? "Alle sammen" : tied.length === 2 ? tied.map(r => r.p.name).join(" og ") : tied.length > 2 ? `${tied.length} spillere` : "Beste: " + best.p.name); }
     if (best && best.d < 0) feedPost(G.gid, `${best.p.name} fikk ${golfTerm(best.d, best.p.scores[i])[0].replace("!", "").toLowerCase()} på hull ${i + 1}!`, "🐦");
-    if (i >= (G.meta.current || 0)) put(G.gid, "", { ...G.meta, current: i + 1, holeAt: Date.now() });
+    if (i >= (G.meta.current || 0)) { put(G.gid, "", { ...G.meta, current: i + 1, holeAt: Date.now() }); track("hull_ferdig_dommer"); }
     view.finAt = { i, at: Date.now() }; view.rhole = i + 1; buzz(); refresh(); window.scrollTo(0, 0); slideIn(1);
     { const nx = holes[i + 1]; if (nx) setTimeout(() => announce(`Videre til hull ${i + 2}: ${nx.name}. ${nx.drink}, par ${nx.par}.`), best ? 1600 : 300); }
     setTimeout(() => { if (view.name === "game" && view.gid === G.gid && view.rhole === i + 1 && !document.getElementById("sheetbg")) nextTee(G.gid, null, i + 1); }, best ? 1500 : 250);
@@ -6457,7 +6534,7 @@ function boardLoad(G, force) {
 function boardPost(G) {
   const key = "pubgolf.rb." + G.gid; if (!boardOn() || G.status !== "done" || G.holes.length < 3 || ls.get(key, false)) return;
   const es = boardEntries(G); ls.set(key, true); if (!es.length) return;
-  const k = routeKey(G.holes);
+  const k = routeKey(G.holes); track("toppliste", es.length);
   Promise.allSettled(es.map(x => backend.boardAdd(k, x.id, x.e))).then(() => boardLoad(G, true));
 }
 function routeBoard(G, finished) {
@@ -6704,7 +6781,7 @@ function reportSheet(G, what) {
     const key = isPhoto ? "photo:" + what.id : "team:" + what.tid;
     el.querySelector("#rephide").onclick = () => { hideKey(G, key); closeSheet(); toast(isPhoto ? "Bildet er skjult på denne mobilen" : "Laget er skjult på denne mobilen"); refresh(); };
     el.querySelector("#repsend").onclick = () => {
-      put(G.gid, "reports/" + sortKey(), { at: Date.now(), kind: isPhoto ? "photo" : "team", target: String(isPhoto ? what.id : what.tid).slice(0, 80), tid: String(what.tid || "").slice(0, 80), dev: DEV, reason: "støtende" });
+      track("rapport"); put(G.gid, "reports/" + sortKey(), { at: Date.now(), kind: isPhoto ? "photo" : "team", target: String(isPhoto ? what.id : what.tid).slice(0, 80), tid: String(what.tid || "").slice(0, 80), dev: DEV, reason: "støtende" });
       hideKey(G, key); closeSheet(); toast("Takk. Rapporten er sendt, og innholdet er skjult for deg."); refresh();
     };
     el.querySelector("#repremove")?.addEventListener("click", e => {
@@ -6820,7 +6897,7 @@ function teamPicSheet(G, tid, i = (G.meta.awards || []).findIndex(a => /bilde/i.
     sh.querySelector("#picvote")?.addEventListener("click", () => {
       const gg = data.G || G, v = { ...(gg.votes[myT] || {}) }, was = gg.byId[v[i]];
       if (v[i] === t.id) delete v[i]; else { v[i] = t.id; buzz(20); view.voteAt = { k: i + ":" + t.id, at: Date.now() }; }
-      put(gg.gid, "votes/" + myT, v); closeSheet(); toast(v[i] ? (was && was.id !== t.id ? `Stemmen er flyttet fra ${was.name} til ${t.name}` : `Stemme lagt på ${t.name}`) : "Stemmen er trukket", v[i] ? "🗳️" : "↩️"); refresh();
+      put(gg.gid, "votes/" + myT, v); track("stemme"); closeSheet(); toast(v[i] ? (was && was.id !== t.id ? `Stemmen er flyttet fra ${was.name} til ${t.name}` : `Stemme lagt på ${t.name}`) : "Stemmen er trukket", v[i] ? "🗳️" : "↩️"); refresh();
       // Back on the board: slide the photo you just voted for into view, so you see the ballot land on it.
       if (v[i]) requestAnimationFrame(() => { const f = app.querySelector(`.photorow figure[data-picview="${i}"][data-t="${CSS.escape(t.id)}"]`), r = f?.parentElement; if (r) r.scrollTo({ left: f.offsetLeft - (r.clientWidth - f.offsetWidth) / 2, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); }); // sideways only, the page stays put
     });
@@ -7163,12 +7240,14 @@ function resultText(G) {
   return lines.join("\n");
 }
 async function shareText(G) {
+  track("del_resultat_tekst");
   const text = resultText(G);
   if (navigator.share && !IN_CLAUDE) { try { await navigator.share({ text }); return; } catch (e) { if (e?.name === "AbortError") return; } }
   try { await navigator.clipboard.writeText(text); toast("Resultatet er kopiert. Lim det inn i gruppechatten.", "📋"); return true; }
   catch { openSheet(`<div class="shead"><span class="aemo">📋</span><div><h3>Resultatet som tekst</h3><p class="small muted">Merk teksten og kopier den</p></div></div><textarea class="resulttext" readonly rows="10">${esc(text)}</textarea>`, el => el.querySelector("textarea").select()); }
 }
 async function shareResult(G) {
+  track("del_resultat_bilde");
   try {
     const c = await resultCanvas(G);
     toastHide();

@@ -1278,8 +1278,7 @@ function whoOrders(G, tm, i) {
 const holeTouched = (G, i) => G.players.some(p => Number.isFinite(p.scores[i]));
 async function nearbyBars(h, skip) {
   if (IN_CLAUDE || !hasPos(h)) return [];
-  const q = `[out:json][timeout:15];nwr["amenity"~"^(pub|bar|biergarten)$"]["name"](around:700,${h.lat},${h.lon});out center tags 40;`;
-  const res = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" } }).then(x => x.json());
+  const res = { elements: await barsAround(h, 700, 8000, 1) };
   const seen = new Set(skip.map(n => n.toLowerCase()));
   return (res?.elements || []).map(e => ({ t: e.tags || {}, lat: e.lat ?? e.center?.lat, lon: e.lon ?? e.center?.lon }))
     .filter(e => e.t.name && Number.isFinite(e.lat) && !seen.has(e.t.name.toLowerCase()) && seen.add(e.t.name.toLowerCase()))

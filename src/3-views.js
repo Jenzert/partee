@@ -333,8 +333,9 @@ function renderCreate() {
     app.innerHTML = `
     <section class="hero"><h1>Hvor skal dere <span class="hl">spille?</span></h1></section>
     <label class="inputcard">${ICON.pin}<input id="in-area" value="${esc(d.area)}" placeholder="F.eks. Løkka eller en pub" aria-label="Område" enterkeyhint="search"></label>
+    <button class="nearbtn" id="nearme" ${d.locating || d.busy ? "disabled" : ""} aria-pressed="${nearOn(d)}"><span class="nbic" aria-hidden="true"></span><span class="grow"><strong>${d.locating ? "Finner ut hvor du er …" : "Barer i nærheten"}</strong><small>${nearOn(d) ? "Ruta lages rundt der du står" : "Lag ruta ut fra der du står nå"}</small></span>${d.locating ? `<span class="spinner" aria-hidden="true"></span>` : ""}</button>
     ${(() => { // Places this phone has played before, one tap away (only while the field is empty).
-      const seen = [...new Set(mineList().map(g => (g.area || "").trim()).filter(Boolean))].slice(0, 3);
+      const seen = [...new Set(mineList().map(g => (g.area || "").trim()).filter(a => a && a !== HERE))].slice(0, 3);
       return seen.length && !d.area.trim() ? `<div class="areachips"><span class="small muted">Sist:</span>${seen.map(a => `<button class="camchip" data-area="${esc(a)}">📍 ${esc(a)}</button>`).join("")}</div>` : ""; })()}
     <div class="lbl-row"><strong>Antall hull</strong><span>3 til 18</span></div>
     <section class="sheet counter">
@@ -352,6 +353,7 @@ function renderCreate() {
     <button class="ghost" id="manual" style="align-self:center">Jeg vil legge inn barene selv</button>`;
     $("in-area").oninput = e => { d.area = e.target.value; const lc = e.target.closest(".inputcard"); lc.classList.remove("nudge"); if (lc.nextElementSibling?.classList.contains("fieldhint")) lc.nextElementSibling.remove(); };
     app.querySelectorAll("[data-area]").forEach(b => b.onclick = () => { d.area = b.dataset.area; buzz(8); const ia = $("in-area"); ia.value = d.area; ia.dispatchEvent(new Event("input")); });
+    $("nearme").onclick = () => nearMe();
     $("in-area").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); suggest(); } };
     d.bump = false;
     $("cminus").onclick = () => { d.count = Math.max(3, d.count - 1); d.bump = "dn"; buzz(); rerender(); announce(d.count + " hull. " + roundTime(d.count)); };
@@ -472,21 +474,53 @@ function renderCreate() {
   };
 }
 
+// v623: «Barer i nærheten». The phone's position replaces the typed area; editing the field turns it off again.
+const HERE = "Der jeg står";
+const nearOn = d => !!d?.near && d.area.trim() === d.near.label;
+function areaHint(msg) {
+  const ia = document.getElementById("in-area"); if (!ia) return; ia.focus({ preventScroll: true }); const lc = ia.closest(".inputcard");
+  // The toast would sit on top of the very field it points at, so the hint goes right under it.
+  const old = lc.parentElement.querySelector(".fieldhint"); if (old) old.remove();
+  lc.insertAdjacentHTML("afterend", `<p class="fieldhint" role="alert">${esc(msg)}</p>`); lc.classList.remove("nudge"); void lc.offsetWidth; lc.classList.add("nudge");
+}
+async function nearMe() {
+  const d = draft; if (!d || d.locating || d.busy) return;
+  if (!navigator.geolocation) return areaHint("Mobilen deler ikke posisjonen her. Skriv inn området i stedet.");
+  d.locating = true; d.note = ""; rerender();
+  let pos;
+  try {
+    pos = await Promise.race([
+      new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: false, timeout: 15000, maximumAge: 120000 })),
+      new Promise((_, no) => setTimeout(() => no({ code: 3 }), 30000)),
+    ]);
+  } catch (e) {
+    d.locating = false; rerender();
+    return areaHint(e?.code === 1 ? "Partee får ikke se hvor du er. Slå på posisjon under Innstillinger › Partee, eller skriv inn området." : "Fant ikke ut hvor du er akkurat nå. Prøv igjen, eller skriv inn området.");
+  }
+  // Rounded to about 100 m before it leaves the phone: enough to find the bars around you, not your doorstep.
+  const c = { lat: +pos.coords.latitude.toFixed(3), lon: +pos.coords.longitude.toFixed(3) };
+  const name = await placeName(c);
+  if (draft !== d) return;
+  d.near = { ...c, label: name || HERE }; d.area = d.near.label; d.locating = false;
+  const ia = document.getElementById("in-area"); if (ia) ia.value = d.area;
+  track("naerheten");
+  suggest();
+}
 async function suggest() {
   const d = draft;
-  if (!d.area.trim()) { const ia = document.getElementById("in-area"); ia.focus(); const lc = ia.closest(".inputcard");
-    // The toast would sit on top of the very field it points at, so the hint goes right under it.
-    if (!lc.nextElementSibling?.classList.contains("fieldhint")) lc.insertAdjacentHTML("afterend", `<p class="fieldhint" role="alert">📍 Skriv inn en bydel eller en startpub først.</p>`); lc.classList.remove("nudge"); void lc.offsetWidth; lc.classList.add("nudge"); return; }
+  if (!d.area.trim()) return areaHint("Skriv inn en bydel eller en startpub, eller trykk «Barer i nærheten».");
   const sample = IN_CLAUDE ? await window.claude.use("sample").catch(() => null) : null;
   d.busy = true; d.note = ""; rerender(); document.querySelector(".busycard")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
   const lines = ["Teller barkrakker …", "Sjekker pilsprisen …", "Måler gåavstand …", "Finner beste skummet …", "Spør bartenderen …"];
   let li = 0; const ticker = setInterval(() => { const el = document.getElementById("busytxt"); if (el) el.textContent = lines[++li % lines.length]; }, 1400);
   try {
-    const res = sample ? await claudeSuggest(sample, d) : await osmSuggest(d);
+    // Near you: real bars around the phone's position. Claude is only the stand-in where the map servers can't be reached.
+    const res = sample && !nearOn(d) ? await claudeSuggest(sample, d)
+      : await osmSuggest(d).catch(e => { if (sample && nearOn(d)) return claudeSuggest(sample, { ...d, area: `${d.near.label === HERE ? "" : d.near.label + ", "}near latitude ${d.near.lat}, longitude ${d.near.lon}` }); throw e; });
     if (!res.pubs.length) d.note = res.empty || "Fant ingen barer der. Prøv et mer kjent område, eller legg inn barene selv.";
     else { d.holes = withDrinks(orderRoute(res.pubs), d.price); d.step = 2; window.scrollTo(0, 0); d.note = res.note; }
   } catch (e) {
-    d.note = e?.code === "rate_limited" ? "For mange forespørsler nå. Vent litt og prøv igjen." : e?.code === "not_granted" ? "Forslag er slått av for denne siden. Legg til barer selv." : e?.code === "noplace" ? "Fant ikke det stedet. Prøv f.eks. «Grünerløkka, Oslo»." : "Fikk ikke hentet barer akkurat nå. Prøv igjen, eller legg dem inn selv.";
+    d.note = e?.code === "rate_limited" ? "For mange forespørsler nå. Vent litt og prøv igjen." : e?.code === "not_granted" ? "Forslag er slått av for denne siden. Legg til barer selv." : e?.code === "noplace" ? "Fant ikke det stedet. Prøv f.eks. «Grünerløkka, Oslo», eller trykk «Barer i nærheten»." : "Fikk ikke kontakt med kartet akkurat nå. Sjekk nettet og prøv igjen, eller legg inn barene selv.";
   }
   clearInterval(ticker); d.busy = false; rerender(); if (d.step === 2) { slideIn(1); stepFocus(); }
 }
@@ -522,21 +556,104 @@ Return only JSON: {"pubs":[{"name":"","address":"","lat":0,"lon":0,"pils":null,"
 }
 // v584: OpenStreetMap says outright when a place has outdoor seating; a beer garden always does.
 const osmUte = t => t.outdoor_seating === "yes" || t.amenity === "biergarten" || t.beer_garden === "yes";
+// v623: every map call gives up in time and tries the next server, so «Finn ruta» can never spin forever. Overpass-api.de
+// is often busy or slow; two public mirrors serve the same data. Nominatim finds the place, Photon is its stand-in.
+const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+async function getJson(url, opt = {}, ms = 9000) {
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
+  try { const r = await fetch(url, { ...opt, signal: ac.signal }); if (!r.ok) throw new Error("http " + r.status); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+// The servers are asked one after another, a second and a half apart, and the first proper answer wins: a busy main
+// server (on a bad evening it answers «at capacity» after 20 s) costs a moment, not the evening.
+function overpass(q, ms = 6000) {
+  const opt = { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" } };
+  return new Promise((ok, no) => {
+    let next = 0, failed = 0, done = false, timer, empty = null;
+    const launch = () => {
+      clearTimeout(timer);
+      if (done || next >= OVERPASS.length) return;
+      const u = OVERPASS[next++];
+      timer = setTimeout(launch, 1500);
+      getJson(u, opt, ms).then(res => {
+        if (!Array.isArray(res?.elements)) throw new Error("bad");
+        // An empty answer may be a mirror that lags behind; it only counts when nobody else has more.
+        if (!res.elements.length) { empty ||= res; throw new Error("empty"); }
+        if (!done) { done = true; clearTimeout(timer); ok(res); }
+      })
+        // a server that fails at once hands over to the next without waiting
+        .catch(e => { if (done) return; if (++failed === OVERPASS.length) { done = true; empty ? ok(empty) : no(e); } else launch(); });
+    };
+    launch();
+  });
+}
+// Last resort when every Overpass server is down: Nominatim also knows the pubs and bars, one kind per call, inside a box.
+async function nominatimBars(c, r) {
+  const dLat = r / 111320, dLon = r / (111320 * Math.cos(c.lat * Math.PI / 180));
+  const box = [c.lon - dLon, c.lat + dLat, c.lon + dLon, c.lat - dLat].map(v => v.toFixed(5)).join(",");
+  const els = [];
+  for (const kind of ["pub", "bar", "biergarten"]) {
+    if (kind !== "pub") await new Promise(r => setTimeout(r, 1000)); // Nominatim allows one call a second
+    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=40&addressdetails=1&extratags=1&bounded=1&viewbox=${box}&amenity=${kind}`;
+    try {
+      const l = await getJson(url, {}, 7000).catch(async () => { await new Promise(r => setTimeout(r, 1500)); return getJson(url, {}, 7000); }); // one more try: a busy Nominatim often answers the second time
+      for (const e of Array.isArray(l) ? l : []) if (e.name) els.push({ lat: +e.lat, lon: +e.lon, tags: { ...(e.extratags || {}), name: e.name, amenity: e.type === "biergarten" || e.type === "bar" || e.type === "pub" ? e.type : kind, "addr:street": e.address?.road, "addr:housenumber": e.address?.house_number } });
+    } catch {}
+  }
+  return els;
+}
+// Named pubs, bars and beer gardens within r metres of c, from whichever server answers.
+async function barsAround(c, r, ms, min = 3) {
+  const q = `[out:json][timeout:12];nwr["amenity"~"^(pub|bar|biergarten)$"]["name"](around:${r},${c.lat},${c.lon});out center tags 400;`;
+  let els = [], answered = false;
+  try { els = (await overpass(q, ms)).elements; answered = true; } catch {}
+  // Too few, or no server answered: Nominatim fills in. Nothing from anyone, with no server answering, is a network problem.
+  if (els.length < min) { const more = await nominatimBars(c, r); if (!els.length && !more.length && !answered) { const e = new Error("net"); e.code = "net"; throw e; } els = [...els, ...more]; }
+  return els;
+}
+// What people call a place is not always what the map calls it: «Løkka» on its own is a farm in Kristiansund.
+const AREA_ALIAS = { "løkka": "Grünerløkka, Oslo", "grünern": "Grünerløkka, Oslo", "grunerlokka": "Grünerløkka, Oslo", "majo": "Majorstuen, Oslo", "frogner": "Frogner, Oslo", "tøyen": "Tøyen, Oslo", "grønland": "Grønland, Oslo", "sentrum": "Oslo", "byen": "Oslo", "solsiden": "Solsiden, Trondheim", "bakklandet": "Bakklandet, Trondheim" };
+// A town's name finds the town itself, not the municipality around it (Drammen municipality's middle is 5 km from the
+// bars), and «X sentrum» means the middle of X, not a shopping centre called Sentrum.
+const PLACE_TYPES = ["city", "town", "suburb", "quarter", "neighbourhood", "borough", "village", "square"];
+function bestHit(list, cat, type, imp) {
+  const places = list.filter(x => cat(x) === "place" && PLACE_TYPES.includes(type(x)));
+  if (places.length) return places.sort((a, b) => imp(b) - imp(a))[0];
+  return list.find(x => cat(x) !== "boundary") || list[0];
+}
+async function geocode(area) {
+  area = AREA_ALIAS[area.toLowerCase().replace(/\s+/g, " ").trim()] || area;
+  area = area.replace(/\s+(sentrum|centrum|center|city)$/i, "").trim() || area;
+  let none = false;
+  try {
+    const g = await getJson("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=nb&q=" + encodeURIComponent(area), {}, 7000);
+    if (g?.length) { const h = bestHit(g, x => x.category, x => x.type, x => +x.importance || 0); return { lat: +h.lat, lon: +h.lon }; }
+    none = Array.isArray(g);
+  } catch {}
+  try {
+    const p = await getJson("https://photon.komoot.io/api/?limit=6&lat=59.91&lon=10.75&q=" + encodeURIComponent(area), {}, 7000);
+    const l = p?.features || [];
+    if (l.length) { const h = bestHit(l, f => f.properties?.osm_key, f => f.properties?.osm_value, (f, k) => -l.indexOf(f)); const [lon, lat] = h.geometry.coordinates; return { lat: +lat, lon: +lon }; }
+    none = true;
+  } catch {}
+  const e = new Error(none ? "noplace" : "net"); e.code = none ? "noplace" : "net"; throw e;
+}
+// v623: the name of the part of town you stand in, for the round's title. Nothing if the server does not answer quickly.
+async function placeName(c) {
+  try { const r = await getJson(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language=nb&lat=${c.lat}&lon=${c.lon}`, {}, 5000); const a = r?.address || {}, city = a.city || a.town || a.village || "", part = a.neighbourhood || a.quarter || a.suburb || a.city_district || "";
+    return /^(sentrum|centrum|city)$/i.test(part) && city ? city + " sentrum" : part || city; } catch { return ""; }
+}
 // Outside claude.ai: real bars from OpenStreetMap, nearest first, drinks that fit the kind of place.
 async function osmSuggest(d) {
-  const g = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=nb&q=" + encodeURIComponent(d.area)).then(r => r.json());
-  if (!g?.[0]) { const e = new Error("noplace"); e.code = "noplace"; throw e; }
-  const c = { lat: +g[0].lat, lon: +g[0].lon };
-  const query = r => `[out:json][timeout:20];nwr["amenity"~"^(pub|bar|biergarten)$"]["name"](around:${r},${c.lat},${c.lon});out center tags 120;`;
+  const c = nearOn(d) ? { lat: d.near.lat, lon: d.near.lon } : await geocode(d.area.trim());
   let els = [];
-  for (const r of [900, 1800]) {
-    const res = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: "data=" + encodeURIComponent(query(r)), headers: { "Content-Type": "application/x-www-form-urlencoded" } }).then(x => x.json());
-    els = res?.elements || [];
+  for (const r of [1000, 2200]) {
+    try { els = await barsAround(c, r); } catch (e) { if (!els.length) throw e; break; } // the wider search failing keeps what the first found
     if (els.length >= d.count) break;
   }
   const seen = new Set();
   const all = els.map(e => ({ t: e.tags || {}, lat: e.lat ?? e.center?.lat, lon: e.lon ?? e.center?.lon }))
-    .filter(e => e.t.name && Number.isFinite(e.lat) && !seen.has(e.t.name.toLowerCase()) && seen.add(e.t.name.toLowerCase()))
+    .filter(e => e.t.name && !/:\/\/|^www\./i.test(e.t.name) && Number.isFinite(e.lat) && !seen.has(e.t.name.toLowerCase()) && seen.add(e.t.name.toLowerCase()))
     .map(e => ({ ...e, ute: osmUte(e.t) }))
     .map(e => ({ ...e, dist: km(c, e) * (d.price === "billig" && e.t.amenity === "bar" ? 1.7 : d.price === "egal" && e.t.amenity === "bar" ? .9 : 1) * (d.ute && e.ute ? .55 : 1) }))
     .sort((a, b) => a.dist - b.dist).slice(0, d.count);

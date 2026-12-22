@@ -14,7 +14,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if
   await p.goto("http://localhost:8080/"); await wait(1200);
   await tap("#age18", 500); await tap("#new", 800);
   await p.fill("#in-area", "Grünerløkka"); await tap(".ctabar button", 2500);
-  ok(/Fikk ikke hentet barer.*legg dem inn selv/.test(await txt()), "uten OpenStreetMap: sier fra og peker på å legge inn barene selv");
+  ok(/Fikk ikke kontakt med kartet.*legg inn barene selv/.test(await txt()), "uten OpenStreetMap: sier fra og peker på å legge inn barene selv");
   await tap("#manual", 700);
   for (const bar of ["Tilt", "Boca", "Kniven"]) { await p.fill("#in-newhole", bar); await tap("#addhole button", 300); }
   { const t = await txt(); ok(/Tilt/.test(t) && /Boca/.test(t) && /Kniven/.test(t), "tre barer lagt inn for hånd"); }

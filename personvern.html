@@ -22,10 +22,10 @@
 <body>
 <main><div class="card">
 <h1>Partee</h1>
-<p><small>Personvern og hjelp · sist oppdatert 11. desember 2026</small></p>
+<p><small>Personvern og hjelp · sist oppdatert 21. desember 2026</small></p>
 
 <h2>Kort fortalt</h2>
-<p>Partee har ingen kontoer, ingen annonser og ingen sporing. Det du legger inn i en runde, deles bare med dem som har koden til runden. Unntaket er topplista for hver rute, der lagnavnet og snittet vises.</p>
+<p>Partee har ingen kontoer, ingen annonser og ingen sporing på tvers av apper. Appen teller anonymt hvor mye den brukes og melder fra om feil, uten å vite hvem du er. Det du legger inn i en runde, deles bare med dem som har koden til runden. Unntaket er topplista for hver rute, der lagnavnet og snittet vises.</p>
 
 <h2>Hva som lagres</h2>
 <ul>
@@ -36,8 +36,12 @@
 </ul>
 <p>Rundene lagres i Google Firebase (Realtime Database) i EU.</p>
 
+<h2>Bruk og feil</h2>
+<p>For å gjøre appen bedre teller vi anonymt hvor mye den brukes: hvor mange som åpner den hver dag, uke og måned, hvor lenge den er åpen, hvilke klokkeslett, og hvor mange runder, lag, hull, bilder og stemmer det blir. Vi lagrer også området verten skriver inn for runden, for eksempel «Oslo». Det lagres bare som summer per dag eller måned, aldri hvem som gjorde hva.</p>
+<p>Krasjer noe, sendes feilmeldingen, hvor i koden den skjedde, appversjonen, om det var appen eller nettsiden, og iOS-versjonen. Vi fjerner runde-koder fra feilmeldingene.</p>
+<p>Ingenting av dette knyttes til deg, mobilen din eller runden din, og det deles ikke med andre. Mobilen husker bare hvilken dag, uke og måned den sist ble talt, så du ikke telles to ganger. Tallene lagres i Firebase i EU, sammen med rundene.</p>
 <h2>Posisjon</h2>
-<p>Ber du om barer i nærheten eller veien til neste hull, bruker appen posisjonen din der og da. Den sendes til OpenStreetMap (Nominatim og Overpass) for å finne barer. Posisjonen lagres ikke i runden, og den deles ikke med de andre spillerne.</p>
+<p>Ber du om barer i nærheten eller veien til neste hull, bruker appen posisjonen din der og da. Før den forlater telefonen, rundes den av til omtrent 100 meter. Den sendes til OpenStreetMap-tjenestene Nominatim og Overpass (overpass-api.de, overpass.kumi.systems og overpass.private.coffee) for å finne barer og navnet på bydelen. Selve posisjonen lagres ikke, verken i runden, på telefonen eller i statistikken, og den deles ikke med de andre spillerne. Navnet på bydelen, for eksempel «Grünerløkka», blir området for runden og telles anonymt sammen med de andre områdene.</p>
 
 <h2>Kamera og bilder</h2>
 <p>Appen bruker kameraet og bildene dine bare når du trykker på en knapp for å ta eller velge et bilde. Bildet blir gjort mindre på mobilen før det lastes opp.</p>

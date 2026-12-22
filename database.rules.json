@@ -34,6 +34,11 @@
           "$tid": {
             ".validate": "newData.hasChildren(['img']) && newData.child('img').isString() && newData.child('img').val().length < 200000 && newData.child('img').val().beginsWith('data:image/')"
           }
+        },
+        "reports": {
+          "$rid": {
+            ".validate": "newData.hasChildren(['at','kind','target']) && newData.child('kind').isString() && newData.child('kind').val().matches(/^(team|photo)$/) && newData.child('target').isString() && newData.child('target').val().length <= 80 && newData.child('at').isNumber()"
+          }
         }
       }
     },
@@ -46,6 +51,70 @@
         "$entry": {
           ".write": "$route.matches(/^r[a-z0-9]+n[0-9]+$/) && !data.exists() && $entry.matches(/^[A-Za-z0-9_-]{1,60}$/)",
           ".validate": "newData.hasChildren(['name','avg','at']) && newData.child('name').isString() && newData.child('name').val().length <= 40 && newData.child('avg').isNumber() && newData.child('avg').val() > -20 && newData.child('avg').val() < 20 && newData.child('at').isNumber()"
+        }
+      }
+    },
+    "stats": {
+      ".read": true,
+      "d": {
+        "$day": {
+          ".validate": "$day.matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/)",
+          "$key": {
+            ".write": "$key.matches(/^[a-z0-9_]{1,40}$/)",
+            ".validate": "newData.isNumber() && newData.val() > (data.exists() ? data.val() : 0) && newData.val() <= (data.exists() ? data.val() : 0) + 50"
+          }
+        }
+      },
+      "w": {
+        "$wk": {
+          ".validate": "$wk.matches(/^20[0-9][0-9]-W[0-5][0-9]$/)",
+          "$key": {
+            ".write": "$key.matches(/^[a-z0-9_]{1,40}$/)",
+            ".validate": "newData.isNumber() && newData.val() > (data.exists() ? data.val() : 0) && newData.val() <= (data.exists() ? data.val() : 0) + 50"
+          }
+        }
+      },
+      "m": {
+        "$mo": {
+          ".validate": "$mo.matches(/^20[0-9][0-9]-[01][0-9]$/)",
+          "$key": {
+            ".write": "$key.matches(/^[a-z0-9_]{1,40}$/)",
+            ".validate": "newData.isNumber() && newData.val() > (data.exists() ? data.val() : 0) && newData.val() <= (data.exists() ? data.val() : 0) + 50"
+          }
+        }
+      },
+      "a": {
+        "$mo": {
+          ".validate": "$mo.matches(/^20[0-9][0-9]-[01][0-9]$/)",
+          "$key": {
+            ".write": "$key.matches(/^[a-z0-9_]{1,40}$/)",
+            ".validate": "newData.isNumber() && newData.val() > (data.exists() ? data.val() : 0) && newData.val() <= (data.exists() ? data.val() : 0) + 50"
+          }
+        }
+      }
+    },
+    "errors": {
+      ".read": true,
+      ".indexOn": [
+        "at"
+      ],
+      "$eid": {
+        ".write": "!data.exists() && $eid.matches(/^[A-Za-z0-9_-]{1,40}$/)",
+        ".validate": "newData.hasChildren(['at','kind','msg']) && newData.child('at').isNumber() && newData.child('kind').isString() && newData.child('kind').val().matches(/^(js|promise|db)$/) && newData.child('msg').isString() && newData.child('msg').val().length <= 300 && (!newData.child('stack').exists() || (newData.child('stack').isString() && newData.child('stack').val().length <= 1500)) && (!newData.child('src').exists() || (newData.child('src').isString() && newData.child('src').val().length <= 80)) && (!newData.child('v').exists() || (newData.child('v').isString() && newData.child('v').val().length <= 20)) && (!newData.child('plat').exists() || (newData.child('plat').isString() && newData.child('plat').val().length <= 10)) && (!newData.child('os').exists() || (newData.child('os').isString() && newData.child('os').val().length <= 30)) && (!newData.child('br').exists() || (newData.child('br').isString() && newData.child('br').val().length <= 20)) && (!newData.child('view').exists() || (newData.child('view').isString() && newData.child('view').val().length <= 40)) && (!newData.child('line').exists() || newData.child('line').isNumber()) && (!newData.child('col').exists() || newData.child('col').isNumber())",
+        "at": {},
+        "kind": {},
+        "msg": {},
+        "stack": {},
+        "src": {},
+        "v": {},
+        "plat": {},
+        "os": {},
+        "br": {},
+        "view": {},
+        "line": {},
+        "col": {},
+        "$other": {
+          ".validate": false
         }
       }
     }

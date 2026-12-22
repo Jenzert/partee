@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8">
+<!-- Regelvideoen: golfballen forklarer pubgolf på rundt 40 sekunder. Tegnes bilde for bilde av dev/regelvideo.js. -->
+<style>
+@font-face{font-family:Rokkitt;src:url(fonts/rokkitt.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#f2e8d0}
+#paper{position:absolute;inset:0}
+#v{position:absolute;inset:0}
+</style></head>
+<body><canvas id="paper" width="540" height="960"></canvas><svg id="v" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+// ---------- colours from src/club.css ----------
+const C = { bg: "#f2e8d0", card: "#fffaf0", ink: "#16291f", ink2: "#55604f", green: "#1f6b45", greenD: "#123f29", greenL: "#2f8a5a", gold: "#e0ae35", goldD: "#a97d14", coral: "#cf4630", cream: "#fbf3dc", sun: "#f3e2b0", mint: "#d8e5d3" };
+const W = 1080, H = 1920, LW = 6; // ink line width
+
+// paper grain, drawn once
+(() => { const c = document.getElementById("paper"), x = c.getContext("2d"), d = x.createImageData(540, 960); let s = 7;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < d.data.length; i += 4) { const n = rnd(); d.data[i] = 242 - n * 22; d.data[i + 1] = 232 - n * 22; d.data[i + 2] = 208 - n * 20; d.data[i + 3] = 255; }
+  x.putImageData(d, 0, 0); c.style.width = "1080px"; c.style.height = "1920px"; c.style.opacity = ".55"; document.body.style.background = C.bg; })();
+
+// ---------- helpers ----------
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (t, a, b) => cl((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const eo = k => 1 - Math.pow(1 - k, 3);
+const eio = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const back = k => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+const f = n => (+n).toFixed(1);
+const hop = (k, h) => -4 * h * k * (1 - k); // parabola, 0 at both ends
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+// dimples on the front of the ball, as unit-circle points
+const DIMPLES = (() => { const out = [], N = 90, ga = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < N; i++) { const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = ga * i, x = Math.cos(th) * r, z = Math.sin(th) * r; if (z > .12) out.push([x, y, z]); }
+  return out; })();
+
+// The golf ball. o: {r, sq (squash, + = flat), rot (deg), look [-1..1, -1..1], blink 0..1, mouth: smile|grin|o|flat|sad|sip, band (headband colour), wink}
+// NOW is the film's clock, set by render(). TALK holds the voice's loudness per frame (0..1), filled by dev/regelvideo.js when there is a voice.
+let NOW = 0, TALK = [];
+const talkAt = t => { const i = t * 30, a = TALK[Math.floor(i)] || 0, b = TALK[Math.floor(i) + 1] || 0; return a + (b - a) * (i % 1); };
+function ball(x, y, o = {}) {
+  const r = o.r || 120, sq = (o.sq || 0) + (o.still ? 0 : .02 * Math.sin(NOW * 3.4 + x * .013)), rot = o.rot || 0, lx = (o.look?.[0] || 0) * r * .16, ly = (o.look?.[1] || 0) * r * .12;
+  const sx = 1 + sq * .55, sy = 1 - sq;
+  const id = "b" + Math.round(x * 7 + y * 13 + r);
+  let dim = "";
+  for (const [dx, dy, dz] of DIMPLES) { const px = dx * r * .93, py = -dy * r * .93, s = r * .058; const a = Math.atan2(py, px) * 180 / Math.PI;
+    dim += `<ellipse transform="translate(${f(px)} ${f(py)}) rotate(${f(a)})" rx="${f(s * (dz * .75 + .25))}" ry="${f(s)}" fill="#b9ad90" opacity="${(.18 + .3 * dz).toFixed(2)}"/>`; }
+  const autoBlink = o.still ? 0 : Math.max(0, 1 - Math.abs(((NOW + x * .0071) % 3.7) - 3.5) / .08);
+  const ey = -r * .1 + ly, ex = r * .3, eh = r * .19 * (1 - Math.max(o.blink || 0, autoBlink) * .92), ew = r * .12;
+  const eye = (cx, wink) => wink ? `<path d="M${f(cx - ew)} ${f(ey)} q${f(ew)} ${f(-ew * 1.1)} ${f(ew * 2)} 0" stroke="${C.ink}" stroke-width="${f(r * .07)}" fill="none" stroke-linecap="round"/>`
+    : `<ellipse cx="${f(cx)}" cy="${f(ey)}" rx="${f(ew)}" ry="${f(Math.max(eh, r * .02))}" fill="${C.ink}"/>` + (eh > r * .08 ? `<circle cx="${f(cx + ew * .35)}" cy="${f(ey - eh * .42)}" r="${f(r * .045)}" fill="#fff"/>` : "");
+  const my = r * .32 + ly, mx = lx * .8, mw = r * .26, talk = o.me && !["o", "sip"].includes(o.mouth) ? talkAt(NOW) : 0;
+  const m = talk > .06 ? "talk" : o.mouth || "smile";
+  let mouth = "";
+  if (m === "talk") { const h = r * (.06 + .2 * Math.min(1, talk)), w2 = mw * (.75 + .25 * Math.min(1, talk));
+    mouth = `<path d="M${f(mx - w2)} ${f(my - r * .04)} Q${f(mx)} ${f(my - r * .04 + h * .25)} ${f(mx + w2)} ${f(my - r * .04)} Q${f(mx)} ${f(my - r * .04 + h * 2.1)} ${f(mx - w2)} ${f(my - r * .04)} Z" fill="${C.ink}"/>` + (h > r * .12 ? `<ellipse cx="${f(mx)}" cy="${f(my - r * .04 + h * 1.15)}" rx="${f(w2 * .45)}" ry="${f(h * .32)}" fill="${C.coral}"/>` : ""); }
+  if (m === "smile") mouth = `<path d="M${f(mx - mw)} ${f(my - r * .04)} q${f(mw)} ${f(r * .2)} ${f(mw * 2)} 0" stroke="${C.ink}" stroke-width="${f(r * .065)}" fill="none" stroke-linecap="round"/>`;
+  if (m === "grin") mouth = `<path d="M${f(mx - mw * 1.15)} ${f(my - r * .07)} q${f(mw * 1.15)} ${f(r * .36)} ${f(mw * 2.3)} 0 z" fill="${C.ink}"/><path d="M${f(mx - mw * .55)} ${f(my + r * .11)} q${f(mw * .55)} ${f(r * .1)} ${f(mw * 1.1)} 0" fill="${C.coral}"/>`;
+  if (m === "o") mouth = `<ellipse cx="${f(mx)}" cy="${f(my + r * .04)}" rx="${f(r * .1)}" ry="${f(r * .13)}" fill="${C.ink}"/>`;
+  if (m === "sip") mouth = `<ellipse cx="${f(mx)}" cy="${f(my + r * .02)}" rx="${f(r * .07)}" ry="${f(r * .06)}" fill="${C.ink}"/>`;
+  if (m === "flat") mouth = `<path d="M${f(mx - mw * .7)} ${f(my + r * .03)} h${f(mw * 1.4)}" stroke="${C.ink}" stroke-width="${f(r * .065)}" stroke-linecap="round"/>`;
+  if (m === "sad") mouth = `<path d="M${f(mx - mw * .8)} ${f(my + r * .1)} q${f(mw * .8)} ${f(-r * .16)} ${f(mw * 1.6)} 0" stroke="${C.ink}" stroke-width="${f(r * .065)}" fill="none" stroke-linecap="round"/>`;
+  const cheeks = o.cheeks ? `<ellipse cx="${f(-ex * 1.45 + lx)}" cy="${f(my - r * .12)}" rx="${f(r * .1)}" ry="${f(r * .06)}" fill="${C.coral}" opacity=".28"/><ellipse cx="${f(ex * 1.45 + lx)}" cy="${f(my - r * .12)}" rx="${f(r * .1)}" ry="${f(r * .06)}" fill="${C.coral}" opacity=".28"/>` : "";
+  const band = o.band ? `<path d="M${f(-r * .98)} ${f(-r * .42)} Q0 ${f(-r * .62)} ${f(r * .98)} ${f(-r * .42)} L${f(r * .93)} ${f(-r * .62)} Q0 ${f(-r * .84)} ${f(-r * .93)} ${f(-r * .62)} Z" fill="${o.band}" stroke="${C.ink}" stroke-width="${f(LW * r / 120 * .8)}" stroke-linejoin="round"/>
+     <path d="M${f(r * .9)} ${f(-r * .52)} l${f(r * .34)} ${f(-r * .14)} l${f(-r * .06)} ${f(r * .24)} z M${f(r * .9)} ${f(-r * .52)} l${f(r * .36)} ${f(r * .12)} l${f(-r * .2)} ${f(r * .16)} z" fill="${o.band}" stroke="${C.ink}" stroke-width="${f(LW * r / 120 * .7)}" stroke-linejoin="round"/>` : "";
+  const shadow = o.noShadow ? "" : `<ellipse cx="${f(x)}" cy="${f((o.ground ?? y + r) + 4)}" rx="${f(r * .9 * sx * (o.shadowK ?? 1))}" ry="${f(r * .16 * (o.shadowK ?? 1))}" fill="${C.ink}" opacity="${(.16 * (o.shadowK ?? 1)).toFixed(2)}"/>`;
+  return `${shadow}<g transform="translate(${f(x)} ${f(y + r * sq)}) scale(${f(sx * 1000) / 1000} ${f(sy * 1000) / 1000}) rotate(${f(rot)})">
+    <defs><radialGradient id="${id}" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fbf7ec"/><stop offset=".85" stop-color="#e8dfc8"/><stop offset="1" stop-color="#d3c7a8"/></radialGradient></defs>
+    <circle r="${r}" fill="url(#${id})"/>${dim}
+    <path d="M${f(-r * .62)} ${f(-r * .5)} A${f(r * .8)} ${f(r * .8)} 0 0 1 ${f(-r * .05)} ${f(-r * .8)}" stroke="#fff" stroke-width="${f(r * .09)}" fill="none" stroke-linecap="round" opacity=".9"/>
+    <circle r="${r}" fill="none" stroke="${C.ink}" stroke-width="${f(LW * Math.max(.7, r / 120))}"/>
+    ${band}${cheeks}${eye(-ex + lx, false)}${eye(ex + lx, o.wink)}${mouth}
+  </g>`;
+}
+
+// A pint glass with its base at (x, y). level 0..1, tilt in degrees around the base corner.
+let gid = 0;
+function glass(x, y, o = {}) {
+  const w = o.w || 230, h = o.h || 330, lv = o.level ?? 1, bw = w * .76, id = "g" + (gid++);
+  const tl = -w / 2, tr = w / 2, bl = -bw / 2, br = bw / 2;
+  const outline = `M${tl} ${-h} L${bl} 0 L${br} 0 L${tr} ${-h}`;
+  const body = `M${tl} ${-h} L${bl} 0 L${br} 0 L${tr} ${-h} Z`;
+  const by = -h * .94 * lv; // beer surface
+  const foam = o.foam !== false && lv > .05;
+  let bub = ""; for (let i = 0; i < 9; i++) { const yy = -10 - ((i * 47 + (o.t || 0) * 120 * (1 + i % 3)) % (h * .9)); if (yy < by + 20) continue; bub += `<circle cx="${f(((i * 37) % 100 - 50) / 100 * bw * .8)}" cy="${f(yy)}" r="${3 + i % 3 * 1.5}" fill="#fff6d0" opacity=".7"/>`; }
+  const foamPath = foam ? `<path d="M${tl - 10} ${f(by + 4)} q12 -40 48 -30 q16 -38 58 -22 q28 -30 62 -4 q34 -24 54 14 q18 6 ${w / 2 - 212 + 10 + w / 2 - 10} 42 L${tr + 6} ${f(by + 30)} L${tl - 6} ${f(by + 30)} Z" transform="translate(0 0)" fill="${C.card}" stroke="${C.ink}" stroke-width="${LW}" stroke-linejoin="round"/>` : "";
+  const foamSimple = foam ? `<path d="M${f(tl - 8)} ${f(by + 8)} C${f(tl - 20)} ${f(by - 40)}, ${f(tl + 40)} ${f(by - 58)}, ${f(tl + 70)} ${f(by - 34)} C${f(tl + 92)} ${f(by - 66)}, ${f(-10)} ${f(by - 64)}, ${f(10)} ${f(by - 36)} C${f(30)} ${f(by - 64)}, ${f(tr - 40)} ${f(by - 58)}, ${f(tr - 50)} ${f(by - 26)} C${f(tr - 10)} ${f(by - 46)}, ${f(tr + 24)} ${f(by - 10)}, ${f(tr + 8)} ${f(by + 12)} Z" fill="${C.card}" stroke="${C.ink}" stroke-width="${LW}" stroke-linejoin="round"/>` : "";
+  return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(o.tilt || 0)} ${o.tiltAt || 0} 0) scale(${o.s || 1})">
+    <defs><clipPath id="${id}"><path d="${body}"/></clipPath><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd257"/><stop offset=".5" stop-color="#f3a826"/><stop offset="1" stop-color="#d98213"/></linearGradient></defs>
+    <path d="${body}" fill="#fffdf6" opacity=".75"/>
+    <g clip-path="url(#${id})"><rect x="${tl - 20}" y="${f(by)}" width="${w + 40}" height="${f(-by + 4)}" fill="url(#${id}b)"/>${bub}
+      <rect x="${tl + 22}" y="${-h}" width="22" height="${h}" fill="#fff" opacity=".45" transform="skewX(-4)"/></g>
+    <path d="${outline}" fill="none" stroke="${C.ink}" stroke-width="${LW}" stroke-linejoin="round" stroke-linecap="round"/>
+    ${o.ballFoam ? "" : foamSimple}
+    ${o.label ? `<g transform="translate(${tl + 8} ${-h * .55}) rotate(-8)"><path d="M0 0 C -30 -20, -46 -14, -58 -4" fill="none" stroke="${C.ink}" stroke-width="3"/><g transform="translate(-196 -6) rotate(4)"><rect x="0" y="0" width="150" height="86" rx="10" fill="${C.sun}" stroke="${C.ink}" stroke-width="${LW}"/><circle cx="130" cy="22" r="7" fill="${C.bg}" stroke="${C.ink}" stroke-width="3"/><text x="66" y="64" text-anchor="middle" font-family="Rokkitt" font-weight="800" font-size="50" fill="${C.ink}">${o.label}</text></g></g>` : ""}
+  </g>`;
+}
+
+function T(x, y, s, o = {}) { return `<text x="${f(x)}" y="${f(y)}" text-anchor="${o.a || "middle"}" font-family="${o.ff || "Rokkitt"}" font-weight="${o.w || 800}" font-size="${o.fs || 60}" fill="${o.c || C.ink}" ${o.op != null ? `opacity="${o.op}"` : ""} ${o.tr ? `transform="${o.tr}"` : ""}>${esc(s)}</text>`; }
+
+// A rubber stamp that slams down at time k (0..1 of its own entry).
+function stamp(x, y, txt, col, k, o = {}) {
+  if (k <= 0) return "";
+  const s = k < 1 ? lerp(2.4, 1, eo(k)) : 1, op = cl(k * 3), rot = o.rot ?? -8, r = o.r || 92;
+  return `<g transform="translate(${f(x)} ${f(y)}) rotate(${rot}) scale(${f(s * 1000) / 1000})" opacity="${f(op)}">
+    <circle r="${r}" fill="${col}" stroke="${C.ink}" stroke-width="${LW}"/><circle r="${r - 12}" fill="none" stroke="${C.cream}" stroke-width="3" opacity=".7"/>
+    ${T(0, r * .34, txt, { fs: r * 1.02, c: C.cream, w: 900 })}</g>`;
+}
+function burst(x, y, k, col = C.gold, n = 10, R = 150) { if (k <= 0 || k >= 1) return ""; let s = "";
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + .3, r0 = R * (.55 + eo(k) * .55), r1 = r0 + 40 * (1 - k);
+    s += `<path d="M${f(x + Math.cos(a) * r0)} ${f(y + Math.sin(a) * r0)} L${f(x + Math.cos(a) * r1)} ${f(y + Math.sin(a) * r1)}" stroke="${col}" stroke-width="10" stroke-linecap="round" opacity="${f(1 - k)}"/>`; } return s; }
+function check(x, y, k, s = 1, col = C.green) { if (k <= 0) return ""; const L = 200 * s;
+  return `<path d="M${f(x - 60 * s)} ${f(y)} l${f(45 * s)} ${f(45 * s)} l${f(95 * s)} ${f(-100 * s)}" fill="none" stroke="${col}" stroke-width="${f(22 * s)}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${L}" stroke-dashoffset="${f(L * (1 - eo(k)))}"/>`; }
+
+// ---------- the scenes ----------
+// Each scene: dur in seconds, title (lines), sub (lines), draw(t) -> svg for the stage.
+const GROUND = 1620;
+const blinkAt = (t, list) => list.reduce((b, s) => Math.max(b, 1 - Math.abs(t - s) / .09), 0);
+const scenes = [
+  { dur: 3.6, title: ["Slik spiller", "dere pubgolf"], sub: ["Golfballen viser dere reglene."], draw(t) {
+      const gx = 540, gy = GROUND, gIn = back(seg(t, 0, .6));
+      // the ball sits in the foam, wakes up and hops out onto the table
+      const wake = seg(t, .7, .9), jump = seg(t, 1.25, 1.95), land = seg(t, 1.95, 2.25);
+      const bx = lerp(gx, 760, eio(jump)), by0 = gy - 400 * gIn - 70, by1 = GROUND - 120;
+      const by = jump < 1 ? lerp(by0, by1, jump) + hop(jump, 260) : by1;
+      const sq = jump > 0 && jump < 1 ? -.12 * Math.sin(jump * Math.PI) : land > 0 ? .22 * Math.sin(land * Math.PI) * (1 - land) : (t > 1.05 && t < 1.25 ? .14 * Math.sin(seg(t, 1.05, 1.25) * Math.PI) : 0);
+      const blink = t < .7 ? 1 - wake : blinkAt(t, [2.9]);
+      const rimY = gy - 400 * gIn, puffK = 1 - seg(t, 1.3, 1.6); let puffs = "";
+      if (puffK > 0) for (let i = 0; i < 7; i++) { const px = gx - 135 + i * 45, pr = (26 + (i % 3) * 8) * puffK * gIn; puffs += `<circle cx="${px}" cy="${f(rimY + 8 - (i % 2) * 10)}" r="${f(pr)}" fill="${C.card}" stroke="${C.ink}" stroke-width="${LW}"/>`; }
+      const wave = t > 2.3 && t < 3.1 ? Math.sin((t - 2.3) * 16) * 12 * Math.sin(seg(t, 2.3, 3.1) * Math.PI) : 0;
+      return `<g transform="translate(${gx} ${gy}) scale(${f(gIn)}) translate(${-gx} ${-gy})">${glass(gx - (jump > 0 ? 70 * eio(jump) : 0), gy, { w: 260, h: 400, level: .92, t, ballFoam: jump < .2 })}</g>
+        ${ball(bx, by, { r: 105, sq, me: true, blink, mouth: t < 1 ? "flat" : "smile", look: [jump >= 1 ? -.6 : 0, jump >= 1 ? -.2 : -.3], ground: jump > 0 ? GROUND : gy - 400 * gIn, shadowK: jump > 0 ? 1 : 0, rot: jump > 0 && jump < 1 ? 360 * eio(jump) : wave, cheeks: t > 2.2 })}${puffs}`;
+    } },
+  { dur: 5.0, title: ["Hver bar", "er et hull"], sub: ["Dere går ruta fra bar til bar."], draw(t) {
+      const P = [[200, 1430], [540, 1210], [870, 1000]], names = ["Kroa", "Lompa", "Bar Boms"];
+      let s = `<path d="M60 1560 C 160 1480, 160 1450, 200 1430 S 420 1260, 540 1210 S 760 1060, 870 1000 S 1000 900, 1040 860" fill="none" stroke="${C.ink}" stroke-width="5" stroke-dasharray="4 22" stroke-linecap="round" opacity=".5"/>`;
+      P.forEach(([x, y], i) => { const k = back(seg(t, .15 + i * .18, .6 + i * .18));
+        s += `<g transform="translate(${x} ${y}) scale(${f(k)})"><ellipse rx="130" ry="40" fill="${C.greenL}" stroke="${C.ink}" stroke-width="${LW}"/><ellipse rx="22" ry="8" fill="${C.ink}"/>
+          <path d="M0 0 V-190" stroke="${C.ink}" stroke-width="7" stroke-linecap="round"/><path d="M3 -190 L96 -164 L3 -136 Z" fill="${C.coral}" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/>
+          ${T(36, -152, i + 1, { fs: 34, c: C.cream, w: 900 })}
+          <g transform="translate(0 92)"><rect x="-96" y="-34" width="192" height="58" rx="10" fill="${C.card}" stroke="${C.ink}" stroke-width="4"/>${T(0, 8, names[i], { fs: 36, w: 700 })}</g></g>`; });
+      // the ball hops from green to green
+      const legs = [[1.0, 1.9], [2.3, 3.2], [3.6, 4.5]]; let bx = 60, by = 1560, sq = 0, rot = 0, gy = 1560;
+      const start = [60, 1560];
+      const pts = [start, ...P];
+      let li = -1; legs.forEach(([a, b], i) => { if (t >= a) li = i; });
+      if (li < 0) { bx = start[0] + 40; by = start[1] - 70; gy = start[1]; }
+      else { const [a, b] = legs[li], k = seg(t, a, b), A = pts[li], B = pts[li + 1];
+        const ax = li === 0 ? A[0] + 40 : A[0], ay = (li === 0 ? A[1] : A[1]) - 70, bxx = B[0], byy = B[1] - 70;
+        bx = lerp(ax, bxx, eio(k)); by = lerp(ay, byy, eio(k)) + hop(k, 170); gy = lerp(ay, byy, eio(k)) + 70; rot = 360 * eio(k);
+        const after = t - b; sq = k < 1 ? -.1 * Math.sin(k * Math.PI) : after < .3 ? .25 * Math.sin(after / .3 * Math.PI) * (1 - after / .3) : 0; }
+      return s + ball(bx, by, { r: 70, sq, rot, me: true, mouth: "grin", look: [.6, -.5], ground: gy, blink: blinkAt(t, [.5]) });
+    } },
+  { dur: 5.4, title: ["Drikken har", "et par"], sub: ["Par 4 betyr fire slurker. Færre er", "bedre, og laget fører selv på mobilen."], draw(t) {
+      const sips = [1.1, 1.8, 2.5], done = sips.filter(s => t > s + .25).length;
+      const lvl = 1 - sips.reduce((a, s) => a + eio(seg(t, s, s + .45)) / 3, 0);
+      const gx = 440, gy = GROUND, bx = 720, by = GROUND - 120;
+      const sipping = sips.some(s => t > s && t < s + .45);
+      let s = glass(gx, gy, { w: 240, h: 380, level: .02 + lvl * .9, t, label: "Par 4", foam: lvl > .45 });
+      // straw from the glass to the ball's mouth
+      const straw = `M${gx + 20} ${f(gy - 330)} L${gx + 70} ${gy - 470} L${bx - 50} ${by + 30}`;
+      s += `<path d="${straw}" fill="none" stroke="${C.ink}" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="${straw}" fill="none" stroke="${C.coral}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="${straw}" fill="none" stroke="${C.cream}" stroke-width="4" stroke-dasharray="10 14" stroke-linecap="round" opacity=".8"/>`;
+      s += ball(bx, by, { r: 100, me: true, mouth: t > 3.1 ? "grin" : sipping ? "o" : "sip", sq: sipping ? .05 * Math.sin(t * 14) : 0, look: t > 3.1 ? [.5, -.6] : [-.8, .1], cheeks: t > 3.1, blink: blinkAt(t, [.6, 4.6]) });
+      // the team's phone, where the slurks are ticked off
+      const pk = back(seg(t, .15, .6)) * .8, px = 800, py = 1150;
+      s += `<g transform="translate(${px} ${py}) rotate(${f(4 - 2 * pk)}) scale(${f(pk)})">
+        <rect x="-150" y="-250" width="300" height="500" rx="38" fill="${C.ink}"/><rect x="-134" y="-226" width="268" height="452" rx="24" fill="${C.card}"/>
+        <rect x="-36" y="-218" width="72" height="14" rx="7" fill="${C.ink}"/>
+        ${T(-110, -150, "Hull 1 · Kroa", { a: "start", fs: 38, w: 800 })}${T(-110, -112, "Pils, par 4", { a: "start", fs: 30, ff: "Figtree", w: 600, c: C.ink2 })}
+        <path d="M-110 -88 H110" stroke="${C.ink}" stroke-width="3" opacity=".2"/>`;
+      for (let i = 0; i < 4; i++) { const x = -96 + i * 64, on = i < done, k = on ? back(seg(t, sips[i] + .25, sips[i] + .5)) : 1;
+        s += `<g transform="translate(${x} -24)"><rect x="-27" y="-27" width="54" height="54" rx="10" fill="${C.card}" stroke="${C.ink}" stroke-width="4"/>${on ? `<g transform="scale(${f(k)})"><rect x="-27" y="-27" width="54" height="54" rx="10" fill="${C.green}" stroke="${C.ink}" stroke-width="4"/>${T(0, 13, i + 1, { fs: 38, c: C.cream, w: 900 })}</g>` : ""}</g>`; }
+      const bk = seg(t, 3.0, 3.4);
+      if (bk > 0) { s += `<circle cx="32" cy="-24" r="${f(46 * back(bk))}" fill="none" stroke="${C.green}" stroke-width="7"/>`;
+        s += `<g opacity="${f(cl(bk * 2))}" transform="translate(0 ${f(96 + 20 * (1 - eo(bk)))})">${T(0, 0, "Birdie!", { fs: 64, c: C.green, w: 900 })}${T(0, 44, "1 under par", { fs: 30, ff: "Figtree", w: 700, c: C.ink2 })}</g>`;
+        s += burst(32, -24, seg(t, 3.0, 3.7), C.gold, 12, 60); }
+      s += `</g>`;
+      return s;
+    } },
+  { dur: 5.4, title: ["Søl og do-tur", "gir +1"], sub: ["Mobilen fram og husregler dere", "har funnet på, gir også +1."], draw(t) {
+      const gx = 280, gy = GROUND, tip = eio(seg(t, .6, 1.0)), spill = seg(t, .9, 1.5);
+      let s = "";
+      if (spill > 0) s += `<ellipse cx="${f(330 + 120 * eo(spill))}" cy="${gy + 6}" rx="${f(40 + 190 * eo(spill))}" ry="${f(10 + 26 * eo(spill))}" fill="#f3a826" stroke="${C.ink}" stroke-width="5" opacity=".95"/>`;
+      s += glass(gx, gy, { w: 200, h: 300, level: .8 - .5 * tip, tilt: 78 * tip, tiltAt: 76, t, foam: tip < .6 });
+      for (let i = 0; i < 6 && spill > 0 && spill < 1; i++) { const a = -1.1 + i * .35, d = 60 + 220 * spill; s += `<circle cx="${f(420 + Math.cos(a) * d * .9)}" cy="${f(gy - 60 + Math.sin(a) * d * .7 + 260 * spill * spill)}" r="${f(14 - i)}" fill="#f3a826" stroke="${C.ink}" stroke-width="3"/>`; }
+      const shock = t > .8;
+      const bx = 680, by = GROUND - 120, jumpK = seg(t, .85, 1.25);
+      // phone pops up next to the ball later
+      const ph = back(seg(t, 2.6, 3.0)), shake = t > 3.0 && t < 3.6 ? Math.sin(t * 60) * 6 : 0;
+      if (ph > 0) s += `<g transform="translate(${880 + shake} ${GROUND - 120}) rotate(${f(12 + shake)}) scale(${f(ph)})"><rect x="-58" y="-104" width="116" height="208" rx="20" fill="${C.ink}"/><rect x="-46" y="-84" width="92" height="160" rx="8" fill="${C.mint}"/><circle cy="88" r="7" fill="${C.card}"/>
+        <path d="M-24 -30 h48 M-24 -6 h36 M-24 18 h44" stroke="${C.green}" stroke-width="8" stroke-linecap="round"/></g>`;
+      s += ball(bx, by + hop(jumpK, 70), { r: 110, me: true, mouth: shock ? (t > 2.6 && t < 3.0 ? "flat" : "o") : "smile", look: t > 2.8 ? [.9, 0] : shock ? [-.9, .2] : [-.4, 0], sq: jumpK > 0 && jumpK < 1 ? -.1 : 0, ground: GROUND, blink: blinkAt(t, [.3]) });
+      s += stamp(440, 1080, "+1", C.coral, seg(t, 1.45, 1.75), { rot: -10 });
+      if (t > 1.7) s += T(440, 1230, "Søl", { fs: 46, w: 800, op: f(seg(t, 1.7, 1.9)) });
+      s += stamp(800, 1080, "+1", C.coral, seg(t, 3.2, 3.5), { rot: 9 });
+      if (t > 3.45) s += T(800, 1230, "Mobilen fram", { fs: 46, w: 800, op: f(seg(t, 3.45, 3.65)) });
+      return s;
+    } },
+  { dur: 5.4, title: ["Klar utfordringen,", "få −1"], sub: ["Hvert hull har en. Alle", "som klarer den, får −1."], draw(t) {
+      const fl = seg(t, .1, .7), sc = Math.abs(Math.cos(fl * Math.PI)), front = fl > .5;
+      let s = `<g transform="translate(540 1060) rotate(-3) scale(${f(sc)} 1)">`;
+      if (!front) s += `<rect x="-330" y="-160" width="660" height="320" rx="22" fill="${C.green}" stroke="${C.ink}" stroke-width="${LW}"/><path d="M-280 -110 h560 v220 h-560 z" fill="none" stroke="${C.gold}" stroke-width="4" opacity=".6"/>`;
+      else s += `<rect x="-330" y="-160" width="660" height="320" rx="22" fill="${C.card}" stroke="${C.ink}" stroke-width="${LW}"/>
+        ${T(-280, -88, "Hullets utfordring", { a: "start", fs: 40, ff: "Figtree", w: 700, c: C.green })}
+        ${T(-280, -8, "Få et annet bord til", { a: "start", fs: 62, w: 800 })}${T(-280, 60, "å skåle med dere.", { a: "start", fs: 62, w: 800 })}
+        <path d="M-280 104 h120" stroke="${C.gold}" stroke-width="8" stroke-linecap="round"/>`;
+      s += `</g>`;
+      // our ball calls out, the other table answers, and the card gets its stamp
+      const bub = (x, y, k, txt, flip) => k <= 0 ? "" : `<g transform="translate(${x} ${y}) scale(${f(back(k) * (flip ? -1 : 1))} ${f(back(k))}) rotate(-5)"><rect x="-120" y="-56" width="240" height="100" rx="50" fill="${C.card}" stroke="${C.ink}" stroke-width="${LW}"/><path d="M-70 38 l-26 46 l62 -40" fill="${C.card}" stroke="${C.ink}" stroke-width="${LW}" stroke-linejoin="round"/><rect x="-80" y="22" width="56" height="24" fill="${C.card}"/><g transform="scale(${flip ? -1 : 1} 1)">${T(0, 14, txt, { fs: 58, w: 900, c: C.coral })}</g></g>`;
+      const us = t > 1.2 && t < 1.9, them = t > 2.0 && t < 2.7;
+      s += ball(290, GROUND - 105 - (us ? Math.abs(Math.sin((t - 1.2) * 9)) * 26 : 0), { r: 105, me: true, mouth: us || t > 2.9 ? "grin" : "smile", look: t > 1.9 ? [.9, -.2] : [.4, -.6], ground: GROUND, cheeks: t > 2.9, blink: blinkAt(t, [.9, 4.4]) });
+      [[770, 72, "flat"], [905, 64, "smile"]].forEach(([x, r, m], j) => { const k = eo(seg(t, .3 + j * .1, .9 + j * .1));
+        s += ball(lerp(x + 300, x, k), GROUND - r - (them ? Math.abs(Math.sin((t - 2 + j * .1) * 9)) * 22 : 0), { r, mouth: them || t > 2.9 ? "grin" : m, look: [-.8, -.1], ground: GROUND, band: j ? null : C.purple, cheeks: t > 2.7 }); });
+      s += bub(420, GROUND - 330, seg(t, 1.2, 1.5), "Skål!", false);
+      s += bub(800, GROUND - 300, seg(t, 2.0, 2.3), "Skål!", true);
+      s += stamp(800, 1190, "−1", C.green, seg(t, 2.95, 3.25), { rot: 8, r: 92 });
+      return s;
+    } },
+  { dur: 5.6, title: ["Utfordre et", "annet lag"], sub: ["Én duell per kveld. Laget med færrest", "slurker i snitt på hullet får −1."], draw(t) {
+      const inK = eo(seg(t, 0, .6)), L = lerp(-150, 270, inK), R = lerp(1230, 810, inK), by = GROUND - 120;
+      const vs = back(seg(t, .5, .85));
+      let s = `<g transform="translate(540 1230) scale(${f(vs)}) rotate(-6)"><path d="M-80 -60 L80 -60 L60 60 L-100 60 Z" fill="${C.gold}" stroke="${C.ink}" stroke-width="${LW}" stroke-linejoin="round"/>${T(-10, 26, "mot", { fs: 76, w: 900 })}</g>`;
+      // slurk counters tick up under each ball; green team needs 3, coral needs 5
+      const run = seg(t, 1.2, 3.4), nl = Math.min(3, Math.floor(run * 5.4)), nr = Math.min(5, Math.floor(run * 5.4));
+      const counter = (x, n, win) => `<g transform="translate(${x} 1000)"><rect x="-90" y="-80" width="180" height="140" rx="16" fill="${win ? C.green : C.card}" stroke="${C.ink}" stroke-width="${LW}"/>${T(0, 18, n, { fs: 96, w: 900, c: win ? C.cream : C.ink })}${T(0, 104, "slurker i snitt", { fs: 34, ff: "Figtree", w: 700, c: C.ink2 })}</g>`;
+      const res = t > 3.6;
+      if (t > 1.0) s += counter(270, nl, res) + counter(810, nr, false);
+      const rush = t > 1.2 && t < 3.4;
+      s += ball(L, by - (res ? Math.abs(Math.sin((t - 3.6) * 8)) * 40 * (t < 4.8 ? 1 : 0) : 0), { r: 105, me: true, band: C.green, mouth: res ? "grin" : rush ? "sip" : "flat", look: [.8, 0], sq: rush ? .05 * Math.sin(t * 20) : 0, ground: GROUND, cheeks: res, blink: blinkAt(t, [.8]) });
+      s += ball(R, by, { r: 105, band: C.coral, mouth: res ? "sad" : rush ? "sip" : "flat", look: res ? [-.4, .6] : [-.8, 0], sq: rush ? .05 * Math.sin(t * 20 + 1) : 0, ground: GROUND, blink: blinkAt(t, [1.1]) });
+      s += stamp(270, 1225, "−1", C.green, seg(t, 3.8, 4.1), { rot: -8, r: 70 });
+      return s;
+    } },
+  { dur: 5.6, title: ["Ta lagbildet", "i appen"], sub: ["Alle stemmer på kåringene, men ikke", "på eget lag. Vinneren får slag i trekk."], draw(t) {
+      const fl = seg(t, 1.5, 1.9), drop = seg(t, 1.9, 2.6), vk = [seg(t, 2.9, 3.2), seg(t, 3.2, 3.5), seg(t, 3.5, 3.8)];
+      let s = "";
+      const team = (cx, cy, sc, look, mouth) => ball(cx - 150 * sc, cy + 20 * sc, { r: 95 * sc, mouth, look, band: C.green, noShadow: sc < 1, ground: cy + 115 * sc, cheeks: true }) + ball(cx + 150 * sc, cy + 20 * sc, { r: 95 * sc, mouth, look, noShadow: sc < 1, ground: cy + 115 * sc, cheeks: true, wink: mouth === "grin" }) + ball(cx, cy - 30 * sc, { r: 105 * sc, me: sc >= 1, mouth, look, noShadow: sc < 1, ground: cy + 115 * sc, cheeks: true });
+      if (drop <= 0) {
+        // the viewfinder: corners around the team, squeezing together
+        const sq = eo(seg(t, .2, 1.2));
+        s += team(540, GROUND - 160, 1, [0, -.1], t > .9 ? "grin" : "smile").replace(/translate\(([\d.-]+) /g, (m, x) => `translate(${f(540 + (x - 540) * (1 - .12 * sq))} `);
+        const c = (x, y, dx, dy) => `<path d="M${x} ${y + dy * 70} V${y} H${x + dx * 70}" fill="none" stroke="${C.ink}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`;
+        s += c(170, 1080, 1, 1) + c(910, 1080, -1, 1) + c(170, 1600, 1, -1) + c(910, 1600, -1, -1);
+        s += `<circle cx="540" cy="1340" r="18" fill="none" stroke="${C.coral}" stroke-width="5" opacity=".7"/>`;
+      } else {
+        // the printed photo falls in, then gets three votes
+        const y = 1260, rot = lerp(-24, -4, eo(drop)), sc = lerp(.25, 1, back(drop));
+        s += `<g transform="translate(540 ${f(y)}) rotate(${f(rot)}) scale(${f(sc)})"><rect x="-300" y="-300" width="600" height="640" rx="8" fill="#fff" stroke="${C.ink}" stroke-width="${LW}"/>
+          <rect x="-262" y="-262" width="524" height="460" fill="${C.sky || "#7fb3c8"}" stroke="${C.ink}" stroke-width="4"/>
+          <path d="M-262 120 Q -100 60 40 110 T 262 90 V198 H-262 Z" fill="${C.greenL}"/>
+          <g clip-path="none">${team(0, 60, .78, [0, -.1], "grin").replace(/<ellipse cx="[^"]*" cy="[^"]*" rx="[^"]*" ry="[^"]*" fill="#16291f" opacity="[^"]*"\/>/g, "")}</g>
+          ${T(0, 290, "Beste lagbilde", { fs: 54, w: 800 })}</g>`;
+        s += stamp(300, 1420, "−2", C.green, seg(t, 4.0, 4.3), { rot: -10, r: 84 });
+        vk.forEach((k, i) => { if (k > 0) s += `<g transform="translate(${880} ${1000 + i * 120}) scale(${f(back(k))})"><circle r="44" fill="${C.gold}" stroke="${C.ink}" stroke-width="5"/>${check(4, -4, 1, .45, C.ink)}</g>`; });
+      }
+      if (fl > 0 && fl < 1) s += `<rect width="1080" height="1920" fill="#fff" opacity="${f(Math.sin(fl * Math.PI) * .95)}"/>`;
+      return s;
+    } },
+  { dur: 5.6, title: ["Lavest snitt", "mot par vinner"], sub: ["Snittet per spiller teller. Er dere fire", "lag eller flere, får sistemann Treskjeen."], draw(t) {
+      const blocks = [[540, 330, 1, "−3", C.gold], [325, 230, 2, "−1", C.card], [755, 160, 3, "+1", C.card]];
+      let s = "";
+      blocks.forEach(([x, h, n, sc, col], i) => { const k = eo(seg(t, .1 + i * .12, .6 + i * .12)), hh = h * k;
+        s += `<g><rect x="${x - 105}" y="${f(GROUND - hh)}" width="210" height="${f(hh)}" fill="${col}" stroke="${C.ink}" stroke-width="${LW}"/>${k > .7 ? T(x, GROUND - hh + 90, n, { fs: 90, w: 900 }) + T(x, GROUND - hh + 140, sc + " mot par", { fs: 34, ff: "Figtree", w: 700, c: C.ink2 }) : ""}</g>`; });
+      // balls drop onto the blocks, the winner last
+      const order = [2, 1, 0];
+      order.forEach((bi, j) => { const [x, h] = blocks[bi], k = seg(t, 1.0 + j * .35, 1.4 + j * .35); if (k <= 0) return;
+        const top = GROUND - h, r = bi === 0 ? 92 : 80, y = lerp(top - 420, top - r, k * k), after = t - (1.4 + j * .35);
+        const sq = k >= 1 && after < .3 ? .22 * Math.sin(after / .3 * Math.PI) * (1 - after / .3) : 0;
+        const win = bi === 0 && t > 2.4;
+        s += ball(x, y - (win ? Math.abs(Math.sin((t - 2.4) * 6)) * 30 : 0), { r, sq, me: bi === 0, mouth: bi === 0 ? (win ? "grin" : "smile") : bi === 1 ? "smile" : "flat", ground: top, shadowK: k, cheeks: win, look: bi === 0 ? [0, -.3] : [bi === 1 ? .6 : -.6, -.2], wink: win && t > 3.5 && t < 3.9, blink: blinkAt(t, [2.0 + bi * .4]) }); });
+      if (t > 2.4) s += burst(540, GROUND - 330 - 92, seg(t, 2.4, 3.1), C.gold, 12, 150);
+      // the fourth team, down on the floor, gets the wooden spoon
+      const ik = eo(seg(t, 3.0, 3.6)), sx = lerp(1200, 922, ik);
+      if (ik > 0) { s += ball(sx, GROUND - 50, { r: 50, mouth: "sad", look: [-.6, .5], ground: GROUND });
+        const sk = back(seg(t, 3.7, 4.1)); if (sk > 0) s += `<g transform="translate(${f(sx - 6)} ${GROUND - 170}) rotate(-28) scale(${f(sk * .8)})"><path d="M0 -70 C 34 -70, 40 -20, 0 0 C -40 -20, -34 -70, 0 -70 Z" fill="#c98b4a" stroke="${C.ink}" stroke-width="5"/><path d="M0 0 V110" stroke="${C.ink}" stroke-width="20" stroke-linecap="round"/><path d="M0 0 V110" stroke="#c98b4a" stroke-width="10" stroke-linecap="round"/></g>` + T(sx + 50, GROUND + 64, "Treskjeen", { fs: 40, w: 800, a: "end", op: f(seg(t, 3.9, 4.2)) }); }
+      return s;
+    } },
+  { dur: 3.8, green: true, title: [], sub: [], draw(t) {
+      let s = "";
+      const by = GROUND - 380, k = back(seg(t, .3, .9));
+      s += ball(540, 960 - 30 * Math.sin(seg(t, .3, 1.2) * Math.PI), { r: 150 * k + .01, me: true, mouth: "grin", cheeks: true, wink: t > 1.6 && t < 2.0, look: [0, -.1], noShadow: true });
+      const tk = eo(seg(t, .7, 1.2));
+      s += T(540, 1310 + 40 * (1 - tk), "God runde!", { fs: 150, w: 900, c: C.cream, op: f(tk) });
+      const sk = eo(seg(t, 1.1, 1.6));
+      s += T(540, 1420 + 30 * (1 - sk), "Reglene ligger alltid på tavla.", { fs: 50, ff: "Figtree", w: 600, c: "#cfe0c9", op: f(sk) });
+      const wk = eo(seg(t, 1.5, 2.0));
+      s += `<g opacity="${f(wk)}">${T(540, 1760, "Partee", { fs: 84, w: 900, c: C.gold })}</g>`;
+      return s;
+    } },
+];
+if (window.DURS) scenes.forEach((s, i) => { if (DURS[i]) s.dur = DURS[i]; });
+if (window.TALK_DATA) TALK = window.TALK_DATA;
+let acc = 0; for (const s of scenes) { s.start = acc; acc += s.dur; }
+const TOTAL = acc;
+
+// Title and sub, word by word rising in; the old one drops out over the last 0.3 s.
+// Title and sub, word by word rising in. out (0..1) lifts and fades the caption away as the next scene arrives.
+function caption(sc, lt, out = 0) {
+  let s = "", wi = 0;
+  sc.title.forEach((line, li) => {
+    const words = line.split(" "); let tw = "";
+    words.forEach((w, i) => { const k = eo(seg(lt, .05 + wi * .07, .45 + wi * .07)); wi++;
+      tw += `<tspan opacity="${f(k * (1 - out))}">${esc(w)}${i < words.length - 1 ? " " : ""}</tspan>`; });
+    const k0 = eo(seg(lt, .05 + li * .14, .55 + li * .14));
+    s += `<text x="540" y="${f(300 + li * 128 + 40 * (1 - k0) - 50 * eo(out))}" text-anchor="middle" font-family="Rokkitt" font-weight="800" font-size="132" fill="${C.ink}" letter-spacing="-1">${tw}</text>`;
+  });
+  const k = eo(seg(lt, .55, 1.0)), base = 300 + sc.title.length * 128 + 10;
+  sc.sub.forEach((line, i) => { s += T(540, base + i * 64 + 24 * (1 - k) - 50 * eo(out), line, { fs: 50, ff: "Figtree", w: 600, c: C.ink2, op: f(k * (1 - out)) }); });
+  // a short gold underline that draws in under the title
+  if (sc.title.length) { const u = eo(seg(lt, .4, .9)), y = 300 + (sc.title.length - 1) * 128 + 38 - 50 * eo(out), len = 260;
+    s += `<path d="M${f(540 - len / 2)} ${f(y)} q${len / 2} -16 ${len} -4" fill="none" stroke="${C.gold}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${len + 20}" stroke-dashoffset="${f((len + 20) * (1 - u))}" opacity="${f(1 - out)}"/>`; }
+  return s;
+}
+
+// Between scenes the camera pans to the right, as if walking on to the next bar: the old stage slides out as the new one slides in.
+const PAN = .6, CAP_IN = .25;
+const stage = (sc, lt, dx = 0) => `<g transform="translate(${f(dx)} 0) translate(540 ${GROUND}) scale(1.22) translate(-540 ${-GROUND})">${sc.draw(lt)}</g>`;
+function render(time) {
+  gid = 0; NOW = time;
+  let i = 0; while (i < scenes.length - 1 && time >= scenes[i + 1].start) i++;
+  const sc = scenes[i], lt = time - sc.start, prev = scenes[i - 1];
+  let s = "";
+  // the table edge
+  s += `<rect x="0" y="${GROUND}" width="1080" height="${H - GROUND}" fill="${C.sun}" opacity=".6"/><path d="M0 ${GROUND + 2} H1080" stroke="${C.ink}" stroke-width="${LW}" opacity=".85"/>`;
+  if (sc.green) {
+    // the last stage stays put while green grows over it as a circle from the middle
+    const k = eio(seg(lt, 0, .55));
+    if (k < 1) s += stage(prev, prev.dur) + caption(prev, prev.dur, seg(lt, 0, .3));
+    s += `<circle cx="540" cy="960" r="${f(k * 1150)}" fill="${C.green}"/>`;
+    if (k >= 1) s += `<rect width="1080" height="1920" fill="${C.green}"/><rect width="1080" height="1920" fill="url(#stripes)" opacity=".5"/>`;
+    s += sc.draw(lt);
+  } else if (prev && lt < PAN) {
+    const k = eio(lt / PAN);
+    s += stage(prev, prev.dur, -1080 * k) + stage(sc, lt, 1080 * (1 - k));
+    s += caption(prev, prev.dur, cl(lt / .3)) + caption(sc, lt - CAP_IN);
+  } else s += stage(sc, lt) + caption(sc, prev ? lt - CAP_IN : lt);
+  // a thin progress line at the bottom
+  s += `<rect x="80" y="1836" width="920" height="8" rx="4" fill="${sc.green ? "#0f3b26" : "#e3d6b6"}"/><rect x="80" y="1836" width="${f(920 * cl(time / TOTAL))}" height="8" rx="4" fill="${C.gold}"/>`;
+  document.getElementById("v").innerHTML = `<defs><pattern id="stripes" width="120" height="120" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="60" height="120" fill="#fff" opacity=".05"/></pattern></defs>` + s;
+}
+window.TOTAL = TOTAL; window.STARTS = scenes.map(s => s.start); window.render = render;
+render(+(location.hash.slice(1) || 0));
+</script></body></html>

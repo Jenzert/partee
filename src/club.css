@@ -2830,6 +2830,44 @@ nav.tabs{box-shadow:0 3px 0 var(--ink)}
 .rules.emo li:nth-child(n)::before{font:700 .95rem/1 var(--f-head)}
 .challenge.inked::after{font:800 .7rem/1 var(--f-body)}
 
+/* v618: the header badge is the app icon (the pint with a golf-ball head), so the app and its icon look like one thing. */
+.logo{background:url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQFBQQFBwsHBwYGBw4KCggLEA4RERAOEA8SFBoWEhMYEw8QFh8XGBsbHR0dERYgIh8cIhocHRz/2wBDAQUFBQcGBw0HBw0cEhASHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBz/wAARCABgAGADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5zgiCqB6VIBubPal6AKO9WbaLc2T0FYtnycpE9vDtUepqRl3HA6CpsYGB1NPhgLNgjHrUtmMmLDbFVDFSM9KWSM9APrXqnwt+FWp/E6+aNZPsejWjKLm9KbiCeiIP4mxz6AcnsD9R6N8APAmg2ag+H7e9lA+efUCZ3J4ySPujn0AGD7UldnZQwFWuuaOi8z4JhtS7dPpSXUJi+U9TX3D4m+AngnWbZza6auj3PIW4sW2qrdOUPyvg9gPxr5N+IXgXVfAuvvpupqGDL5lvcICEnjzwwB5B7EHkGlezFicFVw0by1XdHCCDc3sKZOuxSe/atMw7FxVC4G4+wqkzlTKEFkbqQrnAHU0X9gLaPeDlRV+1f7MSSMhutN1KRZ4xGFIB5JNJtpnTTty+Zmxgs3ua1oIwigVRs4yxzjntWkY3UBdpyapswZZsmXzst0xgGtYxKcMoyQMk1Doei3WqajaWVvEWuLqVIYlPG5mIAGfqa+vNB/Zd8O29jENUv9SvL3AMjQMsUOe4UbSSO2Sc/SsH7z0OjD4WpXT5Ud18KtBj8K+BdBsbeMeYbdJ5SAfnlkG5iSAfXHttFddcXZlGCV24BCuMA5ztLDgncMjZ64qr9hFlHHbrbstpGFiQHDAIMADJJJ+UYqI3DDacsrtlgQP4j8zMBkqxAAAHrnmtVKysfUQgoxUV0HTSbd5y+5QMkkBwuBjcx4jyp6YB+WvHPjzocGseB5rwxr9o0yVZ4nVcDDEI4BPzNnIP/ARXqU8+8KiIQq5KKo3bRkgkA9WGRuDZA7VSk8MR+J1ls9VsppNNmGZlJZfMwQQpfqRkdscCspNvYK1L2lKUH1R8CXkJQEY5NZTRZb2FfcHiD9mrwXqUFz9k/tHTLqQlo5Vm8yOMnoNjDlR6ZzjvXx94i0K48O6vqGlXYX7VZTvBIU5BZTjI9j1/GqTa0Z8ticFUoWctjmbj5VJ71SeZnAVhnHerdydzewqrs2qT3NabmEWaOmyQpGVKfOOjVrWhVnJfHPT61yvmcgA9K17Dc5DMSfSs6keprGfQ7vQbxtH1GwvoiPNtLiOdOM8qwP8ASv0Gh1FLyKO5gcSW8yCSNkOQykZB/I1+cdnJseIk9GB5+tfSHgG9mTwZobC5ZVgEtu2JDgbXOP0IrycVjng6bqWufSZJR9vN072PpD7TjkHFNa4DcZzmvGU1+/jAKXc6r0HzmtCHxDqUhAN3IAcdxXlw4roy3hL8P8z6SWTVF1R6ss2Oc8+1KbgHnNeT3GsX/mHF5MOezkCqo8RakGOLyYj03ZofFVKO8H+ALJ5vaSPZFuORu5BPIr88viVFLF4z8SJNIZZhqFwGkPVv3h5/Kvo27+IM3hrXFv7+e7uLKOMxtCr55YgAgE4zn+tfMPiO/k1fVL7UJsebdzvM2PVmJ/rXq4LMVjYKpFWPnM+w3sOWm3d7nISpl/Ydaq3DbFJ79q07hNgPrWJcybmPoK9iDuj5a1mQwkuQPWuhsiFA9BXO2hwM9zWvbzfMFz060qmxpFanS2rbvxr6A+GVwZ/B96g5a1u/M+gkQHP5ivnuwbgGvafhFdCW112zPO61SZR7o5H8jXz2a0+fDzR9NkE+TFx8/wDh/wBDuxKfMZWJZ93JLc1uWXITp07VyolP2uUHj5h16nj+VdVphDBOnSvhKNK8nc/Q6zsixcr82cL/AErBupNgPPf8q6W9TaOgPt61yWoyfK528DHPpWtejZMzoS5mjg/iJcBLNACPnlXgeiqWx+YFePzDIJ7CvSPiPdZFlCMZ2PJ+bKo/QGvNblwqH2r6/IqfJhIeep8LxJPnxsl2SX6/qYWoybQQOprDI3H2HWtC/l3sTWcx2Ljv3r6insfKSXvFdJti5q7ZS7mAzyawfO3NgHgVp2Mm3knk1cldGltTtLSYKo54FeofBu+x4oFuTxdwTwY92TI/Va8Xt7zoufrXd/DzVP7O8S6bdlsLFcRMfpu2n9GryMXTvCSPWy2pyYiD8/z0Pa5LlVvp0DRcNn0bOAeeffArqtJu1Coc/rXluv6qLLxVqsaxgBJ2jCsd20Dvn8K2NK8QRhFzIg567hmvhlTcZs/T5rmgmel398GVuQcD8K43Vr3aSy7owc4JbOR0qne+IY8NiRDx03A1yupa6sriH5DnaA6nGOec+vX9KqpFtEUYJM5zx9c79V2Z/wBVFGn/AI6WP/oQrz3ULjClQfrXQeK9SFzqd1MD8rSOR9Ado/8AQK4e9udxPPJr7TL6PJRhHskfm2bVfaYqpLzZVmfcxPYVm3U21SAeTU88wA69KyJ5t7E17UVZHjW1Klu29gO3etIT7Bmsi3bYo9T1p7XG5sA8CrsbSibtrdncMmu48C63ZR+JtNiuUSSGRzGyyAbTlTjOffH415tbPhcnvVhJY1O08+oxXPVpKS1RpQlySTbPrhr/AENWL3XhnT5JG5LzQHc31JNWYvEPhqLgeF9KH0jFfMGl6/eWaAW2o3sCDosczAflnFa//Cb6xGABrV9n3fP864PqlFf8uz21mdZr+Kz6Ik8S+G5Bj/hGNK/GMVVkvNBugfK8L6eresduSR+tfP8A/wAJrrMn/Mavsez4/lWVqev3d3GRc6jezqeNskzEH8M4o+p0Zf8ALsHmdZf8vWa3j/xBYjxPqMNpGkVvC4jVIgNgwozjHvn8c1yH9oJNkgnPvWfOkcrbV4H0qPasAJz0r0KVJRWiPFrSU5N3J7q4/hz1qmrbiSegqB5S7e5pWcIuM9K3SMoxP//Z") center/cover no-repeat;border:1.5px solid var(--ink);border-radius:12px;box-shadow:0 2px 0 var(--ink)}
+.logo svg{display:none}
+
+/* v620: report or hide (App Store 1.2) */
+.reportbtn{align-self:center;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
+.repopts button{width:100%;justify-content:center}
+.repopts .danger{color:#b2381f;border-color:#b2381f}
+
+/* The rules as a film. A green ticket with the first frame, and a full-screen player on the dark green. */
+.rfilm{display:flex;flex:none;align-items:center;gap:12px;width:100%;line-height:1.2;margin:2px 0 14px;padding:8px 12px 8px 8px;text-align:left;background:var(--green);color:#fbf3dc;border:1.5px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink)}
+.rfilm:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+.rfilm img{flex:none;width:54px;height:72px;object-fit:cover;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg)}
+.rfilm span{flex:1;min-width:0}
+.rfilm strong{display:block;font:700 1.2rem/1.1 var(--f-head)}
+.rfilm small{display:block;margin-top:3px;font:600 .86rem/1.2 var(--f-body);color:#d9e6d3}
+.rfilm i{flex:none;width:42px;height:42px;border-radius:50%;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6.5v11l9-5.5z' fill='%2316291f' stroke='%2316291f' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") center/24px no-repeat;border:1.5px solid var(--ink)}
+details.sheet .rfilm{margin-top:12px}
+.rfplayer{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:var(--green-d);animation:fadein .2s}
+.rfplayer video{display:block;width:100%;height:100%;max-width:calc(100dvh * 9 / 16);margin:0 auto;object-fit:contain;background:var(--green-d)}
+.rfplayer button{position:absolute;font:700 1rem/1 var(--f-body);border:1.5px solid var(--ink);border-radius:12px;box-shadow:0 2px 0 var(--ink);padding:10px 16px}
+.rfclose{top:calc(env(safe-area-inset-top) + 12px);right:12px;background:var(--card);color:var(--ink)}
+.rfagain{left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);background:var(--gold);color:var(--ink);font-family:var(--f-head);font-size:1.2rem}
+@media (prefers-reduced-motion:reduce){.rfplayer{animation:none}}
+
+/* v623: «Barer i nærheten» sits right under the area field, in the same card style as the outdoor option. */
+.nearbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin-top:-2px;padding:9px 14px;border-radius:14px;background:var(--card,#fffdf6);border:1.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);text-align:left;font:inherit;color:inherit;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.nearbtn:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+.nearbtn:disabled{opacity:1;cursor:default}
+.nearbtn .grow{flex:1;min-width:0}
+.nearbtn strong{display:block;font-size:15px}
+.nearbtn small{display:block;font-size:12.5px;color:var(--ink-2);font-weight:500}
+.nearbtn .nbic{flex:none;width:24px;height:24px;background:var(--green);-webkit-mask:var(--ic-near) center/contain no-repeat;mask:var(--ic-near) center/contain no-repeat}
+.nearbtn[aria-pressed="true"]{background:#eef5ea;border-color:var(--green);box-shadow:0 3px 0 var(--green)}
+.nearbtn .spinner{flex:none}
+:root{--ic-near:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linejoin='round'%3E%3Cpath d='M20.5 3.5L3.5 10.6l7 2.9 2.9 7z'/%3E%3C/svg%3E")}
+.nearbtn .spinner{border-color:rgba(22,41,31,.18);border-top-color:var(--green)}
+
 /* v618: theme packs in the set-up */
 .packs{display:grid;gap:10px}
 .packbtn{align-items:center;padding-top:12px;padding-bottom:12px}

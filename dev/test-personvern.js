@@ -28,7 +28,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if
   const self = { addEventListener: (n, f) => handlers[n] = f, skipWaiting() {}, clients: { claim() {} } };
   const caches = { open: async () => ({ put: (k, v) => { stored[typeof k === "string" ? k : k.url] = v; }, addAll: async () => {} }), match: async () => undefined, keys: async () => [] };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8"), { self, caches, location: { origin: "https://jenzert.github.io" }, URL, fetch: async () => ({ ok: true, clone() { return this; } }), Promise, console });
-  const nav = async url => { let pr; handlers.fetch({ request: { url, method: "GET", mode: "navigate", headers: { get: () => "" } }, respondWith: x => pr = x }); await pr; await new Promise(r => setTimeout(r, 10)); };
+  const nav = async url => { let pr; handlers.fetch({ request: { url, method: "GET", mode: "navigate", headers: { get: () => "", has: () => false } }, respondWith: x => pr = x }); await pr; await new Promise(r => setTimeout(r, 10)); };
   await nav("https://jenzert.github.io/partee/personvern.html");
   ok(!stored["index.html"], "å åpne personvern.html lagres ikke som appen");
   await nav("https://jenzert.github.io/partee/");

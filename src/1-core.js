@@ -475,6 +475,7 @@ function qrSvg(text, cell = 5) {
 }
 // The invite for the group chat: what, where, when, and the code, so it reads well even without the link preview.
 async function shareGame(gid, name, meta = {}) {
+  track("inviter");
   const url = shareLink(gid), n = (meta.holes || []).length;
   const when = meta.startAt && meta.startAt > Date.now() ? ` Første tee kl. ${new Date(meta.startAt).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" })}.` : "";
   const text = `${meta.jul ? "🎄 Bli med på julepubgolf" : "⛳ Bli med på pubgolf"}: ${name || "Pubgolf"}!${n ? ` ${n} hull${meta.area ? " på " + meta.area : ""}.` : ""}${when} Kode: ${gid.toUpperCase()}`;

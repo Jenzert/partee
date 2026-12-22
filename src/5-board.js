@@ -114,13 +114,13 @@ function boardLoad(G, force) {
   if (c && !force && (c.busy || Date.now() - c.at < 60000)) return c;
   const n = data.rboard[k] = { ...(c || { list: null }), busy: true, at: Date.now() };
   backend.boardGet(k).then(l => { n.list = l.filter(e => e && typeof e.name === "string" && Number.isFinite(+e.avg)).sort((a, b) => a.avg - b.avg || a.at - b.at); }).catch(() => { n.list ||= []; n.err = true; })
-    .finally(() => { n.busy = false; n.at = Date.now(); if (view.name === "game" && data.G?.gid === G.gid && (view.tab === "board" || view.tab === "route")) rerender(); });
+    .finally(() => { n.busy = false; n.at = Date.now(); if (view.name === "game" && data.G?.gid === G.gid && (view.tab === "board" || view.tab === "route" || G.status === "lobby")) rerender(); });
   return n;
 }
 function boardPost(G) {
   const key = "pubgolf.rb." + G.gid; if (!boardOn() || G.status !== "done" || G.holes.length < 3 || ls.get(key, false)) return;
   const es = boardEntries(G); ls.set(key, true); if (!es.length) return;
-  const k = routeKey(G.holes);
+  const k = routeKey(G.holes); track("toppliste", es.length);
   Promise.allSettled(es.map(x => backend.boardAdd(k, x.id, x.e))).then(() => boardLoad(G, true));
 }
 function routeBoard(G, finished) {
@@ -130,7 +130,7 @@ function routeBoard(G, finished) {
   const list = c.list || [], ours = e => e.gid === G.gid;
   if (!finished) { // during the round: just the record to beat
     const rec = list.find(e => !ours(e)); if (!rec) return "";
-    return `<p class="rbrecord"><span aria-hidden="true">🏆</span> Rekorden på denne ruta: <b>${esc(rec.emoji)} ${esc(rec.name)}</b> ${fmtAvg(rec.avg)} mot par</p>`;
+    return `<p class="rbrecord"><span aria-hidden="true">🏆</span> ${G.status === "lobby" ? "Rekorden dere skal slå" : "Rekorden på denne ruta"}: <b>${esc(rec.emoji)} ${esc(rec.name)}</b> ${fmtAvg(rec.avg)} mot par</p>`;
   }
   if (!c.list) return `<div class="lbl-row" id="routeboard"><strong>Rutas toppliste</strong><span>Henter …</span></div>`;
   if (!list.length) return "";
@@ -346,8 +346,37 @@ function teamSheet(G, tid) {
     ${t.photo ? `<figure class="tsphoto"><img src="${t.photo}" alt="Lagbildet til ${esc(t.name)}"><figcaption>${esc(t.emoji)} ${me ? "Lagbildet deres" : "Lagbildet"}</figcaption></figure>` : G.mode === "teams" && G.status === "live" ? `<p class="tsnopic"><span aria-hidden="true">📷</span> ${me ? "Dere har ikke tatt lagbilde ennå." : "Laget har ikke tatt lagbilde ennå."}</p>` : ""}
     ${G.status === "live" ? `<div class="tsheettrack">${claimTrack(G, t)}</div>` : ""}
     <div class="stack tsplayers" role="list" aria-label="Spillerne, best først">${rows.map(({ p, st }, k) => `<button class="list-btn tsp${st.thru && st.toPar === rows[0].st.toPar && rows[0].st.thru ? " top" : ""}" data-pl="${esc(p.id)}" role="listitem" style="--k:${k}" aria-label="${esc(p.name)}: ${st.thru ? `${parWords(st.toPar, fmtPar)}, ${st.thru} av ${n} hull` : "ikke startet"}. Åpne scorekortet"><span class="tspn" aria-hidden="true">${st.thru ? rows.findIndex(r => r.st.thru && r.st.toPar === st.toPar) + 1 : "–"}</span><span class="grow"><strong>${esc(p.name)}</strong><span class="muted small">${st.thru ? `${st.thru} av ${n} hull · ${st.strokes} ${st.strokes === 1 ? "slurk" : "slurker"}` : "Ikke startet"}</span></span><span class="mk ${st.thru ? parClass(st.toPar) : ""}" aria-hidden="true">${st.thru ? fmtPar(st.toPar) : "–"}</span></button>`).join("")}</div>
-    <p class="small muted tshint">Trykk på en spiller for å se scorekortet.</p>`, el => {
+    <p class="small muted tshint">Trykk på en spiller for å se scorekortet.</p>
+    ${G.mode === "teams" && (!me || G.meta.host === DEV) && !t.hidden ? `<button class="ghost tiny reportbtn" id="tsreport">Rapporter eller skjul laget</button>` : ""}`, el => {
     el.querySelectorAll("[data-pl]").forEach(b => b.onclick = () => playerSheet(data.G || G, b.dataset.pl));
+    el.querySelector("#tsreport")?.addEventListener("click", () => reportSheet(data.G || G, { kind: "team", tid: t.id }));
+  });
+}
+// v620: report or hide what other teams put in (App Store guideline 1.2). Hiding works at once on this phone; a report
+// also goes to games/<gid>/reports so it can be looked at. The host can take a team or a photo out of the round.
+function hideKey(G, key) { const k = "pubgolf.hide." + G.gid, s = new Set(ls.get(k, []) || []); s.add(key); ls.set(k, [...s]); }
+function reportSheet(G, what) {
+  const t = G.byId[what.tid], host = G.meta.host === DEV && what.tid !== myTeamId(G.gid);
+  const isPhoto = what.kind === "photo", label = isPhoto ? "bildet" : "laget";
+  openSheet(`<div class="shead"><div><h3 id="rephead">Rapporter eller skjul ${label}</h3><p class="small muted">${isPhoto ? "Et bilde" : "Lagnavnet, lagbildet og spillernavnene"} fra ${esc(t ? t.name : "et lag")}. Det du skjuler, forsvinner bare på denne mobilen.</p></div></div>
+    <div class="stack repopts">
+      <button class="soft" id="rephide">Skjul ${label} for meg</button>
+      <button class="soft" id="repsend">Rapporter som støtende og skjul</button>
+      ${host ? `<button class="ghost danger" id="repremove">${isPhoto ? "Slett bildet fra runden" : "Fjern laget fra runden"}</button>` : ""}
+    </div>`, el => {
+    const key = isPhoto ? "photo:" + what.id : "team:" + what.tid;
+    el.querySelector("#rephide").onclick = () => { hideKey(G, key); closeSheet(); toast(isPhoto ? "Bildet er skjult på denne mobilen" : "Laget er skjult på denne mobilen"); refresh(); };
+    el.querySelector("#repsend").onclick = () => {
+      track("rapport"); put(G.gid, "reports/" + sortKey(), { at: Date.now(), kind: isPhoto ? "photo" : "team", target: String(isPhoto ? what.id : what.tid).slice(0, 80), tid: String(what.tid || "").slice(0, 80), dev: DEV, reason: "støtende" });
+      hideKey(G, key); closeSheet(); toast("Takk. Rapporten er sendt, og innholdet er skjult for deg."); refresh();
+    };
+    el.querySelector("#repremove")?.addEventListener("click", e => {
+      const b = e.currentTarget;
+      if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = "Sikker? Trykk igjen"; return; }
+      if (isPhoto) remove(G.gid, "photos/" + what.id);
+      else { remove(G.gid, "teams/" + what.tid); remove(G.gid, "photos/" + what.tid); (t?.players || []).forEach(p => remove(G.gid, "players/" + p.id)); G.album.filter(a => a.tid === what.tid).forEach(a => remove(G.gid, "photos/" + a.id)); }
+      closeSheet(); toast(isPhoto ? "Bildet er slettet fra runden" : "Laget er fjernet fra runden"); refresh();
+    });
   });
 }
 function playerSheet(G, pid) {
@@ -391,8 +420,10 @@ function openPic(G, k, dir = 0) {
     ${G.album.length > 1 && G.album.length <= 24 ? `<div class="picdots" aria-hidden="true">${G.album.map((_, j) => `<i class="${j === k ? "on" : ""}"></i>`).join("")}</div>` : ""}
     ${G.album.length > 1 ? `<div class="row albnav"><button class="soft grow" id="picprev" aria-label="Forrige bilde"${k > 0 ? "" : " disabled"}><span aria-hidden="true">←</span> Forrige</button><button class="soft grow" id="picnext" aria-label="Neste bilde"${k < G.album.length - 1 ? "" : " disabled"}>Neste <span aria-hidden="true">→</span></button></div>` : ""}
     <button class="soft picshare" id="picshare"><span aria-hidden="true">📤</span> Del bildet</button>
+    ${a.tm.id !== myTeamId(G.gid) ? `<button class="ghost tiny reportbtn" id="picreport">Rapporter eller skjul bildet</button>` : ""}
     ${a.tm.id === myTeamId(G.gid) || G.meta.host === DEV ? `<button class="ghost tiny" id="picdel" style="align-self:center"><span aria-hidden="true">🗑️</span> Slett bildet</button>` : G.album.length > 1 ? `<button class="ghost tiny picdelgap" tabindex="-1" aria-hidden="true" disabled>🗑️ Slett bildet</button>` : ""}`, el => {
     // Only the team that took it (or the host) can take a bad photo back out; two taps, so a thumb slip does nothing.
+    el.querySelector("#picreport")?.addEventListener("click", () => reportSheet(data.G || G, { kind: "photo", id: a.id, tid: a.tid }));
     el.querySelector("#picdel")?.addEventListener("click", e => {
       const b = e.currentTarget;
       if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = "Sikker? Trykk igjen for å slette"; return; }
@@ -452,7 +483,7 @@ function teamPicSheet(G, tid, i = (G.meta.awards || []).findIndex(a => /bilde/i.
     sh.querySelector("#picvote")?.addEventListener("click", () => {
       const gg = data.G || G, v = { ...(gg.votes[myT] || {}) }, was = gg.byId[v[i]];
       if (v[i] === t.id) delete v[i]; else { v[i] = t.id; buzz(20); view.voteAt = { k: i + ":" + t.id, at: Date.now() }; }
-      put(gg.gid, "votes/" + myT, v); closeSheet(); toast(v[i] ? (was && was.id !== t.id ? `Stemmen er flyttet fra ${was.name} til ${t.name}` : `Stemme lagt på ${t.name}`) : "Stemmen er trukket", v[i] ? "🗳️" : "↩️"); refresh();
+      put(gg.gid, "votes/" + myT, v); track("stemme"); closeSheet(); toast(v[i] ? (was && was.id !== t.id ? `Stemmen er flyttet fra ${was.name} til ${t.name}` : `Stemme lagt på ${t.name}`) : "Stemmen er trukket", v[i] ? "🗳️" : "↩️"); refresh();
       // Back on the board: slide the photo you just voted for into view, so you see the ballot land on it.
       if (v[i]) requestAnimationFrame(() => { const f = app.querySelector(`.photorow figure[data-picview="${i}"][data-t="${CSS.escape(t.id)}"]`), r = f?.parentElement; if (r) r.scrollTo({ left: f.offsetLeft - (r.clientWidth - f.offsetWidth) / 2, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); }); // sideways only, the page stays put
     });
@@ -795,12 +826,14 @@ function resultText(G) {
   return lines.join("\n");
 }
 async function shareText(G) {
+  track("del_resultat_tekst");
   const text = resultText(G);
   if (navigator.share && !IN_CLAUDE) { try { await navigator.share({ text }); return; } catch (e) { if (e?.name === "AbortError") return; } }
   try { await navigator.clipboard.writeText(text); toast("Resultatet er kopiert. Lim det inn i gruppechatten.", "📋"); return true; }
   catch { openSheet(`<div class="shead"><span class="aemo">📋</span><div><h3>Resultatet som tekst</h3><p class="small muted">Merk teksten og kopier den</p></div></div><textarea class="resulttext" readonly rows="10">${esc(text)}</textarea>`, el => el.querySelector("textarea").select()); }
 }
 async function shareResult(G) {
+  track("del_resultat_bilde");
   try {
     const c = await resultCanvas(G);
     toastHide();

@@ -1,7 +1,7 @@
 // Text lint for the app's Norwegian: no English UI words, no first-person app voice, no doubled words or loose spaces before punctuation.
 const fs = require("fs");
 let fails = 0; const check = (c, m) => { console.log(c ? "✓" : "✗", m); if (!c) fails++; };
-const src = ["1-core", "2-store", "3-views", "4-game", "5-board", "6-story"].map(f => fs.readFileSync(`${__dirname}/../src/${f}.js`, "utf8")).join("\n")
+const src = ["0-track", "1-core", "2-store", "3-views", "4-game", "5-board", "6-story"].map(f => fs.readFileSync(`${__dirname}/../src/${f}.js`, "utf8")).join("\n")
   .split("\n").filter(l => !/^\s*\/\//.test(l)).join("\n").replace(/\/\/[^\n"`']*$/gm, "");
 const strings = [...src.matchAll(/"([^"\\\n]{4,})"|`([^`]{4,})`/g)].map(m => (m[1] || m[2]).replace(/\$\{[^}]*\}/g, "X")).filter(s => /[a-zæøå]{3,} [a-zæøå]{2,}/i.test(s) && !/[{};=]|=>|\(\)/.test(s));
 const hits = re => [...new Set(strings.filter(s => re.test(s)))].slice(0, 4);

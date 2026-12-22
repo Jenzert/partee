@@ -76,7 +76,7 @@ const LABELS = {
   runde_startet: "Runder startet", runde_ferdig: "Runder fullført", revansj: "Revansjer", lag_laget: "Lag meldt på", spillere: "Spillere meldt på",
   hull_ferdig: "Hull spilt (lag)", hull_ferdig_dommer: "Hull spilt (dommer)", lag_i_maal: "Lag i mål", lagbilde: "Lagbilder", bilde_album: "Bilder til albumet",
   stemme: "Stemmer i kåringene", duell: "Dueller", inviter: "Invitasjoner delt", del_resultat_tekst: "Resultat delt som tekst", del_resultat_bilde: "Resultat delt som bilde",
-  toppliste: "Lag lagt på topplista", rapport: "Rapporter om innhold", feil: "Feil",
+  toppliste: "Lag lagt på topplista", rapport: "Rapporter om innhold", regelfilm: "Regelfilmen spilt", feil: "Feil",
 };
 const ORDER = Object.keys(LABELS);
 async function get(path, q = "") { const r = await fetch(`${BASE}/${path}.json${q}`); if (!r.ok) throw new Error(`${path}: ${r.status}`); return (await r.json()) || {}; }

@@ -203,7 +203,7 @@ function renderHome() {
         <span><strong>${esc(g.name)}</strong><span class="muted small">${[g.area, rowWhere(g) || (g.n || 0) + "\u00a0hull", g.mode === "teams" ? "" : "med\u00a0dommer", g.createdAt ? (fresh(g) ? "i\u00a0kveld" : nbDate(g.createdAt, NB_DM).replace(/ /g, "\u00a0")) : ""].filter(Boolean).map(esc).join(" · ").replace(/^./, c => c.toUpperCase())}</span>${rowTrack(g)}${g.st === "done" && g.pl >= 1 ? myPlace(g) : g.win ? `<span class="gwin">🏆 ${esc(g.win)}</span>` : ""}</span>
         <span class="gstat">${g.st === "live" ? `<span class="chip livechip">Pågår</span>` : g.st === "lobby" ? `<span class="chip">Lobby</span>` : g.st === "done" ? `<span class="chip donechip">Ferdig</span>` : ""}<span class="chip num codechip">${esc(g.id.toUpperCase())}</span></span>
       </button></div>`).join("")}${older.length > shownOld.length ? `<button class="ghost tiny moregames" id="moregames">Vis alle ${all.length} rundene</button>` : ""}</div>` : ""}
-  <details class="sheet"><summary>Første gang? Slik spiller dere</summary>${RULES}</details>
+  <details class="sheet"><summary>Første gang? Slik spiller dere</summary>${RULES_FILM}${RULES}</details>
   ${IN_CLAUDE ? "" : `<p class="homelegal"><a href="${WEB_URL}personvern.html" target="_blank" rel="noopener">Personvern og hjelp</a> · Drikk med vett</p>`}`;
   document.getElementById("new").onclick = () => go({ name: "create" });
   // «Én runde til?» opens the finished round on the board, with the rematch button in view.
@@ -262,10 +262,32 @@ const RULES = `<ol class="rules emo">
     </ol>
     <div class="gloss" aria-label="Golfordene"><span class="label">Golfordene</span>
       <span><b>Birdie</b>1 under par</span><span><b>Eagle</b>2 under</span><span><b>Bogey</b>1 over</span><span><b>Hole in one</b>alt i én slurk</span></div>`;
+// The rules as a 45-second film where the golf ball from the icon plays a round, for everyone who won't read a list.
+// It lives beside index.html (made by dev/regelvideo.js), so it is left out inside claude.ai, where only the page itself is served.
+const RULES_FILM = IN_CLAUDE ? "" : `<button type="button" class="rfilm" data-rfilm><img src="regler-liten.jpg" alt="" width="54" height="72"><span><strong>Se reglene som film</strong><small>45 sekunder med golfballen</small></span><i aria-hidden="true"></i></button>`;
+function playRulesFilm() {
+  track("regelfilm");
+  const back = document.activeElement, o = document.createElement("div");
+  o.className = "rfplayer"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Reglene som film");
+  o.innerHTML = `<video src="regler.mp4" poster="regler.jpg" playsinline controls preload="auto"></video><button type="button" class="rfclose">Lukk</button><button type="button" class="rfagain" hidden>Se igjen</button>`;
+  document.body.appendChild(o);
+  const v = o.querySelector("video"), again = o.querySelector(".rfagain");
+  const close = () => { v.pause(); o.remove(); document.removeEventListener("keydown", key, true); back?.focus?.(); };
+  const key = e => { if (e.key === "Escape") { e.stopPropagation(); close(); } };
+  document.addEventListener("keydown", key, true);
+  o.querySelector(".rfclose").onclick = close;
+  o.onclick = e => { if (e.target === o) close(); };
+  v.onended = () => { again.hidden = false; again.focus(); };
+  again.onclick = () => { again.hidden = true; v.currentTime = 0; v.play().catch(() => {}); };
+  v.onerror = () => { close(); toast("Fikk ikke spilt av filmen nå. Reglene står under.", "📜"); };
+  v.play().catch(() => {}); // the tap that opened it counts as the gesture, so it starts with sound
+  o.querySelector(".rfclose").focus();
+}
+document.addEventListener("click", e => { if (e.target.closest?.("[data-rfilm]")) { e.preventDefault(); playRulesFilm(); } });
 // Inside a round the sheet also lists tonight's awards and what each is worth, so nobody has to guess what they vote on.
 function rulesSheet() {
   const aw = view.name === "game" && data.G?.meta?.awards?.length ? [...data.G.meta.awards].sort((x, y) => /bilde/i.test(y.title) - /bilde/i.test(x.title)) : []; // the team photo leads, as on the board
-  openSheet(`<div class="shead"><span class="aemo">📜</span><div><h3>Reglene</h3><p class="small muted">Lest på et halvt minutt</p></div></div>${(aws => { const [r, g] = RULES.split('<div class="gloss"'); return r + aws + '<div class="gloss"' + g; })(aw.length ? `<div class="tonightaw"><span class="label">Kåringer i kveld</span>${aw.map((a, k) => /bilde/i.test(a.title) ? `<span class="taw pic" style="--k:${k}"><i aria-hidden="true">${AWARD_EMO[a.title] || "📸"}</i><span>${esc(a.title)}<small>Ta bildet i appen. Alle stemmer, men ikke på seg selv.</small></span><b>−${+a.bonus || 0}</b></span>` : `<span class="taw" style="--k:${k}"><i aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</i>${esc(a.title)}<b>−${+a.bonus || 0}</b></span>`).join("")}</div>` : "")}`, () => {});
+  openSheet(`<div class="shead"><span class="aemo">📜</span><div><h3>Reglene</h3><p class="small muted">Lest på et halvt minutt</p></div></div>${RULES_FILM}${(aws => { const [r, g] = RULES.split('<div class="gloss"'); return r + aws + '<div class="gloss"' + g; })(aw.length ? `<div class="tonightaw"><span class="label">Kåringer i kveld</span>${aw.map((a, k) => /bilde/i.test(a.title) ? `<span class="taw pic" style="--k:${k}"><i aria-hidden="true">${AWARD_EMO[a.title] || "📸"}</i><span>${esc(a.title)}<small>Ta bildet i appen. Alle stemmer, men ikke på seg selv.</small></span><b>−${+a.bonus || 0}</b></span>` : `<span class="taw" style="--k:${k}"><i aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</i>${esc(a.title)}<b>−${+a.bonus || 0}</b></span>`).join("")}</div>` : "")}`, () => {});
 }
 function modeBanner() {
   if (backend.kind === "wait") return "";

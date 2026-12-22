@@ -4707,7 +4707,7 @@ function renderCreate() {
     setCta(`<button class="primary full" id="suggest" ${d.busy ? "disabled" : ""}>${d.busy ? `Finner barer … <span class="spinner"></span>` : "Finn ruta mi"}</button>`);
     app.innerHTML = `
     <section class="hero"><h1>Hvor skal dere <span class="hl">spille?</span></h1></section>
-    <label class="inputcard">${ICON.pin}<input id="in-area" value="${esc(d.area)}" placeholder="F.eks. Løkka eller en pub" aria-label="Område" enterkeyhint="search"></label>
+    <label class="inputcard">${ICON.pin}<input id="in-area" value="${esc(d.area)}" placeholder="F.eks. Løkka eller en pub" aria-label="Område" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"></label>
     <button class="nearbtn" id="nearme" ${d.locating || d.busy ? "disabled" : ""} aria-pressed="${nearOn(d)}"><span class="nbic" aria-hidden="true"></span><span class="grow"><strong>${d.locating ? "Finner ut hvor du er …" : "Barer i nærheten"}</strong><small>${nearOn(d) ? "Ruta lages rundt der du står" : "Lag ruta ut fra der du står nå"}</small></span>${d.locating ? `<span class="spinner" aria-hidden="true"></span>` : ""}</button>
     ${(() => { // Places this phone has played before, one tap away (only while the field is empty).
       const seen = [...new Set(mineList().map(g => (g.area || "").trim()).filter(a => a && a !== HERE))].slice(0, 3);

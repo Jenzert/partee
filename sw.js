@@ -11,6 +11,7 @@ self.addEventListener("fetch", e => {
   const fonts = u.hostname === "fonts.googleapis.com" || u.hostname === "fonts.gstatic.com";
   if (u.origin !== location.origin && !fonts) return;
   if (r.headers.get("accept")?.includes("text/event-stream")) return;
+  if (/\.mp4$/.test(u.pathname) || r.headers.has("range")) return; // the rules film streams in byte ranges, which the cache cannot hold
   if (r.mode === "navigate") {
     // Only the app itself is kept as «index.html». Other pages (personvern.html) go straight to the network,
     // so opening them can never replace the app that opens offline.

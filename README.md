@@ -35,6 +35,7 @@ Appen ser ut som en gammel golfklubb: krempapir, mørk fairway-grønn, messing o
 - **Tilgjengelighet:** +/− leser opp ny stilling for skjermleser, fokuset blir på knappen etter hvert trykk, og ark lukkes med Escape eller ved å dra dem ned.
 
 - **Uten nett:** `sw.js` lar appen åpne seg uten dekning (bare på https). Slurker som ikke kom fram, venter i en kø på mobilen og sendes når nettet er tilbake, også etter at appen har vært lukket.
+- **Regelfilmen:** «Se reglene som film» øverst i reglene spiller `regler.mp4`, 45 sekunder der golfballen fra ikonet viser reglene. Den tegnes av `dev/regelvideo.html` og lages på nytt med `node dev/regelvideo.js` (trenger ffmpeg). Knappen vises ikke inne i claude.ai.
 - **Lenkebilde:** `og.png` vises når lenken deles i gruppechatter. Lag det på nytt med `node dev/og.js`.
 
 - Appen holder seg i lyst tema (`color-scheme: only light`) og er sjekket ned til 320px bredde.

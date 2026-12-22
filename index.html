@@ -4726,7 +4726,7 @@ function renderCreate() {
     ${d.busy ? `<section class="emptycard busycard">${MASCOT}<div><h3>Leter etter barer …</h3><p class="small busyline" id="busytxt">Teller barkrakker …</p></div></section>` : ""}
     ${d.note ? `<p class="small muted">${esc(d.note)}</p>` : ""}
     <button class="ghost" id="manual" style="align-self:center">Jeg vil legge inn barene selv</button>`;
-    $("in-area").oninput = e => { d.area = e.target.value; const lc = e.target.closest(".inputcard"); lc.classList.remove("nudge"); if (lc.nextElementSibling?.classList.contains("fieldhint")) lc.nextElementSibling.remove(); };
+    $("in-area").oninput = e => { d.area = e.target.value; const nb = $("nearme"); if (nb) { nb.setAttribute("aria-pressed", nearOn(d)); nb.querySelector("small").textContent = nearOn(d) ? "Ruta lages rundt der du står" : "Lag ruta ut fra der du står nå"; } const lc = e.target.closest(".inputcard"); lc.classList.remove("nudge"); if (lc.nextElementSibling?.classList.contains("fieldhint")) lc.nextElementSibling.remove(); };
     app.querySelectorAll("[data-area]").forEach(b => b.onclick = () => { d.area = b.dataset.area; buzz(8); const ia = $("in-area"); ia.value = d.area; ia.dispatchEvent(new Event("input")); });
     $("nearme").onclick = () => nearMe();
     $("in-area").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); suggest(); } };
@@ -4860,12 +4860,17 @@ function areaHint(msg) {
 }
 async function nearMe() {
   const d = draft; if (!d || d.locating || d.busy) return;
-  if (!navigator.geolocation) return areaHint("Mobilen deler ikke posisjonen her. Skriv inn området i stedet.");
+  // In the iOS app the native plugin asks, so people get iOS's own question once, not a second one from the web view
+  // that names «localhost». On the web the browser asks.
+  const geo = NATIVE && window.Capacitor?.Plugins?.Geolocation;
+  if (!geo && !navigator.geolocation) return areaHint("Mobilen deler ikke posisjonen her. Skriv inn området i stedet.");
   d.locating = true; d.note = ""; rerender();
+  const opts = { enableHighAccuracy: false, timeout: 15000, maximumAge: 120000 };
   let pos;
   try {
     pos = await Promise.race([
-      new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: false, timeout: 15000, maximumAge: 120000 })),
+      geo ? geo.getCurrentPosition(opts).catch(e => { throw { code: /0003|0008|denied|restricted/i.test((e?.code || "") + " " + (e?.message || "")) ? 1 : 2 }; })
+        : new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, opts)),
       new Promise((_, no) => setTimeout(() => no({ code: 3 }), 30000)),
     ]);
   } catch (e) {
@@ -4980,11 +4985,18 @@ async function nominatimBars(c, r) {
 // Named pubs, bars and beer gardens within r metres of c, from whichever server answers.
 async function barsAround(c, r, ms, min = 3) {
   const q = `[out:json][timeout:12];nwr["amenity"~"^(pub|bar|biergarten)$"]["name"](around:${r},${c.lat},${c.lon});out center tags 400;`;
-  let els = [], answered = false;
-  try { els = (await overpass(q, ms)).elements; answered = true; } catch {}
-  // Too few, or no server answered: Nominatim fills in. Nothing from anyone, with no server answering, is a network problem.
-  if (els.length < min) { const more = await nominatimBars(c, r); if (!els.length && !more.length && !answered) { const e = new Error("net"); e.code = "net"; throw e; } els = [...els, ...more]; }
-  return els;
+  const op = overpass(q, ms).then(res => res.elements, () => null);
+  // A healthy Overpass answers in a second or two. If it hasn't after 2,5 s, Nominatim is asked too, and whichever
+  // has enough bars first wins; with too few from both, both lists are used.
+  const quick = await Promise.race([op, new Promise(ok => setTimeout(() => ok(undefined), 2500))]);
+  if (quick && quick.length >= min) return quick;
+  const nb = nominatimBars(c, r);
+  const good = await Promise.race([op.then(e => e && e.length >= min ? e : nb.then(() => null)), nb.then(e => e.length >= min ? e : op.then(() => null))]);
+  if (good) return good;
+  const [a, more] = await Promise.all([op, nb]);
+  // Nothing from anyone, with no server answering, is a network problem.
+  if (!a && !more.length) { const e = new Error("net"); e.code = "net"; throw e; }
+  return [...(a || []), ...more];
 }
 // What people call a place is not always what the map calls it: «Løkka» on its own is a farm in Kristiansund.
 const AREA_ALIAS = { "løkka": "Grünerløkka, Oslo", "grünern": "Grünerløkka, Oslo", "grunerlokka": "Grünerløkka, Oslo", "majo": "Majorstuen, Oslo", "frogner": "Frogner, Oslo", "tøyen": "Tøyen, Oslo", "grønland": "Grønland, Oslo", "sentrum": "Oslo", "byen": "Oslo", "solsiden": "Solsiden, Trondheim", "bakklandet": "Bakklandet, Trondheim" };

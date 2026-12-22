@@ -13,7 +13,9 @@ const json = (r, v) => r.fulfill({ contentType: "application/json", body: JSON.s
 (async () => {
   const b = await chromium.launch();
   const run = async (label, routes, act, opts = {}) => {
-    const ctx = await b.newContext({ viewport: { width: +process.env.VW || 375, height: 812 }, isMobile: true, hasTouch: true, ...opts });
+    const { initScript, ...copts } = opts;
+    const ctx = await b.newContext({ viewport: { width: +process.env.VW || 375, height: 812 }, isMobile: true, hasTouch: true, ...copts });
+    if (initScript) await ctx.addInitScript(initScript);
     await ctx.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.PARTEE_CONFIG={firebaseUrl:"${DB}"}` }));
     const log = [];
     await ctx.route(/nominatim|overpass|photon|mail\.ru/, async r => { const u = r.request().url(); log.push(u.replace(/\?.*/, "") + " " + (r.request().postData() || "")); const h = routes.find(([re]) => re.test(u)); if (!h) return r.abort(); return h[1](r); });
@@ -24,7 +26,7 @@ const json = (r, v) => r.fulfill({ contentType: "application/json", body: JSON.s
     const t0 = Date.now(); await act(p);
     // wait until the search ends, at most 60 s
     for (let k = 0; k < 120 && await p.evaluate(() => !!(draft?.busy || draft?.locating)); k++) await wait(500);
-    const s = await p.evaluate(() => ({ step: draft?.step, busy: !!draft?.busy, area: draft?.area, holes: (draft?.holes || []).map(h => h.name), note: draft?.note || "", hint: document.querySelector(".fieldhint")?.textContent || "", pressed: document.getElementById("nearme")?.getAttribute("aria-pressed") }));
+    const s = await p.evaluate(() => ({ step: draft?.step, busy: !!draft?.busy, area: draft?.area, holes: (draft?.holes || []).map(h => h.name), note: draft?.note || "", hint: document.querySelector(".fieldhint")?.textContent || "", pressed: document.getElementById("nearme")?.getAttribute("aria-pressed"), native: window.__nativeAsked || 0, web: window.__webAsked || 0 }));
     s.secs = (Date.now() - t0) / 1000; s.log = log;
     await ctx.close(); return s;
   };
@@ -73,15 +75,24 @@ const json = (r, v) => r.fulfill({ contentType: "application/json", body: JSON.s
   s = await run("nekt", [], async p => { await p.evaluate(() => { navigator.geolocation.getCurrentPosition = (ok, no) => setTimeout(() => no({ code: 1 }), 50); }); await p.click("#nearme"); await wait(400); });
   check(s.step === 1 && /Innstillinger/.test(s.hint), `nektet posisjon gir hjelp: «${s.hint}»`);
 
+  // 9b. in the iOS app the native plugin asks (one iOS question, no «localhost» one from the web view)
+  s = await run("native", [[/nominatim.*reverse/, r => json(r, { address: { suburb: "Grünerløkka" } })], [/overpass-api\.de/, r => json(r, BARS)]], async p => {
+    await p.evaluate(() => { window.__webAsked = 0; navigator.geolocation.getCurrentPosition = () => { window.__webAsked++; }; });
+    await p.click("#nearme");
+  }, { initScript: () => { window.Capacitor = { isNativePlatform: () => true, Plugins: { Geolocation: { getCurrentPosition: async () => { window.__nativeAsked = (window.__nativeAsked || 0) + 1; return { coords: { latitude: 59.92, longitude: 10.76 } }; } } } }; } });
+  check(s.step === 2 && s.native === 1 && s.web === 0, `i iOS-appen spør bare iOS selv (native ${s.native}, nettleser ${s.web})`);
+  s = await run("nativenekt", [], async p => { await p.click("#nearme"); await wait(400); }, { initScript: () => { window.Capacitor = { isNativePlatform: () => true, Plugins: { Geolocation: { getCurrentPosition: async () => { const e = new Error("Location permission request was denied."); e.code = "OS-PLUG-GLOC-0003"; throw e; } } } }; } });
+  check(/Innstillinger/.test(s.hint), `nektet i iOS-appen gir hjelp: «${s.hint}»`);
+
   // 10. typing after using the position turns «near me» off again
   s = await run("skriv", [[/nominatim.*reverse/, r => json(r, { address: { suburb: "Grünerløkka" } })], [/overpass-api\.de/, hang]], async p => {
     await p.evaluate(() => { navigator.geolocation.getCurrentPosition = ok => ok({ coords: { latitude: 59.92, longitude: 10.76 } }); window.__s = suggest; });
     await p.evaluate(() => { draft.near = { lat: 59.92, lon: 10.76, label: "Grünerløkka" }; draft.area = "Grünerløkka"; rerender(); });
     const on = await p.getAttribute("#nearme", "aria-pressed");
-    await p.fill("#in-area", "Majorstuen"); await p.evaluate(() => rerender());
+    await p.fill("#in-area", "Majorstuen");
     check(on === "true", "knappen viser at posisjonen er i bruk");
   });
-  check(s.pressed === "false", "når du skriver et annet område, gjelder ikke posisjonen lenger");
+  check(s.pressed === "false", "når du skriver et annet område, slås knappen av med en gang");
 
   // 11. the button fits at 360 px and is easy to hit
   const ctx = await b.newContext({ viewport: { width: 360, height: 760 }, isMobile: true, hasTouch: true });

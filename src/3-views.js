@@ -351,7 +351,9 @@ function renderCreate() {
     ${d.busy ? `<section class="emptycard busycard">${MASCOT}<div><h3>Leter etter barer …</h3><p class="small busyline" id="busytxt">Teller barkrakker …</p></div></section>` : ""}
     ${d.note ? `<p class="small muted">${esc(d.note)}</p>` : ""}
     <button class="ghost" id="manual" style="align-self:center">Jeg vil legge inn barene selv</button>`;
-    $("in-area").oninput = e => { d.area = e.target.value; const nb = $("nearme"); if (nb) { nb.setAttribute("aria-pressed", nearOn(d)); nb.querySelector("small").textContent = nearOn(d) ? "Ruta lages rundt der du står" : "Lag ruta ut fra der du står nå"; } const lc = e.target.closest(".inputcard"); lc.classList.remove("nudge"); if (lc.nextElementSibling?.classList.contains("fieldhint")) lc.nextElementSibling.remove(); };
+    $("in-area").oninput = e => { d.area = e.target.value; const nb = $("nearme"), on = String(nearOn(d));
+      // Only when it changes, and after the keystroke has landed, so typing is never disturbed.
+      if (nb && nb.getAttribute("aria-pressed") !== on) requestAnimationFrame(() => { nb.setAttribute("aria-pressed", on); nb.querySelector("small").textContent = on === "true" ? "Ruta lages rundt der du står" : "Lag ruta ut fra der du står nå"; }); const lc = e.target.closest(".inputcard"); lc.classList.remove("nudge"); if (lc.nextElementSibling?.classList.contains("fieldhint")) lc.nextElementSibling.remove(); };
     app.querySelectorAll("[data-area]").forEach(b => b.onclick = () => { d.area = b.dataset.area; buzz(8); const ia = $("in-area"); ia.value = d.area; ia.dispatchEvent(new Event("input")); });
     $("nearme").onclick = () => nearMe();
     $("in-area").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); suggest(); } };

@@ -6,6 +6,7 @@ const put = (p, v) => fetch(`${DB}/${p}.json`, { method: "PUT", body: JSON.strin
 let fails = 0; const check = (c, m) => { console.log(c ? "✓" : "✗", m); if (!c) fails++; };
 const nameless = p => p.evaluate(() => [...document.querySelectorAll("button, [role=button], a[href], input, select, textarea")].filter(e => {
   if (!e.getClientRects().length || e.closest("[hidden],[aria-hidden=true]") || e.type === "hidden") return false;
+  if (e.closest("details:not([open])") && !e.closest("summary")) return false; // folded away: not on screen, no text to read
   const lab = e.getAttribute("aria-label") || e.getAttribute("title") || e.getAttribute("placeholder") || (e.id && document.querySelector(`label[for="${e.id}"]`)?.textContent) || e.closest("label")?.textContent || "";
   const txt = (e.innerText || e.value || "").replace(/[\p{Extended_Pictographic}️‍\s←→↑↓✕×+−\-·]/gu, "");
   const alt = [...e.querySelectorAll("img[alt]")].map(i => i.alt).join("");

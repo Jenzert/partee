@@ -89,7 +89,7 @@ const json = (r, v) => r.fulfill({ contentType: "application/json", body: JSON.s
     await p.evaluate(() => { navigator.geolocation.getCurrentPosition = ok => ok({ coords: { latitude: 59.92, longitude: 10.76 } }); window.__s = suggest; });
     await p.evaluate(() => { draft.near = { lat: 59.92, lon: 10.76, label: "Grünerløkka" }; draft.area = "Grünerløkka"; rerender(); });
     const on = await p.getAttribute("#nearme", "aria-pressed");
-    await p.fill("#in-area", "Majorstuen");
+    await p.fill("#in-area", "Majorstuen"); await wait(200);
     check(on === "true", "knappen viser at posisjonen er i bruk");
   });
   check(s.pressed === "false", "når du skriver et annet område, slås knappen av med en gang");

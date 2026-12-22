@@ -39,6 +39,15 @@ Appen ser ut som en gammel golfklubb: krempapir, mørk fairway-grønn, messing o
 
 - Appen holder seg i lyst tema (`color-scheme: only light`) og er sjekket ned til 320px bredde.
 
+## Statistikk og feillogg
+
+- `src/0-track.js` teller anonymt hvor mye appen brukes og melder fra om feil. Ingen navn, runde-koder eller enhetsnummer sendes.
+- Tellerne ligger under `stats/` i Firebase: `d/{dag}/{hendelse}`, `w/{uke}/brukere`, `m/{måned}/brukere` og `a/{måned}/{område}`. Unike brukere telles med et merke på mobilen for siste dag, uke og måned.
+- Feil (JavaScript, brutte løfter og skriv databasen avviser) ligger under `errors/`, hver ulike feil én gang per økt.
+- Se alt på **https://jenzert.github.io/partee/statistikk.html**.
+- Sporingen er av på localhost. Slå den på med `localStorage["partee.track"] = "1"`, eller av på en mobil med `"0"`.
+- Nye hendelser: kall `track("navn")` der det skjer, og gi den et norsk navn i `LABELS` i `statistikk.html`.
+
 ## Databasen
 
 Lagringen ligger under `games/{kode}` med `meta`, `teams`, `players`, `feed`, `votes` og `photos`.
@@ -57,6 +66,7 @@ node dev/test-sync.js              # to mobiler på samme lag, omlasting, samtid
 node dev/test-swap.js              # «Bytt bar» spør én gang før ruta endres for alle
 node dev/test-solo.js              # et tomt lag holder ikke runden igjen; ferdig lag kan avslutte en runde som står stille
 node dev/test-night.js             # hel kveld: fire mobiler, nettbrudd, bytte av bar, bilder, stemmer, seremoni
+node dev/test-sporing.js          # anonyme tellere og feillogg (EMU=http://127.0.0.1:9100 prøver reglene i Firebase-emulatoren)
 node dev/test-refnight.js          # dommer fører 16 spillere i 9 hull på treg mobil, tilskuer følger tavla
 node dev/edge.js                   # 18 hull og 10 lag med lange navn, skjermbilder i dev/shots/edge-*
 node dev/widths.js 320 360 390 430 # skjermbilder i flere bredder, varsler om noe stikker utenfor

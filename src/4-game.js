@@ -239,7 +239,8 @@ function bindJoin(G) {
     if (G.teams.some(t => t.name.toLowerCase() === name.toLowerCase())) { toast("Det lagnavnet er tatt. Prøv 🎲", "🙅"); return; }
     const tid = uid(6), now = Date.now();
     if (!put(G.gid, "teams/" + tid, { name, emoji: j.emo, joinedAt: now, ready: false, hole: 0, done: false, dev: DEV })) return;
-    j.names.forEach((n, k) => put(G.gid, "players/" + uid(8), { name: n, tid, team: name, scores: {}, pen: {}, ch: {}, joinedAt: now + k }));
+    track("lag_laget");
+    j.names.forEach((n, k) => put(G.gid, "players/" + uid(8), { name: n, tid, team: name, scores: {}, pen: {}, ch: {}, joinedAt: now + k })); track("spillere", j.names.length);
     ls.set(myTeamKey(G.gid), tid);
     const late = G.status === "live";
     feedPost(G.gid, late ? `${name} kom inn sent og starter på hull 1` : `${name} er med!`, j.emo);
@@ -284,7 +285,7 @@ function takePhoto(G, tm, hole) { // no hole: the team photo; a hole number: a s
       if (url.length > 190000) return toast("Bildet ble for stort. Prøv et annet.", "📸");
       if (album) {
         const bar = G.holes[hole]?.name || "baren";
-        if (put(G.gid, "photos/" + tm.id + "~" + hole, { img: url, at: Date.now(), tid: tm.id, hole })) { feedPost(G.gid, `${tm.name} la ut et bilde fra ${bar}`, "📸", { team: tm.id }); confetti(30); toast("Bildet er med i kveldens album" + offNote(), "📸"); }
+        if (put(G.gid, "photos/" + tm.id + "~" + hole, { img: url, at: Date.now(), tid: tm.id, hole })) { track("bilde_album"); feedPost(G.gid, `${tm.name} la ut et bilde fra ${bar}`, "📸", { team: tm.id }); confetti(30); toast("Bildet er med i kveldens album" + offNote(), "📸"); }
       } else return previewPhoto(G, tm, url);
       refresh();
     } catch { toast(heic ? "Mobilen har lagret bildet som HEIC, og det kan ikke leses her. Ta bildet med kameraet i stedet." : "Fikk ikke lest bildet. Ta det på nytt, eller velg et annet.", "📸"); }
@@ -339,7 +340,7 @@ function renderLobby(G) {
   const start = (take) => {
     if (!G.teams.length) return;
     // v469: a team that starts for a missing host becomes the host, so someone can still end the round and settle ties
-    if (put(G.gid, "", { ...G.meta, status: "live", startedAt: Date.now(), ...(take && me ? { host: DEV } : {}) })) { if (take && me) feedPost(G.gid, `${me.name} tok over som vert`, "🎩"); feedPost(G.gid, "Runden er i gang. Lykke til!", "⛳"); }
+    if (put(G.gid, "", { ...G.meta, status: "live", startedAt: Date.now(), ...(take && me ? { host: DEV } : {}) })) { if (take && me) feedPost(G.gid, `${me.name} tok over som vert`, "🎩"); feedPost(G.gid, "Runden er i gang. Lykke til!", "⛳"); track("runde_startet"); }
     refresh();
   };
   // Teams that are not ready yet: one more tap to be sure, so nobody starts the round by accident.
@@ -460,7 +461,7 @@ function duelSheet(G, tm, i) {
     el.querySelectorAll("[data-duelto]").forEach(b => b.onclick = () => {
       const g = data.G || G, me = g.byId[tm.id], t = g.byId[b.dataset.duelto];
       if (!me || !t || me.duel) { closeSheet(); return toast("Dere har allerede en duell i kveld", "⚔️"); }
-      if (put(g.gid, "teams/" + me.id, teamDoc({ ...me, duel: { to: t.id, hole: i, at: Date.now() } }))) feedPost(g.gid, `${me.name} utfordret ${t.name} til duell på ${h.name}`, "⚔️", { team: me.id, kind: "duel" });
+      if (put(g.gid, "teams/" + me.id, teamDoc({ ...me, duel: { to: t.id, hole: i, at: Date.now() } }))) { track("duell"); feedPost(g.gid, `${me.name} utfordret ${t.name} til duell på ${h.name}`, "⚔️", { team: me.id, kind: "duel" }); }
       view.duelAt = { k: me.id, at: Date.now() };
       closeSheet(); buzz(50); toast(`Duellen er i gang! Færrest slurker vinner −${DUEL_BONUS}.`, "⚔️"); refresh();
     });
@@ -582,6 +583,7 @@ function previewPhoto(G, tm, url) {
       const g = data.G || G, t = g.byId?.[tm.id] || tm, btn = e.currentTarget;
       if (btn.disabled) return; btn.disabled = true; el.querySelector("#picagain").disabled = true;
       if (!put(g.gid, "photos/" + t.id, { img: url, at: Date.now() })) { btn.disabled = false; el.querySelector("#picagain").disabled = false; return; }
+      track("lagbilde");
       // The print gets a stamp and tips into the pile before the sheet goes, so «sent» is something you see.
       buzz(30); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { el.querySelector(".ppol")?.classList.add("sent"); btn.textContent = "Lagt ut ✓"; await new Promise(r => setTimeout(r, 520)); }
       closeSheet(); view.picIn = { tid: t.id, at: Date.now() };
@@ -1201,6 +1203,7 @@ function finishHole(G, tm, i) {
   const now = Date.now(), began = holeStart(G, tm), times = { ...tm.times };
   if (began && !times[i]) times[i] = Math.max(0, now - began);
   if (!put(G.gid, "teams/" + tm.id, { ...teamDoc(tm), hole: last ? i : i + 1, done: last, holeAt: now, times })) return;
+  track("hull_ferdig"); if (last) track("lag_i_maal");
   view.finAt = { i, at: now };
   toastHide(); // the "… mangler, trykk igjen" warning has been answered; don't let it sit over the next tee
   const word = best ? golfTerm(best.d, best.p.scores[i])[0] : "";
@@ -1209,7 +1212,7 @@ function finishHole(G, tm, i) {
   if (last) {
     feedPost(G.gid, oneOf([`${tm.name} er i mål!`, `${tm.name} er i mål og venter på applaus`, `${tm.name} spilte siste hull og er i mål`]), "🏁", { team: tm.id, once: `${tm.id}:end` });
     const allDone = playing(G).every(t => t.id === tm.id || t.done);
-    if (allDone) put(G.gid, "", { ...G.meta, status: "done", endedAt: Date.now() });
+    if (allDone && put(G.gid, "", { ...G.meta, status: "done", endedAt: Date.now() })) track("runde_ferdig");
     confetti(160); buzz(80); view.justDone = Date.now();
     view.thole = null; view.reviewing = false;
     refresh(); window.scrollTo(0, 0); animateIn();
@@ -1443,12 +1446,12 @@ function bindRef(G) {
       return; }
     view.refArmed = null; toastHide();
     // Last hole with everyone scored: the round is over, so the home list, the spectators and the paper stop calling it live.
-    if (i >= holes.length - 1) { const over = !missing.length && G.status === "live"; if (G.meta.current !== i || over) put(G.gid, "", { ...G.meta, current: i, ...(over ? { status: "done", endedAt: Date.now() } : {}) }); confetti(); view.tab = "board"; refresh(); window.scrollTo(0, 0); animateIn(); return; }
+    if (i >= holes.length - 1) { const over = !missing.length && G.status === "live"; if (G.meta.current !== i || over) put(G.gid, "", { ...G.meta, current: i, ...(over ? { status: "done", endedAt: Date.now() } : {}) }); if (over) { track("hull_ferdig_dommer"); track("runde_ferdig"); } confetti(); view.tab = "board"; refresh(); window.scrollTo(0, 0); animateIn(); return; }
     const res = players.filter(p => Number.isFinite(p.scores[i])).map(p => ({ p, d: holeTotal(p, i) - h.par })).sort((a, b) => a.d - b.d), best = res[0];
     if (best) { const tied = res.filter(r => r.d === best.d); // a shared best names everyone, not whoever sorted first
       showTerm(best.d, best.p.scores[i], res.length === 1 ? best.p.name : tied.length === res.length ? "Alle sammen" : tied.length === 2 ? tied.map(r => r.p.name).join(" og ") : tied.length > 2 ? `${tied.length} spillere` : "Beste: " + best.p.name); }
     if (best && best.d < 0) feedPost(G.gid, `${best.p.name} fikk ${golfTerm(best.d, best.p.scores[i])[0].replace("!", "").toLowerCase()} på hull ${i + 1}!`, "🐦");
-    if (i >= (G.meta.current || 0)) put(G.gid, "", { ...G.meta, current: i + 1, holeAt: Date.now() });
+    if (i >= (G.meta.current || 0)) { put(G.gid, "", { ...G.meta, current: i + 1, holeAt: Date.now() }); track("hull_ferdig_dommer"); }
     view.finAt = { i, at: Date.now() }; view.rhole = i + 1; buzz(); refresh(); window.scrollTo(0, 0); slideIn(1);
     { const nx = holes[i + 1]; if (nx) setTimeout(() => announce(`Videre til hull ${i + 2}: ${nx.name}. ${nx.drink}, par ${nx.par}.`), best ? 1600 : 300); }
     setTimeout(() => { if (view.name === "game" && view.gid === G.gid && view.rhole === i + 1 && !document.getElementById("sheetbg")) nextTee(G.gid, null, i + 1); }, best ? 1500 : 250);

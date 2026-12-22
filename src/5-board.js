@@ -120,7 +120,7 @@ function boardLoad(G, force) {
 function boardPost(G) {
   const key = "pubgolf.rb." + G.gid; if (!boardOn() || G.status !== "done" || G.holes.length < 3 || ls.get(key, false)) return;
   const es = boardEntries(G); ls.set(key, true); if (!es.length) return;
-  const k = routeKey(G.holes);
+  const k = routeKey(G.holes); track("toppliste", es.length);
   Promise.allSettled(es.map(x => backend.boardAdd(k, x.id, x.e))).then(() => boardLoad(G, true));
 }
 function routeBoard(G, finished) {
@@ -367,7 +367,7 @@ function reportSheet(G, what) {
     const key = isPhoto ? "photo:" + what.id : "team:" + what.tid;
     el.querySelector("#rephide").onclick = () => { hideKey(G, key); closeSheet(); toast(isPhoto ? "Bildet er skjult på denne mobilen" : "Laget er skjult på denne mobilen"); refresh(); };
     el.querySelector("#repsend").onclick = () => {
-      put(G.gid, "reports/" + sortKey(), { at: Date.now(), kind: isPhoto ? "photo" : "team", target: String(isPhoto ? what.id : what.tid).slice(0, 80), tid: String(what.tid || "").slice(0, 80), dev: DEV, reason: "støtende" });
+      track("rapport"); put(G.gid, "reports/" + sortKey(), { at: Date.now(), kind: isPhoto ? "photo" : "team", target: String(isPhoto ? what.id : what.tid).slice(0, 80), tid: String(what.tid || "").slice(0, 80), dev: DEV, reason: "støtende" });
       hideKey(G, key); closeSheet(); toast("Takk. Rapporten er sendt, og innholdet er skjult for deg."); refresh();
     };
     el.querySelector("#repremove")?.addEventListener("click", e => {
@@ -483,7 +483,7 @@ function teamPicSheet(G, tid, i = (G.meta.awards || []).findIndex(a => /bilde/i.
     sh.querySelector("#picvote")?.addEventListener("click", () => {
       const gg = data.G || G, v = { ...(gg.votes[myT] || {}) }, was = gg.byId[v[i]];
       if (v[i] === t.id) delete v[i]; else { v[i] = t.id; buzz(20); view.voteAt = { k: i + ":" + t.id, at: Date.now() }; }
-      put(gg.gid, "votes/" + myT, v); closeSheet(); toast(v[i] ? (was && was.id !== t.id ? `Stemmen er flyttet fra ${was.name} til ${t.name}` : `Stemme lagt på ${t.name}`) : "Stemmen er trukket", v[i] ? "🗳️" : "↩️"); refresh();
+      put(gg.gid, "votes/" + myT, v); track("stemme"); closeSheet(); toast(v[i] ? (was && was.id !== t.id ? `Stemmen er flyttet fra ${was.name} til ${t.name}` : `Stemme lagt på ${t.name}`) : "Stemmen er trukket", v[i] ? "🗳️" : "↩️"); refresh();
       // Back on the board: slide the photo you just voted for into view, so you see the ballot land on it.
       if (v[i]) requestAnimationFrame(() => { const f = app.querySelector(`.photorow figure[data-picview="${i}"][data-t="${CSS.escape(t.id)}"]`), r = f?.parentElement; if (r) r.scrollTo({ left: f.offsetLeft - (r.clientWidth - f.offsetWidth) / 2, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); }); // sideways only, the page stays put
     });
@@ -826,12 +826,14 @@ function resultText(G) {
   return lines.join("\n");
 }
 async function shareText(G) {
+  track("del_resultat_tekst");
   const text = resultText(G);
   if (navigator.share && !IN_CLAUDE) { try { await navigator.share({ text }); return; } catch (e) { if (e?.name === "AbortError") return; } }
   try { await navigator.clipboard.writeText(text); toast("Resultatet er kopiert. Lim det inn i gruppechatten.", "📋"); return true; }
   catch { openSheet(`<div class="shead"><span class="aemo">📋</span><div><h3>Resultatet som tekst</h3><p class="small muted">Merk teksten og kopier den</p></div></div><textarea class="resulttext" readonly rows="10">${esc(text)}</textarea>`, el => el.querySelector("textarea").select()); }
 }
 async function shareResult(G) {
+  track("del_resultat_bilde");
   try {
     const c = await resultCanvas(G);
     toastHide();

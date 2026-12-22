@@ -2867,3 +2867,9 @@ details.sheet .rfilm{margin-top:12px}
 .nearbtn .spinner{flex:none}
 :root{--ic-near:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linejoin='round'%3E%3Cpath d='M20.5 3.5L3.5 10.6l7 2.9 2.9 7z'/%3E%3C/svg%3E")}
 .nearbtn .spinner{border-color:rgba(22,41,31,.18);border-top-color:var(--green)}
+
+/* v618: theme packs in the set-up */
+.packs{display:grid;gap:10px}
+.packbtn{align-items:center;padding-top:12px;padding-bottom:12px}
+.packbtn .memo{width:46px;height:46px;font-size:1.35rem}
+.packbtn .packtag{display:inline-block;vertical-align:2px;margin-left:6px;font:700 .72rem var(--f-body);padding:2px 6px;border-radius:3px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);white-space:nowrap}

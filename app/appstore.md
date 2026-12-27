@@ -65,22 +65,24 @@ Appen følger «Større tekst» i iOS-innstillingene (opp til dobbel størrelse)
 
 ## Kjøp i appen: temapakkene (fra versjon 1.1)
 
-Lag fire kjøp under **Monetization → In-App Purchases**. Type: **Non-Consumable** (kjøpes én gang, følger Apple-ID-en).
+Lag fem kjøp under **Monetization → In-App Purchases**. Type: **Non-Consumable** (kjøpes én gang, følger Apple-ID-en).
 
 | Produkt-ID | Navn | Pris |
 |---|---|---|
 | `no.partee.app.pakke.utdrikning` | Utdrikningslag | 79 kr |
-| `no.partee.app.pakke.bursdag` | Gutta-tur og bursdag | 49 kr |
+| `no.partee.app.pakke.bursdag` | Bursdag | 49 kr |
+| `no.partee.app.pakke.guttatur` | Gutta-tur | 49 kr |
 | `no.partee.app.pakke.fadder` | Fadderuke | 59 kr |
 | `no.partee.app.pakke.noshame` | No Shame | 59 kr |
 
 Beskrivelser (maks 55 tegn):
 - Utdrikningslag: «Utfordringer og kåringer om bruden eller brudgommen»
-- Gutta-tur og bursdag: «Utfordringer for gjengen og bursdagsbarnet»
+- Bursdag: «Utfordringer og hilsener til bursdagsbarnet»
+- Gutta-tur: «Utfordringer for gjengen på tur»
 - Fadderuke: «Bli kjent-utfordringer og heiarop for fadderlag»
 - No Shame: «Bare de drøyeste utfordringene»
 
-Hvert kjøp trenger et skjermbilde til vurderingen. De ligger i `app/review/iap-utdrikning.png`, `iap-bursdag.png`, `iap-fadder.png` og `iap-noshame.png` (1125 × 2436), og lages på nytt med `node dev/iap-skjermbilder.js`.
+Hvert kjøp trenger et skjermbilde til vurderingen. De ligger i `app/review/iap-utdrikning.png`, `iap-bursdag.png`, `iap-guttatur.png`, `iap-fadder.png` og `iap-noshame.png` (1125 × 2436), og lages på nytt med `node dev/iap-skjermbilder.js`.
 Første gang må kjøpene sendes til vurdering sammen med en ny versjon av appen: velg dem under «In-App Purchases» på versjonssiden før du trykker «Add for Review».
 
 Før noe kan selges, må **Paid Applications Agreement** være signert under **Business**, med bankkonto og skatteopplysninger.

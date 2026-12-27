@@ -30,7 +30,7 @@ const check = (c, m) => console.log(c ? "✓" : "✗", m);
   // the website
   let p = await mk(false); await toStep3(p);
   let s = await st(p);
-  check(s.cards.length === 4 && s.cards.every(c => c.on === "false" && !c.over) && /79 kr/.test(s.cards[0].txt) && !s.restore, `nettsiden viser fire pakker med pris (${s.cards.map(c => c.k).join(", ")}), uten «Gjenopprett»`);
+  check(s.cards.length === 5 && s.cards.every(c => c.on === "false" && !c.over) && /79 kr/.test(s.cards[0].txt) && !s.restore, `nettsiden viser fem pakker med pris (${s.cards.map(c => c.k).join(", ")}), uten «Gjenopprett»`);
   await p.click('[data-pack="utdrikning"]'); await wait(400); s = await st(p);
   check(!s.pack && /iPhone/.test(s.toast), `trykk på nettsiden velger ikke pakken, men sier hvor den kjøpes («${s.toast}»)`);
   await p.close();

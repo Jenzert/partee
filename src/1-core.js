@@ -129,31 +129,59 @@ const PACKS = {
     },
   },
   bursdag: {
-    title: "Gutta-tur og bursdag", emo: "🎂", price: "49 kr", product: "no.partee.app.pakke.bursdag",
-    blurb: "Utfordringer for gjengen, med egne for bursdagsbarnet hvis det er en.",
-    ask: "Har noen bursdag?", ph: "Navnet til bursdagsbarnet (valgfritt)",
-    name: w => w ? `Bursdagsgolf for ${w}` : "Gutta-tur",
-    awards: [{ title: "Kveldens tale", bonus: 2, emo: "🎙️" }, { title: "Beste turminne", bonus: 1, emo: "📖" }],
+    title: "Bursdag", emo: "🎂", price: "49 kr", product: "no.partee.app.pakke.bursdag",
+    blurb: "Utfordringer om bursdagsbarnet, en egen regel for kvelden og hilsener fra hele gjengen.",
+    ask: "Hvem har bursdag?", ph: "Navnet til bursdagsbarnet",
+    name: w => w ? `Bursdagsgolf for ${w}` : "Bursdagsgolf",
+    awards: [{ title: "Beste hilsen til {N}", alt: "Beste bursdagshilsen", bonus: 2, emo: "🎁" }, { title: "Beste serviettgave", bonus: 1, emo: "🎀" }],
     ch: {
       bar: [
         "Få hele baren til å synge «Hurra for deg» for {N}.",
-        "{N} forteller det pinligste som skjedde i fjor. Laget stemmer om det er sant.",
+        "{N} forteller det pinligste som skjedde i året som gikk. Laget stemmer om det er sant.",
         "Alle sier én ting de har lært av {N}. Ingen får gjenta en annen.",
-        "Gjenskap et gammelt bilde av gjengen så likt som dere klarer.",
-        "Lag et håndtrykk for gjengen. Alle må kunne det før neste hull.",
-        "Den som har vært med i gjengen lengst, holder tale for resten.",
-        "Lag en sang om turen på melodien til en barnesang, og fremfør den.",
-        "Alle bytter en ting med den til venstre og har den resten av kvelden.",
+        "Alle lager en gave til {N} av det som ligger på bordet. {N} kårer den beste.",
+        "{N} lager én regel som gjelder for laget resten av kvelden.",
+        "Få bartenderen til å gjette hvor gammel {N} blir. Ingen får hjelpe.",
+        "Lag et bursdagskort til {N} på en serviett. Alle skriver én linje.",
+        "Syng bursdagssangen på et annet språk enn norsk.",
       ],
       vei: [
         "Få en fremmed til å gratulere {N} med dagen.",
         "{N} bestemmer veien til neste bar. Ingen kart.",
         "Hver på laget får ett ord. Sammen blir det en tale til {N} ved neste bar.",
+        "Gå to og to foran {N} som livvakter hele veien.",
+        "Finn tallet {N} fyller i år et sted på veien og ta bilde av det.",
+        "Spør tre fremmede hva {N} bør ønske seg. Den beste ideen vinner.",
+        "Alle forteller hva de drev med da de var like gamle som {N}.",
+        "Lag et lagrop for bursdagsbarnet og rop det idet dere går inn.",
+      ],
+    },
+  },
+  guttatur: {
+    title: "Gutta-tur", emo: "🎒", price: "49 kr", product: "no.partee.app.pakke.guttatur",
+    blurb: "Utfordringer for gjengen på tur: gamle minner, et eget håndtrykk og lagsang.",
+    name: () => "Gutta-tur",
+    awards: [{ title: "Kveldens tale", bonus: 2, emo: "🎙️" }, { title: "Beste turminne", bonus: 1, emo: "📖" }],
+    ch: {
+      bar: [
+        "Gjenskap et gammelt bilde av gjengen så likt som dere klarer.",
+        "Lag et håndtrykk for gjengen. Alle må kunne det før neste hull.",
+        "Den som har vært med i gjengen lengst, holder tale for resten.",
+        "Lag en sang om turen på melodien til en barnesang, og fremfør den.",
+        "Alle bytter en ting med den til venstre og har den resten av kvelden.",
+        "Fortell om den beste turen gjengen har hatt. Én setning hver, rundt bordet.",
+        "Alle sier ett ord om den til høyre. Ingen får klage.",
+        "Kår kveldens kaptein. Kapteinen bestemmer hvem som bestiller ved neste bar.",
+      ],
+      vei: [
         "Gå i formasjon som et boyband og ta bildet.",
         "Ta et lagbilde der alle hopper samtidig. Prøv til det sitter.",
         "Del laget i to. Første halvdel som får high five av en fremmed, vinner.",
-        "Finn det verste turminnet dere har, og spill det av på fortauet.",
+        "Spill av det verste turminnet dere har, på fortauet.",
         "Lag et lagrop på veien og rop det idet dere går inn.",
+        "Finn et skilt med et navn som passer på en i gjengen, og ta bilde.",
+        "Alle går med hendene i lomma og plystrer den samme sangen.",
+        "Be en fremmed ta bilde av gjengen, og still dere opp som et fotballag.",
       ],
     },
   },
@@ -218,8 +246,9 @@ const packFill = t => t.includes("{N}") ? (PACK_WHO ? t.split("{N}").join(PACK_W
 const packPool = want => PACKS[PACK] ? PACKS[PACK].ch[want].map(packFill).filter(Boolean) : [];
 // The awards a pack night starts with: the two pack awards take the places of «Beste antrekk» and «Beste skål».
 const packAwards = (key, who) => { const p = PACKS[key]; if (!p) return null; return [...DEFAULT_AWARDS.filter(a => a.title === "Beste lagnavn" || a.title === "Beste lagbilde"), ...p.awards.map(a => ({ title: a.title.includes("{N}") ? (who ? a.title.split("{N}").join(who) : a.alt) : a.title, bonus: a.bonus }))]; };
+const NAMED_AWARD_EMO = [[/^Beste tale til /, "🎙️"], [/^Beste hilsen til /, "🎁"]];
 const AWARD_EMO = new Proxy({ "Beste lagnavn": "🏷️", "Beste lagbilde": "📸", "Beste antrekk": "👕", "Beste skål": "🥂", "Beste dansemove": "🕺", "Beste lagrop": "📣", "Kveldens comeback": "🔥", "Beste historie": "📖", "Mest sjarmerende": "😇", "Beste allsang": "🎤", "Beste julegenser": "🧶", "Kveldens nisse": "🎅", "Beste juletale": "🎙️", "Mest julestemt": "🎄" , ...Object.fromEntries(Object.values(PACKS).flatMap(p => p.awards).flatMap(a => [[a.title, a.emo], ...(a.alt ? [[a.alt, a.emo]] : [])]))
-}, { get: (t, k) => t[k] ?? (typeof k === "string" && /^Beste tale til /.test(k) ? "🎙️" : undefined) }); // the pack award with a name in it gets its microphone too
+}, { get: (t, k) => t[k] ?? NAMED_AWARD_EMO.find(([re]) => re.test(String(k)))?.[1] }); // pack awards with a name in them
 // One-tap ideas for the host's own awards.
 const AWARD_IDEAS = ["Beste dansemove", "Beste lagrop", "Kveldens comeback", "Beste historie", "Mest sjarmerende", "Beste allsang"];
 // In julemodus these come first.

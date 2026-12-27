@@ -23,13 +23,28 @@
       "internalID": "2273649130",
       "localizations": [
         {
-          "description": "Temapakke for gutta-tur og bursdag",
-          "displayName": "Gutta-tur og bursdag",
+          "description": "Temapakke for bursdag",
+          "displayName": "Bursdag",
           "locale": "nb"
         }
       ],
       "productID": "no.partee.app.pakke.bursdag",
-      "referenceName": "Gutta-tur og bursdag",
+      "referenceName": "Bursdag",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "49",
+      "familyShareable": false,
+      "internalID": "3817264059",
+      "localizations": [
+        {
+          "description": "Temapakke for gutta-tur",
+          "displayName": "Gutta-tur",
+          "locale": "nb"
+        }
+      ],
+      "productID": "no.partee.app.pakke.guttatur",
+      "referenceName": "Gutta-tur",
       "type": "NonConsumable"
     },
     {

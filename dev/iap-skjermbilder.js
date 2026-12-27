@@ -7,13 +7,13 @@ const DB = "http://localhost:9000", wait = ms => new Promise(r => setTimeout(r, 
   await ctx.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.PARTEE_CONFIG={firebaseUrl:"${DB}"}` }));
   await ctx.addInitScript(() => {
     localStorage.setItem("pubgolf.tip", "true"); localStorage.setItem("pubgolf.age18", "true");
-    localStorage.setItem("pubgolf.packs", JSON.stringify(["utdrikning", "bursdag", "fadder", "noshame"]));
+    localStorage.setItem("pubgolf.packs", JSON.stringify(["utdrikning", "bursdag", "guttatur", "fadder", "noshame"]));
     window.Capacitor = { isNativePlatform: () => true, Plugins: { ParteeStore: {
-      products: async ({ ids }) => ({ products: [] }), owned: async () => ({ ids: ["no.partee.app.pakke.utdrikning","no.partee.app.pakke.bursdag","no.partee.app.pakke.fadder","no.partee.app.pakke.noshame"] }),
+      products: async ({ ids }) => ({ products: [] }), owned: async () => ({ ids: ["utdrikning", "bursdag", "guttatur", "fadder", "noshame"].map(k => "no.partee.app.pakke." + k) }),
       buy: async () => ({ ok: true }), restore: async () => ({ ids: [] }) } } };
   });
   const p = await ctx.newPage();
-  const shots = [["bursdag", "Ola"], ["fadder", ""], ["noshame", ""], ["utdrikning", "Kari"]];
+  const shots = [["bursdag", "Ola"], ["guttatur", ""], ["fadder", ""], ["noshame", ""], ["utdrikning", "Kari"]];
   for (const [k, who] of shots) {
     await p.goto("http://localhost:8080/"); await wait(1200); await p.click("#new"); await wait(500); await p.click("#manual"); await wait(300);
     for (const n of ["Lille Bar", "Pub Hjørnet", "Kafé Kroken", "Ølhallen", "Torget", "Bryggen"]) { await p.fill("#in-newhole", n); await p.press("#in-newhole", "Enter"); await wait(120); }

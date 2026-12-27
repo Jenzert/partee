@@ -1,0 +1,79 @@
+{
+  "identifier": "074225AA-7E50-4AE8-8E98-6905B8585C4A",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "79",
+      "familyShareable": false,
+      "internalID": "1024274820",
+      "localizations": [
+        {
+          "description": "Temapakke for utdrikningslag",
+          "displayName": "Utdrikningslag",
+          "locale": "nb"
+        }
+      ],
+      "productID": "no.partee.app.pakke.utdrikning",
+      "referenceName": "Utdrikningslag",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "49",
+      "familyShareable": false,
+      "internalID": "2273649130",
+      "localizations": [
+        {
+          "description": "Temapakke for gutta-tur og bursdag",
+          "displayName": "Gutta-tur og bursdag",
+          "locale": "nb"
+        }
+      ],
+      "productID": "no.partee.app.pakke.bursdag",
+      "referenceName": "Gutta-tur og bursdag",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "59",
+      "familyShareable": false,
+      "internalID": "6306716063",
+      "localizations": [
+        {
+          "description": "Temapakke for fadderuka",
+          "displayName": "Fadderuke",
+          "locale": "nb"
+        }
+      ],
+      "productID": "no.partee.app.pakke.fadder",
+      "referenceName": "Fadderuke",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "59",
+      "familyShareable": false,
+      "internalID": "2490544909",
+      "localizations": [
+        {
+          "description": "Temapakken No Shame",
+          "displayName": "No Shame",
+          "locale": "nb"
+        }
+      ],
+      "productID": "no.partee.app.pakke.noshame",
+      "referenceName": "No Shame",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_applicationInternalID": "",
+    "_developerTeamID": "",
+    "_failTransactionsEnabled": false,
+    "_locale": "nb",
+    "_storefront": "NOR",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

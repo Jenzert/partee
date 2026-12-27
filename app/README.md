@@ -18,7 +18,7 @@ Ikonet tegnes med `node dev/ikon.js` (lagres som `app/ikon-1024.png`), og `node 
 ## Det appen gjør annerledes enn nettsiden
 
 - Temapakkene (utdrikningslag, gutta-tur og bursdag, fadderuke, No Shame) kjøpes bare i appen. Kjøpet går gjennom en liten egen plugin i `partee-store/` som bruker StoreKit 2 (iOS 15 eller nyere). `npm run sync` tar den med i Xcode-prosjektet. Produktene må lages i App Store Connect, se `appstore.md`.
-- For å prøve kjøp uten App Store Connect: i Xcode, File → New → File → StoreKit Configuration File, legg inn de fire produkt-ID-ene, og velg filen under Product → Scheme → Edit Scheme → Run → Options → StoreKit Configuration.
+- For å prøve kjøp uten App Store Connect: kjør appen fra Xcode i simulatoren. Det delte schemet bruker `ios/App/Partee.storekit` med de fire pakkene, så kjøpsarket kommer opp uten ekte Apple-ID. Arkiv og opplasting påvirkes ikke. Testkjøpene forsvinner når appen slettes fra simulatoren.
 
 - Første gang spør den om du er over 18 år, og minner om å drikke med vett. Dette er for App Store-regel 1.4.3.
 - Invitasjoner og delebildet peker på https://jenzert.github.io/partee/, så venner uten appen kan bli med i nettleseren.

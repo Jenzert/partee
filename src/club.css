@@ -2913,3 +2913,9 @@ details.sheet .rfilm{margin-top:12px}
 .joinrow input::placeholder{text-transform:none;letter-spacing:.02em}
 .codetiles.long span{flex:0 0 auto;width:38px;max-width:none;font-size:1.5rem}
 @media (max-width:340px){.codetiles.long span{width:34px;font-size:1.35rem}}
+
+/* v626: the scoring tip sits under the score rows now; a plain card, no inner gold ring */
+.tipcard{box-shadow:none;margin-top:2px}
+/* v626: the hole buttons in one row that scrolls sideways, like the hole numbers under them. Wrapped into three rows on a small phone,
+   they pushed the + buttons below the screen edge on the first hole. The fade on the right shows there is more. */
+.refhead .hchips.wide{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-right:-14px;padding-right:22px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}

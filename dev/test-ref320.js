@@ -10,7 +10,7 @@ const probe = p => p.evaluate(() => {
     if (!r.width || cs.visibility === "hidden" || +cs.opacity < .05 || el.disabled || el.closest("[hidden],[aria-hidden=true]")) continue;
     const af = getComputedStyle(el, "::after"), grow = af.content !== "none" && af.position === "absolute" ? -2 * Math.min(0, parseFloat(af.top) || 0) : 0; // invisible extra tap area
     if (Math.min(r.width, r.height) + grow < 40) out.push(`liten: ${(el.id ? "#" + el.id : el.className || el.tagName).toString().slice(0, 40)} «${(el.textContent || el.ariaLabel || "").trim().slice(0, 18)}» ${Math.round(r.width)}x${Math.round(r.height)}`);
-    if (r.right > W + 1) out.push("bred: " + (el.id || el.className));
+    if (r.right > W + 1 && !el.closest(".hchips.wide")) out.push("bred: " + (el.id || el.className)); // v626: the hole buttons scroll sideways on purpose
   }
   for (const el of document.querySelectorAll("#app *")) {
     const cs = getComputedStyle(el);

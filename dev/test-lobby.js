@@ -12,7 +12,7 @@ async function phone(browser, name, dpr = 1) {
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function shot(p, n, full = false) { await wait(450);
-  const ov = await p.evaluate(() => { const W = innerWidth, bad = []; document.querySelectorAll("body *").forEach(e => { const r = e.getBoundingClientRect(); if (r.right > W + 1 && r.width > 0 && getComputedStyle(e).position !== "fixed" && !e.classList.contains("floater")) !e.closest(".photorow") && bad.push(e.tagName + "." + e.className + " " + Math.round(r.right)); }); return { sw: document.documentElement.scrollWidth, W, vv: visualViewport.width, bad: bad.slice(0, 6) }; });
+  const ov = await p.evaluate(() => { const W = innerWidth, bad = []; document.querySelectorAll("body *").forEach(e => { const r = e.getBoundingClientRect(); if (r.right > W + 1 && r.width > 0 && getComputedStyle(e).position !== "fixed" && !e.classList.contains("floater")) !e.closest(".photorow,.hchips.wide") && bad.push(e.tagName + "." + e.className + " " + Math.round(r.right)); }); return { sw: document.documentElement.scrollWidth, W, vv: visualViewport.width, bad: bad.slice(0, 6) }; });
   if (ov.sw > VW || ov.W !== VW || ov.bad.length) console.log("OVERFLOW", n, JSON.stringify(ov)); 
   const hid = await p.evaluate(async () => { const y0 = scrollY; scrollTo(0, 1e6); await new Promise(r => setTimeout(r, 120)); const c = document.querySelector("#ctabar"); let out = [];
     if (c && !c.hidden && getComputedStyle(c).display !== "none" && c.innerHTML.trim()) { const q = c.getBoundingClientRect();

@@ -9,7 +9,7 @@ const page = p => p.evaluate(async () => {
   const out = [], W = innerWidth, bars = [...document.querySelectorAll("#ctabar, .tabs, nav.tabs")].filter(e => e.offsetHeight && getComputedStyle(e).display !== "none").map(e => e.getBoundingClientRect());
   for (const b of document.querySelectorAll("#app button, #app input")) { const r = b.getBoundingClientRect(); if (!r.height || getComputedStyle(b).visibility === "hidden") continue;
     if (bars.some(q => r.bottom > q.top + 4 && r.top < q.bottom && r.right > q.left && r.left < q.right)) out.push(`under bunnlinja: «${(b.textContent || b.placeholder || "").trim().slice(0, 20)}»`);
-    if (r.right > W + 1) out.push("bred: " + (b.id || b.className)); }
+    if (r.right > W + 1 && !b.closest(".hchips.wide")) out.push("bred: " + (b.id || b.className)); }
   scrollTo(0, 0); return [...new Set(out)].slice(0, 5);
 });
 // Every button in an open sheet (or overlay) can be scrolled fully into view.

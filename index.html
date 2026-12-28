@@ -3606,6 +3606,12 @@ details.sheet .rfilm{margin-top:12px}
 .joinrow input::placeholder{text-transform:none;letter-spacing:.02em}
 .codetiles.long span{flex:0 0 auto;width:38px;max-width:none;font-size:1.5rem}
 @media (max-width:340px){.codetiles.long span{width:34px;font-size:1.35rem}}
+
+/* v626: the scoring tip sits under the score rows now; a plain card, no inner gold ring */
+.tipcard{box-shadow:none;margin-top:2px}
+/* v626: the hole buttons in one row that scrolls sideways, like the hole numbers under them. Wrapped into three rows on a small phone,
+   they pushed the + buttons below the screen edge on the first hole. The fade on the right shows there is more. */
+.refhead .hchips.wide{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-right:-14px;padding-right:22px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
 </style>
 </head>
 <body>
@@ -5433,7 +5439,9 @@ function bindJoin(G) {
     if (!name) name = pick(TEAM_NAMES.filter(t => !G.teams.some(x => x.name.toLowerCase() === t.toLowerCase())));
     if (G.teams.some(t => t.name.toLowerCase() === name.toLowerCase())) { toast("Det lagnavnet er tatt. Prøv 🎲", "🙅"); return; }
     const tid = uid(6), now = Date.now();
-    if (!put(G.gid, "teams/" + tid, { name, emoji: j.emo, joinedAt: now, ready: false, hole: 0, done: false, dev: DEV })) return;
+    // v626: the host's own team is ready from the start. The host has no «Vi er klare!» button, so it used to sit at «ikke klare» all evening,
+    // and the start button always asked twice and counted the host among the teams that weren't ready.
+    if (!put(G.gid, "teams/" + tid, { name, emoji: j.emo, joinedAt: now, ready: G.meta.host === DEV, hole: 0, done: false, dev: DEV })) return;
     track("lag_laget");
     j.names.forEach((n, k) => put(G.gid, "players/" + uid(8), { name: n, tid, team: name, scores: {}, pen: {}, ch: {}, joinedAt: now + k })); track("spillere", j.names.length);
     ls.set(myTeamKey(G.gid), tid);
@@ -6258,15 +6266,17 @@ function tabTeam(G) {
       <div class="spread"><strong>Slik fører dere</strong><button class="soft" id="gotit">Skjønner!</button></div>
       <div class="tips"><span><b>+</b>Én slurk mer. Første trykk gir par</span><span><b>★</b>Klarte utfordringen: −1</span><span><b>⚑</b>Straff: søl, do-tur og mer</span></div>
     </section>` : "";
+  // v626: the sips come straight after the hole card. With the tip and the challenge above them, a first-timer on a normal phone saw
+  // only «Ferdig med hull 1 (0/1)» and no + button without scrolling, and some pressed it. The tip now sits under the buttons it explains.
   return `${rivalLine(G, tm)}
-    ${tip}${picNudge || picDone}
+    ${picNudge || picDone}
     ${walk}
     ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek${i < at ? " fixing" : ""}">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${callChip(G, tm)}${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "Nytt bilde" : "Ta bilde"}</button>${picNudge ? "" : picChip}${tm.players.length > 1 ? `<button class="camchip" id="whoorders">Hvem bestiller?</button>` : ""}${duelTargets(G, tm, i).length ? `<button class="camchip duelchip" id="duelbtn">Utfordre et lag</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">Stengt? Bytt bar</button>` : ""}` })}
-    ${duelCards(G, tm, i)}${duelNudge(G, tm, i)}
-    ${chCard(tm, i, h)}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
     ${scoreGroup(G, tm, i, h, true)}
-    <p class="small muted legend">★ klarte utfordringen (−1) · ⚑ straff (+1)</p>
+    ${tip || `<p class="small muted legend">★ klarte utfordringen (−1) · ⚑ straff (+1)</p>`}
+    ${duelCards(G, tm, i)}${duelNudge(G, tm, i)}
+    ${chCard(tm, i, h)}
     ${teamNight(G, tm)}
     ${cheersBlock(G)}
     ${others(G, tm)}`;

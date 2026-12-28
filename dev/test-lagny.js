@@ -11,9 +11,12 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if
   await ctx.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.PARTEE_CONFIG={firebaseUrl:"${DB}"}` }));
   await ctx.addInitScript(() => { localStorage.setItem("pubgolf.team.lagny", '"t1"'); localStorage.setItem("pubgolf.age18", "true"); });
   const p = await ctx.newPage(); await p.goto("http://localhost:8080/#g-lagny"); await wait(2200);
-  const r = await p.evaluate(() => { const m = document.querySelector("main").innerText.replace(/\s+/g, " "), top = el => el && el.getBoundingClientRect().top; return { m, tipTop: top([...document.querySelectorAll("main section, main div")].find(e => /^Slik fører dere/.test(e.innerText.trim()))), cta: document.querySelector(".ctabar")?.innerText.trim(), chip: !!document.querySelector("#lbchip") }; });
+  const r = await p.evaluate(() => { const m = document.querySelector("main").innerText.replace(/\s+/g, " "), top = el => el && el.getBoundingClientRect().top; return { m, tipTop: top([...document.querySelectorAll("main section, main div")].find(e => /^Slik fører dere/.test(e.innerText.trim()))), rowTop: top(document.querySelector("[data-tgrp] [data-rs]")), plusBot: (b => b && b.getBoundingClientRect().bottom)(document.querySelector("[data-tgrp] [data-rs][data-d=\"1\"]")), ctaTop: top(document.querySelector(".ctabar")), cta: document.querySelector(".ctabar")?.innerText.trim(), chip: !!document.querySelector("#lbchip") }; });
   ok(/Slik fører dere/.test(r.m) && /Første trykk gir par/.test(r.m) && /Klarte utfordringen/.test(r.m) && /Straff/.test(r.m), "«Slik fører dere» forklarer +, ★ og ⚑");
-  ok(r.tipTop != null && r.tipTop < 200, "forklaringen står øverst, før hullet");
+  ok(r.tipTop != null && r.rowTop != null && r.tipTop > r.rowTop, "v626: forklaringen står under slurkeknappene den forklarer");
+  ok(r.plusBot != null && r.plusBot < r.ctaTop, "v626: + for første spiller synes uten å scrolle, over «Ferdig med hull»");
+  const sc = await p.evaluate(() => { const c = document.querySelector(".hchips.wide"); if (!c) return null; const last = c.lastElementChild; c.scrollLeft = 1e4; const r = last.getBoundingClientRect(); return { scrolls: c.scrollWidth > c.clientWidth, inView: r.right <= innerWidth && r.left >= 0, x: getComputedStyle(c).overflowX }; });
+  ok(sc && sc.x === "auto" && sc.inView, `v626: knappene på hullet ligger i én rad, og den siste kan dras fram (${JSON.stringify(sc)})`);
   ok(/Ferdig med hull 1/.test(r.cta), `knappen sier hva den gjør («${r.cta}»)`);
   ok(r.chip, "lagbildet er ett trykk unna (🏆 Lagbilde −2)");
   await p.click("text=Skjønner!"); await wait(600);

@@ -349,6 +349,18 @@ function awardResult(G, i) {
   }
   return { winner, counts };
 }
+// v627: who still owes a vote when the night is over. A team owes one on each award nobody has picked a winner for yet,
+// as long as there is another team it can vote for (on the photo award: another team with a photo).
+function votesPending(G) {
+  if (G.mode !== "teams") return [];
+  const teams = G.teams.filter(t => t.players.length), aw = G.meta.awards || [];
+  if (teams.length < 2) return [];
+  return teams.filter(t => aw.some((a, i) => !a.winner && G.votes?.[t.id]?.[i] == null && teams.some(o => o.id !== t.id && (!/bilde/i.test(a.title) || o.photo))));
+}
+// The prize-giving waits for the votes, so the winner it names is the one that stands. Up to 15 minutes after the end, or until this phone
+// chooses to see it now. A round that ended long ago (opened the morning after) never waits.
+const CER_WAIT = 15 * 60000;
+const cerGo = {}, cerHold = G => G.status === "done" && !cerGo[G.gid] && !ls.get("pubgolf.cer." + G.gid, false) && +G.meta.endedAt > 0 && Date.now() - G.meta.endedAt < CER_WAIT && votesPending(G).length > 0;
 // v600: a duel is settled once both teams have every player scored on the hole; fewest sips in average wins, a tie gives nobody the stroke.
 function duelResult(G, d) {
   const avg = tid => { const tm = G.byId[tid], ps = tm?.players || []; return ps.length && ps.every(p => Number.isFinite(p.scores[d.hole])) ? ps.reduce((s, p) => s + holeTotal(p, d.hole), 0) / ps.length : null; };

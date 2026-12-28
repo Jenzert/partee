@@ -92,9 +92,10 @@ const tee = async p => { await new Promise(r => setTimeout(r, 1800)); const g = 
       await fin.click(); await wait(500); await tee(p);
     }
   }
-  await wait(900); await shot(c, "15a-drumroll");
+  await wait(900); if (await c.locator("#vgnow").count()) { await c.click("#vgnow"); await wait(400); } await shot(c, "15a-drumroll");
   await wait(2000); await shot(c, "15b-third"); await c.click(".ceremony"); await wait(500); await shot(c, "15-ceremony");
   await c.click("#cerclose"); await wait(300);
+  for (const p of [host, b]) await p.click("#vgnow", { timeout: 3000 }).catch(() => {}); await wait(800);
   await host.click("#cerclose", { timeout: 6000 }).catch(() => {}); await wait(400);
   for (const p of [b]) await p.click("#cerclose", { timeout: 6000 }).catch(() => {});
   await host.click("[data-tab=board]"); await wait(800); await shot(host, "16-board-done", true);

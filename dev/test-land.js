@@ -49,7 +49,7 @@ const sheet = (p, sel) => p.evaluate(async sel => {
     if (await fig.count()) { await fig.scrollIntoViewIfNeeded(); await fig.click(); await wait(900); await shot("bilde"); r = await sheet(p, "#sheetbg"); check(!r.length, `${w}×${h} bildearket for «Beste lagbilde»: alle knappene kan nås ` + r.join(" | ")); await p.keyboard.press("Escape"); await wait(600); }
     else check(false, `${w}×${h} fant lagbildet på tavla`);
     // Finish the night and run the prize-giving.
-    await put("games/landxx/meta/status", "done"); await put("games/landxx/meta/endedAt", Date.now());
+    await put("games/landxx/meta/status", "done"); await put("games/landxx/meta/endedAt", Date.now() - 16 * 60000); // v627: past the wait for award votes
     const q = await ctx.newPage(); await q.addInitScript(() => localStorage.removeItem("pubgolf.cer.landxx"));
     await q.goto(SITE + "#g-landxx"); await wait(1500);
     for (let k = 0; k < 30 && !(await q.$(".reveal:not(.place) h1")); k++) { await q.locator(".ceremony").click({ force: true, position: { x: w / 2, y: h / 2 } }).catch(() => {}); await wait(400); }

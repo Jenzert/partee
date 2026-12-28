@@ -3612,6 +3612,24 @@ details.sheet .rfilm{margin-top:12px}
 /* v626: the hole buttons in one row that scrolls sideways, like the hole numbers under them. Wrapped into three rows on a small phone,
    they pushed the + buttons below the screen edge on the first hole. The fade on the right shows there is more. */
 .refhead .hchips.wide{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-right:-14px;padding-right:22px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
+/* v627: the board while the last votes come in */
+.votegate{background:var(--green-d);color:#fbf3dc;border:1.5px solid var(--ink);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.votegate .label{color:var(--gold);font-weight:700;font-size:.82rem;text-transform:none;letter-spacing:.01em}
+.votegate h2{font-family:var(--f-head);font-size:1.5rem;line-height:1.1;margin:0;color:#fff}
+.votegate p{margin:0;font-size:.9rem;line-height:1.35}
+.votegate .vgwho{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.votegate .vgwho .vwl{font-size:.8rem;opacity:.85;margin-right:2px}
+.votegate .vwc{background:rgba(255,255,255,.12);border-radius:999px;padding:4px 10px;font-size:.82rem;font-weight:600}
+.votegate .vwc.me{background:var(--gold);color:var(--ink)}
+.votegate .vgacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+.votegate .vgacts .ghost{color:#fbf3dc;text-decoration:underline;min-height:44px}
+.votegate .small.muted{color:rgba(251,243,220,.75)}
+.votegate .vgacts .primary{width:auto;min-height:46px;padding:8px 22px;flex:none}
+/* v628: the award ideas the host taps mid-round were 26 px high */
+.awideas .camchip{min-height:36px;padding-top:6px;padding-bottom:6px;display:inline-flex;align-items:center}
+/* v629: share the route so other groups land on its leaderboard */
+.rboard .rbshare{display:block;width:100%;margin-top:10px;min-height:44px}
+
 
 /* v618: theme packs in the set-up */
 .packs{display:grid;gap:10px}
@@ -4569,6 +4587,18 @@ function awardResult(G, i) {
   }
   return { winner, counts };
 }
+// v627: who still owes a vote when the night is over. A team owes one on each award nobody has picked a winner for yet,
+// as long as there is another team it can vote for (on the photo award: another team with a photo).
+function votesPending(G) {
+  if (G.mode !== "teams") return [];
+  const teams = G.teams.filter(t => t.players.length), aw = G.meta.awards || [];
+  if (teams.length < 2) return [];
+  return teams.filter(t => aw.some((a, i) => !a.winner && G.votes?.[t.id]?.[i] == null && teams.some(o => o.id !== t.id && (!/bilde/i.test(a.title) || o.photo))));
+}
+// The prize-giving waits for the votes, so the winner it names is the one that stands. Up to 15 minutes after the end, or until this phone
+// chooses to see it now. A round that ended long ago (opened the morning after) never waits.
+const CER_WAIT = 15 * 60000;
+const cerGo = {}, cerHold = G => G.status === "done" && !cerGo[G.gid] && !ls.get("pubgolf.cer." + G.gid, false) && +G.meta.endedAt > 0 && Date.now() - G.meta.endedAt < CER_WAIT && votesPending(G).length > 0;
 // v600: a duel is settled once both teams have every player scored on the hole; fewest sips in average wins, a tie gives nobody the stroke.
 function duelResult(G, d) {
   const avg = tid => { const tm = G.byId[tid], ps = tm?.players || []; return ps.length && ps.every(p => Number.isFinite(p.scores[d.hole])) ? ps.reduce((s, p) => s + holeTotal(p, d.hole), 0) / ps.length : null; };
@@ -5493,7 +5523,10 @@ function onGameData() {
       data.closing = true; setTimeout(() => { const g = data.G; if (g && g.status === "live" && playing(g).every(t => t.done)) put(g.gid, "", { ...g.meta, status: "done", endedAt: Date.now() }); refresh(); }, G.meta.host === DEV ? 300 : 2500);
     }
     if (data.lastStatus === "live" && G.status === "done") { view.tab = "board"; view.cheered = true; anim = true; }
-    if (G.status === "done" && !ls.get("pubgolf.cer." + G.gid, false)) setTimeout(() => ceremony(G), data.lastStatus ? 600 : 300);
+    if (G.status === "done" && !ls.get("pubgolf.cer." + G.gid, false)) {
+      if (!cerHold(G)) setTimeout(() => ceremony(data.G || G), data.lastStatus ? 600 : 300);
+      else if (data.cerTimer !== G.gid) { data.cerTimer = G.gid; setTimeout(() => { if (data.G?.gid === G.gid) refresh(); }, Math.max(1000, CER_WAIT - (Date.now() - G.meta.endedAt) + 500)); }
+    }
     data.lastStatus = G.status;
   }
   rerender(); if (anim) animateIn();
@@ -7023,7 +7056,7 @@ function routeBoard(G, finished) {
   const row = e => `<div class="rbrow${ours(e) ? " ours" : ""}"><span class="rbpl">${place(e)}</span><span class="rbname"><b>${esc(e.emoji)} ${esc(e.name)}</b><small>${ours(e) ? "I kveld" : nbDate(e.at, NB_DM)}${e.n > 1 ? ` · ${e.n} spillere` : ""}</small></span><span class="rbavg ${parClass(e.avg)}">${fmtAvg(e.avg)}</span></div>`;
   return `<div class="lbl-row" id="routeboard"><strong>Rutas toppliste</strong><span>${list.length === 1 ? "Første lag på ruta" : `${list.length} lag har spilt ruta`}</span></div>
   <section class="sheet rboard">${newRec ? `<p class="rbnew"><span aria-hidden="true">🏆</span> Ny rekord på ruta!</p>` : ""}${top.map(row).join("")}${extra.length ? `<div class="rbgap" aria-hidden="true">⋯</div>${extra.map(row).join("")}` : ""}
-  <p class="small muted rbnote">Snitt mot par per spiller, uten bonus fra kåringer og dueller. Lagnavnene vises for alle som spiller samme rute.</p></section>`;
+  <p class="small muted rbnote">Snitt mot par per spiller, uten bonus fra kåringer og dueller. Lagnavnene vises for alle som spiller samme rute.</p>${routeShareable(G) ? `<button class="soft rbshare" id="rbshare">Utfordre andre på ruta</button>` : ""}</section>`;
 }
 function tabBoard(G) {
   const { rows, teamRows, finished } = standings(G), holes = G.holes; let trend = {};
@@ -7035,20 +7068,22 @@ function tabBoard(G) {
   const cur = G.mode === "ref" && !finished ? holes[G.meta.current || 0] : null;
   const news = G.status === "live" && G.feed[0] && Date.now() - G.feed[0].at < 20 * 60000 ? G.feed[0] : null;
   const nextGid = rematchOf(G);
+  const hold = cerHold(G); // v627: everyone is in, but the votes aren't: no winner on show yet
   // Before anyone has moved or scored, every lane on «Løpet» sits on hole 1: one line in the empty card says it better.
   const atStart = G.mode === "teams" && G.status === "live" && !rows.some(r => r.thru) && G.teams.every(t => !t.done && !(t.hole > 0));
   const nxt = nextGid ? `<button class="resume nextround" id="gorematch"><span class="rsdot" aria-hidden="true"></span><span class="rstxt"><small>Revansj er klar</small><strong>Kode ${esc(nextGid.toUpperCase())}</strong></span><span class="rsgo">Bli med <span aria-hidden="true">→</span></span></button>` : "";
   if (news && news.id !== data.newsId) { data.newsAt = data.newsId ? Date.now() : 0; data.newsId = news.id; } // the first one on screen comes in with the page
   return `${nxt}${news ? `<p class="newsline ${Date.now() - (data.newsAt || 0) < 500 ? "newnews" : ""}"><span class="nl">Siste nytt</span><span class="femo" aria-hidden="true">${esc(news.emo || "•")}</span><span class="grow">${esc(news.text)}</span><span class="fago">${ago(news.at)}</span></p>` : ""}
-  ${finished && !scored.length && rows[0]?.thru ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !(rows[1]?.thru && rows[1].toPar === rows[0].toPar) ? "Kveldens julemester" : "Ferdig spilt"}</span><h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? "Uavgjort!" : esc(rows[0].p.name) + " vant!"}</h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? `<p class="wnames">${esc(listNames(rows.filter(r => r.thru && r.toPar === rows[0].toPar).map(r => r.p.name)))} deler seieren</p>` : ""}
+  ${hold ? voteGate(G) : ""}
+  ${finished && !hold && !scored.length && rows[0]?.thru ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !(rows[1]?.thru && rows[1].toPar === rows[0].toPar) ? "Kveldens julemester" : "Ferdig spilt"}</span><h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? "Uavgjort!" : esc(rows[0].p.name) + " vant!"}</h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? `<p class="wnames">${esc(listNames(rows.filter(r => r.thru && r.toPar === rows[0].toPar).map(r => r.p.name)))} deler seieren</p>` : ""}
     <p><span>${rows[0].toPar === 0 ? "Akkurat på par" : fmtPar(rows[0].toPar) + " mot par"}</span><span>${rows[0].strokes} slurker på ${holes.length} hull</span></p></section>` : ""}
-  ${finished && scored.length ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !tie ? "Kveldens julemester" : "Ferdig spilt"}</span><h1>${tie ? "Uavgjort!" : `${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} vant!`}</h1>${tie ? `<p class="wnames">${esc(listNames(scored.filter(r => r.rank === 1).map(r => r.tm.name)))} deler seieren</p>` : ""}
+  ${finished && hold ? "" : finished && scored.length ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !tie ? "Kveldens julemester" : "Ferdig spilt"}</span><h1>${tie ? "Uavgjort!" : `${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} vant!`}</h1>${tie ? `<p class="wnames">${esc(listNames(scored.filter(r => r.rank === 1).map(r => r.tm.name)))} deler seieren</p>` : ""}
     <p><span>${fmtAvg(scored[0].total) === "E" ? "Akkurat på par" : fmtAvg(scored[0].total) + " mot par"}</span>${bestP ? `<span>Kveldens golfer: ${esc(bestP.p.name)} (${fmtPar(bestP.toPar)})</span>` : ""}</p></section>${picHero(G)}`
     : finished && rows[0]?.thru ? "" : scored.length && !tie ? `<section class="hero"><h1${scored[0].tm.name.length > 16 ? ' class="longname"' : ""}>${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} <span class="hl">leder!</span></h1>${goalLine(G)}</section>` : `<section class="hero"><h1>Hvem <span class="hl">leder?</span></h1></section>`}
-  ${finished && rows.some(r => r.thru) ? `<button class="storybtn" id="storyopen"><span class="sbplay" aria-hidden="true">▶</span><span class="grow"><b>Se kveldens historie</b><small>Barene, bildene og vinneren, kort for kort</small></span></button><button class="primary sharebtn" id="shareresult">Del resultatet</button><button class="ghost sharetext" id="sharetext">Kopier som tekst til gruppechatten</button>` : ""}
+  ${finished && !hold && rows.some(r => r.thru) ? `<button class="storybtn" id="storyopen"><span class="sbplay" aria-hidden="true">▶</span><span class="grow"><b>Se kveldens historie</b><small>Barene, bildene og vinneren, kort for kort</small></span></button><button class="primary sharebtn" id="shareresult">Del resultatet</button><button class="ghost sharetext" id="sharetext">Kopier som tekst til gruppechatten</button>` : ""}
   ${G.meta.prev && rows.some(r => r.thru) ? vsLast(G, teamRows, rows, finished) : ""}
-  ${finished && rows.some(r => r.thru) ? `<button class="ghost tiny" id="replaycer">Se premieutdelingen igjen</button>` : ""}
-  ${finished && G.holes.length && !rematchOf(G) ? `<button class="soft rematch" id="rematch">Revansj? Spill samme rute igjen</button>` : ""}
+  ${finished && !hold && rows.some(r => r.thru) ? `<button class="ghost tiny" id="replaycer">Se premieutdelingen igjen</button>` : ""}
+  ${finished && !hold && G.holes.length && !rematchOf(G) ? `<button class="soft rematch" id="rematch">Revansj? Spill samme rute igjen</button>` : ""}
   ${!finished && !rows.some(r => r.thru) ? `<section class="emptycard busycard">${MASCOT}<div><h3>Ingen slurker ennå</h3><p class="small">${G.mode === "teams" ? "Lagene fører under «Vårt lag» på sine mobiler." : "Dommeren fører under «Dommer»."} Tavla oppdaterer seg selv.</p>${atStart && holes[0] ? `<p class="firststop"><span class="fsemo" aria-hidden="true">${G.teams.filter(t => t.players.length).map(t => `<i>${esc(t.emoji)}</i>`).join("")}</span><span>Alle starter på <b>${esc(holes[0].name)}</b><small>${esc(holes[0].drink)} · par ${holes[0].par}</small></span></p>` : ""}</div></section>` : ""}
   ${cur ? `<section class="sheet nowcard"><span class="no">${(G.meta.current || 0) + 1}</span>
     <div><span class="label">Nå · hull ${(G.meta.current || 0) + 1} av ${holes.length}</span><h3>${esc(cur.name)}</h3><p class="small muted">${PINT}${esc(cur.drink)} · par ${cur.par}</p></div>
@@ -7060,7 +7095,7 @@ function tabBoard(G) {
     const n = G.teams.filter(t => t.photo && t.id !== myT).length;
     return n ? `<button class="tovote" id="tovote"><span class="pcam" aria-hidden="true"></span><span class="grow"><b>Stem på beste lagbilde</b><small>${n} ${n === 1 ? "bilde" : "bilder"} å velge mellom · −${+G.meta.awards[pi].bonus || 0} slag til vinneren</small></span><span aria-hidden="true">↓</span></button>` : ""; })()}
   ${G.mode === "teams" && G.status === "live" && !myT && !readOnly ? `<button class="specjoin" data-go="team"><span class="sjemo" aria-hidden="true">🏌️</span><span class="grow"><b>Lyst til å bli med?</b><small>Lag et nytt lag, eller velg laget ditt hvis det allerede er med.</small></span><span class="sjgo" aria-hidden="true">→</span></button>` : ""}
-  ${(pod = podium(G), "")}${pod.length > 1 && (finished || G.mode === "ref") ? `<div class="lbl-row"><strong>Pallen</strong><span>${finished ? "Sluttresultat" : "Akkurat nå"}</span></div>
+  ${(pod = podium(G), "")}${pod.length > 1 && ((finished && !hold) || G.mode === "ref") ? `<div class="lbl-row"><strong>Pallen</strong><span>${finished ? "Sluttresultat" : "Akkurat nå"}</span></div>
   <section class="sheet"><div class="podium">${[1, 0, 2].map(k => pod[k] ? `<div class="pl p${Math.min(pod[k].rank, 3)}">${pod[k].rank === 1 ? `<span class="crown">👑</span>` : ""}<span class="pemo">${esc(pod[k].tm.emoji)}</span><strong>${esc(pod[k].tm.name)}</strong>
     <span class="topar ${parClass(pod[k].total)}">${fmtAvg(pod[k].total)}</span><div class="blk">${pod[k].rank}${pod.filter(x => x.rank === pod[k].rank).length > 1 ? `<small class="pdelt">delt</small>` : ""}</div></div>` : "<div></div>").join("")}</div></section>` : ""}
   ${finished ? awardsBlock(G) : ""}
@@ -7384,6 +7419,21 @@ function picResult(G, teams, winner, counts, myT, a) {
   if (myT && G.byId[myT]) { const mine = counts[myT] || 0; return `<p class="awres">${mine ? `Dere fikk ${st(mine)}.` : `Dere fikk ingen stemmer denne gangen.`} <span>${esc(w.name)} vant${tail}.</span></p>`; }
   return `<p class="awres">${esc(w.emoji)} ${esc(w.name)} vant${tail}.</p>`;
 }
+// v627: the night is over and some teams still owe a vote. Instead of the winner, the board says what is missing and who,
+// and the prize-giving starts on every phone by itself when the last vote is in.
+function voteGate(G) {
+  const left = votesPending(G), myT = myTeamId(G.gid), mine = left.some(t => t.id === myT), host = G.meta.host === DEV;
+  const mins = Math.max(1, Math.ceil((CER_WAIT - (Date.now() - G.meta.endedAt)) / 60000));
+  const others = left.filter(t => t.id !== myT);
+  return `<section class="votegate" role="status">
+    <span class="label">Alle lagene er i mål</span>
+    <h2>${mine ? "Stem først, så kommer vinneren" : "Premieutdelingen venter på stemmene"}</h2>
+    <p>${mine ? "Kåringene gir minus på tavla og kan snu resultatet. Når alle har stemt, starter premieutdelingen av seg selv." : "Dere har stemt. Premieutdelingen starter av seg selv når de siste stemmene er inne."}</p>
+    <p class="vgwho"><span class="vwl">Mangler</span>${mine ? `<span class="vwc me">Dere</span>` : ""}${others.map(t => `<span class="vwc"><i aria-hidden="true">${esc(t.emoji)}</i> ${esc(t.name)}</span>`).join("")}</p>
+    <div class="vgacts">${mine ? `<button class="primary" id="vgvote">Stem nå</button>` : ""}<button class="ghost tiny" id="vgnow">${host ? "Del ut premiene nå" : "Vis vinneren nå"}</button></div>
+    <p class="small muted">Senest om ${mins} min deles premiene ut uansett.</p>
+  </section>`;
+}
 function voteWait(G, teams, i, myT, photos) {
   if (teams.length < 2 || photos.length < 2) return "";
   const left = teams.filter(t => G.votes[t.id]?.[i] == null).sort((x, y) => (y.id === myT) - (x.id === myT));
@@ -7491,6 +7541,9 @@ function bindBoard(G) {
   // Same bars, fresh challenges, a new code: the losers usually want another go.
   document.getElementById("gorematch")?.addEventListener("click", () => { buzz(); go({ name: "game", gid: rematchOf(G), jd: lastTeam(G) }); window.scrollTo(0, 0); });
   document.getElementById("replaycer")?.addEventListener("click", () => { buzz(); ceremony(data.G || G); });
+  document.getElementById("vgvote")?.addEventListener("click", () => { const t = document.getElementById("awardsec"); if (!t) return; buzz(10); t.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
+  document.getElementById("vgnow")?.addEventListener("click", () => { cerGo[G.gid] = true; buzz(20); refresh(); });
+  document.getElementById("rbshare")?.addEventListener("click", () => { buzz(); shareRoute(G); });
   document.getElementById("rematch")?.addEventListener("click", () => {
     const base = G.meta.name.replace(/^Revansj: /, "");
     draft = { step: 2, name: ("Revansj: " + base).slice(0, 60), area: G.meta.area || "", count: G.holes.length, price: G.meta.price || "blandet",
@@ -7520,6 +7573,7 @@ function bindBoard(G) {
       setTimeout(() => { if (btn.isConnected && btn.dataset.armed) { delete btn.dataset.armed; btn.classList.remove("armed"); btn.textContent = "Har noen lag gitt opp? Avslutt runden for alle"; } }, 5000);
       return;
     }
+    cerGo[G.gid] = true; // v627: «kåre vinneren nå» means now on this phone, votes or not
     if (put(G.gid, "", { ...G.meta, status: "done", endedAt: Date.now() })) feedPost(G.gid, "Verten avsluttet runden", "🏁");
     buzz(60); refresh(); window.scrollTo(0, 0);
   });
@@ -7707,6 +7761,7 @@ function resultText(G) {
   if (T.length) { lines.push("", "Kveldens titler:"); T.forEach(x => lines.push(`${x.e} ${x.t}: ${listNames(x.who.map(p => p.name))}`)); }
   const vs = vsItems(G);
   if (vs.length) { lines.push("", "Mot forrige runde:"); vs.forEach(x => lines.push(`${x.label}: ${vsWord(x).replace(/^[▲▼] /, "")}`)); }
+  if (routeShareable(G)) lines.push("", `Spill samme rute og prøv å slå oss: ${routeLink(G)}`);
   lines.push("", IN_CLAUDE ? "Spilt med Partee" : `Spilt med Partee · ${NATIVE ? WEB_URL : location.origin + location.pathname}`);
   return lines.join("\n");
 }
@@ -7983,8 +8038,35 @@ function bindPlayers(G) {
 
 /* ---------- boot ---------- */
 function startFromHash() {
+  const r = location.hash.match(/^#rute-([a-z0-9]{4,12})$/i);
+  if (r) { history.replaceState(null, "", location.pathname + location.search); go({ name: "home" }); return playRoute(r[1].toLowerCase()); }
   const m = location.hash.match(/^#g-([a-z0-9]{4,12})$/i);
   go(m ? { name: "game", gid: m[1].toLowerCase() } : { name: "home" });
+}
+// v629: a route can travel. «Spill ruta selv» links open the same bars, drinks and pars as a new round of your own,
+// so the route's leaderboard gets other groups on it. Only the route is copied: no names, teams or photos.
+const routeLink = G => (NATIVE ? WEB_URL : location.origin + location.pathname) + "#rute-" + G.gid;
+const routeShareable = G => boardOn() && !IN_CLAUDE && G.holes.length >= 3;
+async function playRoute(gid) {
+  if (typeof backend.get !== "function") return;
+  let m = null; try { m = await backend.get(gid, "meta"); } catch {}
+  const holes = Array.isArray(m?.holes) ? m.holes : m?.holes && typeof m.holes === "object" ? Object.values(m.holes) : [];
+  const hs = holes.filter(h => h && typeof h.name === "string" && h.name.trim()).map(h => { const o = { name: String(h.name).slice(0, 80), drink: String(h.drink || "Pils").slice(0, 40), par: Math.max(1, Math.min(9, Math.round(+h.par) || 3)) };
+    for (const k of ["address", "lat", "lon", "ute"]) if (h[k] != null && h[k] !== "") o[k] = h[k]; return o; });
+  if (hs.length < 3) return toast("Fant ikke ruta. Kanskje lenken er kuttet.", "🤔");
+  const area = typeof m.area === "string" ? m.area.slice(0, 60) : "";
+  draft = { step: 2, name: (area ? `Pubgolf på ${area}` : "Pubgolf").slice(0, 60), area, count: hs.length, price: typeof m.price === "string" ? m.price : "blandet", ute: false,
+    holes: withChallenges(hs), busy: false, note: "Samme barer, drinker og par som ruta dere fikk tilsendt. Bytter dere en bar, blir det en ny toppliste.", players: [], mode: backend.live ? "teams" : "ref" };
+  buzz(); go({ name: "create" }); window.scrollTo(0, 0); track("spill_ruta");
+}
+async function shareRoute(G) {
+  track("del_ruta");
+  const rec = (data.rboard?.[routeKey(G.holes)]?.list || [])[0];
+  const text = `${rec ? `Rekorden på ruta vår er ${fmtAvg(rec.avg) === "E" ? "akkurat på par" : fmtAvg(rec.avg) + " mot par"} (${rec.emoji} ${rec.name}). Klarer dere å slå den?` : "Spill samme pubgolf-rute som oss og se om dere slår oss."} ${G.holes.map(h => h.name).join(" → ")}`;
+  const url = routeLink(G);
+  if (navigator.share) { try { await navigator.share({ text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(text + "\n" + url); toast("Lenken til ruta er kopiert", "📋"); }
+  catch { openSheet(`<div class="shead"><div><h3>Lenken til ruta</h3><p class="small muted">Merk teksten og kopier den</p></div></div><textarea class="resulttext" readonly rows="4">${esc(text + "\n" + url)}</textarea>`, el => el.querySelector("textarea").select()); }
 }
 // v412: the phone's back button (or a swipe back) walks back inside the app, one step at a time, instead of leaving it:
 // a sheet closes first, then the same step back as the arrow in the bar. A guard entry in history catches the press.
@@ -7999,7 +8081,7 @@ addEventListener("popstate", () => {
   else if (view?.name !== "home" && typeof setBar.back === "function") setBar.back();
   backGuard();
 });
-addEventListener("hashchange", () => { if (history.state?.pt) return; const m = location.hash.match(/^#g-([a-z0-9]{4,12})$/i); if (m && m[1].toLowerCase() !== view.gid) startFromHash(); });
+addEventListener("hashchange", () => { if (history.state?.pt) return; if (/^#rute-/i.test(location.hash)) return startFromHash(); const m = location.hash.match(/^#g-([a-z0-9]{4,12})$/i); if (m && m[1].toLowerCase() !== view.gid) startFromHash(); });
 document.body.insertAdjacentHTML("beforeend", `<div class="netpill" id="netpill" role="status" aria-live="polite" hidden><b>Mistet nettet</b><span>Det dere fører, huskes og sendes når nettet er tilbake.</span></div>`);
 startFromHash();
 const fallBack = () => { if (backend.kind === "wait") { backend = localBackend(); go(view.name === "create" ? view : { ...view }); } };

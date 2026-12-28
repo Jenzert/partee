@@ -2919,6 +2919,24 @@ details.sheet .rfilm{margin-top:12px}
 /* v626: the hole buttons in one row that scrolls sideways, like the hole numbers under them. Wrapped into three rows on a small phone,
    they pushed the + buttons below the screen edge on the first hole. The fade on the right shows there is more. */
 .refhead .hchips.wide{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-right:-14px;padding-right:22px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
+/* v627: the board while the last votes come in */
+.votegate{background:var(--green-d);color:#fbf3dc;border:1.5px solid var(--ink);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.votegate .label{color:var(--gold);font-weight:700;font-size:.82rem;text-transform:none;letter-spacing:.01em}
+.votegate h2{font-family:var(--f-head);font-size:1.5rem;line-height:1.1;margin:0;color:#fff}
+.votegate p{margin:0;font-size:.9rem;line-height:1.35}
+.votegate .vgwho{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.votegate .vgwho .vwl{font-size:.8rem;opacity:.85;margin-right:2px}
+.votegate .vwc{background:rgba(255,255,255,.12);border-radius:999px;padding:4px 10px;font-size:.82rem;font-weight:600}
+.votegate .vwc.me{background:var(--gold);color:var(--ink)}
+.votegate .vgacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+.votegate .vgacts .ghost{color:#fbf3dc;text-decoration:underline;min-height:44px}
+.votegate .small.muted{color:rgba(251,243,220,.75)}
+.votegate .vgacts .primary{width:auto;min-height:46px;padding:8px 22px;flex:none}
+/* v628: the award ideas the host taps mid-round were 26 px high */
+.awideas .camchip{min-height:36px;padding-top:6px;padding-bottom:6px;display:inline-flex;align-items:center}
+/* v629: share the route so other groups land on its leaderboard */
+.rboard .rbshare{display:block;width:100%;margin-top:10px;min-height:44px}
+
 
 /* v618: theme packs in the set-up */
 .packs{display:grid;gap:10px}

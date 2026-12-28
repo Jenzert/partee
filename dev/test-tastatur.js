@@ -61,7 +61,7 @@ const ringless = p => p.evaluate(async () => {
   if (await vote.count()) { await vote.focus(); await p.keyboard.press("Enter"); await wait(1200); const v = await (await fetch(`${DB}/games/tabvote/votes/t1.json`)).json(); ok = v && v[0] === "t2"; }
   check(ok, "stemmen på «Beste lagbilde» kan gis med tastaturet");
   // The prize-giving: Enter/Space move it on, and at the end focus lands on «Se hele tavla».
-  await put("games/tabvote/meta/status", "done"); await put("games/tabvote/meta/endedAt", Date.now());
+  await put("games/tabvote/meta/status", "done"); await put("games/tabvote/meta/endedAt", Date.now() - 16 * 60000);
   const q = await mk("tabdev3", { "pubgolf.team.tabvote": '"t2"' }); await q.goto(SITE + "#g-tabvote"); await wait(1400);
   const role = await q.evaluate(() => { const c = document.querySelector(".ceremony"); return c && (c.getAttribute("role") || "") + "|" + (c.getAttribute("aria-label") || c.getAttribute("aria-labelledby") || ""); });
   check(!!role && /dialog/.test(role), "premieutdelingen er merket som dialog for skjermleser: " + role);

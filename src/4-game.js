@@ -72,7 +72,10 @@ function onGameData() {
       data.closing = true; setTimeout(() => { const g = data.G; if (g && g.status === "live" && playing(g).every(t => t.done)) put(g.gid, "", { ...g.meta, status: "done", endedAt: Date.now() }); refresh(); }, G.meta.host === DEV ? 300 : 2500);
     }
     if (data.lastStatus === "live" && G.status === "done") { view.tab = "board"; view.cheered = true; anim = true; }
-    if (G.status === "done" && !ls.get("pubgolf.cer." + G.gid, false)) setTimeout(() => ceremony(G), data.lastStatus ? 600 : 300);
+    if (G.status === "done" && !ls.get("pubgolf.cer." + G.gid, false)) {
+      if (!cerHold(G)) setTimeout(() => ceremony(data.G || G), data.lastStatus ? 600 : 300);
+      else if (data.cerTimer !== G.gid) { data.cerTimer = G.gid; setTimeout(() => { if (data.G?.gid === G.gid) refresh(); }, Math.max(1000, CER_WAIT - (Date.now() - G.meta.endedAt) + 500)); }
+    }
     data.lastStatus = G.status;
   }
   rerender(); if (anim) animateIn();

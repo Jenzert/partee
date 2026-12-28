@@ -57,6 +57,11 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const want = await phones.t1.evaluate(() => standings(data.G).teamRows.map(r => r.tm.name + ":" + r.total.toFixed(2)).join("|"));
   const boards = await Promise.all(Object.values(phones).map(p => p.evaluate(() => standings(data.G).teamRows.map(r => r.tm.name + ":" + r.total.toFixed(2)).join("|"))));
   check(boards.every(x => x === want), "alle fire mobilene viser samme tavle");
+  // v627: votes are still open, so the board waits; «Vis vinneren nå» skips the wait on each phone
+  const gates = await Promise.all(Object.values(phones).map(p => p.locator(".votegate").count()));
+  check(gates.every(n => n === 1), "tavla venter på stemmene på alle mobilene: " + gates.join(","));
+  for (const p of Object.values(phones)) { await p.click("#vgnow").catch(() => {}); }
+  await wait(1500);
   const cer = await Promise.all(Object.values(phones).map(p => p.locator(".ceremony").count()));
   check(cer.every(n => n === 1), "seremonien vises på alle mobilene: " + cer.join(","));
   for (const p of Object.values(phones)) { await p.click(".ceremony").catch(() => {}); await wait(300); await p.click("#cerclose", { timeout: 4000 }).catch(() => {}); }

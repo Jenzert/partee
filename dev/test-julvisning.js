@@ -30,7 +30,7 @@ const seed = (gid, jul, status) => { const teams = {}, players = {}; [["Nisseban
       ok(bd.pic && /Beste lagbilde/.test(bd.t) && /Beste julegenser/.test(bd.t), "tavla viser både «Beste lagbilde» og «Beste julegenser»");
       ok(!bd.over, "tavla renner ikke over i julemodus");
       const fill = await p.evaluate(async () => { const out = []; const o = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { out.push(String(t)); return o.call(this, t, ...a); }; await resultCanvas(data.G); CanvasRenderingContext2D.prototype.fillText = o; return out.join(" | "); });
-      ok(/J ?\| ?U ?\| ?L ?\| ?E ?\| ?M ?\| ?E ?\| ?S ?\| ?T ?\| ?E ?\| ?R|JULEMESTER/.test(fill) && /Beste lagbilde/.test(fill) && /Beste julegenser/.test(fill), "delebildet har julemester og begge kåringene");
+      ok(/J ?\| ?U ?\| ?L ?\| ?E ?\| ?M ?\| ?E ?\| ?S ?\| ?T ?\| ?E ?\| ?R|JULEMESTER/i.test(fill) && /Beste lagbilde/.test(fill) && /Beste julegenser/.test(fill), "delebildet har julemester og begge kåringene");
     }
     await ctx.close();
   }

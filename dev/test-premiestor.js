@@ -22,7 +22,7 @@ const photo = "data:image/svg+xml;base64," + Buffer.from('<svg xmlns="http://www
         const out = [...c.querySelectorAll("*")].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > W + 1); }).map(e => e.tagName + "." + (e.className.baseVal ?? e.className)).slice(0, 3);
         const fc = c.querySelector(".awpol figcaption"), st = c.querySelector(".awstamp");
         let stampOk = true; if (st) { const sb = st.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(st.firstChild); const tb = rg.getBoundingClientRect(); stampOk = tb.left >= sb.left + 4 && tb.right <= sb.right - 4; }
-        return { out, fcCut: fc ? fc.scrollWidth > fc.clientWidth + 1 : null, stampOk, pic: !!fc, win: /VINNER|JULEMESTER/.test(c.innerText) }; });
+        return { out, fcCut: fc ? fc.scrollWidth > fc.clientWidth + 1 : null, stampOk, pic: !!fc, win: /\bvinner\b|julemester/i.test(c.innerText) }; });
       if (r.pic) awards = r; if (r.win) winner = r; }
     check(awards && !awards.out.length, `${z} %: kåringene går ikke ut til siden ${awards?.out.join(" ")}`);
     check(awards && awards.fcCut === false, `${z} %: polaroiden viser hele lagnavnet`);

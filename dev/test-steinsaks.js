@@ -32,7 +32,7 @@ const check = (c, m) => console.log(c ? "✓" : "✗", m);
   check(!r.none, "dommermodus med delt seier: forslaget står der også");
   await seed("stsk4", "teams", [2, 4]);
   r = await run("stsk4", "reduce");
-  check(r.none && /VINNER/.test(r.txt), "én klar vinner: ingen stein, saks, papir");
+  check(r.none && /\bvinner\b/i.test(r.txt), "én klar vinner: ingen stein, saks, papir");
   check(!errs.length, "ingen feil på siden" + (errs.length ? " (" + errs[0] + ")" : ""));
   await b.close();
 })();

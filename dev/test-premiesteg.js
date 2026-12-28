@@ -32,7 +32,7 @@ const put = (p, v) => fetch(`${DB}/${p}.json`, { method: "PUT", body: JSON.strin
     if (s && s.on >= 0 && !seen[s.on]) seen[s.on] = { ...s, t };
     if (/Se hele tavla/.test(t)) seen.win = { s, t };
   }
-  check(seen[0] && /TRESKJEEN/.test(seen[0].t) && seen[0].label === "Treskjeen" && seen[0].past === 0, "treskjeen lyser som første steg");
+  check(seen[0] && /TRESKJEEN/i.test(seen[0].t) && seen[0].label === "Treskjeen" && seen[0].past === 0, "treskjeen lyser som første steg");
   check(seen[1] && /KÅRINGENE/.test(seen[1].t) && seen[1].past === 1, "kåringene er steg to, treskjeen er ferdig");
   check(seen[2] && /3\. PLASS/.test(seen[2].t) && seen[2].label === "3. plass" && /Trykk for å hoppe til vinneren/.test(seen[2].hint), "bronsen er steg tre, og hoppetipset står fortsatt");
   check(seen[4] && seen[4].past === 4 && /Og vinneren er/.test(seen[4].t) && !/Trykk/.test(seen[4].hint), "«Og vinneren er …» tenner pokalen uten hoppetips");

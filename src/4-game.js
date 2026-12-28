@@ -422,7 +422,7 @@ const playerDoc = p => ({ name: p.name, team: p.team || "", tid: p.tid, scores: 
 function stakesCard(G) {
   const aw = [...(G.meta.awards || [])].sort((x, y) => /bilde/i.test(y.title) - /bilde/i.test(x.title)), ch = G.holes.some(h => h.challenge);
   const it = [ch && ["ic-ch", "Utfordring på hvert hull", "Klarer dere den, får dere −1 hver"], G.mode === "teams" && G.teams.length > 1 && ["ic-duel", "Én duell per lag", `Utfordre et lag på et hull. Færrest slurker i snitt får −${DUEL_BONUS}`],
-    ...aw.map(a => [AWARD_EMO[a.title] || "⭐", a.title, /bilde/i.test(a.title) ? `Ta lagbildet i appen. Vinneren får −${+a.bonus || 0}` : `Lagene stemmer. Vinneren får −${+a.bonus || 0}`])].filter(Boolean);
+    ...aw.map(a => [/bilde/i.test(a.title) ? "ic-cam" : /lagnavn/i.test(a.title) ? "ic-tag" : "ic-star", a.title, /bilde/i.test(a.title) ? `Ta lagbildet i appen. Vinneren får −${+a.bonus || 0}` : `Lagene stemmer. Vinneren får −${+a.bonus || 0}`])].filter(Boolean);
   if (it.length < 2) return "";
   return `<section class="stakes"><span class="label">Dette spiller dere om i kveld</span>${it.map(([e, t, x], k) => `<div class="stk1" style="--k:${k}">${e.startsWith("ic-") ? `<span class="ske ${e}" aria-hidden="true"></span>` : `<span class="ske" aria-hidden="true">${e}</span>`}<span class="grow"><b>${esc(t)}</b><small>${esc(x)}</small></span></div>`).join("")}</section>`;
 }
@@ -451,7 +451,7 @@ function duelNudge(G, tm, i) {
   if (i < 1 || (view.duelNo ||= {})[G.gid + ":" + i]) return "";
   const ts = duelTargets(G, tm, i); if (!ts.length) return "";
   const t = ts.find(t => t.hole === i) || ts.sort((a, b) => b.hole - a.hole)[0], same = t.hole === i;
-  return `<section class="duelnudge"><span class="dnico" aria-hidden="true">⚔️</span><div class="grow"><strong>${same ? `${esc(t.name)} er på samme bar` : `${esc(t.name)} er like bak`}</strong><span class="small">Utfordre dem til duell. Færrest slurker i snitt her får −${DUEL_BONUS}.</span></div><div class="dnbtns"><button class="soft" id="dnyes">Utfordre</button><button class="ghost tiny" id="dnno">Ikke nå</button></div></section>`;
+  return `<section class="duelnudge"><span class="dnico" aria-hidden="true"></span><div class="grow"><strong>${same ? `${esc(t.name)} er på samme bar` : `${esc(t.name)} er like bak`}</strong><span class="small">Utfordre dem til duell. Færrest slurker i snitt her får −${DUEL_BONUS}.</span></div><div class="dnbtns"><button class="soft" id="dnyes">Utfordre</button><button class="ghost tiny" id="dnno">Ikke nå</button></div></section>`;
 }
 function duelSheet(G, tm, i) {
   const ts = duelTargets(G, tm, i), h = G.holes[i]; if (!ts.length) return;
@@ -684,7 +684,7 @@ function ceremony(G) {
     const picWin = pw && G.byId[pw]?.photo && !(win && !tie && win.tm.id === pw) && !awSeen ? G.byId[pw] : null;
     const mine = !solo && top.find(r => r.tm.id === myTeamId(G.gid));
     const mineLine = mine && mine.rank > 3 ? `<p class="cermine">${esc(mine.tm.emoji)} Dere ble nr. ${mine.rank} av ${top.length}${spoon.includes(mine) ? " og tar med Treskjeen hjem 🥄" : ` · ${esc(vsPar(mine).replace("Akkurat", "akkurat"))}`}</p>` : "";
-    el.innerHTML = `<div class="reveal"><span class="tag">${G.meta.jul ? "JULEMESTER" : "VINNER"}</span>${win && !tie && win.tm.photo ? `<img class="wphoto" src="${win.tm.photo}" alt="Lagbildet til ${esc(win.tm.name)}">` : ""}<span class="wemo ${win && !tie && win.tm.photo ? "small" : ""}">${esc(who)}</span><h1>${esc(name)}</h1>
+    el.innerHTML = `<div class="reveal"><span class="tag">${G.meta.jul ? "Julemester" : "Vinner"}</span>${win && !tie && win.tm.photo ? `<img class="wphoto" src="${win.tm.photo}" alt="Lagbildet til ${esc(win.tm.name)}">` : ""}<span class="wemo ${win && !tie && win.tm.photo ? "small" : ""}">${esc(who)}</span><h1>${esc(name)}</h1>
       ${win && tie ? `<p class="wnames">${esc(listNames(top.filter(r => r.rank === 1).map(r => r.tm.name)))}</p>` : ""}${win ? `<p class="wsub">${vsPar(win)}</p>${tie ? `<p class="tiebreak"><span class="rps" aria-hidden="true"><i>✊</i><i>✋</i><i>✌️</i></span><span>Vil dere ha én vinner? Ta stein, saks, papir om pokalen.</span></p>` : ""}${win.won.length || win.duels ? `<p class="wawards">${[...win.won].sort((a, b) => /bilde/i.test(b) - /bilde/i.test(a)).map((w, j) => `<span style="--j:${j}">${AWARD_EMO[w] || "⭐"} ${esc(w)}</span>`).join("")}${win.duels ? `<span style="--j:${win.won.length}">⚔️ ${win.duels === 1 ? "Vant duellen" : `Vant ${win.duels} dueller`}</span>` : ""}</p>` : ""}` : ""}
       ${rest.length ? `<div class="cerpod">${rest.map(r => `<span${r.tm.id === myTeamId(G.gid) && !solo ? ` class="me"` : ""}><b>${medal(r)}</b><em class="cpn">${esc(r.tm.emoji)} ${esc(r.tm.name)}</em><i>${esc(fmtAvg(r.total))}</i>${r.tm.id === myTeamId(G.gid) && !solo ? `<small class="cpme">dere</small>` : ""}</span>`).join("")}</div>` : ""}
       ${mineLine}
@@ -1026,7 +1026,7 @@ function tabTeam(G) {
   const last = i >= n - 1, isNow = i === at && !tm.done;
   let cta;
   if (!isNow) cta = `<button class="primary full back2now" id="tonow">Tilbake til hull ${at + 1}</button>`;
-  else if (isNow && i > 0 && doneN === 0 && view.arrived !== `${tm.id}:${i}`) cta = `<button class="primary full" id="arrived">Vi er fremme 🍻</button>`; // on the way: nothing to finish yet
+  else if (isNow && i > 0 && doneN === 0 && view.arrived !== `${tm.id}:${i}`) cta = `<button class="primary full" id="arrived">Vi er fremme</button>`; // on the way: nothing to finish yet
   else { // the moment the last player is in, the button gets one nudge so the team knows it can move on
     const all = tm.players.length && doneN === tm.players.length, key = `${tm.id}:${i}`, fresh = all && view.allIn !== key && view.allInWas === key;
     if (fresh) view.allInAt = Date.now(); view.allInWas = all ? null : key; if (all) { view.allIn = key; dropMissingToast(); }
@@ -1079,7 +1079,7 @@ function tabTeam(G) {
 // The shout buttons: on the hole card, and for a team that finished first and has time to rub it in.
 const cheersBlock = G => G.teams.length > 1 ? `<div class="lbl-row"><strong>Rop til de andre</strong><span>Til alle lagene</span></div>
     ${lastShout(G)}${(cd => `<div class="cheers${cd < 4000 ? ` cool" style="--cd:-${cd}ms` : ""}">`)(Date.now() - (view.lastCheer || 0))}${cheers().map(([e, t], k) => `<button data-cheer="${k}"><span aria-hidden="true">${e}</span>${esc(t)}</button>`).join("")}</div>
-    ${G.meta.host === DEV ? (f => f && Date.now() - f.at < CALL_MS ? `<button class="soft hostcall sent" id="hostcall" style="--hc:${((Date.now() - f.at) / CALL_MS).toFixed(3)}">✓ Sendt · lagene ser nedtellingen</button>` : `<button class="soft hostcall" id="hostcall">⏰ Si fra: 10 min til neste bar</button>`)(lastCall(G)) : ""}` : "";
+    ${G.meta.host === DEV ? (f => f && Date.now() - f.at < CALL_MS ? `<button class="soft hostcall sent" id="hostcall" style="--hc:${((Date.now() - f.at) / CALL_MS).toFixed(3)}">✓ Sendt · lagene ser nedtellingen</button>` : `<button class="soft hostcall" id="hostcall">Si fra: 10 min til neste bar</button>`)(lastCall(G)) : ""}` : "";
 // v556: the latest shout of the last ten minutes sits above the buttons as a speech bubble, so the senders see the words that went out
 // (the line is picked at random) and the others see what they can answer. A new one pops in once.
 function lastShout(G) {

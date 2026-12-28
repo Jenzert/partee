@@ -2867,3 +2867,49 @@ details.sheet .rfilm{margin-top:12px}
 .nearbtn .spinner{flex:none}
 :root{--ic-near:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linejoin='round'%3E%3Cpath d='M20.5 3.5L3.5 10.6l7 2.9 2.9 7z'/%3E%3C/svg%3E")}
 .nearbtn .spinner{border-color:rgba(22,41,31,.18);border-top-color:var(--green)}
+
+/* v624: håndlaget, runde 5. The last spaced capitals and tilted stamps go: every label is set in ordinary letters,
+   and stamps, ribbons and photo captions stand upright. They still land with a small press, just not askew. The
+   game code keeps its capitals, because it is typed in like that. */
+.refhead .holeno small,.teehead .holeno small,.refhead .drink i,.teehead .drink i,.pstats span,.readytag,.chstamp,.gstamp,.awrow.pic .awstamp,.wrow .wname strong em,.lane .lname em,.cap .youtag,.waitlist .wleft,.challenge.inked::after,.myribbon,.stand .rk .tie,.podium .blk .pdelt,.ppol .pvrib,.lastrib,.stand .newtag,.cerpod span.me .cpme,.album .albhole,.photorow figure .winrib,.refrow .nexttag,.stk,.dlst,.modecard .rec,.sticker,.termchip,.parline,.stat span,.lbl-row span,.appbar .bartitle .club,.homehero .est,.golfterm small,.lteam .mno,.masthead i,.feed .fago,.tnight span,.awrow small,.countdown .cdfirst,.feed .fpictag,.awp .awfix,.seatcard .mno,.recap .ravg small,.cersteps li b,.homehero .lastnight small,.tscore.tslab small,.wpic small,.vwait .vwl,.cerpic small,.lvon,.sr-only{text-transform:none;letter-spacing:.01em}
+.refhead .holeno small,.teehead .holeno small{font-size:max(.72rem,11.5px)}
+.pstats span{font-size:max(.68rem,11px)}
+.readytag,.chstamp{font-size:max(.7rem,11px)}
+.awrow.pic .awstamp{font-size:min(.72rem,12px)}
+.wrow .whole small,.album .albhole,.stand .rk .tie,.podium .blk .pdelt,.awp .awfix,.lastrib,.cerpod span.me .cpme,.myribbon,.stand .newtag{font-size:max(.66rem,10.5px)}
+.readytag,.chstamp{transform:none;mix-blend-mode:normal}
+.gstamp{transform:none}
+.awrow.pic .awstamp{transform:none}
+.ppol .ppstamp{font-style:normal;transform:scale(2.2)}
+.myribbon,.lastrib,.photorow figure .winrib{transform:translateX(-50%)}
+.myribbon.ownrib{transform:translateX(-50%)}
+.golfterm{transform:translate(-50%,-50%)}
+.winner .tag,.reveal .tag,.stk{transform:none}
+.lbl-row>span:not(.chip){transform:none}
+.photorow figure,.photorow figure:nth-child(even),.photorow figure.own,.awrow.pic .awpol,.awrow.pic img,.stpics figure,.tsphoto,.ppol,.fitem.fcheer.alt .fshout,.how span:nth-child(2),.how span:nth-child(3){transform:none}
+.photorow figure.own{transform:scale(.96)}
+@keyframes stamp{from{transform:scale(1.6);opacity:0}}
+@keyframes chstamp{from{transform:scale(1.6);opacity:0}to{transform:none;opacity:.9}}
+@keyframes gland{0%{transform:scale(1.6);opacity:0}60%{opacity:1}100%{transform:none}}
+@keyframes awstamp{0%{transform:scale(1.8);opacity:0}100%{transform:none;opacity:1}}
+@keyframes ppstamp{to{opacity:1;transform:none}}
+@keyframes ribin{0%{transform:translateX(-50%) scale(.4);opacity:0}100%{transform:translateX(-50%);opacity:1}}
+@keyframes ribswing{0%{transform:translateX(-50%) translateY(-14px) scale(.6);opacity:0}60%{opacity:1;transform:translateX(-50%) scale(1.04)}100%{transform:translateX(-50%)}}
+@keyframes winrib{0%{opacity:0;transform:translateX(-50%) scale(1.8)}100%{opacity:1;transform:translateX(-50%)}}
+@keyframes stampdown{0%{opacity:0;transform:scale(1.6)}70%{opacity:1;transform:scale(.96)}100%{transform:none}}
+.polaroid,.fthumb,.picremind .prthumb{--r:0deg!important}
+.fthumb,.picremind .prthumb{transform:none}
+.lteam.haspic.lift>:first-child{transform:translateY(-4px) scale(1.08)}
+.codetiles:not(.long) span{flex:0 0 auto;width:42px;min-width:0;font-size:min(2rem,1.9rem)}
+@media (max-width:370px){.codetiles:not(.long) span{width:38px;font-size:1.55rem}}
+.winner .tag,.reveal .tag{text-transform:none;letter-spacing:.01em}
+/* v624: line icons instead of emoji where the night's main buttons and cards still had them */
+.stakes .ske.ic-cam,.stakes .ske.ic-tag,.stakes .ske.ic-star{width:26px;height:26px;background:var(--green);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.stakes .ske.ic-cam{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5h3.8l1.8-2.6h5.8l1.8 2.6h3.8v10.2H3.5z'/%3E%3Ccircle cx='12' cy='13.4' r='3.3'/%3E%3C/svg%3E")}
+.stakes .ske.ic-tag{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3.5 12.2V4.5h7.7l9.3 9.3-7.7 7.7z'/%3E%3Ccircle cx='8' cy='9' r='1.5'/%3E%3C/svg%3E")}
+.stakes .ske.ic-star{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z'/%3E%3C/svg%3E")}
+.duelnudge .dnico{width:30px;height:30px;background:var(--ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 4l11 11M20 4L9 15M13.5 17.5l4 4M10.5 17.5l-4 4M15 15l-2 2.5M9 15l2 2.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 4l11 11M20 4L9 15M13.5 17.5l4 4M10.5 17.5l-4 4M15 15l-2 2.5M9 15l2 2.5'/%3E%3C/svg%3E") center/contain no-repeat}
+#hostcall:not(.sent)::before{content:"";display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-3px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l2.5 2M10 2.5h4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l2.5 2M10 2.5h4'/%3E%3C/svg%3E") center/contain no-repeat}
+.joinrow input::placeholder{text-transform:none;letter-spacing:.02em}
+.codetiles.long span{flex:0 0 auto;width:38px;max-width:none;font-size:1.5rem}
+@media (max-width:340px){.codetiles.long span{width:34px;font-size:1.35rem}}

@@ -156,9 +156,9 @@ function tabBoard(G) {
   const nxt = nextGid ? `<button class="resume nextround" id="gorematch"><span class="rsdot" aria-hidden="true"></span><span class="rstxt"><small>Revansj er klar</small><strong>Kode ${esc(nextGid.toUpperCase())}</strong></span><span class="rsgo">Bli med <span aria-hidden="true">→</span></span></button>` : "";
   if (news && news.id !== data.newsId) { data.newsAt = data.newsId ? Date.now() : 0; data.newsId = news.id; } // the first one on screen comes in with the page
   return `${nxt}${news ? `<p class="newsline ${Date.now() - (data.newsAt || 0) < 500 ? "newnews" : ""}"><span class="nl">Siste nytt</span><span class="femo" aria-hidden="true">${esc(news.emo || "•")}</span><span class="grow">${esc(news.text)}</span><span class="fago">${ago(news.at)}</span></p>` : ""}
-  ${finished && !scored.length && rows[0]?.thru ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !(rows[1]?.thru && rows[1].toPar === rows[0].toPar) ? "KVELDENS JULEMESTER" : "FERDIG SPILT"}</span><h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? "Uavgjort!" : esc(rows[0].p.name) + " vant!"}</h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? `<p class="wnames">${esc(listNames(rows.filter(r => r.thru && r.toPar === rows[0].toPar).map(r => r.p.name)))} deler seieren</p>` : ""}
+  ${finished && !scored.length && rows[0]?.thru ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !(rows[1]?.thru && rows[1].toPar === rows[0].toPar) ? "Kveldens julemester" : "Ferdig spilt"}</span><h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? "Uavgjort!" : esc(rows[0].p.name) + " vant!"}</h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? `<p class="wnames">${esc(listNames(rows.filter(r => r.thru && r.toPar === rows[0].toPar).map(r => r.p.name)))} deler seieren</p>` : ""}
     <p><span>${rows[0].toPar === 0 ? "Akkurat på par" : fmtPar(rows[0].toPar) + " mot par"}</span><span>${rows[0].strokes} slurker på ${holes.length} hull</span></p></section>` : ""}
-  ${finished && scored.length ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !tie ? "KVELDENS JULEMESTER" : "FERDIG SPILT"}</span><h1>${tie ? "Uavgjort!" : `${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} vant!`}</h1>${tie ? `<p class="wnames">${esc(listNames(scored.filter(r => r.rank === 1).map(r => r.tm.name)))} deler seieren</p>` : ""}
+  ${finished && scored.length ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !tie ? "Kveldens julemester" : "Ferdig spilt"}</span><h1>${tie ? "Uavgjort!" : `${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} vant!`}</h1>${tie ? `<p class="wnames">${esc(listNames(scored.filter(r => r.rank === 1).map(r => r.tm.name)))} deler seieren</p>` : ""}
     <p><span>${fmtAvg(scored[0].total) === "E" ? "Akkurat på par" : fmtAvg(scored[0].total) + " mot par"}</span>${bestP ? `<span>Kveldens golfer: ${esc(bestP.p.name)} (${fmtPar(bestP.toPar)})</span>` : ""}</p></section>${picHero(G)}`
     : finished && rows[0]?.thru ? "" : scored.length && !tie ? `<section class="hero"><h1${scored[0].tm.name.length > 16 ? ' class="longname"' : ""}>${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} <span class="hl">leder!</span></h1>${goalLine(G)}</section>` : `<section class="hero"><h1>Hvem <span class="hl">leder?</span></h1></section>`}
   ${finished && rows.some(r => r.thru) ? `<button class="storybtn" id="storyopen"><span class="sbplay" aria-hidden="true">▶</span><span class="grow"><b>Se kveldens historie</b><small>Barene, bildene og vinneren, kort for kort</small></span></button><button class="primary sharebtn" id="shareresult">Del resultatet</button><button class="ghost sharetext" id="sharetext">Kopier som tekst til gruppechatten</button>` : ""}
@@ -688,7 +688,8 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   const fit = (t, px, maxW, font) => { let s = px; x.font = font(s); while (x.measureText(t).width > maxW && s > 20) x.font = font(--s); return s; };
   // Shrink a little, then cut with an ellipsis: long team names stay readable on a phone screen.
   const clip = (t, px, min, maxW, font) => { let s = px; x.font = font(s); while (x.measureText(t).width > maxW && s > min) x.font = font(--s); let u = t; while (x.measureText(u).width > maxW && u.length > 3) u = u.slice(0, -2).trimEnd() + "…"; return u; };
-  const spaced = (t, X, Y, sp) => { x.save(); x.textAlign = "left"; const w = [...t].reduce((a, ch) => a + x.measureText(ch).width + sp, -sp); let cx = X - w / 2; [...t].forEach(ch => { x.fillText(ch, cx, Y); cx += x.measureText(ch).width + sp; }); x.restore(); };
+  // v624: the share picture writes its labels in ordinary letters, no spaced capitals.
+  const spaced = (t, X, Y) => { x.save(); x.textAlign = "center"; x.fillText(t, X, Y); x.restore(); };
   // argyle green field
   x.fillStyle = green; x.fillRect(0, 0, W, H);
   x.fillStyle = "rgba(0,0,0,.10)"; const D = 120;
@@ -701,7 +702,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   rr(80, 80, W - 160, H - 160, 22, null, gold, 4);
   rr(92, 92, W - 184, H - 184, 16, null, "rgba(22,41,31,.25)", 2);
   x.textAlign = "center"; x.textBaseline = "alphabetic";
-  x.fillStyle = green; x.font = body(26, 800); spaced("PARTEE GOLF- & PILSKLUBB", W / 2, 168, 7);
+  x.fillStyle = green; x.font = body(26, 800); spaced("Partee golf- og pilsklubb", W / 2, 168, 7);
   x.fillStyle = ink; fit(G.meta.name, 64, 820, px => serif(px, 800)); x.fillText(G.meta.name, W / 2, 246);
   x.font = body(28, 600); x.fillStyle = "#55604f"; x.fillText([G.meta.area, G.holes.length + " hull", new Date(G.meta.startedAt || G.meta.createdAt || Date.now()).toLocaleDateString("nb-NO", { day: "numeric", month: "long", year: "numeric" })].filter(Boolean).join(" · "), W / 2, 292);
   if (G.meta.jul) { // julemodus: a candy-cane ribbon in place of the brass rule, and a tree on each side of the club name
@@ -745,10 +746,10 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
     x.beginPath(); x.arc(0, 0, 62, 0, Math.PI * 2); x.fillStyle = G.meta.jul ? "#cf4630" : "#e0ae35"; x.fill(); x.shadowColor = "transparent";
     x.setLineDash([7, 5]); x.lineWidth = 3; x.strokeStyle = ink; x.beginPath(); x.arc(0, 0, 54, 0, Math.PI * 2); x.stroke(); x.setLineDash([]);
     x.fillStyle = G.meta.jul ? cream : ink; x.textAlign = "center"; x.font = emo(30); x.fillText("📸", 0, -6);
-    x.font = body(14, 800); x.fillText("BESTE", 0, 18); x.fillText("LAGBILDE", 0, 35);
+    x.font = body(14, 800); x.fillText("Beste", 0, 18); x.fillText("lagbilde", 0, 35);
     x.restore(); x.textAlign = "center";
   }
-  const badge = tie ? "DELT SEIER" : G.meta.jul ? "KVELDENS JULEMESTER" : "KVELDENS MESTER"; x.font = body(26, 800);
+  const badge = tie ? "Delt seier" : G.meta.jul ? "Kveldens julemester" : "Kveldens mester"; x.font = body(26, 800);
   const bw = Math.max(300, [...badge].reduce((a, ch) => a + x.measureText(ch).width + 4, -4) + 64); // room for the letters, whatever the font
   rr(W / 2 - bw / 2, cy + R - 6, bw, 58, 8, "#cf4630", ink, 4);
   x.fillStyle = cream; spaced(badge, W / 2, cy + R + 32, 4);
@@ -780,7 +781,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
     const nm = clip(r.tm.name, 38, 32, r.spoon ? 380 + 282 - nx : 520 + 282 - nx, px => serif(px, 700)); x.fillText(nm, nx, y);
     // v599: a team that won an award carries its mark on the list too (📸 next to the photo winner), so the picture tells the whole night
     if (!r.solo && !(r.emos?.length > 1) && (r.won?.length || r.duels)) { const ex = nx + x.measureText(nm).width + 14, ems = [...(r.won || [])].sort((a, b) => /bilde/i.test(b) - /bilde/i.test(a)).map(w => AWARD_EMO[w] || "⭐").concat(Array(r.duels || 0).fill("⚔️")) /* v610: duel wins too */.slice(0, 3); x.font = emo(28); if (ex + ems.length * 36 <= (r.spoon ? 750 : 830)) ems.forEach((e, j) => x.fillText(e, ex + j * 36, y - 2)); x.fillStyle = ink; }
-    if (r.spoon) { x.font = body(20, 800); x.fillStyle = "#8a6d1f"; spaced("TRESKJEEN", 770, y - 4, 3); x.fillStyle = ink; }
+    if (r.spoon) { x.font = body(20, 800); x.fillStyle = "#8a6d1f"; spaced("Treskjeen", 770, y - 4, 3); x.fillStyle = ink; }
     x.textAlign = "right"; x.font = serif(46, 800); x.fillStyle = r.total < 0 ? green : r.total > 0 ? "#c03a25" : ink; x.fillText(fmtAvg(r.total).replace("−", "-"), 920, y + 2);
     x.strokeStyle = "rgba(22,41,31,.25)"; x.lineWidth = 2; x.setLineDash([3, 7]); x.beginPath(); x.moveTo(150, y + 28); x.lineTo(930, y + 28); x.stroke(); x.setLineDash([]);
     y += twoLine ? 66 : 72;
@@ -792,7 +793,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   // Titles go under the scorecard as long as they clear the footer, also below a full four-line card.
   const fitT = Math.max(0, Math.min(T.length, Math.floor((H - 160 - (y + 14)) / 40) + 1));
   if (fitT) { x.font = body(28, 700); x.fillStyle = ink; T.slice(0, fitT).forEach((t, k) => { const ln = `${t.e} ${t.t}: ${listNames(t.who.map(p => p.name))}`; x.fillText(clip(ln, 28, 22, 800, px => body(px, 700)), W / 2, y + 14 + k * 40); }); }
-  x.font = body(24, 700); x.fillStyle = "#55604f"; spaced((IN_CLAUDE ? "LAGET MED PARTEE" : (NATIVE ? WEB_URL.replace(/^https?:\/\//, "") : location.host + location.pathname).replace(/\/$/, "").toUpperCase()), W / 2, H - 108, 3);
+  x.font = body(24, 700); x.fillStyle = "#55604f"; spaced((IN_CLAUDE ? "Laget med Partee" : (NATIVE ? WEB_URL.replace(/^https?:\/\//, "") : location.host + location.pathname).replace(/\/$/, "")), W / 2, H - 108, 3);
   return c;
 }
 const slugName = n => ("partee-" + String(n || "resultat").toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "o").replace(/å/g, "a").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).slice(0, 60);

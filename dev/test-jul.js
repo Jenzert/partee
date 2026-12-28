@@ -47,7 +47,7 @@ let fails = 0; const check = (c, m) => { console.log(c ? "✓" : "✗", m); if (
   const board = await q.innerText("#app"); await shot(q, "j3-tavle");
   const fill = await q.evaluate(async () => { const out = []; const o = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { out.push(String(t)); return o.call(this, t, ...a); }; const c = await resultCanvas(data.G); CanvasRenderingContext2D.prototype.fillText = o; return { t: out.join(" | "), url: c.toDataURL() }; });
   if (SHOT) require("fs").writeFileSync(SHOT + "/j4-bilde.png", Buffer.from(fill.url.split(",")[1], "base64"));
-  const flat = fill.t.replace(/ \| /g, ""); check(/🎄/.test(flat) && /JULEMESTER/.test(flat), "resultatbildet har juletrær og «KVELDENS JULEMESTER»");
+  const flat = fill.t.replace(/ \| /g, ""); check(/🎄/.test(flat) && /JULEMESTER/i.test(flat), "resultatbildet har juletrær og «KVELDENS JULEMESTER»");
   check(/Julepubgolf/.test(flat), "en runde uten navn heter «Julepubgolf» med dato, også på resultatbildet (v464)");
   await b.close(); process.exit(fails ? 1 : 0);
 })();

@@ -3561,6 +3561,58 @@ details.sheet .rfilm{margin-top:12px}
 :root{--ic-near:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linejoin='round'%3E%3Cpath d='M20.5 3.5L3.5 10.6l7 2.9 2.9 7z'/%3E%3C/svg%3E")}
 .nearbtn .spinner{border-color:rgba(22,41,31,.18);border-top-color:var(--green)}
 
+/* v624: håndlaget, runde 5. The last spaced capitals and tilted stamps go: every label is set in ordinary letters,
+   and stamps, ribbons and photo captions stand upright. They still land with a small press, just not askew. The
+   game code keeps its capitals, because it is typed in like that. */
+.refhead .holeno small,.teehead .holeno small,.refhead .drink i,.teehead .drink i,.pstats span,.readytag,.chstamp,.gstamp,.awrow.pic .awstamp,.wrow .wname strong em,.lane .lname em,.cap .youtag,.waitlist .wleft,.challenge.inked::after,.myribbon,.stand .rk .tie,.podium .blk .pdelt,.ppol .pvrib,.lastrib,.stand .newtag,.cerpod span.me .cpme,.album .albhole,.photorow figure .winrib,.refrow .nexttag,.stk,.dlst,.modecard .rec,.sticker,.termchip,.parline,.stat span,.lbl-row span,.appbar .bartitle .club,.homehero .est,.golfterm small,.lteam .mno,.masthead i,.feed .fago,.tnight span,.awrow small,.countdown .cdfirst,.feed .fpictag,.awp .awfix,.seatcard .mno,.recap .ravg small,.cersteps li b,.homehero .lastnight small,.tscore.tslab small,.wpic small,.vwait .vwl,.cerpic small,.lvon,.sr-only{text-transform:none;letter-spacing:.01em}
+.refhead .holeno small,.teehead .holeno small{font-size:max(.72rem,11.5px)}
+.pstats span{font-size:max(.68rem,11px)}
+.readytag,.chstamp{font-size:max(.7rem,11px)}
+.awrow.pic .awstamp{font-size:min(.72rem,12px)}
+.wrow .whole small,.album .albhole,.stand .rk .tie,.podium .blk .pdelt,.awp .awfix,.lastrib,.cerpod span.me .cpme,.myribbon,.stand .newtag{font-size:max(.66rem,10.5px)}
+.readytag,.chstamp{transform:none;mix-blend-mode:normal}
+.gstamp{transform:none}
+.awrow.pic .awstamp{transform:none}
+.ppol .ppstamp{font-style:normal;transform:scale(2.2)}
+.myribbon,.lastrib,.photorow figure .winrib{transform:translateX(-50%)}
+.myribbon.ownrib{transform:translateX(-50%)}
+.golfterm{transform:translate(-50%,-50%)}
+.winner .tag,.reveal .tag,.stk{transform:none}
+.lbl-row>span:not(.chip){transform:none}
+.photorow figure,.photorow figure:nth-child(even),.photorow figure.own,.awrow.pic .awpol,.awrow.pic img,.stpics figure,.tsphoto,.ppol,.fitem.fcheer.alt .fshout,.how span:nth-child(2),.how span:nth-child(3){transform:none}
+.photorow figure.own{transform:scale(.96)}
+@keyframes stamp{from{transform:scale(1.6);opacity:0}}
+@keyframes chstamp{from{transform:scale(1.6);opacity:0}to{transform:none;opacity:.9}}
+@keyframes gland{0%{transform:scale(1.6);opacity:0}60%{opacity:1}100%{transform:none}}
+@keyframes awstamp{0%{transform:scale(1.8);opacity:0}100%{transform:none;opacity:1}}
+@keyframes ppstamp{to{opacity:1;transform:none}}
+@keyframes ribin{0%{transform:translateX(-50%) scale(.4);opacity:0}100%{transform:translateX(-50%);opacity:1}}
+@keyframes ribswing{0%{transform:translateX(-50%) translateY(-14px) scale(.6);opacity:0}60%{opacity:1;transform:translateX(-50%) scale(1.04)}100%{transform:translateX(-50%)}}
+@keyframes winrib{0%{opacity:0;transform:translateX(-50%) scale(1.8)}100%{opacity:1;transform:translateX(-50%)}}
+@keyframes stampdown{0%{opacity:0;transform:scale(1.6)}70%{opacity:1;transform:scale(.96)}100%{transform:none}}
+.polaroid,.fthumb,.picremind .prthumb{--r:0deg!important}
+.fthumb,.picremind .prthumb{transform:none}
+.lteam.haspic.lift>:first-child{transform:translateY(-4px) scale(1.08)}
+.codetiles:not(.long) span{flex:0 0 auto;width:42px;min-width:0;font-size:min(2rem,1.9rem)}
+@media (max-width:370px){.codetiles:not(.long) span{width:38px;font-size:1.55rem}}
+.winner .tag,.reveal .tag{text-transform:none;letter-spacing:.01em}
+/* v624: line icons instead of emoji where the night's main buttons and cards still had them */
+.stakes .ske.ic-cam,.stakes .ske.ic-tag,.stakes .ske.ic-star{width:26px;height:26px;background:var(--green);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.stakes .ske.ic-cam{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5h3.8l1.8-2.6h5.8l1.8 2.6h3.8v10.2H3.5z'/%3E%3Ccircle cx='12' cy='13.4' r='3.3'/%3E%3C/svg%3E")}
+.stakes .ske.ic-tag{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3.5 12.2V4.5h7.7l9.3 9.3-7.7 7.7z'/%3E%3Ccircle cx='8' cy='9' r='1.5'/%3E%3C/svg%3E")}
+.stakes .ske.ic-star{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z'/%3E%3C/svg%3E")}
+.duelnudge .dnico{width:30px;height:30px;background:var(--ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 4l11 11M20 4L9 15M13.5 17.5l4 4M10.5 17.5l-4 4M15 15l-2 2.5M9 15l2 2.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 4l11 11M20 4L9 15M13.5 17.5l4 4M10.5 17.5l-4 4M15 15l-2 2.5M9 15l2 2.5'/%3E%3C/svg%3E") center/contain no-repeat}
+#hostcall:not(.sent)::before{content:"";display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-3px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l2.5 2M10 2.5h4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l2.5 2M10 2.5h4'/%3E%3C/svg%3E") center/contain no-repeat}
+.joinrow input::placeholder{text-transform:none;letter-spacing:.02em}
+.codetiles.long span{flex:0 0 auto;width:38px;max-width:none;font-size:1.5rem}
+@media (max-width:340px){.codetiles.long span{width:34px;font-size:1.35rem}}
+
+/* v626: the scoring tip sits under the score rows now; a plain card, no inner gold ring */
+.tipcard{box-shadow:none;margin-top:2px}
+/* v626: the hole buttons in one row that scrolls sideways, like the hole numbers under them. Wrapped into three rows on a small phone,
+   they pushed the + buttons below the screen edge on the first hole. The fade on the right shows there is more. */
+.refhead .hchips.wide{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-right:-14px;padding-right:22px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
+
 /* v618: theme packs in the set-up */
 .packs{display:grid;gap:10px}
 .packbtn{align-items:center;padding-top:12px;padding-bottom:12px}
@@ -4197,7 +4249,11 @@ function rtdbBackend(base) { // Firebase Realtime Database over REST + server-se
   base = base.replace(/\/+$/, "");
   const url = (gid, rel) => `${base}/games/${gid}/${rel || "meta"}.json`;
   const req = async (method, u, body) => {
-    const r = await fetch(u, { method, body: body === undefined ? undefined : JSON.stringify(body) });
+    // v625: on one bar of signal a request can hang without ever failing. Give up after 12 s so the queue retries
+    // and the phone says «Uten nett», instead of waiting on a write that is gone. A PUT sent twice lands the same.
+    // A photo gets longer: about one more second per 20 kB.
+    const data = body === undefined ? undefined : JSON.stringify(body), ac = new AbortController(), t = setTimeout(() => ac.abort(), 12000 + (data ? data.length / 20 : 0));
+    let r; try { r = await fetch(u, { method, body: data, signal: ac.signal }); } finally { clearTimeout(t); }
     if (!r.ok) { const e = new Error("http " + r.status); e.code = r.status === 401 || r.status === 403 ? "denied" : r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429 ? "rejected" : "http";
       // A write the database refuses is a bug on our side (or rules out of step with the app): report which kind of write, never the round.
       if (e.code !== "http") TRACK.report("db", `${method} ${r.status} ${u.slice(base.length).replace(/^\/games\/[^/]+/, "").replace(/\/[^/]+\.json.*$/, "").replace(/\.json.*$/, "") || "/meta"}`);
@@ -4216,10 +4272,12 @@ function rtdbBackend(base) { // Firebase Realtime Database over REST + server-se
   return {
     live: true, kind: "rtdb",
     watch(gid, cb) {
-      let tree, closed = false, es;
+      let tree, closed = false, es, heard = Date.now();
       const open = () => {
         es = new EventSource(`${base}/games/${gid}.json`);
-        const on = merge => e => { try { const { path, data } = JSON.parse(e.data); tree = applyAt(tree, path, data, merge); net(true); cb(tree && tree.meta ? tree : null); } catch {} };
+        heard = Date.now();
+        es.addEventListener("keep-alive", () => { heard = Date.now(); });
+        const on = merge => e => { heard = Date.now(); try { const { path, data } = JSON.parse(e.data); tree = applyAt(tree, path, data, merge); net(true); cb(tree && tree.meta ? tree : null); } catch {} };
         es.addEventListener("put", on(false));
         es.addEventListener("patch", on(true));
         es.addEventListener("cancel", () => { net(false); toast("Databasen nektet tilgang. Sjekk reglene i Firebase.", "🔒"); });
@@ -4234,16 +4292,20 @@ function rtdbBackend(base) { // Firebase Realtime Database over REST + server-se
         if (closed) return;
         if (document.visibilityState !== "visible") { hiddenAt = hiddenAt || Date.now(); return; }
         const away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
-        if (es && es.readyState === 1 && away < 60000) return;
+        // v625: the database speaks at least every 30 s (a keep-alive). A stream silent for longer than that died while
+        // the phone was locked, even if it still looks open.
+        if (es && es.readyState === 1 && away < 60000 && Date.now() - heard < 40000) return;
         es?.close(); open();
       };
+      // v625: and while the app is open: a stream quiet for over a minute (wifi to 4G, a tunnel) is replaced.
+      const dog = setInterval(() => { if (!closed && document.visibilityState === "visible" && Date.now() - heard > 70000) { es?.close(); open(); } }, 10000);
       // The phone says the net is gone: show it at once instead of waiting for the stream to time out.
       // When it comes back the old stream may look open but be dead, so start a fresh one; onopen clears the pill.
       const lost = () => { if (!closed) net(false); };
       const back = () => { if (closed || document.visibilityState !== "visible") return; es?.close(); open(); };
       document.addEventListener("visibilitychange", wake);
       addEventListener("online", back); addEventListener("offline", lost);
-      return () => { closed = true; es?.close(); document.removeEventListener("visibilitychange", wake); removeEventListener("online", back); removeEventListener("offline", lost); };
+      return () => { closed = true; clearInterval(dog); es?.close(); document.removeEventListener("visibilitychange", wake); removeEventListener("online", back); removeEventListener("offline", lost); };
     },
     put: (gid, rel, obj) => req("PUT", url(gid, rel), obj),
     async get(gid, rel) { const r = await fetch(url(gid, rel)); if (!r.ok) { const e = new Error("http " + r.status); e.code = "http"; throw e; } return r.json(); },
@@ -4307,7 +4369,7 @@ function netNote() {
 // v428: what a toast adds when the thing just saved is still waiting for the network.
 const offNote = () => online && navigator.onLine !== false ? "" : ". Sendes når nettet er tilbake";
 function net(ok) {
-  if (ok === online) return; online = ok; document.body.classList.toggle("netoff", !ok); // v597: «Live» on the board says «Uten nett» while the phone is offline
+  if (ok === online) return; online = ok; document.body.classList.toggle("netoff", !ok); if (ok) setTimeout(() => kickWriters(), 0); // v625: the database answered, so what waits can go now // v597: «Live» on the board says «Uten nett» while the phone is offline
   const el = document.getElementById("netpill"); if (!el) return;
   const outFor = el.hidden ? 0 : Date.now() - (net.since || Date.now()); clearTimeout(net.t); clearInterval(net.poll);
   const b = el.querySelector("b"), sp = el.querySelector("span");
@@ -4333,6 +4395,14 @@ const outbox = {
   add(k, e) { if (backend.kind !== "rtdb") return 0; const o = outbox.all(); const seq = (o[k]?.seq || 0) + 1; o[k] = { ...e, seq, at: Date.now() }; ls.set(OUTBOX, o); netNote(); return seq; },
   done(k, seq) { const o = outbox.all(); if (o[k] && o[k].seq === seq) { delete o[k]; ls.set(OUTBOX, Object.keys(o).length ? o : null); netNote(); } },
 };
+// Another phone may have moved on while this one was offline or dead: never pull a team back, and keep slurks,
+// penalties and challenges we did not know about. Used for writes that wait out a bad network (v625) and on start.
+async function putFresh(gid, rel, v) {
+  const cur = await backend.get(gid, rel), [c] = rel.split("/");
+  if (cur && c === "teams" && ((cur.hole || 0) > (v.hole || 0) || (cur.done && !v.done))) return;
+  if (cur && c === "players") v = { ...cur, ...v, scores: { ...asObj(cur.scores), ...asObj(v.scores) }, pen: { ...asObj(cur.pen), ...asObj(v.pen) }, ch: { ...asObj(cur.ch), ...asObj(v.ch) }, pw: { ...asObj(cur.pw), ...asObj(v.pw) } };
+  return backend.put(gid, rel, clean(v));
+}
 function replayOutbox() {
   const o = outbox.all();
   Object.entries(o).forEach(([k, e]) => {
@@ -4341,12 +4411,7 @@ function replayOutbox() {
     pending[k] = { v: e.op === "rm" ? null : e.v };
     queueWrite(k, async () => {
       if (e.op === "rm") return backend.remove(e.gid, e.rel);
-      // Another phone may have moved on while this one was dead: never pull a team back, and keep slurks we did not know about.
-      const cur = await backend.get(e.gid, e.rel), [c] = e.rel.split("/");
-      let v = e.v;
-      if (cur && c === "teams" && ((cur.hole || 0) > (v.hole || 0) || (cur.done && !v.done))) return;
-      if (cur && c === "players") v = { ...cur, ...v, scores: { ...asObj(cur.scores), ...asObj(v.scores) }, pen: { ...asObj(cur.pen), ...asObj(v.pen) }, ch: { ...asObj(cur.ch), ...asObj(v.ch) }, pw: { ...asObj(cur.pw), ...asObj(v.pw) } };
-      return backend.put(e.gid, e.rel, clean(v));
+      return putFresh(e.gid, e.rel, e.v);
     }, e.seq);
   });
 }
@@ -4358,7 +4423,7 @@ function queueWrite(key, fn, seq = 0) {
     let tries = 0;
     while (w.next) {
       const f = w.next, sq = w.nextSeq; w.next = null;
-      try { await f(); tries = 0; if (sq) outbox.done(key, sq); if (!online && backend.kind !== "db") net(true); }
+      try { await f(tries > 0); tries = 0; if (sq) outbox.done(key, sq); if (!online && backend.kind !== "db") net(true); }
       catch (e) {
         if (isNetErr(e)) { // bad signal in a basement bar: keep the score and keep trying, however long it takes
           tries++; net(false);
@@ -4389,7 +4454,7 @@ function dropPending(key) {
   const srv = rel ? data.raw[c]?.[id] : data.raw.meta;
   if (canon(srv) !== canon(p.v)) { data.G = model(view.gid, data.raw); rerender(); }
 }
-const isNetErr = e => !e?.code || e.code === "http" || e.code === "unavailable" || e.name === "TypeError";
+const isNetErr = e => e?.name === "AbortError" || !e?.code || e.code === "http" || e.code === "unavailable" || e.name === "TypeError";
 function onWriteError(e) {
   if (e?.code === "invalid_argument" || e?.code === "denied" || e?.code === "permission_denied") {
     readOnly = true; toast(IN_CLAUDE ? "Du har bare lesetilgang. Be eieren invitere deg som redigerer." : "Fikk ikke lagret. Last siden på nytt og prøv igjen.", "🔒"); rerender();
@@ -4401,7 +4466,7 @@ const clean = o => JSON.parse(JSON.stringify(o)); // drops undefined, which Fire
 function put(gid, rel, obj) {
   if (readOnly) { toast("Du har bare lesetilgang.", "🔒"); return false; }
   const k = gid + "|" + rel, v = clean(obj);
-  pending[k] = { v }; queueWrite(k, () => backend.put(gid, rel, v), outbox.add(k, { gid, rel, v, op: "put" })); return true;
+  pending[k] = { v }; queueWrite(k, again => again && backend.kind === "rtdb" && /^(players|teams)\//.test(rel) ? putFresh(gid, rel, v) : backend.put(gid, rel, v), outbox.add(k, { gid, rel, v, op: "put" })); return true;
 }
 function remove(gid, rel) {
   if (readOnly) { toast("Du har bare lesetilgang.", "🔒"); return false; }
@@ -5594,7 +5659,9 @@ function bindJoin(G) {
     if (!name) name = pick(TEAM_NAMES.filter(t => !G.teams.some(x => x.name.toLowerCase() === t.toLowerCase())));
     if (G.teams.some(t => t.name.toLowerCase() === name.toLowerCase())) { toast("Det lagnavnet er tatt. Prøv 🎲", "🙅"); return; }
     const tid = uid(6), now = Date.now();
-    if (!put(G.gid, "teams/" + tid, { name, emoji: j.emo, joinedAt: now, ready: false, hole: 0, done: false, dev: DEV })) return;
+    // v626: the host's own team is ready from the start. The host has no «Vi er klare!» button, so it used to sit at «ikke klare» all evening,
+    // and the start button always asked twice and counted the host among the teams that weren't ready.
+    if (!put(G.gid, "teams/" + tid, { name, emoji: j.emo, joinedAt: now, ready: G.meta.host === DEV, hole: 0, done: false, dev: DEV })) return;
     track("lag_laget");
     j.names.forEach((n, k) => put(G.gid, "players/" + uid(8), { name: n, tid, team: name, scores: {}, pen: {}, ch: {}, joinedAt: now + k })); track("spillere", j.names.length);
     ls.set(myTeamKey(G.gid), tid);
@@ -5778,7 +5845,7 @@ const playerDoc = p => ({ name: p.name, team: p.team || "", tid: p.tid, scores: 
 function stakesCard(G) {
   const aw = [...(G.meta.awards || [])].sort((x, y) => /bilde/i.test(y.title) - /bilde/i.test(x.title)), ch = G.holes.some(h => h.challenge);
   const it = [ch && ["ic-ch", "Utfordring på hvert hull", "Klarer dere den, får dere −1 hver"], G.mode === "teams" && G.teams.length > 1 && ["ic-duel", "Én duell per lag", `Utfordre et lag på et hull. Færrest slurker i snitt får −${DUEL_BONUS}`],
-    ...aw.map(a => [AWARD_EMO[a.title] || "⭐", a.title, /bilde/i.test(a.title) ? `Ta lagbildet i appen. Vinneren får −${+a.bonus || 0}` : `Lagene stemmer. Vinneren får −${+a.bonus || 0}`])].filter(Boolean);
+    ...aw.map(a => [/bilde/i.test(a.title) ? "ic-cam" : /lagnavn/i.test(a.title) ? "ic-tag" : "ic-star", a.title, /bilde/i.test(a.title) ? `Ta lagbildet i appen. Vinneren får −${+a.bonus || 0}` : `Lagene stemmer. Vinneren får −${+a.bonus || 0}`])].filter(Boolean);
   if (it.length < 2) return "";
   return `<section class="stakes"><span class="label">Dette spiller dere om i kveld</span>${it.map(([e, t, x], k) => `<div class="stk1" style="--k:${k}">${e.startsWith("ic-") ? `<span class="ske ${e}" aria-hidden="true"></span>` : `<span class="ske" aria-hidden="true">${e}</span>`}<span class="grow"><b>${esc(t)}</b><small>${esc(x)}</small></span></div>`).join("")}</section>`;
 }
@@ -5807,7 +5874,7 @@ function duelNudge(G, tm, i) {
   if (i < 1 || (view.duelNo ||= {})[G.gid + ":" + i]) return "";
   const ts = duelTargets(G, tm, i); if (!ts.length) return "";
   const t = ts.find(t => t.hole === i) || ts.sort((a, b) => b.hole - a.hole)[0], same = t.hole === i;
-  return `<section class="duelnudge"><span class="dnico" aria-hidden="true">⚔️</span><div class="grow"><strong>${same ? `${esc(t.name)} er på samme bar` : `${esc(t.name)} er like bak`}</strong><span class="small">Utfordre dem til duell. Færrest slurker i snitt her får −${DUEL_BONUS}.</span></div><div class="dnbtns"><button class="soft" id="dnyes">Utfordre</button><button class="ghost tiny" id="dnno">Ikke nå</button></div></section>`;
+  return `<section class="duelnudge"><span class="dnico" aria-hidden="true"></span><div class="grow"><strong>${same ? `${esc(t.name)} er på samme bar` : `${esc(t.name)} er like bak`}</strong><span class="small">Utfordre dem til duell. Færrest slurker i snitt her får −${DUEL_BONUS}.</span></div><div class="dnbtns"><button class="soft" id="dnyes">Utfordre</button><button class="ghost tiny" id="dnno">Ikke nå</button></div></section>`;
 }
 function duelSheet(G, tm, i) {
   const ts = duelTargets(G, tm, i), h = G.holes[i]; if (!ts.length) return;
@@ -6040,7 +6107,7 @@ function ceremony(G) {
     const picWin = pw && G.byId[pw]?.photo && !(win && !tie && win.tm.id === pw) && !awSeen ? G.byId[pw] : null;
     const mine = !solo && top.find(r => r.tm.id === myTeamId(G.gid));
     const mineLine = mine && mine.rank > 3 ? `<p class="cermine">${esc(mine.tm.emoji)} Dere ble nr. ${mine.rank} av ${top.length}${spoon.includes(mine) ? " og tar med Treskjeen hjem 🥄" : ` · ${esc(vsPar(mine).replace("Akkurat", "akkurat"))}`}</p>` : "";
-    el.innerHTML = `<div class="reveal"><span class="tag">${G.meta.jul ? "JULEMESTER" : "VINNER"}</span>${win && !tie && win.tm.photo ? `<img class="wphoto" src="${win.tm.photo}" alt="Lagbildet til ${esc(win.tm.name)}">` : ""}<span class="wemo ${win && !tie && win.tm.photo ? "small" : ""}">${esc(who)}</span><h1>${esc(name)}</h1>
+    el.innerHTML = `<div class="reveal"><span class="tag">${G.meta.jul ? "Julemester" : "Vinner"}</span>${win && !tie && win.tm.photo ? `<img class="wphoto" src="${win.tm.photo}" alt="Lagbildet til ${esc(win.tm.name)}">` : ""}<span class="wemo ${win && !tie && win.tm.photo ? "small" : ""}">${esc(who)}</span><h1>${esc(name)}</h1>
       ${win && tie ? `<p class="wnames">${esc(listNames(top.filter(r => r.rank === 1).map(r => r.tm.name)))}</p>` : ""}${win ? `<p class="wsub">${vsPar(win)}</p>${tie ? `<p class="tiebreak"><span class="rps" aria-hidden="true"><i>✊</i><i>✋</i><i>✌️</i></span><span>Vil dere ha én vinner? Ta stein, saks, papir om pokalen.</span></p>` : ""}${win.won.length || win.duels ? `<p class="wawards">${[...win.won].sort((a, b) => /bilde/i.test(b) - /bilde/i.test(a)).map((w, j) => `<span style="--j:${j}">${AWARD_EMO[w] || "⭐"} ${esc(w)}</span>`).join("")}${win.duels ? `<span style="--j:${win.won.length}">⚔️ ${win.duels === 1 ? "Vant duellen" : `Vant ${win.duels} dueller`}</span>` : ""}</p>` : ""}` : ""}
       ${rest.length ? `<div class="cerpod">${rest.map(r => `<span${r.tm.id === myTeamId(G.gid) && !solo ? ` class="me"` : ""}><b>${medal(r)}</b><em class="cpn">${esc(r.tm.emoji)} ${esc(r.tm.name)}</em><i>${esc(fmtAvg(r.total))}</i>${r.tm.id === myTeamId(G.gid) && !solo ? `<small class="cpme">dere</small>` : ""}</span>`).join("")}</div>` : ""}
       ${mineLine}
@@ -6382,7 +6449,7 @@ function tabTeam(G) {
   const last = i >= n - 1, isNow = i === at && !tm.done;
   let cta;
   if (!isNow) cta = `<button class="primary full back2now" id="tonow">Tilbake til hull ${at + 1}</button>`;
-  else if (isNow && i > 0 && doneN === 0 && view.arrived !== `${tm.id}:${i}`) cta = `<button class="primary full" id="arrived">Vi er fremme 🍻</button>`; // on the way: nothing to finish yet
+  else if (isNow && i > 0 && doneN === 0 && view.arrived !== `${tm.id}:${i}`) cta = `<button class="primary full" id="arrived">Vi er fremme</button>`; // on the way: nothing to finish yet
   else { // the moment the last player is in, the button gets one nudge so the team knows it can move on
     const all = tm.players.length && doneN === tm.players.length, key = `${tm.id}:${i}`, fresh = all && view.allIn !== key && view.allInWas === key;
     if (fresh) view.allInAt = Date.now(); view.allInWas = all ? null : key; if (all) { view.allIn = key; dropMissingToast(); }
@@ -6419,15 +6486,17 @@ function tabTeam(G) {
       <div class="spread"><strong>Slik fører dere</strong><button class="soft" id="gotit">Skjønner!</button></div>
       <div class="tips"><span><b>+</b>Én slurk mer. Første trykk gir par</span><span><b>★</b>Klarte utfordringen: −1</span><span><b>⚑</b>Straff: søl, do-tur og mer</span></div>
     </section>` : "";
+  // v626: the sips come straight after the hole card. With the tip and the challenge above them, a first-timer on a normal phone saw
+  // only «Ferdig med hull 1 (0/1)» and no + button without scrolling, and some pressed it. The tip now sits under the buttons it explains.
   return `${rivalLine(G, tm)}
-    ${tip}${picNudge || picDone}
+    ${picNudge || picDone}
     ${walk}
     ${holeHead(G, i, { dotsDone: scored, nowAt: tm.done ? -1 : at, extra: !isNow ? `<span class="peek${i < at ? " fixing" : ""}">${i < at ? "Retter et ferdig hull" : "Kikker framover"}</span>` : "", chips: !isNow ? "" : `${callChip(G, tm)}${clockChip(holeStart(G, tm), walking)}<button class="camchip ${G.album.some(a => a.tid === tm.id && a.hole === i) ? "has" : ""}" id="holecam">${G.album.some(a => a.tid === tm.id && a.hole === i) ? "Nytt bilde" : "Ta bilde"}</button>${picNudge ? "" : picChip}${tm.players.length > 1 ? `<button class="camchip" id="whoorders">Hvem bestiller?</button>` : ""}${duelTargets(G, tm, i).length ? `<button class="camchip duelchip" id="duelbtn">Utfordre et lag</button>` : ""}${!holeTouched(G, i) ? `<button class="camchip" id="swapbar">Stengt? Bytt bar</button>` : ""}` })}
-    ${duelCards(G, tm, i)}${duelNudge(G, tm, i)}
-    ${chCard(tm, i, h)}
     <div class="lbl-row"><strong>${esc(tm.emoji)} Slurker</strong><span>+ starter på par</span></div>
     ${scoreGroup(G, tm, i, h, true)}
-    <p class="small muted legend">★ klarte utfordringen (−1) · ⚑ straff (+1)</p>
+    ${tip || `<p class="small muted legend">★ klarte utfordringen (−1) · ⚑ straff (+1)</p>`}
+    ${duelCards(G, tm, i)}${duelNudge(G, tm, i)}
+    ${chCard(tm, i, h)}
     ${teamNight(G, tm)}
     ${cheersBlock(G)}
     ${others(G, tm)}`;
@@ -6435,7 +6504,7 @@ function tabTeam(G) {
 // The shout buttons: on the hole card, and for a team that finished first and has time to rub it in.
 const cheersBlock = G => G.teams.length > 1 ? `<div class="lbl-row"><strong>Rop til de andre</strong><span>Til alle lagene</span></div>
     ${lastShout(G)}${(cd => `<div class="cheers${cd < 4000 ? ` cool" style="--cd:-${cd}ms` : ""}">`)(Date.now() - (view.lastCheer || 0))}${cheers().map(([e, t], k) => `<button data-cheer="${k}"><span aria-hidden="true">${e}</span>${esc(t)}</button>`).join("")}</div>
-    ${G.meta.host === DEV ? (f => f && Date.now() - f.at < CALL_MS ? `<button class="soft hostcall sent" id="hostcall" style="--hc:${((Date.now() - f.at) / CALL_MS).toFixed(3)}">✓ Sendt · lagene ser nedtellingen</button>` : `<button class="soft hostcall" id="hostcall">⏰ Si fra: 10 min til neste bar</button>`)(lastCall(G)) : ""}` : "";
+    ${G.meta.host === DEV ? (f => f && Date.now() - f.at < CALL_MS ? `<button class="soft hostcall sent" id="hostcall" style="--hc:${((Date.now() - f.at) / CALL_MS).toFixed(3)}">✓ Sendt · lagene ser nedtellingen</button>` : `<button class="soft hostcall" id="hostcall">Si fra: 10 min til neste bar</button>`)(lastCall(G)) : ""}` : "";
 // v556: the latest shout of the last ten minutes sits above the buttons as a speech bubble, so the senders see the words that went out
 // (the line is picked at random) and the others see what they can answer. A new one pops in once.
 function lastShout(G) {
@@ -6971,9 +7040,9 @@ function tabBoard(G) {
   const nxt = nextGid ? `<button class="resume nextround" id="gorematch"><span class="rsdot" aria-hidden="true"></span><span class="rstxt"><small>Revansj er klar</small><strong>Kode ${esc(nextGid.toUpperCase())}</strong></span><span class="rsgo">Bli med <span aria-hidden="true">→</span></span></button>` : "";
   if (news && news.id !== data.newsId) { data.newsAt = data.newsId ? Date.now() : 0; data.newsId = news.id; } // the first one on screen comes in with the page
   return `${nxt}${news ? `<p class="newsline ${Date.now() - (data.newsAt || 0) < 500 ? "newnews" : ""}"><span class="nl">Siste nytt</span><span class="femo" aria-hidden="true">${esc(news.emo || "•")}</span><span class="grow">${esc(news.text)}</span><span class="fago">${ago(news.at)}</span></p>` : ""}
-  ${finished && !scored.length && rows[0]?.thru ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !(rows[1]?.thru && rows[1].toPar === rows[0].toPar) ? "KVELDENS JULEMESTER" : "FERDIG SPILT"}</span><h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? "Uavgjort!" : esc(rows[0].p.name) + " vant!"}</h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? `<p class="wnames">${esc(listNames(rows.filter(r => r.thru && r.toPar === rows[0].toPar).map(r => r.p.name)))} deler seieren</p>` : ""}
+  ${finished && !scored.length && rows[0]?.thru ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !(rows[1]?.thru && rows[1].toPar === rows[0].toPar) ? "Kveldens julemester" : "Ferdig spilt"}</span><h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? "Uavgjort!" : esc(rows[0].p.name) + " vant!"}</h1>${rows[1]?.thru && rows[1].toPar === rows[0].toPar ? `<p class="wnames">${esc(listNames(rows.filter(r => r.thru && r.toPar === rows[0].toPar).map(r => r.p.name)))} deler seieren</p>` : ""}
     <p><span>${rows[0].toPar === 0 ? "Akkurat på par" : fmtPar(rows[0].toPar) + " mot par"}</span><span>${rows[0].strokes} slurker på ${holes.length} hull</span></p></section>` : ""}
-  ${finished && scored.length ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !tie ? "KVELDENS JULEMESTER" : "FERDIG SPILT"}</span><h1>${tie ? "Uavgjort!" : `${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} vant!`}</h1>${tie ? `<p class="wnames">${esc(listNames(scored.filter(r => r.rank === 1).map(r => r.tm.name)))} deler seieren</p>` : ""}
+  ${finished && scored.length ? `<section class="winner">${MASCOT}<span class="tag">${G.meta.jul && !tie ? "Kveldens julemester" : "Ferdig spilt"}</span><h1>${tie ? "Uavgjort!" : `${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} vant!`}</h1>${tie ? `<p class="wnames">${esc(listNames(scored.filter(r => r.rank === 1).map(r => r.tm.name)))} deler seieren</p>` : ""}
     <p><span>${fmtAvg(scored[0].total) === "E" ? "Akkurat på par" : fmtAvg(scored[0].total) + " mot par"}</span>${bestP ? `<span>Kveldens golfer: ${esc(bestP.p.name)} (${fmtPar(bestP.toPar)})</span>` : ""}</p></section>${picHero(G)}`
     : finished && rows[0]?.thru ? "" : scored.length && !tie ? `<section class="hero"><h1${scored[0].tm.name.length > 16 ? ' class="longname"' : ""}>${esc(scored[0].tm.emoji)} ${esc(scored[0].tm.name)} <span class="hl">leder!</span></h1>${goalLine(G)}</section>` : `<section class="hero"><h1>Hvem <span class="hl">leder?</span></h1></section>`}
   ${finished && rows.some(r => r.thru) ? `<button class="storybtn" id="storyopen"><span class="sbplay" aria-hidden="true">▶</span><span class="grow"><b>Se kveldens historie</b><small>Barene, bildene og vinneren, kort for kort</small></span></button><button class="primary sharebtn" id="shareresult">Del resultatet</button><button class="ghost sharetext" id="sharetext">Kopier som tekst til gruppechatten</button>` : ""}
@@ -7503,7 +7572,8 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   const fit = (t, px, maxW, font) => { let s = px; x.font = font(s); while (x.measureText(t).width > maxW && s > 20) x.font = font(--s); return s; };
   // Shrink a little, then cut with an ellipsis: long team names stay readable on a phone screen.
   const clip = (t, px, min, maxW, font) => { let s = px; x.font = font(s); while (x.measureText(t).width > maxW && s > min) x.font = font(--s); let u = t; while (x.measureText(u).width > maxW && u.length > 3) u = u.slice(0, -2).trimEnd() + "…"; return u; };
-  const spaced = (t, X, Y, sp) => { x.save(); x.textAlign = "left"; const w = [...t].reduce((a, ch) => a + x.measureText(ch).width + sp, -sp); let cx = X - w / 2; [...t].forEach(ch => { x.fillText(ch, cx, Y); cx += x.measureText(ch).width + sp; }); x.restore(); };
+  // v624: the share picture writes its labels in ordinary letters, no spaced capitals.
+  const spaced = (t, X, Y) => { x.save(); x.textAlign = "center"; x.fillText(t, X, Y); x.restore(); };
   // argyle green field
   x.fillStyle = green; x.fillRect(0, 0, W, H);
   x.fillStyle = "rgba(0,0,0,.10)"; const D = 120;
@@ -7516,7 +7586,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   rr(80, 80, W - 160, H - 160, 22, null, gold, 4);
   rr(92, 92, W - 184, H - 184, 16, null, "rgba(22,41,31,.25)", 2);
   x.textAlign = "center"; x.textBaseline = "alphabetic";
-  x.fillStyle = green; x.font = body(26, 800); spaced("PARTEE GOLF- & PILSKLUBB", W / 2, 168, 7);
+  x.fillStyle = green; x.font = body(26, 800); spaced("Partee golf- og pilsklubb", W / 2, 168, 7);
   x.fillStyle = ink; fit(G.meta.name, 64, 820, px => serif(px, 800)); x.fillText(G.meta.name, W / 2, 246);
   x.font = body(28, 600); x.fillStyle = "#55604f"; x.fillText([G.meta.area, G.holes.length + " hull", new Date(G.meta.startedAt || G.meta.createdAt || Date.now()).toLocaleDateString("nb-NO", { day: "numeric", month: "long", year: "numeric" })].filter(Boolean).join(" · "), W / 2, 292);
   if (G.meta.jul) { // julemodus: a candy-cane ribbon in place of the brass rule, and a tree on each side of the club name
@@ -7560,10 +7630,10 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
     x.beginPath(); x.arc(0, 0, 62, 0, Math.PI * 2); x.fillStyle = G.meta.jul ? "#cf4630" : "#e0ae35"; x.fill(); x.shadowColor = "transparent";
     x.setLineDash([7, 5]); x.lineWidth = 3; x.strokeStyle = ink; x.beginPath(); x.arc(0, 0, 54, 0, Math.PI * 2); x.stroke(); x.setLineDash([]);
     x.fillStyle = G.meta.jul ? cream : ink; x.textAlign = "center"; x.font = emo(30); x.fillText("📸", 0, -6);
-    x.font = body(14, 800); x.fillText("BESTE", 0, 18); x.fillText("LAGBILDE", 0, 35);
+    x.font = body(14, 800); x.fillText("Beste", 0, 18); x.fillText("lagbilde", 0, 35);
     x.restore(); x.textAlign = "center";
   }
-  const badge = tie ? "DELT SEIER" : G.meta.jul ? "KVELDENS JULEMESTER" : "KVELDENS MESTER"; x.font = body(26, 800);
+  const badge = tie ? "Delt seier" : G.meta.jul ? "Kveldens julemester" : "Kveldens mester"; x.font = body(26, 800);
   const bw = Math.max(300, [...badge].reduce((a, ch) => a + x.measureText(ch).width + 4, -4) + 64); // room for the letters, whatever the font
   rr(W / 2 - bw / 2, cy + R - 6, bw, 58, 8, "#cf4630", ink, 4);
   x.fillStyle = cream; spaced(badge, W / 2, cy + R + 32, 4);
@@ -7595,7 +7665,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
     const nm = clip(r.tm.name, 38, 32, r.spoon ? 380 + 282 - nx : 520 + 282 - nx, px => serif(px, 700)); x.fillText(nm, nx, y);
     // v599: a team that won an award carries its mark on the list too (📸 next to the photo winner), so the picture tells the whole night
     if (!r.solo && !(r.emos?.length > 1) && (r.won?.length || r.duels)) { const ex = nx + x.measureText(nm).width + 14, ems = [...(r.won || [])].sort((a, b) => /bilde/i.test(b) - /bilde/i.test(a)).map(w => AWARD_EMO[w] || "⭐").concat(Array(r.duels || 0).fill("⚔️")) /* v610: duel wins too */.slice(0, 3); x.font = emo(28); if (ex + ems.length * 36 <= (r.spoon ? 750 : 830)) ems.forEach((e, j) => x.fillText(e, ex + j * 36, y - 2)); x.fillStyle = ink; }
-    if (r.spoon) { x.font = body(20, 800); x.fillStyle = "#8a6d1f"; spaced("TRESKJEEN", 770, y - 4, 3); x.fillStyle = ink; }
+    if (r.spoon) { x.font = body(20, 800); x.fillStyle = "#8a6d1f"; spaced("Treskjeen", 770, y - 4, 3); x.fillStyle = ink; }
     x.textAlign = "right"; x.font = serif(46, 800); x.fillStyle = r.total < 0 ? green : r.total > 0 ? "#c03a25" : ink; x.fillText(fmtAvg(r.total).replace("−", "-"), 920, y + 2);
     x.strokeStyle = "rgba(22,41,31,.25)"; x.lineWidth = 2; x.setLineDash([3, 7]); x.beginPath(); x.moveTo(150, y + 28); x.lineTo(930, y + 28); x.stroke(); x.setLineDash([]);
     y += twoLine ? 66 : 72;
@@ -7607,7 +7677,7 @@ async function resultCanvas(G) { // a framed club certificate, sized for stories
   // Titles go under the scorecard as long as they clear the footer, also below a full four-line card.
   const fitT = Math.max(0, Math.min(T.length, Math.floor((H - 160 - (y + 14)) / 40) + 1));
   if (fitT) { x.font = body(28, 700); x.fillStyle = ink; T.slice(0, fitT).forEach((t, k) => { const ln = `${t.e} ${t.t}: ${listNames(t.who.map(p => p.name))}`; x.fillText(clip(ln, 28, 22, 800, px => body(px, 700)), W / 2, y + 14 + k * 40); }); }
-  x.font = body(24, 700); x.fillStyle = "#55604f"; spaced((IN_CLAUDE ? "LAGET MED PARTEE" : (NATIVE ? WEB_URL.replace(/^https?:\/\//, "") : location.host + location.pathname).replace(/\/$/, "").toUpperCase()), W / 2, H - 108, 3);
+  x.font = body(24, 700); x.fillStyle = "#55604f"; spaced((IN_CLAUDE ? "Laget med Partee" : (NATIVE ? WEB_URL.replace(/^https?:\/\//, "") : location.host + location.pathname).replace(/\/$/, "")), W / 2, H - 108, 3);
   return c;
 }
 const slugName = n => ("partee-" + String(n || "resultat").toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "o").replace(/å/g, "a").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).slice(0, 60);

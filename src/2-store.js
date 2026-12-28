@@ -29,7 +29,11 @@ function rtdbBackend(base) { // Firebase Realtime Database over REST + server-se
   base = base.replace(/\/+$/, "");
   const url = (gid, rel) => `${base}/games/${gid}/${rel || "meta"}.json`;
   const req = async (method, u, body) => {
-    const r = await fetch(u, { method, body: body === undefined ? undefined : JSON.stringify(body) });
+    // v625: on one bar of signal a request can hang without ever failing. Give up after 12 s so the queue retries
+    // and the phone says «Uten nett», instead of waiting on a write that is gone. A PUT sent twice lands the same.
+    // A photo gets longer: about one more second per 20 kB.
+    const data = body === undefined ? undefined : JSON.stringify(body), ac = new AbortController(), t = setTimeout(() => ac.abort(), 12000 + (data ? data.length / 20 : 0));
+    let r; try { r = await fetch(u, { method, body: data, signal: ac.signal }); } finally { clearTimeout(t); }
     if (!r.ok) { const e = new Error("http " + r.status); e.code = r.status === 401 || r.status === 403 ? "denied" : r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429 ? "rejected" : "http";
       // A write the database refuses is a bug on our side (or rules out of step with the app): report which kind of write, never the round.
       if (e.code !== "http") TRACK.report("db", `${method} ${r.status} ${u.slice(base.length).replace(/^\/games\/[^/]+/, "").replace(/\/[^/]+\.json.*$/, "").replace(/\.json.*$/, "") || "/meta"}`);
@@ -48,10 +52,12 @@ function rtdbBackend(base) { // Firebase Realtime Database over REST + server-se
   return {
     live: true, kind: "rtdb",
     watch(gid, cb) {
-      let tree, closed = false, es;
+      let tree, closed = false, es, heard = Date.now();
       const open = () => {
         es = new EventSource(`${base}/games/${gid}.json`);
-        const on = merge => e => { try { const { path, data } = JSON.parse(e.data); tree = applyAt(tree, path, data, merge); net(true); cb(tree && tree.meta ? tree : null); } catch {} };
+        heard = Date.now();
+        es.addEventListener("keep-alive", () => { heard = Date.now(); });
+        const on = merge => e => { heard = Date.now(); try { const { path, data } = JSON.parse(e.data); tree = applyAt(tree, path, data, merge); net(true); cb(tree && tree.meta ? tree : null); } catch {} };
         es.addEventListener("put", on(false));
         es.addEventListener("patch", on(true));
         es.addEventListener("cancel", () => { net(false); toast("Databasen nektet tilgang. Sjekk reglene i Firebase.", "🔒"); });
@@ -66,16 +72,20 @@ function rtdbBackend(base) { // Firebase Realtime Database over REST + server-se
         if (closed) return;
         if (document.visibilityState !== "visible") { hiddenAt = hiddenAt || Date.now(); return; }
         const away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
-        if (es && es.readyState === 1 && away < 60000) return;
+        // v625: the database speaks at least every 30 s (a keep-alive). A stream silent for longer than that died while
+        // the phone was locked, even if it still looks open.
+        if (es && es.readyState === 1 && away < 60000 && Date.now() - heard < 40000) return;
         es?.close(); open();
       };
+      // v625: and while the app is open: a stream quiet for over a minute (wifi to 4G, a tunnel) is replaced.
+      const dog = setInterval(() => { if (!closed && document.visibilityState === "visible" && Date.now() - heard > 70000) { es?.close(); open(); } }, 10000);
       // The phone says the net is gone: show it at once instead of waiting for the stream to time out.
       // When it comes back the old stream may look open but be dead, so start a fresh one; onopen clears the pill.
       const lost = () => { if (!closed) net(false); };
       const back = () => { if (closed || document.visibilityState !== "visible") return; es?.close(); open(); };
       document.addEventListener("visibilitychange", wake);
       addEventListener("online", back); addEventListener("offline", lost);
-      return () => { closed = true; es?.close(); document.removeEventListener("visibilitychange", wake); removeEventListener("online", back); removeEventListener("offline", lost); };
+      return () => { closed = true; clearInterval(dog); es?.close(); document.removeEventListener("visibilitychange", wake); removeEventListener("online", back); removeEventListener("offline", lost); };
     },
     put: (gid, rel, obj) => req("PUT", url(gid, rel), obj),
     async get(gid, rel) { const r = await fetch(url(gid, rel)); if (!r.ok) { const e = new Error("http " + r.status); e.code = "http"; throw e; } return r.json(); },
@@ -139,7 +149,7 @@ function netNote() {
 // v428: what a toast adds when the thing just saved is still waiting for the network.
 const offNote = () => online && navigator.onLine !== false ? "" : ". Sendes når nettet er tilbake";
 function net(ok) {
-  if (ok === online) return; online = ok; document.body.classList.toggle("netoff", !ok); // v597: «Live» on the board says «Uten nett» while the phone is offline
+  if (ok === online) return; online = ok; document.body.classList.toggle("netoff", !ok); if (ok) setTimeout(() => kickWriters(), 0); // v625: the database answered, so what waits can go now // v597: «Live» on the board says «Uten nett» while the phone is offline
   const el = document.getElementById("netpill"); if (!el) return;
   const outFor = el.hidden ? 0 : Date.now() - (net.since || Date.now()); clearTimeout(net.t); clearInterval(net.poll);
   const b = el.querySelector("b"), sp = el.querySelector("span");
@@ -165,6 +175,14 @@ const outbox = {
   add(k, e) { if (backend.kind !== "rtdb") return 0; const o = outbox.all(); const seq = (o[k]?.seq || 0) + 1; o[k] = { ...e, seq, at: Date.now() }; ls.set(OUTBOX, o); netNote(); return seq; },
   done(k, seq) { const o = outbox.all(); if (o[k] && o[k].seq === seq) { delete o[k]; ls.set(OUTBOX, Object.keys(o).length ? o : null); netNote(); } },
 };
+// Another phone may have moved on while this one was offline or dead: never pull a team back, and keep slurks,
+// penalties and challenges we did not know about. Used for writes that wait out a bad network (v625) and on start.
+async function putFresh(gid, rel, v) {
+  const cur = await backend.get(gid, rel), [c] = rel.split("/");
+  if (cur && c === "teams" && ((cur.hole || 0) > (v.hole || 0) || (cur.done && !v.done))) return;
+  if (cur && c === "players") v = { ...cur, ...v, scores: { ...asObj(cur.scores), ...asObj(v.scores) }, pen: { ...asObj(cur.pen), ...asObj(v.pen) }, ch: { ...asObj(cur.ch), ...asObj(v.ch) }, pw: { ...asObj(cur.pw), ...asObj(v.pw) } };
+  return backend.put(gid, rel, clean(v));
+}
 function replayOutbox() {
   const o = outbox.all();
   Object.entries(o).forEach(([k, e]) => {
@@ -173,12 +191,7 @@ function replayOutbox() {
     pending[k] = { v: e.op === "rm" ? null : e.v };
     queueWrite(k, async () => {
       if (e.op === "rm") return backend.remove(e.gid, e.rel);
-      // Another phone may have moved on while this one was dead: never pull a team back, and keep slurks we did not know about.
-      const cur = await backend.get(e.gid, e.rel), [c] = e.rel.split("/");
-      let v = e.v;
-      if (cur && c === "teams" && ((cur.hole || 0) > (v.hole || 0) || (cur.done && !v.done))) return;
-      if (cur && c === "players") v = { ...cur, ...v, scores: { ...asObj(cur.scores), ...asObj(v.scores) }, pen: { ...asObj(cur.pen), ...asObj(v.pen) }, ch: { ...asObj(cur.ch), ...asObj(v.ch) }, pw: { ...asObj(cur.pw), ...asObj(v.pw) } };
-      return backend.put(e.gid, e.rel, clean(v));
+      return putFresh(e.gid, e.rel, e.v);
     }, e.seq);
   });
 }
@@ -190,7 +203,7 @@ function queueWrite(key, fn, seq = 0) {
     let tries = 0;
     while (w.next) {
       const f = w.next, sq = w.nextSeq; w.next = null;
-      try { await f(); tries = 0; if (sq) outbox.done(key, sq); if (!online && backend.kind !== "db") net(true); }
+      try { await f(tries > 0); tries = 0; if (sq) outbox.done(key, sq); if (!online && backend.kind !== "db") net(true); }
       catch (e) {
         if (isNetErr(e)) { // bad signal in a basement bar: keep the score and keep trying, however long it takes
           tries++; net(false);
@@ -221,7 +234,7 @@ function dropPending(key) {
   const srv = rel ? data.raw[c]?.[id] : data.raw.meta;
   if (canon(srv) !== canon(p.v)) { data.G = model(view.gid, data.raw); rerender(); }
 }
-const isNetErr = e => !e?.code || e.code === "http" || e.code === "unavailable" || e.name === "TypeError";
+const isNetErr = e => e?.name === "AbortError" || !e?.code || e.code === "http" || e.code === "unavailable" || e.name === "TypeError";
 function onWriteError(e) {
   if (e?.code === "invalid_argument" || e?.code === "denied" || e?.code === "permission_denied") {
     readOnly = true; toast(IN_CLAUDE ? "Du har bare lesetilgang. Be eieren invitere deg som redigerer." : "Fikk ikke lagret. Last siden på nytt og prøv igjen.", "🔒"); rerender();
@@ -233,7 +246,7 @@ const clean = o => JSON.parse(JSON.stringify(o)); // drops undefined, which Fire
 function put(gid, rel, obj) {
   if (readOnly) { toast("Du har bare lesetilgang.", "🔒"); return false; }
   const k = gid + "|" + rel, v = clean(obj);
-  pending[k] = { v }; queueWrite(k, () => backend.put(gid, rel, v), outbox.add(k, { gid, rel, v, op: "put" })); return true;
+  pending[k] = { v }; queueWrite(k, again => again && backend.kind === "rtdb" && /^(players|teams)\//.test(rel) ? putFresh(gid, rel, v) : backend.put(gid, rel, v), outbox.add(k, { gid, rel, v, op: "put" })); return true;
 }
 function remove(gid, rel) {
   if (readOnly) { toast("Du har bare lesetilgang.", "🔒"); return false; }

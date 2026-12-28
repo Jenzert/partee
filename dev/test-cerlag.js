@@ -18,12 +18,12 @@ const photo = "data:image/svg+xml;base64," + Buffer.from('<svg xmlns="http://www
   const seen = [];
   for (let k = 0; k < 40; k++) { await p.waitForTimeout(400); const t = await p.evaluate(() => document.querySelector(".ceremony")?.innerText.replace(/\s+/g, " ") || ""); if (t && t !== seen[seen.length - 1]) seen.push(t); }
   const at = re => seen.findIndex(t => re.test(t)), fin = seen[seen.length - 1] || "";
-  check(at(/TRESKJEEN.*Siste stikk/) >= 0, "fire lag: sisteplassen får treskjeen");
+  check(at(/TRESKJEEN.*Siste stikk/i) >= 0, "fire lag: sisteplassen får treskjeen");
   check(at(/Beste lagbilde/) >= 0 && /Siste stikk/.test(seen[at(/Beste lagbilde/)]), "«Beste lagbilde» får sitt eget øyeblikk med vinnerlaget");
   check(at(/DELT 2\. PLASS.*Skumtoppene og Hole in Wine/) >= 0, "delt 2. plass vises samlet");
   check(at(/3\. PLASS/) < 0, "ingen egen bronse når to deler sølvet");
-  check(/VINNER.*Bogeybanden/.test(fin) && (fin.match(/🥈/g) || []).length === 2 && !/🥉/.test(fin), "vinnerskjermen: Bogeybanden og to sølv, ingen bronse");
-  check(at(/TRESKJEEN/) < at(/DELT 2/) && at(/DELT 2/) < seen.indexOf(fin), "rekkefølge: treskje, sølv, vinner");
+  check(/VINNER.*Bogeybanden/i.test(fin) && (fin.match(/🥈/g) || []).length === 2 && !/🥉/.test(fin), "vinnerskjermen: Bogeybanden og to sølv, ingen bronse");
+  check(at(/TRESKJEEN/i) < at(/DELT 2/i) && at(/DELT 2/i) < seen.indexOf(fin), "rekkefølge: treskje, sølv, vinner");
   check(!errs.length, "ingen feil på siden" + (errs.length ? " (" + errs[0] + ")" : ""));
   await b.close();
 })();

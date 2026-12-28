@@ -44,9 +44,9 @@ const put = (p, v) => fetch(`${DB}/${p}.json`, { method: "PUT", body: JSON.strin
     const p = await ctx.newPage(), seen = new Set(); await p.goto("http://localhost:8080/#g-nolagc");
     for (let k = 0; k < 34; k++) { await p.waitForTimeout(400); const t = await p.evaluate(() => document.querySelector(".ceremony")?.innerText.replace(/\s+/g, " ") || ""); seen.add(t); }
     const all = [...seen].join(" | ");
-    check(/TRESKJEEN[^|]*Per/.test(all), "seremoni uten lag: Per får treskjeen");
+    check(/TRESKJEEN[^|]*Per/i.test(all), "seremoni uten lag: Per får treskjeen");
     check(/DELT 3\. PLASS[^|]*Kari og Mia/.test(all), "seremoni uten lag: delt bronse vises samlet");
-    check(/VINNER[^|]*Jens/.test(all), "seremoni uten lag: Jens vinner");
+    check(/VINNER[^|]*Jens/i.test(all), "seremoni uten lag: Jens vinner");
     await ctx.close();
   }
   // 320 px, eight players, three share the win (v451): the group name is whole, the tee sheet and the ceremony name who shares the lead.

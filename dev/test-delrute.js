@@ -1,0 +1,42 @@
+// v629: a finished round can send its route to other groups. The board has «Utfordre andre på ruta», the result text
+// carries the link, and #rute-<kode> opens the same bars, drinks and pars as a new round, with the record to beat in the lobby.
+const { chromium } = require("/opt/node-tools/node_modules/playwright");
+const DB = "http://localhost:9000", SITE = "http://localhost:8080/", wait = ms => new Promise(r => setTimeout(r, ms));
+const put = (p, v) => fetch(`${DB}/${p}.json`, { method: "PUT", body: JSON.stringify(v) });
+let fails = 0; const check = (c, m) => { console.log(c ? "✓" : "✗", m); if (!c) fails++; };
+(async () => {
+  await fetch(DB + "/__reset");
+  const holes = [["Schouskjelleren", "Husets IPA", 3, 59.92, 10.76], ["Bar Boca", "Margarita", 2, 59.921, 10.757], ["Café Sara", "Pils 0,5", 3, 59.915, 10.755], ["Tilt", "Pils 0,4", 2, 59.917, 10.759]]
+    .map(([name, drink, par, lat, lon]) => ({ name, drink, par, lat, lon, challenge: { type: "bar", text: "Hemmelig utfordring" } }));
+  const teams = { t1: { name: "Skumtoppene", emoji: "🦊", hole: 3, done: true, joinedAt: 1 }, t2: { name: "Gløgg", emoji: "🐸", hole: 3, done: true, joinedAt: 2 } };
+  const players = { p1: { name: "Jens", tid: "t1", joinedAt: 1, scores: { 0: 2, 1: 2, 2: 2, 3: 1 } }, p2: { name: "Ola", tid: "t2", joinedAt: 3, scores: { 0: 3, 1: 3, 2: 3, 3: 3 } } };
+  await put("games/rut1", { meta: { name: "Fredagsgolf", area: "Grünerløkka", host: "me", mode: "teams", status: "done", createdAt: 1, startedAt: Date.now() - 9e6, endedAt: Date.now() - 20 * 60000, holes, awards: [] }, teams, players });
+  const b = await chromium.launch();
+  const mk = async dev => { const ctx = await b.newContext({ viewport: { width: +process.env.VW || 360, height: 780 }, isMobile: true, hasTouch: true });
+    await ctx.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.PARTEE_CONFIG={firebaseUrl:"${DB}"}` }));
+    await ctx.addInitScript(d => { localStorage.setItem("pubgolf.tip", "true"); localStorage.setItem("pubgolf.age18", "true"); localStorage.setItem("pubgolf.dev", JSON.stringify(d)); localStorage.setItem("pubgolf.team.rut1", '"t1"'); localStorage.setItem("pubgolf.cer.rut1", "true"); }, dev);
+    await ctx.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
+    const p = await ctx.newPage(); p.on("pageerror", e => { console.log("ERR", e.message); fails++; }); return p; };
+  const p = await mk("me");
+  await p.goto(SITE + "#g-rut1"); await wait(1800);
+  if (await p.locator('[data-tab="board"]').count()) { await p.click('[data-tab="board"]'); await wait(1800); }
+  check(await p.locator("#rbshare").count() === 1, "topplista har «Utfordre andre på ruta»");
+  await p.evaluate(() => { navigator.share = undefined; });
+  await p.click("#rbshare"); await wait(600);
+  const clip = await p.evaluate(() => navigator.clipboard.readText()).catch(() => "");
+  check(/#rute-rut1/.test(clip) && /Rekorden på ruta vår er/.test(clip) && /Schouskjelleren → Bar Boca/.test(clip), "lenken og rekorden blir kopiert: " + clip.replace(/\n/g, " | ").slice(0, 120));
+  const txt = await p.evaluate(() => resultText(data.G));
+  check(/Spill samme rute og prøv å slå oss: .*#rute-rut1/.test(txt), "resultatteksten har lenken til ruta");
+  // someone else opens the link
+  const q = await mk("other");
+  await q.goto(SITE + "#rute-rut1"); await wait(2200);
+  const d = await q.evaluate(() => draft && { step: draft.step, holes: draft.holes.map(h => [h.name, h.drink, h.par, h.lat].join(":")), ch: draft.holes.map(h => h.challenge?.text) });
+  check(d && d.step === 2 && d.holes.join("|") === holes.map(h => [h.name, h.drink, h.par, h.lat].join(":")).join("|"), "lenken åpner samme barer, drinker og par: " + JSON.stringify(d?.holes));
+  check(d && !d.ch.includes("Hemmelig utfordring"), "utfordringene trekkes på nytt");
+  check(!/#rute-/.test(await q.evaluate(() => location.hash)), "lenken blir ikke liggende i adressefeltet");
+  check(/Samme barer, drinker og par/.test(await q.locator("#app").textContent()), "det står at ruta er den de fikk tilsendt");
+  // a broken link says so
+  const r = await mk("third"); await r.goto(SITE + "#rute-zzzz9"); await wait(1800);
+  check(/Fant ikke ruta/.test(await r.locator("#toast").textContent().catch(() => "")) && await r.evaluate(() => view.name) === "home", "en død lenke sier fra og blir på forsiden");
+  await b.close(); console.log(fails ? `${fails} feil` : "alt ok"); process.exit(fails ? 1 : 0);
+})();

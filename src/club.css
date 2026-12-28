@@ -2934,3 +2934,5 @@ details.sheet .rfilm{margin-top:12px}
 .votegate .vgacts .primary{width:auto;min-height:46px;padding:8px 22px;flex:none}
 /* v628: the award ideas the host taps mid-round were 26 px high */
 .awideas .camchip{min-height:36px;padding-top:6px;padding-bottom:6px;display:inline-flex;align-items:center}
+/* v629: share the route so other groups land on its leaderboard */
+.rboard .rbshare{display:block;width:100%;margin-top:10px;min-height:44px}

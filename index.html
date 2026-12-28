@@ -3627,6 +3627,8 @@ details.sheet .rfilm{margin-top:12px}
 .votegate .vgacts .primary{width:auto;min-height:46px;padding:8px 22px;flex:none}
 /* v628: the award ideas the host taps mid-round were 26 px high */
 .awideas .camchip{min-height:36px;padding-top:6px;padding-bottom:6px;display:inline-flex;align-items:center}
+/* v629: share the route so other groups land on its leaderboard */
+.rboard .rbshare{display:block;width:100%;margin-top:10px;min-height:44px}
 </style>
 </head>
 <body>
@@ -6833,7 +6835,7 @@ function routeBoard(G, finished) {
   const row = e => `<div class="rbrow${ours(e) ? " ours" : ""}"><span class="rbpl">${place(e)}</span><span class="rbname"><b>${esc(e.emoji)} ${esc(e.name)}</b><small>${ours(e) ? "I kveld" : nbDate(e.at, NB_DM)}${e.n > 1 ? ` · ${e.n} spillere` : ""}</small></span><span class="rbavg ${parClass(e.avg)}">${fmtAvg(e.avg)}</span></div>`;
   return `<div class="lbl-row" id="routeboard"><strong>Rutas toppliste</strong><span>${list.length === 1 ? "Første lag på ruta" : `${list.length} lag har spilt ruta`}</span></div>
   <section class="sheet rboard">${newRec ? `<p class="rbnew"><span aria-hidden="true">🏆</span> Ny rekord på ruta!</p>` : ""}${top.map(row).join("")}${extra.length ? `<div class="rbgap" aria-hidden="true">⋯</div>${extra.map(row).join("")}` : ""}
-  <p class="small muted rbnote">Snitt mot par per spiller, uten bonus fra kåringer og dueller. Lagnavnene vises for alle som spiller samme rute.</p></section>`;
+  <p class="small muted rbnote">Snitt mot par per spiller, uten bonus fra kåringer og dueller. Lagnavnene vises for alle som spiller samme rute.</p>${routeShareable(G) ? `<button class="soft rbshare" id="rbshare">Utfordre andre på ruta</button>` : ""}</section>`;
 }
 function tabBoard(G) {
   const { rows, teamRows, finished } = standings(G), holes = G.holes; let trend = {};
@@ -7320,6 +7322,7 @@ function bindBoard(G) {
   document.getElementById("replaycer")?.addEventListener("click", () => { buzz(); ceremony(data.G || G); });
   document.getElementById("vgvote")?.addEventListener("click", () => { const t = document.getElementById("awardsec"); if (!t) return; buzz(10); t.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
   document.getElementById("vgnow")?.addEventListener("click", () => { cerGo[G.gid] = true; buzz(20); refresh(); });
+  document.getElementById("rbshare")?.addEventListener("click", () => { buzz(); shareRoute(G); });
   document.getElementById("rematch")?.addEventListener("click", () => {
     const base = G.meta.name.replace(/^Revansj: /, "");
     draft = { step: 2, name: ("Revansj: " + base).slice(0, 60), area: G.meta.area || "", count: G.holes.length, price: G.meta.price || "blandet",
@@ -7537,6 +7540,7 @@ function resultText(G) {
   if (T.length) { lines.push("", "Kveldens titler:"); T.forEach(x => lines.push(`${x.e} ${x.t}: ${listNames(x.who.map(p => p.name))}`)); }
   const vs = vsItems(G);
   if (vs.length) { lines.push("", "Mot forrige runde:"); vs.forEach(x => lines.push(`${x.label}: ${vsWord(x).replace(/^[▲▼] /, "")}`)); }
+  if (routeShareable(G)) lines.push("", `Spill samme rute og prøv å slå oss: ${routeLink(G)}`);
   lines.push("", IN_CLAUDE ? "Spilt med Partee" : `Spilt med Partee · ${NATIVE ? WEB_URL : location.origin + location.pathname}`);
   return lines.join("\n");
 }
@@ -7813,8 +7817,35 @@ function bindPlayers(G) {
 
 /* ---------- boot ---------- */
 function startFromHash() {
+  const r = location.hash.match(/^#rute-([a-z0-9]{4,12})$/i);
+  if (r) { history.replaceState(null, "", location.pathname + location.search); go({ name: "home" }); return playRoute(r[1].toLowerCase()); }
   const m = location.hash.match(/^#g-([a-z0-9]{4,12})$/i);
   go(m ? { name: "game", gid: m[1].toLowerCase() } : { name: "home" });
+}
+// v629: a route can travel. «Spill ruta selv» links open the same bars, drinks and pars as a new round of your own,
+// so the route's leaderboard gets other groups on it. Only the route is copied: no names, teams or photos.
+const routeLink = G => (NATIVE ? WEB_URL : location.origin + location.pathname) + "#rute-" + G.gid;
+const routeShareable = G => boardOn() && !IN_CLAUDE && G.holes.length >= 3;
+async function playRoute(gid) {
+  if (typeof backend.get !== "function") return;
+  let m = null; try { m = await backend.get(gid, "meta"); } catch {}
+  const holes = Array.isArray(m?.holes) ? m.holes : m?.holes && typeof m.holes === "object" ? Object.values(m.holes) : [];
+  const hs = holes.filter(h => h && typeof h.name === "string" && h.name.trim()).map(h => { const o = { name: String(h.name).slice(0, 80), drink: String(h.drink || "Pils").slice(0, 40), par: Math.max(1, Math.min(9, Math.round(+h.par) || 3)) };
+    for (const k of ["address", "lat", "lon", "ute"]) if (h[k] != null && h[k] !== "") o[k] = h[k]; return o; });
+  if (hs.length < 3) return toast("Fant ikke ruta. Kanskje lenken er kuttet.", "🤔");
+  const area = typeof m.area === "string" ? m.area.slice(0, 60) : "";
+  draft = { step: 2, name: (area ? `Pubgolf på ${area}` : "Pubgolf").slice(0, 60), area, count: hs.length, price: typeof m.price === "string" ? m.price : "blandet", ute: false,
+    holes: withChallenges(hs), busy: false, note: "Samme barer, drinker og par som ruta dere fikk tilsendt. Bytter dere en bar, blir det en ny toppliste.", players: [], mode: backend.live ? "teams" : "ref" };
+  buzz(); go({ name: "create" }); window.scrollTo(0, 0); track("spill_ruta");
+}
+async function shareRoute(G) {
+  track("del_ruta");
+  const rec = (data.rboard?.[routeKey(G.holes)]?.list || [])[0];
+  const text = `${rec ? `Rekorden på ruta vår er ${fmtAvg(rec.avg) === "E" ? "akkurat på par" : fmtAvg(rec.avg) + " mot par"} (${rec.emoji} ${rec.name}). Klarer dere å slå den?` : "Spill samme pubgolf-rute som oss og se om dere slår oss."} ${G.holes.map(h => h.name).join(" → ")}`;
+  const url = routeLink(G);
+  if (navigator.share) { try { await navigator.share({ text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(text + "\n" + url); toast("Lenken til ruta er kopiert", "📋"); }
+  catch { openSheet(`<div class="shead"><div><h3>Lenken til ruta</h3><p class="small muted">Merk teksten og kopier den</p></div></div><textarea class="resulttext" readonly rows="4">${esc(text + "\n" + url)}</textarea>`, el => el.querySelector("textarea").select()); }
 }
 // v412: the phone's back button (or a swipe back) walks back inside the app, one step at a time, instead of leaving it:
 // a sheet closes first, then the same step back as the arrow in the bar. A guard entry in history catches the press.
@@ -7829,7 +7860,7 @@ addEventListener("popstate", () => {
   else if (view?.name !== "home" && typeof setBar.back === "function") setBar.back();
   backGuard();
 });
-addEventListener("hashchange", () => { if (history.state?.pt) return; const m = location.hash.match(/^#g-([a-z0-9]{4,12})$/i); if (m && m[1].toLowerCase() !== view.gid) startFromHash(); });
+addEventListener("hashchange", () => { if (history.state?.pt) return; if (/^#rute-/i.test(location.hash)) return startFromHash(); const m = location.hash.match(/^#g-([a-z0-9]{4,12})$/i); if (m && m[1].toLowerCase() !== view.gid) startFromHash(); });
 document.body.insertAdjacentHTML("beforeend", `<div class="netpill" id="netpill" role="status" aria-live="polite" hidden><b>Mistet nettet</b><span>Det dere fører, huskes og sendes når nettet er tilbake.</span></div>`);
 startFromHash();
 const fallBack = () => { if (backend.kind === "wait") { backend = localBackend(); go(view.name === "create" ? view : { ...view }); } };

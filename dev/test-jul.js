@@ -38,7 +38,7 @@ let fails = 0; const check = (c, m) => { console.log(c ? "✓" : "✗", m); if (
   const r = await mk("juldev3", { ["pubgolf.team." + gid]: '"t1"' }); await r.goto(SITE + "#g-" + gid); await wait(1400);
   await r.click('[data-tab="board"]').catch(() => {}); await wait(800);
   check(await r.evaluate(() => /Juleutgave/i.test(document.querySelector(".masthead")?.innerText || "")), "avisa heter «Juleutgave»");
-  await put(`games/${gid}/meta/status`, "done"); await put(`games/${gid}/meta/endedAt`, Date.now());
+  await put(`games/${gid}/meta/status`, "done"); await put(`games/${gid}/meta/endedAt`, Date.now() - 16 * 60000); // v627: past the wait for award votes
   const q = await mk("juldev2", { ["pubgolf.team." + gid]: '"t2"' }); await q.goto(SITE + "#g-" + gid); await wait(1500); await shot(q, "j2-cer");
   for (let k = 0; k < 30 && !(await q.$("#cerclose")); k++) { await q.locator(".ceremony").click({ force: true, position: { x: 180, y: 420 } }).catch(() => {}); await wait(400); }
   await wait(800); await shot(q, "j2b-vinner");

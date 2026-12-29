@@ -96,7 +96,8 @@ function arrived(G, id) {
 // without teams) that played the whole route lands on it when the round ends, with its average against par per player.
 // Bonuses from awards and duels stay out, so it is the sips alone that count.
 function routeKey(holes) {
-  const t = holes.map(h => String(h.name || "").trim().toLowerCase() + ":" + (+h.par || 0)).join("|"); let x = 2166136261;
+  // v630: a bar swapped mid-round (closed, full) keeps the planned name in «was», so the round stays on its route's list
+  const t = holes.map(h => String(h.was || h.name || "").trim().toLowerCase() + ":" + (+h.par || 0)).join("|"); let x = 2166136261;
   for (const c of t) { x ^= c.codePointAt(0); x = Math.imul(x, 16777619); }
   return "r" + (x >>> 0).toString(36) + "n" + holes.length;
 }
@@ -1136,7 +1137,7 @@ async function playRoute(gid) {
   let m = null; try { m = await backend.get(gid, "meta"); } catch {}
   const holes = Array.isArray(m?.holes) ? m.holes : m?.holes && typeof m.holes === "object" ? Object.values(m.holes) : [];
   const hs = holes.filter(h => h && typeof h.name === "string" && h.name.trim()).map(h => { const o = { name: String(h.name).slice(0, 80), drink: String(h.drink || "Pils").slice(0, 40), par: Math.max(1, Math.min(9, Math.round(+h.par) || 3)) };
-    for (const k of ["address", "lat", "lon", "ute"]) if (h[k] != null && h[k] !== "") o[k] = h[k]; return o; });
+    for (const k of ["address", "lat", "lon", "ute", "was"]) if (h[k] != null && h[k] !== "") o[k] = h[k]; return o; });
   if (hs.length < 3) return toast("Fant ikke ruta. Kanskje lenken er kuttet.", "🤔");
   const area = typeof m.area === "string" ? m.area.slice(0, 60) : "";
   draft = { step: 2, name: (area ? `Pubgolf på ${area}` : "Pubgolf").slice(0, 60), area, count: hs.length, price: typeof m.price === "string" ? m.price : "blandet", ute: false,
@@ -1168,6 +1169,13 @@ addEventListener("popstate", () => {
 addEventListener("hashchange", () => { if (history.state?.pt) return; if (/^#rute-/i.test(location.hash)) return startFromHash(); const m = location.hash.match(/^#g-([a-z0-9]{4,12})$/i); if (m && m[1].toLowerCase() !== view.gid) startFromHash(); });
 document.body.insertAdjacentHTML("beforeend", `<div class="netpill" id="netpill" role="status" aria-live="polite" hidden><b>Mistet nettet</b><span>Det dere fører, huskes og sendes når nettet er tilbake.</span></div>`);
 startFromHash();
+// v631: links that reach the iOS app (Safari's banner, partee:// links, later universal links) open the round or route there
+function openAppLink(u) {
+  const s = String(u || ""), r = s.match(/(?:#rute-|^partee:\/\/rute\/)([a-z0-9]{4,12})/i), g = s.match(/(?:#g-|^partee:\/\/g\/)([a-z0-9]{4,12})/i);
+  if (r) { go({ name: "home" }); return playRoute(r[1].toLowerCase()); }
+  if (g && g[1].toLowerCase() !== view?.gid) go({ name: "game", gid: g[1].toLowerCase() });
+}
+if (NATIVE) { const ap = window.Capacitor?.Plugins?.App; if (ap) { try { ap.addListener("appUrlOpen", e => openAppLink(e?.url)); ap.getLaunchUrl?.().then(e => e?.url && openAppLink(e.url)).catch(() => {}); } catch {} } }
 const fallBack = () => { if (backend.kind === "wait") { backend = localBackend(); go(view.name === "create" ? view : { ...view }); } };
 if (IN_CLAUDE) setTimeout(fallBack, 11000);
 if (IN_CLAUDE) window.claude.use("db").then(async db => {

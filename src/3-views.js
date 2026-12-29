@@ -193,7 +193,7 @@ function renderHome() {
   </section>
   <form class="joinbox" id="join">
     <div><span class="label">Har dere fått en kode?</span><strong>Bli med i en runde</strong></div>
-    <div class="joinrow"><span class="codewrap"><input id="in-code" placeholder="KODE" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Koden til runden" aria-describedby="joinerr" autocorrect="off" enterkeyhint="go"><span class="codeticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span><button type="submit" class="primary" aria-label="Bli med">Bli med</button></div>
+    <div class="joinrow"><span class="codewrap"><input id="in-code" placeholder="KODE" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="120" aria-label="Koden til runden" aria-describedby="joinerr" autocorrect="off" enterkeyhint="go"><span class="codeticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span><button type="submit" class="primary" aria-label="Bli med">Bli med</button></div>
     <span class="sr-only" id="joinerr"></span>
   </form>
   ${modeBanner()}
@@ -211,7 +211,10 @@ function renderHome() {
   app.querySelector("[data-again]")?.addEventListener("click", e => { buzz(); go({ name: "game", gid: e.currentTarget.dataset.again, tab: "board", again: true }); });
   document.getElementById("join").onsubmit = e => {
     e.preventDefault();
-    const c = document.getElementById("in-code").value.trim().toLowerCase().replace(/^.*#g-/, "").replace(/[^a-z0-9]/g, "");
+    const raw = document.getElementById("in-code").value.trim().toLowerCase();
+    // v630: a pasted «Spill samme rute» link starts that route here, in the app (links on the phone open the web page)
+    const rl = raw.match(/#rute-([a-z0-9]{4,12})/); if (rl) return playRoute(rl[1]);
+    const c = raw.replace(/^.*#g-/, "").replace(/[^a-z0-9]/g, "");
     if (c.length < 4) { // the field itself says no: a small shake, and the empty ticks blink red
       const f = document.getElementById("join"), inp = document.getElementById("in-code"); f.classList.remove("short"); void f.offsetWidth; f.classList.add("short"); buzz(30);
       const msg = c.length ? `Mangler ${5 - c.length} ${5 - c.length === 1 ? "bokstav" : "bokstaver"}. Koden har fem.` : "Skriv inn koden dere fikk, fem bokstaver";
@@ -791,7 +794,7 @@ function bindHoleEditor(holes, ns, commit) {
       else return;
     } else if (f === "chtype") hs[i].challenge = { ...(hs[i].challenge || { text: "" }), type: el.value };
     else if (f === "ute") { if (el.checked) hs[i].ute = true; else delete hs[i].ute; }
-    else hs[i][f] = f === "par" ? +el.value : el.value.slice(0, 40);
+    else { hs[i][f] = f === "par" ? +el.value : el.value.slice(0, 40); if (f === "name") delete hs[i].was; } // v630: a bar renamed by hand is a new route
     commit(f === "chtype" && !hs[i].challenge.custom ? withChallenges(hs, i) : hs);
   });
   app.querySelectorAll("[data-own]").forEach(b => b.onclick = () => {

@@ -631,7 +631,7 @@ function bindBoard(G) {
   document.getElementById("rematch")?.addEventListener("click", () => {
     const base = G.meta.name.replace(/^Revansj: /, "");
     draft = { step: 2, name: ("Revansj: " + base).slice(0, 60), area: G.meta.area || "", count: G.holes.length, price: G.meta.price || "blandet",
-      holes: withChallenges(G.holes.map(({ challenge, ...h }) => ({ ...h }))), busy: false, note: "Samme barer som sist. Nye utfordringer og ny kode.", players: G.mode === "teams" ? [] : G.players.map(p => ({ name: p.name, team: p.team || "" })), mode: G.mode, from: G.gid, jd: lastTeam(G), prev: resultSnap(G), jul: !!G.meta.jul };
+      holes: (PACK = G.meta.pack && owns(G.meta.pack) ? G.meta.pack : null, PACK_WHO = PACK ? G.meta.packWho || "" : "", withChallenges(G.holes.map(({ challenge, ...h }) => ({ ...h })))), busy: false, note: "Samme barer som sist. Nye utfordringer og ny kode.", players: G.mode === "teams" ? [] : G.players.map(p => ({ name: p.name, team: p.team || "" })), mode: G.mode, from: G.gid, jd: lastTeam(G), prev: resultSnap(G), jul: !!G.meta.jul, ...(G.meta.pack && owns(G.meta.pack) ? { pack: G.meta.pack, who: G.meta.packWho || "" } : {}) };
     buzz(); go({ name: "create" }); window.scrollTo(0, 0);
   });
   document.getElementById("feedmore")?.addEventListener("click", () => { view.feedAll = G.gid; buzz(); rerender(); });
@@ -1129,6 +1129,7 @@ function startFromHash() {
 }
 // v629: a route can travel. «Spill ruta selv» links open the same bars, drinks and pars as a new round of your own,
 // so the route's leaderboard gets other groups on it. Only the route is copied: no names, teams or photos.
+// A theme pack is not copied either (v618): whoever opens the link plays the ordinary challenges unless they pick a pack they own.
 const routeLink = G => (NATIVE ? WEB_URL : location.origin + location.pathname) + "#rute-" + G.gid;
 const routeShareable = G => boardOn() && !IN_CLAUDE && G.holes.length >= 3;
 async function playRoute(gid) {
@@ -1140,7 +1141,7 @@ async function playRoute(gid) {
   if (hs.length < 3) return toast("Fant ikke ruta. Kanskje lenken er kuttet.", "🤔");
   const area = typeof m.area === "string" ? m.area.slice(0, 60) : "";
   draft = { step: 2, name: (area ? `Pubgolf på ${area}` : "Pubgolf").slice(0, 60), area, count: hs.length, price: typeof m.price === "string" ? m.price : "blandet", ute: false,
-    holes: withChallenges(hs), busy: false, note: "Samme barer, drinker og par som ruta dere fikk tilsendt. Bytter dere en bar, blir det en ny toppliste.", players: [], mode: backend.live ? "teams" : "ref" };
+    holes: (PACK = null, PACK_WHO = "", withChallenges(hs)), busy: false, note: "Samme barer, drinker og par som ruta dere fikk tilsendt. Bytter dere en bar, blir det en ny toppliste.", players: [], mode: backend.live ? "teams" : "ref" };
   buzz(); go({ name: "create" }); window.scrollTo(0, 0); track("spill_ruta");
 }
 async function shareRoute(G) {

@@ -94,7 +94,161 @@ const DEFAULT_AWARDS = [
   { title: "Beste antrekk", bonus: 1 },
   { title: "Beste skål", bonus: 1 },
 ];
-const AWARD_EMO = { "Beste lagnavn": "🏷️", "Beste lagbilde": "📸", "Beste antrekk": "👕", "Beste skål": "🥂", "Beste dansemove": "🕺", "Beste lagrop": "📣", "Kveldens comeback": "🔥", "Beste historie": "📖", "Mest sjarmerende": "😇", "Beste allsang": "🎤", "Beste julegenser": "🧶", "Kveldens nisse": "🎅", "Beste juletale": "🎙️", "Mest julestemt": "🎄" };
+// v618: theme packs. The host buys one in the iPhone app and picks it in the set-up; everyone who joins plays it for free.
+// {N} is the person the night is about. A challenge with {N} is only drawn when the host has typed a name.
+// "only" packs draw every challenge from the pack; the others mix in a few of the ordinary ones.
+let PACK = null, PACK_WHO = "";
+const PACKS = {
+  utdrikning: {
+    title: "Utdrikningslag", icon: "ring", emo: "💍", price: "79 kr", product: "no.partee.app.pakke.utdrikning",
+    blurb: "Utfordringer om bruden eller brudgommen, egne kåringer og navnet i premieutdelingen.",
+    ask: "Hvem skal giftes?", ph: "Navnet til bruden eller brudgommen",
+    name: w => w ? `Utdrikningslaget til ${w}` : "Utdrikningslag",
+    awards: [{ title: "Beste antrekk", bonus: 1, emo: "👕" }, { title: "Beste tale til {N}", alt: "Beste bryllupstale", bonus: 2, emo: "🎙️" }],
+    ch: {
+      bar: [
+        "{N} svarer på fem spørsmål om den hen skal gifte seg med. Under tre riktige, og den er røket.",
+        "Alle forteller hvordan de møtte {N} første gang. Laget kårer den beste historien.",
+        "Få bartenderen til å gi {N} et ekteskapsråd. Laget skriver det ned.",
+        "{N} frir til en fremmed, på kne, med en serviettring. Bildet teller.",
+        "{N} holder en tale til seg selv om ti år. Ett minutt, ingen pauser.",
+        "Få fem fremmede til å skrive en hilsen til {N} på en serviett.",
+        "Lag et bryllupsbilde der {N} og en fremmed er brudeparet.",
+        "Laget lager en regel for ekteskapet til {N}. {N} må skrive den under.",
+      ],
+      vei: [
+        "Få tre fremmede til å rope «Gratulerer!» til {N}.",
+        "Laget går bak {N} som brudefølge og nynner bryllupsmarsjen.",
+        "{N} får bare svare «Ja, jeg vil» på alt laget sier på veien.",
+        "Finn noe gammelt, noe nytt, noe lånt og noe blått før dere er fremme.",
+        "{N} lærer en fremmed brudevals i ti sekunder.",
+        "{N} spør en fremmed om veien til nærmeste kirke.",
+        "{N} går først og vinker kongelig til alle dere møter.",
+        "Ta et bilde av {N} sammen med noe hvitt.",
+      ],
+    },
+  },
+  bursdag: {
+    title: "Bursdag", icon: "cake", emo: "🎂", price: "49 kr", product: "no.partee.app.pakke.bursdag",
+    blurb: "Utfordringer om bursdagsbarnet, en egen regel for kvelden og hilsener fra hele gjengen.",
+    ask: "Hvem har bursdag?", ph: "Navnet til bursdagsbarnet",
+    name: w => w ? `Bursdagsgolf for ${w}` : "Bursdagsgolf",
+    awards: [{ title: "Beste hilsen til {N}", alt: "Beste bursdagshilsen", bonus: 2, emo: "🎁" }, { title: "Beste serviettgave", bonus: 1, emo: "🎀" }],
+    ch: {
+      bar: [
+        "Få hele baren til å synge «Hurra for deg» for {N}.",
+        "{N} forteller det pinligste som skjedde i året som gikk. Laget stemmer om det er sant.",
+        "Alle sier én ting de har lært av {N}. Ingen får gjenta en annen.",
+        "Alle lager en gave til {N} av det som ligger på bordet. {N} kårer den beste.",
+        "{N} lager én regel som gjelder for laget resten av kvelden.",
+        "Få bartenderen til å gjette hvor gammel {N} blir. Ingen får hjelpe.",
+        "Lag et bursdagskort til {N} på en serviett. Alle skriver én linje.",
+        "Syng bursdagssangen på et annet språk enn norsk.",
+      ],
+      vei: [
+        "Få en fremmed til å gratulere {N} med dagen.",
+        "{N} bestemmer veien til neste bar. Ingen kart.",
+        "Hver på laget får ett ord. Sammen blir det en tale til {N} ved neste bar.",
+        "Gå to og to foran {N} som livvakter hele veien.",
+        "Finn tallet {N} fyller i år et sted på veien og ta bilde av det.",
+        "Spør tre fremmede hva {N} bør ønske seg. Den beste ideen vinner.",
+        "Alle forteller hva de drev med da de var like gamle som {N}.",
+        "Lag et lagrop for bursdagsbarnet og rop det idet dere går inn.",
+      ],
+    },
+  },
+  guttatur: {
+    title: "Gutta-tur", icon: "backpack", emo: "🎒", price: "49 kr", product: "no.partee.app.pakke.guttatur",
+    blurb: "Utfordringer for gjengen på tur: gamle minner, et eget håndtrykk og lagsang.",
+    name: () => "Gutta-tur",
+    awards: [{ title: "Kveldens tale", bonus: 2, emo: "🎙️" }, { title: "Beste turminne", bonus: 1, emo: "📖" }],
+    ch: {
+      bar: [
+        "Gjenskap et gammelt bilde av gjengen så likt som dere klarer.",
+        "Lag et håndtrykk for gjengen. Alle må kunne det før neste hull.",
+        "Den som har vært med i gjengen lengst, holder tale for resten.",
+        "Lag en sang om turen på melodien til en barnesang, og fremfør den.",
+        "Alle bytter en ting med den til venstre og har den resten av kvelden.",
+        "Fortell om den beste turen gjengen har hatt. Én setning hver, rundt bordet.",
+        "Alle sier ett ord om den til høyre. Ingen får klage.",
+        "Kår kveldens kaptein. Kapteinen bestemmer hvem som bestiller ved neste bar.",
+      ],
+      vei: [
+        "Gå i formasjon som et boyband og ta bildet.",
+        "Ta et lagbilde der alle hopper samtidig. Prøv til det sitter.",
+        "Del laget i to. Første halvdel som får high five av en fremmed, vinner.",
+        "Spill av det verste turminnet dere har, på fortauet.",
+        "Lag et lagrop på veien og rop det idet dere går inn.",
+        "Finn et skilt med et navn som passer på en i gjengen, og ta bilde.",
+        "Alle går med hendene i lomma og plystrer den samme sangen.",
+        "Be en fremmed ta bilde av gjengen, og still dere opp som et fotballag.",
+      ],
+    },
+  },
+  fadder: {
+    title: "Fadderuke", icon: "cap", emo: "🎓", price: "59 kr", product: "no.partee.app.pakke.fadder",
+    blurb: "Bli kjent-utfordringer for nye studenter, heiarop og kåringer for fadderlagene.",
+    name: () => "Fadderpubgolf",
+    awards: [{ title: "Beste heiarop", bonus: 2, emo: "📣" }, { title: "Kveldens fadder", bonus: 1, emo: "🎓" }],
+    ch: {
+      bar: [
+        "Alle sier navn, studie og én ting ingen ville gjettet. Laget tester hverandre før dere går.",
+        "Finn en på baren som har gått samme studie, og få det beste tipset deres.",
+        "Lag et heiarop for linja deres og rop det før dere setter dere.",
+        "Fadderen får tre spørsmål fra laget og må svare ærlig.",
+        "Lær dere navnene på alle på et annet lag. Ett feil navn, og den er røket.",
+        "Ta et lagbilde sammen med et annet lag.",
+        "Den som kommer lengst unna, lærer bort et ord på dialekten eller språket sitt.",
+        "Lag en reklame for studiet deres på tolv sekunder, og spill den inn.",
+      ],
+      vei: [
+        "Gå i rekke med hendene på skuldrene til den foran. Fadderen leder.",
+        "Spør en fremmed om hvor det er billigst å spise i byen.",
+        "Finn noe du har felles med den ved siden av før neste hull.",
+        "Syng linjesangen. Har dere ingen, lag en.",
+        "Ta et lagbilde ved det nærmeste skiltet med navnet på byen eller skolen.",
+        "Bytt plass i rekka, så ingen går ved siden av noen de kjente fra før.",
+        "Lær en fremmed heiaropet deres.",
+        "Alle forteller på ti sekunder hvorfor de valgte akkurat denne byen.",
+      ],
+    },
+  },
+  noshame: {
+    title: "No Shame", icon: "flame", emo: "🔥", price: "59 kr", product: "no.partee.app.pakke.noshame", only: true,
+    blurb: "Bare drøye utfordringer. Har du skam i livet, blir den igjen hjemme.",
+    name: () => "No Shame-golf",
+    awards: [{ title: "Mest skamløs", bonus: 2, emo: "🔥" }, { title: "Kveldens øyeblikk", bonus: 1, emo: "📸" }],
+    ch: {
+      bar: [
+        "Syng et refreng høyt for hele baren, uten musikk.",
+        "Fri til bartenderen. På kne, med ring av serviett.",
+        "Les høyt den siste meldingen du sendte. Hele laget hører på.",
+        "Vis laget det femtende siste bildet i kamerarullen din.",
+        "Dans midt på gulvet i 20 sekunder. Laget filmer.",
+        "Rapp om laget ditt i 30 sekunder til noen dere ikke kjenner.",
+        "Ring en forelder og fortell om den nye hobbyen din. Laget velger hobbyen.",
+        "Laget skriver en melding fra mobilen din til den siste du snakket med. Du kan si nei én gang.",
+      ],
+      vei: [
+        "Gå som på catwalk hele veien. Laget kommenterer som på TV.",
+        "Spør tre fremmede om de vil bli med i bandet deres.",
+        "Les et kjærlighetsdikt til en lyktestolpe. Laget filmer.",
+        "Hele laget fryser i en positur i 30 sekunder midt på fortauet.",
+        "Rop «Ja, jeg kommer!» hver gang noen på laget sier navnet ditt, hele veien.",
+        "Spør en fremmed om veien til neste bar på så dårlig engelsk du klarer.",
+        "Den som taper stein, saks, papir, bærer jakkene til alle til neste bar.",
+        "Gi en fremmed et kompliment som er så presist og rart som mulig.",
+      ],
+    },
+  },
+};
+const packFill = t => t.includes("{N}") ? (PACK_WHO ? t.split("{N}").join(PACK_WHO) : null) : t;
+const packPool = want => PACKS[PACK] ? PACKS[PACK].ch[want].map(packFill).filter(Boolean) : [];
+// The awards a pack night starts with: the two pack awards take the places of «Beste antrekk» and «Beste skål».
+const packAwards = (key, who) => { const p = PACKS[key]; if (!p) return null; return [...DEFAULT_AWARDS.filter(a => a.title === "Beste lagnavn" || a.title === "Beste lagbilde"), ...p.awards.map(a => ({ title: a.title.includes("{N}") ? (who ? a.title.split("{N}").join(who) : a.alt) : a.title, bonus: a.bonus }))]; };
+const NAMED_AWARD_EMO = [[/^Beste tale til /, "🎙️"], [/^Beste hilsen til /, "🎁"]];
+const AWARD_EMO = new Proxy({ "Beste lagnavn": "🏷️", "Beste lagbilde": "📸", "Beste antrekk": "👕", "Beste skål": "🥂", "Beste dansemove": "🕺", "Beste lagrop": "📣", "Kveldens comeback": "🔥", "Beste historie": "📖", "Mest sjarmerende": "😇", "Beste allsang": "🎤", "Beste julegenser": "🧶", "Kveldens nisse": "🎅", "Beste juletale": "🎙️", "Mest julestemt": "🎄" , ...Object.fromEntries(Object.values(PACKS).flatMap(p => p.awards).flatMap(a => [[a.title, a.emo], ...(a.alt ? [[a.alt, a.emo]] : [])]))
+}, { get: (t, k) => t[k] ?? NAMED_AWARD_EMO.find(([re]) => re.test(String(k)))?.[1] }); // pack awards with a name in them
 // One-tap ideas for the host's own awards.
 const AWARD_IDEAS = ["Beste dansemove", "Beste lagrop", "Kveldens comeback", "Beste historie", "Mest sjarmerende", "Beste allsang"];
 // In julemodus these come first.
@@ -124,7 +278,9 @@ function withChallenges(holes, reroll = -1) {
     if (c?.custom && i !== reroll) { c = i === holes.length - 1 && c.type === "vei" ? { ...c, type: "bar" } : c; used.push(c.text); return { ...h, challenge: c }; }
     // v464: in julemodus two of every three holes get a Christmas challenge for sure (while unused ones last), the third may be any.
     const julLeft = JUL_CHALLENGES[want].filter(t => !used.includes(t) && t !== c?.text);
-    if (i === reroll || !c || c.type !== want) c = { type: want, text: pick(JUL ? (i % 3 !== 2 && julLeft.length ? julLeft : [...JUL_CHALLENGES[want], ...JUL_CHALLENGES[want], ...CHALLENGES[want]]) : CHALLENGES[want], [...used, c?.text]) };
+    // v618: a theme pack works the same way; a pack marked «only» never falls back to the ordinary challenges.
+    const pp = packPool(want), packLeft = pp.filter(t => !used.includes(t) && t !== c?.text);
+    if (i === reroll || !c || c.type !== want) c = { type: want, text: pick(pp.length ? (PACKS[PACK].only ? pp : i % 3 !== 2 && packLeft.length ? packLeft : [...pp, ...pp, ...CHALLENGES[want]]) : JUL ? (i % 3 !== 2 && julLeft.length ? julLeft : [...JUL_CHALLENGES[want], ...JUL_CHALLENGES[want], ...CHALLENGES[want]]) : CHALLENGES[want], [...used, c?.text]) };
     used.push(c.text);
     return { ...h, challenge: c };
   });
@@ -154,6 +310,12 @@ const ICON = {
   share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v5.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   flag: '<svg viewBox="0 0 30 34" aria-hidden="true"><ellipse cx="13" cy="30" rx="9" ry="2.6" fill="#e0ae35"/><path d="M11 30V4" stroke="#fbf3dc" stroke-width="2.6" stroke-linecap="round"/><path d="M11 4l14 5.5L11 15z" fill="#cf4630"/></svg>',
   pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  // v618: the theme packs
+  ring: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="15" r="6"/><path d="M9.5 9.6L8 6.5 10 4h4l2 2.5-1.5 3.1"/><path d="M10 4l2 2.5L14 4"/></g></svg>',
+  cake: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5h16"/><path d="M5.5 20.5v-6.5h13v6.5"/><path d="M5.5 16.5c1.5 1 3 1 4.3 0s2.9-1 4.3 0 3 1 4.4 0"/><path d="M9 14v-3M15 14v-3"/><path d="M9 8.3c-.8-.8-.4-1.8 0-2.8.4 1 .8 2 0 2.8zM15 8.3c-.8-.8-.4-1.8 0-2.8.4 1 .8 2 0 2.8z"/></g></svg>',
+  backpack: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9a5 5 0 0110 0v10.5a1.5 1.5 0 01-1.5 1.5h-7A1.5 1.5 0 017 19.5z"/><path d="M10 4.4V3.5h4v.9"/><path d="M9.5 13.5h5v4h-5z"/><path d="M7 12H5.5v6H7M17 12h1.5v6H17"/></g></svg>',
+  cap: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4c1.5 1.6 3.4 2.4 5.5 2.4s4-.8 5.5-2.4v-4"/><path d="M21.5 9.5v5"/></g></svg>',
+  flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-3.9 0-6.5-2.7-6.5-6.2 0-3.4 2.3-5.3 3.6-7.8.4 1.6 1 2.6 2 3.2.3-2.9 1.4-5.6 3.7-7.2-.3 3 .9 4.8 2.2 6.6 1.1 1.5 1.5 3 1.5 5.2 0 3.5-2.6 6.2-6.5 6.2z"/><path d="M12 21c-1.7 0-2.8-1.2-2.8-2.8 0-1.7 1.4-2.6 2.1-4 .9 1 3.5 2.3 3.5 4 0 1.6-1.1 2.8-2.8 2.8z"/></g></svg>',
 };
 function setBar({ title = "", sub = "", back = null, right = "", step = "" } = {}) {
   const lead = back ? `<button class="iconbtn" id="barback" aria-label="Tilbake">${ICON.back}</button>` : `<span class="logo">${ICON.flag}</span>`;

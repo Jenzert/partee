@@ -1,0 +1,12 @@
+{
+  "name": "partee-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kjøp i appen for Partee-pakkene (StoreKit 2). Brukes fra webappen som Capacitor.Plugins.ParteeStore.",
+  "main": "index.js",
+  "capacitor": {
+    "ios": {
+      "src": "ios"
+    }
+  }
+}

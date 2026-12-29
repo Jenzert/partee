@@ -8100,7 +8100,7 @@ function startFromHash() {
 // v629: a route can travel. «Spill ruta selv» links open the same bars, drinks and pars as a new round of your own,
 // so the route's leaderboard gets other groups on it. Only the route is copied: no names, teams or photos.
 // A theme pack is not copied either (v618): whoever opens the link plays the ordinary challenges unless they pick a pack they own.
-const routeLink = G => (NATIVE ? WEB_URL : location.origin + location.pathname) + "#rute-" + G.gid;
+const routeLink = G => (IN_CLAUDE ? ARTIFACT_URL : NATIVE ? WEB_URL : location.origin + location.pathname) + "#rute-" + G.gid;
 const routeShareable = G => boardOn() && !IN_CLAUDE && G.holes.length >= 3;
 async function playRoute(gid) {
   if (typeof backend.get !== "function") return;
@@ -8140,8 +8140,11 @@ addEventListener("hashchange", () => { if (history.state?.pt) return; if (/^#rut
 document.body.insertAdjacentHTML("beforeend", `<div class="netpill" id="netpill" role="status" aria-live="polite" hidden><b>Mistet nettet</b><span>Det dere fører, huskes og sendes når nettet er tilbake.</span></div>`);
 startFromHash();
 // v631: links that reach the iOS app (Safari's banner, partee:// links, later universal links) open the round or route there
+// A cold start from a link can bring the same URL twice (getLaunchUrl and a retained appUrlOpen): handle it once.
+let lastAppLink = { s: "", at: 0 };
 function openAppLink(u) {
-  const s = String(u || ""), r = s.match(/(?:#rute-|^partee:\/\/rute\/)([a-z0-9]{4,12})/i), g = s.match(/(?:#g-|^partee:\/\/g\/)([a-z0-9]{4,12})/i);
+  const s = String(u || ""); if (!s || (s === lastAppLink.s && Date.now() - lastAppLink.at < 5000)) return; lastAppLink = { s, at: Date.now() };
+  const r = s.match(/(?:#rute-|^partee:\/\/rute\/)([a-z0-9]{4,12})/i), g = s.match(/(?:#g-|^partee:\/\/g\/)([a-z0-9]{4,12})/i);
   if (r) { go({ name: "home" }); return playRoute(r[1].toLowerCase()); }
   if (g && g[1].toLowerCase() !== view?.gid) go({ name: "game", gid: g[1].toLowerCase() });
 }

@@ -137,7 +137,7 @@ function routeBoard(G, finished) {
   if (!list.length) return "";
   const top = list.slice(0, 10), mine = list.filter(ours), newRec = mine.length && ours(list[0]) && list.length > mine.length;
   const extra = mine.filter(e => !top.includes(e)), place = e => 1 + list.filter(x => x.avg < e.avg - 1e-9).length;
-  const row = e => `<div class="rbrow${ours(e) ? " ours" : ""}"><span class="rbpl">${place(e)}</span><span class="rbname"><b>${esc(e.emoji)} ${esc(e.name)}</b><small>${ours(e) ? "I kveld" : nbDate(e.at, NB_DM)}${e.n > 1 ? ` · ${e.n} spillere` : ""}</small></span><span class="rbavg ${parClass(e.avg)}">${fmtAvg(e.avg)}</span></div>`;
+  const row = e => `<div class="rbrow${ours(e) ? " ours" : ""}"><span class="rbpl">${place(e)}</span><span class="rbname"><b>${esc(e.emoji)} ${esc(e.name)}</b><small>${ours(e) && Date.now() - (+e.at || 0) < 16 * 3600e3 ? "I kveld" : nbDate(e.at, NB_DM) + (ours(e) ? " · denne runden" : "")}${e.n > 1 ? ` · ${e.n} spillere` : ""}</small></span><span class="rbavg ${parClass(e.avg)}">${fmtAvg(e.avg)}</span></div>`;
   return `<div class="lbl-row" id="routeboard"><strong>Rutas toppliste</strong><span>${list.length === 1 ? "Første lag på ruta" : `${list.length} lag har spilt ruta`}</span></div>
   <section class="sheet rboard">${newRec ? `<p class="rbnew"><span aria-hidden="true">🏆</span> Ny rekord på ruta!</p>` : ""}${top.map(row).join("")}${extra.length ? `<div class="rbgap" aria-hidden="true">⋯</div>${extra.map(row).join("")}` : ""}
   <p class="small muted rbnote">Snitt mot par per spiller, uten bonus fra kåringer og dueller. Lagnavnene vises for alle som spiller samme rute.</p>${routeShareable(G) ? `<button class="soft rbshare" id="rbshare">Utfordre andre på ruta</button>` : ""}</section>`;
@@ -146,7 +146,7 @@ function tabBoard(G) {
   const { rows, teamRows, finished } = standings(G), holes = G.holes; let trend = {};
   const scored = teamRows.filter(r => r.started || r.bonus); let pod = [];
   const bestP = rows[0]?.thru && !(rows[1]?.thru && rows[1].toPar === rows[0].toPar) ? rows[0] : null;
-  if (finished && !view.cheered) { view.cheered = true; setTimeout(() => confetti(170), 300); }
+  if (finished && !view.cheered && !(Date.now() - (+G.meta.endedAt || +G.meta.createdAt || Date.now()) > 12 * 3600e3)) { view.cheered = true; setTimeout(() => confetti(170), 300); }
   const tie = scored[1] && Math.abs(scored[1].total - scored[0].total) < 1e-9;
   const myT = G.mode === "teams" ? myTeamId(G.gid) : null;
   const cur = G.mode === "ref" && !finished ? holes[G.meta.current || 0] : null;

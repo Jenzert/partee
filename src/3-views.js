@@ -196,7 +196,7 @@ function renderHome() {
     <span class="sr-only" id="joinerr"></span>
   </form>
   ${modeBanner()}
-  ${(g => g ? `<button class="againcard" data-again="${esc(g.id)}"><span class="agemo" aria-hidden="true">🔁</span><span class="grow"><b>Én runde til?</b><small>Samme barer som «${esc(g.name)}», nye utfordringer og ny kode.</small></span><span class="aggo" aria-hidden="true">→</span></button>` : "")(!on && tonight.find(g => g.st === "done"))}
+  ${(g => g ? `<button class="againcard" data-again="${esc(g.id)}"><span class="agemo" aria-hidden="true">🔁</span><span class="grow"><b>${fresh(g) ? "Én runde til?" : `Spill «${esc(g.name)}» igjen`}</b><small>${fresh(g) ? `Samme barer som «${esc(g.name)}», nye utfordringer og ny kode.` : "Samme barer, nye utfordringer og ny kode. Slå det dere fikk sist."}</small></span><span class="aggo" aria-hidden="true">→</span></button>` : "")(!on && (tonight.find(g => g.st === "done") || mine.find(g => g.st === "done" && (g.n || 0) >= 3 && Date.now() - (g.createdAt || 0) < 45 * 864e5)))}
   ${games.length ? `<div class="lbl-row"><strong>Rundene deres</strong><button class="ghost tiny" id="tidy">${view.tidy ? "Ferdig" : "Rydd i lista"}</button></div>
     <div class="stack">${games.map((g, k) => `${k === tonight.length && k > 0 ? `<span class="gsep">Tidligere</span>` : ""}
       <div class="gamerow">${view.tidy ? `<button class="xround" data-forget="${esc(g.id)}" aria-label="Fjern ${esc(g.name)} fra lista">✕</button>` : ""}<button class="list-btn" data-open="${esc(g.id)}" style="--nc:${tint(k)}">

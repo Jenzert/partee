@@ -26,6 +26,8 @@ const EMO = /\p{Extended_Pictographic}/u;
   const rec = await p.evaluate(() => { const e = document.querySelector(".modecard .rec"); const s = getComputedStyle(e); return s.transform + " " + s.textTransform; });
   check(/^none none$/.test(rec), "«Anbefalt» står rett og i vanlig skrift: " + rec);
   // v633: in the round, the cards have one frame and the walk card and photo nudge draw their icons
+  // The walk card only shows before anyone is scored on the hole, and earlier tests score livexx: seed it fresh first (widths.js with no widths only seeds).
+  require("child_process").execSync("node " + __dirname + "/widths.js", { stdio: "ignore" });
   const c2 = await b.newContext({ viewport: { width: +process.env.VW || 375, height: 667 }, isMobile: true, hasTouch: true });
   await c2.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.PARTEE_CONFIG={firebaseUrl:"http://localhost:9000"}` }));
   await c2.addInitScript(() => { for (const [k, v] of Object.entries({ "pubgolf.tip": "true", "pubgolf.age18": "true", "pubgolf.dev": '"pdev9"', "pubgolf.team.livexx": '"t2"', "pubgolf.cer.livexx": "true" })) localStorage.setItem(k, v); });

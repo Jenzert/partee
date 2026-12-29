@@ -1313,7 +1313,7 @@ function swapBar(G, i) {
   const h = G.holes[i]; if (!h) return;
   if (holeTouched(G, i)) return toast("Noen har allerede ført slurker her, så baren kan ikke byttes", "🔒");
   openSheet(`<div class="swapbox"><span class="label">Stengt eller fullt?</span><h3>Bytt ut ${esc(h.name)}</h3>
-      <p class="small muted">Drikken, paren og utfordringen blir med til den nye baren. Alle lagene får beskjed.</p>
+      <p class="small muted">Drikken, paren og utfordringen blir med til den nye baren. Alle lagene får beskjed${G.holes.length >= 3 && typeof backend.boardGet === "function" ? ", og runden teller fortsatt på rutas toppliste" : ""}.</p>
       <div class="stack" id="swaplist">${IN_CLAUDE || !hasPos(h) ? "" : `<p class="small muted">Leter etter barer i nærheten …</p>`}</div>
       <form class="inputcard" id="swapform">${ICON.pin}<input id="in-swap" placeholder="${IN_CLAUDE || !hasPos(h) ? "Navnet på den nye baren" : "Eller skriv navnet på baren"}" aria-label="Navn på ny bar" enterkeyhint="done" maxlength="80"><button type="submit" class="ghost">Bytt</button></form></div>`, el => {
     const apply = nb => {

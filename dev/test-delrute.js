@@ -35,6 +35,16 @@ let fails = 0; const check = (c, m) => { console.log(c ? "✓" : "✗", m); if (
   check(d && !d.ch.includes("Hemmelig utfordring"), "utfordringene trekkes på nytt");
   check(!/#rute-/.test(await q.evaluate(() => location.hash)), "lenken blir ikke liggende i adressefeltet");
   check(/Samme barer, drinker og par/.test(await q.locator("#app").textContent()), "det står at ruta er den de fikk tilsendt");
+  // v630: in the app a link opens the web page, so a link pasted into the code field starts the route too (it used to be cut at 40 signs)
+  const a = await mk("apper"); await a.goto(SITE); await wait(1200);
+  await a.fill("#in-code", "https://jenzert.github.io/partee/#rute-rut1"); await a.press("#in-code", "Enter"); await wait(1800);
+  check(await a.evaluate(() => view.name === "create" && draft?.holes?.length === 4), "en lenke limt inn i kodefeltet åpner ruta");
+  await a.goto(SITE); await wait(1000); await a.fill("#in-code", "https://jenzert.github.io/partee/#g-rut1"); await a.press("#in-code", "Enter"); await wait(1500);
+  check(await a.evaluate(() => view.name === "game" && view.gid === "rut1"), "en rundelenke limt inn i kodefeltet blir ikke kuttet");
+  // a bar swapped mid-round (closed) keeps the round on the route's list
+  const k1 = await q.evaluate(() => routeKey(draft.holes));
+  const k2 = await q.evaluate(() => routeKey(draft.holes.map((h, i) => i === 1 ? { ...h, name: "Nabobaren", was: h.name } : h)));
+  check(k1 === k2, "en bar som byttes fordi den er stengt, holder runden på samme toppliste");
   // a broken link says so
   const r = await mk("third"); await r.goto(SITE + "#rute-zzzz9"); await wait(1800);
   check(/Fant ikke ruta/.test(await r.locator("#toast").textContent().catch(() => "")) && await r.evaluate(() => view.name) === "home", "en død lenke sier fra og blir på forsiden");

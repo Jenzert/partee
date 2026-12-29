@@ -4881,7 +4881,7 @@ function renderHome() {
     <span class="sr-only" id="joinerr"></span>
   </form>
   ${modeBanner()}
-  ${(g => g ? `<button class="againcard" data-again="${esc(g.id)}"><span class="agemo" aria-hidden="true">🔁</span><span class="grow"><b>Én runde til?</b><small>Samme barer som «${esc(g.name)}», nye utfordringer og ny kode.</small></span><span class="aggo" aria-hidden="true">→</span></button>` : "")(!on && tonight.find(g => g.st === "done"))}
+  ${(g => g ? `<button class="againcard" data-again="${esc(g.id)}"><span class="agemo" aria-hidden="true">🔁</span><span class="grow"><b>${fresh(g) ? "Én runde til?" : `Spill «${esc(g.name)}» igjen`}</b><small>${fresh(g) ? `Samme barer som «${esc(g.name)}», nye utfordringer og ny kode.` : "Samme barer, nye utfordringer og ny kode. Slå det dere fikk sist."}</small></span><span class="aggo" aria-hidden="true">→</span></button>` : "")(!on && (tonight.find(g => g.st === "done") || mine.find(g => g.st === "done" && (g.n || 0) >= 3 && Date.now() - (g.createdAt || 0) < 45 * 864e5)))}
   ${games.length ? `<div class="lbl-row"><strong>Rundene deres</strong><button class="ghost tiny" id="tidy">${view.tidy ? "Ferdig" : "Rydd i lista"}</button></div>
     <div class="stack">${games.map((g, k) => `${k === tonight.length && k > 0 ? `<span class="gsep">Tidligere</span>` : ""}
       <div class="gamerow">${view.tidy ? `<button class="xround" data-forget="${esc(g.id)}" aria-label="Fjern ${esc(g.name)} fra lista">✕</button>` : ""}<button class="list-btn" data-open="${esc(g.id)}" style="--nc:${tint(k)}">
@@ -5574,6 +5574,8 @@ function onGameData() {
       data.closing = true; setTimeout(() => { const g = data.G; if (g && g.status === "live" && playing(g).every(t => t.done)) put(g.gid, "", { ...g.meta, status: "done", endedAt: Date.now() }); refresh(); }, G.meta.host === DEV ? 300 : 2500);
     }
     if (data.lastStatus === "live" && G.status === "done") { view.tab = "board"; view.cheered = true; anim = true; }
+    // v634: a round that ended long ago (opened days later from the list) goes straight to the board; «Se premieutdelingen igjen» is there.
+    if (G.status === "done" && !ls.get("pubgolf.cer." + G.gid, false) && (+G.meta.endedAt > 0 ? Date.now() - G.meta.endedAt > 12 * 3600e3 : Date.now() - (+G.meta.createdAt || Date.now()) > 36 * 3600e3)) ls.set("pubgolf.cer." + G.gid, true);
     if (G.status === "done" && !ls.get("pubgolf.cer." + G.gid, false)) {
       if (!cerHold(G)) setTimeout(() => ceremony(data.G || G), data.lastStatus ? 600 : 300);
       else if (data.cerTimer !== G.gid) { data.cerTimer = G.gid; setTimeout(() => { if (data.G?.gid === G.gid) refresh(); }, Math.max(1000, CER_WAIT - (Date.now() - G.meta.endedAt) + 500)); }
@@ -7105,7 +7107,7 @@ function routeBoard(G, finished) {
   if (!list.length) return "";
   const top = list.slice(0, 10), mine = list.filter(ours), newRec = mine.length && ours(list[0]) && list.length > mine.length;
   const extra = mine.filter(e => !top.includes(e)), place = e => 1 + list.filter(x => x.avg < e.avg - 1e-9).length;
-  const row = e => `<div class="rbrow${ours(e) ? " ours" : ""}"><span class="rbpl">${place(e)}</span><span class="rbname"><b>${esc(e.emoji)} ${esc(e.name)}</b><small>${ours(e) ? "I kveld" : nbDate(e.at, NB_DM)}${e.n > 1 ? ` · ${e.n} spillere` : ""}</small></span><span class="rbavg ${parClass(e.avg)}">${fmtAvg(e.avg)}</span></div>`;
+  const row = e => `<div class="rbrow${ours(e) ? " ours" : ""}"><span class="rbpl">${place(e)}</span><span class="rbname"><b>${esc(e.emoji)} ${esc(e.name)}</b><small>${ours(e) && Date.now() - (+e.at || 0) < 16 * 3600e3 ? "I kveld" : nbDate(e.at, NB_DM) + (ours(e) ? " · denne runden" : "")}${e.n > 1 ? ` · ${e.n} spillere` : ""}</small></span><span class="rbavg ${parClass(e.avg)}">${fmtAvg(e.avg)}</span></div>`;
   return `<div class="lbl-row" id="routeboard"><strong>Rutas toppliste</strong><span>${list.length === 1 ? "Første lag på ruta" : `${list.length} lag har spilt ruta`}</span></div>
   <section class="sheet rboard">${newRec ? `<p class="rbnew"><span aria-hidden="true">🏆</span> Ny rekord på ruta!</p>` : ""}${top.map(row).join("")}${extra.length ? `<div class="rbgap" aria-hidden="true">⋯</div>${extra.map(row).join("")}` : ""}
   <p class="small muted rbnote">Snitt mot par per spiller, uten bonus fra kåringer og dueller. Lagnavnene vises for alle som spiller samme rute.</p>${routeShareable(G) ? `<button class="soft rbshare" id="rbshare">Utfordre andre på ruta</button>` : ""}</section>`;
@@ -7114,7 +7116,7 @@ function tabBoard(G) {
   const { rows, teamRows, finished } = standings(G), holes = G.holes; let trend = {};
   const scored = teamRows.filter(r => r.started || r.bonus); let pod = [];
   const bestP = rows[0]?.thru && !(rows[1]?.thru && rows[1].toPar === rows[0].toPar) ? rows[0] : null;
-  if (finished && !view.cheered) { view.cheered = true; setTimeout(() => confetti(170), 300); }
+  if (finished && !view.cheered && !(Date.now() - (+G.meta.endedAt || +G.meta.createdAt || Date.now()) > 12 * 3600e3)) { view.cheered = true; setTimeout(() => confetti(170), 300); }
   const tie = scored[1] && Math.abs(scored[1].total - scored[0].total) < 1e-9;
   const myT = G.mode === "teams" ? myTeamId(G.gid) : null;
   const cur = G.mode === "ref" && !finished ? holes[G.meta.current || 0] : null;

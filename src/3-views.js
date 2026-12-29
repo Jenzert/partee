@@ -301,14 +301,14 @@ function modeBanner() {
 
 /* ---------- create ---------- */
 let draft = null;
-const PRICE_CARDS = { billig: ["🍺", "Billig pils", "snilt mot lommeboka"], blandet: ["🍹", "Blandet", "litt av alt"], egal: ["🥂", "Egal", "uansett pris"] };
+const PRICE_CARDS = { billig: [ICON.pint, "Billig pils", "snilt mot lommeboka"], blandet: [ICON.cocktail, "Blandet", "litt av alt"], egal: [ICON.bubbly, "Egal", "uansett pris"] };
 // v585: the last step shows the route once more before it is locked in a lobby: the bars in order, how far, and a way back to change it.
 function routeRecap(d) {
   const hs = d.holes || []; if (!hs.length) return "";
   const km_ = hs.filter(hasPos).length >= 2 ? routeKm(hs) : 0, ute = hs.filter(h => h.ute).length;
   const facts = [`${hs.length} ${hs.length === 1 ? "bar" : "barer"}`, km_ ? `ca. ${fmtKm(km_)} å gå` : "", ute ? `☀️ ${ute} med uteservering` : ""].filter(Boolean);
   return `<section class="recap3" aria-label="Ruta deres"><div class="lbl-row"><strong>Ruta deres</strong><button type="button" class="ghost tiny" id="recapedit">Endre ruta</button></div>
-    <ol class="rcbars">${hs.map((h, k) => `<li style="--k:${k}"><b>${k + 1}</b><span>${esc(h.name)}</span>${h.ute ? `<i aria-label=", uteservering">☀️</i>` : ""}</li>`).join("")}<li class="rcend" style="--k:${hs.length}" aria-hidden="true"><b>⛳</b><span>Mål</span></li></ol>
+    <ol class="rcbars">${hs.map((h, k) => `<li style="--k:${k}"><b>${k + 1}</b><span>${esc(h.name)}</span>${h.ute ? `<i aria-label=", uteservering">☀️</i>` : ""}</li>`).join("")}<li class="rcend" style="--k:${hs.length}" aria-hidden="true"><b>${ICON.hole}</b><span>Mål</span></li></ol>
     <p class="small muted rcfacts">${facts.join(" · ")}</p></section>`;
 }
 // v584: places with outdoor seating are easy to spot: a sun chip on the bar, and a line saying how many on the route.
@@ -321,7 +321,7 @@ const statRow = (holes, maps = true) => {
     ? `<div class="stat"><b>${fmtKm(d)}</b><span>gåtur</span></div><div class="stat"><b>${walkMin(d)}</b><span>min å gå</span></div>`
     : `<div class="stat"><b>${par}</b><span>par totalt</span></div><div class="stat"><b>${holes.filter(h => h.challenge).length}</b><span>utfordringer</span></div>`}</div>
   ${uteLine(holes)}
-  ${maps ? `<a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute(holes))}">🗺️ Åpne ruta i Google Maps</a>` : ""}`;
+  ${maps ? `<a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute(holes))}"><span class="bico" aria-hidden="true">${ICON.map}</span>Åpne ruta i Google Maps</a>` : ""}`;
 };
 // v618: theme packs. The iPhone app sells them through a small StoreKit plugin (app/partee-store); the purchase stays on the phone
 // (StoreKit knows it, and «Gjenopprett kjøp» brings it back). On the website and in claude.ai they are only shown.
@@ -351,7 +351,7 @@ async function buyPack(k) {
 }
 const baseAwards = d => packAwards(d.pack, (d.who || "").trim()) || (d.jul ? DEFAULT_AWARDS.map(a => a.title === "Beste antrekk" ? { ...a, title: "Beste julegenser" } : a) : DEFAULT_AWARDS);
 const packCard = (k, p, d) => { const own = owns(k), on = d.pack === k;
-  return `<button class="modecard packbtn" data-pack="${k}" aria-pressed="${on}"><span class="memo" aria-hidden="true">${p.emo}</span><span class="mtxt"><strong>${esc(p.title)}${own ? "" : ` <span class="packtag">${esc(packPrice[k] || p.price)}</span>`}</strong><small>${esc(p.blurb)}</small></span></button>`; };
+  return `<button class="modecard packbtn" data-pack="${k}" aria-pressed="${on}"><span class="memo" aria-hidden="true">${ICON[p.icon] || ""}</span><span class="mtxt"><strong>${esc(p.title)}${own ? "" : ` <span class="packtag">${esc(packPrice[k] || p.price)}</span>`}</strong><small>${esc(p.blurb)}</small></span></button>`; };
 const packSection = d => `<div class="lbl-row"><strong>Temapakker</strong><span>${packStore() ? "Kjøpes én gang, brukes hver gang" : "Kjøpes i iPhone-appen"}</span></div>
   <div class="packs">${Object.entries(PACKS).map(([k, p]) => packCard(k, p, d)).join("")}</div>
   ${PACKS[d.pack]?.ask ? `<label class="lbl-row" for="in-who"><strong>${esc(PACKS[d.pack].ask)}</strong><span></span></label><label class="inputcard"><input id="in-who" value="${esc(d.who || "")}" placeholder="${esc(PACKS[d.pack].ph)}" maxlength="40" enterkeyhint="done"></label>` : ""}
@@ -405,7 +405,7 @@ function renderCreate() {
     <p class="cntest${d.bump ? " chg" : ""}" id="cntest">${roundTime(d.count)}</p>
     <div class="lbl-row"><strong>Hvor dyrt?</strong><span></span></div>
     <div class="prices" role="group" aria-label="Hvor dyrt?">${Object.entries(PRICE_CARDS).map(([k, [e, t, sub]]) => `<button class="price" data-price="${k}" aria-pressed="${d.price === k}"><span class="emo" aria-hidden="true">${e}</span><strong>${t}</strong><small>${sub}</small></button>`).join("")}</div>
-    <button class="uteopt${d.uteBump ? " bump" : ""}" id="uteopt" aria-pressed="${!!d.ute}"><span class="ueemo" aria-hidden="true">☀️</span><span class="grow"><strong>Gjerne med uteservering</strong><small>${d.ute ? "Vi leter først etter steder der dere kan ta utepils" : "Trykk hvis dere vil sitte ute når det går"}</small></span><span class="uetog" aria-hidden="true"><i></i></span></button>
+    <button class="uteopt${d.uteBump ? " bump" : ""}" id="uteopt" aria-pressed="${!!d.ute}"><span class="ueemo" aria-hidden="true">${ICON.sun}</span><span class="grow"><strong>Gjerne med uteservering</strong><small>${d.ute ? "Vi leter først etter steder der dere kan ta utepils" : "Trykk hvis dere vil sitte ute når det går"}</small></span><span class="uetog" aria-hidden="true"><i></i></span></button>
     ${d.busy ? `<section class="emptycard busycard">${MASCOT}<div><h3>Leter etter barer …</h3><p class="small busyline" id="busytxt">Teller barkrakker …</p></div></section>` : ""}
     ${d.note ? `<p class="small muted">${esc(d.note)}</p>` : ""}
     <button class="ghost" id="manual" style="align-self:center">Jeg vil legge inn barene selv</button>`;
@@ -459,17 +459,17 @@ function renderCreate() {
   <section class="hero"><h1>Hvem <span class="hl coral">fører?</span></h1></section>
   <div class="modes" role="group" aria-label="Hvem fører?">
     <button class="modecard" data-mode="teams" aria-pressed="${!ref}" ${backend.live ? "" : "disabled"}>
-      <span class="memo" aria-hidden="true">📱</span><span class="mtxt"><strong>Hvert lag på sin mobil</strong><small>${backend.live ? "Lagene blir med via kode og fører selv. Alle ser tavla live." : "Trenger nett-synk. Se veiledningen for å skru den på."}</small></span>
+      <span class="memo" aria-hidden="true">${ICON.phone}</span><span class="mtxt"><strong>Hvert lag på sin mobil</strong><small>${backend.live ? "Lagene blir med via kode og fører selv. Alle ser tavla live." : "Trenger nett-synk. Se veiledningen for å skru den på."}</small></span>
       ${backend.live ? `<span class="rec">Anbefalt</span>` : ""}
     </button>
     <button class="modecard" data-mode="ref" aria-pressed="${ref}">
-      <span class="memo" aria-hidden="true">🧑‍⚖️</span><span class="mtxt"><strong>Én dommer fører alt</strong><small>Én mobil holder styr på alle. Ingen andre trenger appen.</small></span>
+      <span class="memo" aria-hidden="true">${ICON.clipboard}</span><span class="mtxt"><strong>Én dommer fører alt</strong><small>Én mobil holder styr på alle. Ingen andre trenger appen.</small></span>
     </button>
   </div>
   <div class="lbl-row"><strong>Navn på kvelden</strong><span>Valgfritt</span></div>
   <label class="inputcard"><input id="in-name" value="${esc(d.name)}" placeholder="${esc(defaultName(d))}" aria-label="Navn på kvelden" aria-describedby="nameideas"></label>
   <div class="nameideas${d.name.trim() ? " gone" : ""}" id="nameideas"><span class="small muted">Står det tomt, heter den «${esc(defaultName(d))}». Eller ta en:</span><span class="nichips">${nameIdeas(d).map((n, k) => `<button class="camchip" data-nidea="${esc(n)}" style="--k:${k}">${esc(n)}</button>`).join("")}</span></div>
-  <button class="modecard julbtn" id="jul" aria-pressed="${!!d.jul}"><span class="memo" aria-hidden="true">🎄</span><span class="mtxt"><strong>Julemodus</strong><small>Juleutfordringer og konfetti i rødt og grønt.</small></span><span class="sw" aria-hidden="true"><i></i></span></button>
+  <button class="modecard julbtn" id="jul" aria-pressed="${!!d.jul}"><span class="memo" aria-hidden="true">${ICON.tree}</span><span class="mtxt"><strong>Julemodus</strong><small>Juleutfordringer og konfetti i rødt og grønt.</small></span><span class="sw" aria-hidden="true"><i></i></span></button>
   ${packSection(d)}
   ${(aws => `<div class="lbl-row"><strong>Kveldens kåringer</strong><span>${ref ? "Dommeren kårer" : "Lagene stemmer"}</span></div>
   <section class="sheet awprev${d.awSeen ? "" : " in"}"><div class="awpchips">${[...aws].sort((x, y) => /bilde/i.test(y.title) - /bilde/i.test(x.title)).map((a, k) => /bilde/i.test(a.title) ? `<span class="awp pic" style="--k:${k}"><b aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</b><span>${esc(a.title)}<small class="awfix">Alltid med</small></span><i>−${a.bonus}</i></span>`
@@ -484,16 +484,12 @@ function renderCreate() {
   <form class="sheet" id="addp" style="gap:10px">
     <input id="in-pname" value="${esc(d.pnameDraft || "")}" placeholder="Navn" aria-label="Navn" enterkeyhint="done">
     <div class="row" style="flex-wrap:nowrap;gap:8px"><input id="in-pteam" placeholder="Lagnavn" aria-label="Lagnavn" list="teamlist" value="${esc(d.teamDraft ?? teams[teams.length - 1] ?? "")}">
-      <button type="button" class="soft" id="dice" aria-label="Foreslå lagnavn" style="flex:0 0 52px;padding:0;font-size:1.4rem">🎲</button></div>
+      <button type="button" class="soft" id="dice" aria-label="Foreslå lagnavn" style="flex:0 0 52px;padding:0"><span class="bico" aria-hidden="true">${ICON.dice}</span></button></div>
     <datalist id="teamlist">${teams.map(t => `<option value="${esc(t)}">`).join("")}</datalist>
     ${teams.length ? `<div class="row" style="gap:6px"><span class="small muted">Velg lag:</span>${teams.map(t => `<button type="button" class="pen" data-team="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : ""}
     <button type="submit" class="soft">Legg til spiller</button>
   </form>` : `
-  <section class="sheet howlobby">
-    <div class="hstep"><b>1</b><span>Du får en kode og en QR-kode å vise fram.</span></div>
-    <div class="hstep"><b>2</b><span>Hvert lag blir med på sin mobil, velger navn og maskot.</span></div>
-    <div class="hstep"><b>3</b><span>Du trykker start. Lagene fører selv, tavla er live.</span></div>
-  </section>`}
+  <p class="howlobby small muted">I lobbyen får du en kode å vise fram. Lagene blir med på hver sin mobil, og du starter når alle er klare.</p>`}
   ${routeRecap(d)}`;
   $("recapedit") && ($("recapedit").onclick = () => { d.step = 2; buzz(); rerender(); window.scrollTo(0, 0); slideIn(-1); stepFocus(); });
   d.awSeen = true;
@@ -773,8 +769,8 @@ function holeEditor(holes, ns, current = -1) {
           <button class="ghost" data-mv="-1" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="Flytt ${esc(h.name)} opp">↑</button>
           <button class="ghost" data-mv="1" data-i="${i}" ${i === holes.length - 1 ? "disabled" : ""} aria-label="Flytt ${esc(h.name)} ned">↓</button>
           <button class="ghost${view.editing?.has(ns + i) ? " editdone" : ""}" data-edit="${ns + i}" aria-label="${view.editing?.has(ns + i) ? "Ferdig med" : "Endre"} ${esc(h.name)}">${view.editing?.has(ns + i) ? "✓ Ferdig" : "Endre"}</button>
-          <button class="ghost" data-reroll="${i}" aria-label="Ny utfordring på ${esc(h.name)}">🎲 Ny</button>
-          ${view.editing?.has(ns + i) ? "" : `<button class="ghost" data-own="${ns + i}" data-i="${i}" aria-label="Skriv egen utfordring på ${esc(h.name)}">✏️ Egen</button>`}
+          <button class="ghost" data-reroll="${i}" aria-label="Ny utfordring på ${esc(h.name)}"><span class="bico" aria-hidden="true">${ICON.dice}</span>Ny</button>
+          ${view.editing?.has(ns + i) ? "" : `<button class="ghost" data-own="${ns + i}" data-i="${i}" aria-label="Skriv egen utfordring på ${esc(h.name)}"><span class="bico" aria-hidden="true">${ICON.pen}</span>Egen</button>`}
         </div>
       </div>
     </div>`).join("")}</div>`;

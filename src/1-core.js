@@ -100,7 +100,7 @@ const DEFAULT_AWARDS = [
 let PACK = null, PACK_WHO = "";
 const PACKS = {
   utdrikning: {
-    title: "Utdrikningslag", emo: "💍", price: "79 kr", product: "no.partee.app.pakke.utdrikning",
+    title: "Utdrikningslag", icon: "ring", emo: "💍", price: "79 kr", product: "no.partee.app.pakke.utdrikning",
     blurb: "Utfordringer om bruden eller brudgommen, egne kåringer og navnet i premieutdelingen.",
     ask: "Hvem skal giftes?", ph: "Navnet til bruden eller brudgommen",
     name: w => w ? `Utdrikningslaget til ${w}` : "Utdrikningslag",
@@ -129,7 +129,7 @@ const PACKS = {
     },
   },
   bursdag: {
-    title: "Bursdag", emo: "🎂", price: "49 kr", product: "no.partee.app.pakke.bursdag",
+    title: "Bursdag", icon: "cake", emo: "🎂", price: "49 kr", product: "no.partee.app.pakke.bursdag",
     blurb: "Utfordringer om bursdagsbarnet, en egen regel for kvelden og hilsener fra hele gjengen.",
     ask: "Hvem har bursdag?", ph: "Navnet til bursdagsbarnet",
     name: w => w ? `Bursdagsgolf for ${w}` : "Bursdagsgolf",
@@ -158,7 +158,7 @@ const PACKS = {
     },
   },
   guttatur: {
-    title: "Gutta-tur", emo: "🎒", price: "49 kr", product: "no.partee.app.pakke.guttatur",
+    title: "Gutta-tur", icon: "backpack", emo: "🎒", price: "49 kr", product: "no.partee.app.pakke.guttatur",
     blurb: "Utfordringer for gjengen på tur: gamle minner, et eget håndtrykk og lagsang.",
     name: () => "Gutta-tur",
     awards: [{ title: "Kveldens tale", bonus: 2, emo: "🎙️" }, { title: "Beste turminne", bonus: 1, emo: "📖" }],
@@ -186,7 +186,7 @@ const PACKS = {
     },
   },
   fadder: {
-    title: "Fadderuke", emo: "🎓", price: "59 kr", product: "no.partee.app.pakke.fadder",
+    title: "Fadderuke", icon: "cap", emo: "🎓", price: "59 kr", product: "no.partee.app.pakke.fadder",
     blurb: "Bli kjent-utfordringer for nye studenter, heiarop og kåringer for fadderlagene.",
     name: () => "Fadderpubgolf",
     awards: [{ title: "Beste heiarop", bonus: 2, emo: "📣" }, { title: "Kveldens fadder", bonus: 1, emo: "🎓" }],
@@ -214,7 +214,7 @@ const PACKS = {
     },
   },
   noshame: {
-    title: "No Shame", emo: "🔥", price: "59 kr", product: "no.partee.app.pakke.noshame", only: true,
+    title: "No Shame", icon: "flame", emo: "🔥", price: "59 kr", product: "no.partee.app.pakke.noshame", only: true,
     blurb: "Bare drøye utfordringer. Har du skam i livet, blir den igjen hjemme.",
     name: () => "No Shame-golf",
     awards: [{ title: "Mest skamløs", bonus: 2, emo: "🔥" }, { title: "Kveldens øyeblikk", bonus: 1, emo: "📸" }],
@@ -292,10 +292,28 @@ const barEl = document.getElementById("bar");
 const tabsEl = document.getElementById("tabs");
 const ctaEl = document.getElementById("ctabar");
 const ICON = {
+  // v632: line icons for the host's way to a round, in place of emoji (pictures you draw, not ones the phone picks)
+  pint: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7.5h9.5L14.4 21H7.1z"/><path d="M15.4 10h1.9a2 2 0 012 2v2.6a2 2 0 01-2 2h-2.3"/><path d="M5.6 7.5a2.3 2.3 0 012.6-3.3 2.8 2.8 0 015 0 2.3 2.3 0 012.6 3.3"/><path d="M9.3 11.5v6M12.2 11.5v6"/></g></svg>',
+  cocktail: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16l-8 8.5z"/><path d="M12 14.5V21M8 21h8M7 9.2h10"/><path d="M15.5 6l2.8-3.2"/><circle cx="18.8" cy="5.6" r="1.6"/></g></svg>',
+  bubbly: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 4.5h4.6l-.3 6a2 2 0 01-4 0z" transform="rotate(-12 7.5 12)"/><path d="M7.5 12.5v7M5.5 20.5h4" transform="rotate(-12 7.5 12)"/><path d="M14.2 4.5h4.6l-.3 6a2 2 0 01-4 0z" transform="rotate(12 16.5 12)"/><path d="M16.5 12.5v7M14.5 20.5h4" transform="rotate(12 16.5 12)"/><path d="M12 2.2v1.8M10 3l.8 1M14 3l-.8 1"/></g></svg>',
+  sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>',
+  map: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z"/><path d="M9 4.5v13M15 6.5v13"/></g></svg>',
+  dice: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.9"/><g fill="currentColor"><circle cx="8.6" cy="8.6" r="1.4"/><circle cx="15.4" cy="15.4" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="15.4" cy="8.6" r="1.4"/><circle cx="8.6" cy="15.4" r="1.4"/></g></svg>',
+  pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l1-4L16 5a2.1 2.1 0 013 3L8.5 18.5z"/><path d="M14 7l3 3"/></g></svg>',
+  phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.3h3"/></g></svg>',
+  clipboard: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.5" width="14" height="17" rx="2.2"/><path d="M9 4.5V3.2h6v1.3M9 3.2h6v2.6H9z"/><path d="M8.5 11l1.4 1.4 2.6-2.6M8.5 16.2l1.4 1.4 2.6-2.6M14.5 11.5h2M14.5 16.7h2"/></g></svg>',
+  tree: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l4 5h-2l4.2 5.2h-2.4L20 18.5H4l4.2-5.5H5.8L10 7.8H8z"/><path d="M12 18.5v3"/></g></svg>',
+  hole: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V3.5l10 4-10 4"/><ellipse cx="9" cy="20" rx="5" ry="1.4"/></g></svg>',
   back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v5.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   flag: '<svg viewBox="0 0 30 34" aria-hidden="true"><ellipse cx="13" cy="30" rx="9" ry="2.6" fill="#e0ae35"/><path d="M11 30V4" stroke="#fbf3dc" stroke-width="2.6" stroke-linecap="round"/><path d="M11 4l14 5.5L11 15z" fill="#cf4630"/></svg>',
   pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  // v618: the theme packs
+  ring: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="15" r="6"/><path d="M9.5 9.6L8 6.5 10 4h4l2 2.5-1.5 3.1"/><path d="M10 4l2 2.5L14 4"/></g></svg>',
+  cake: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5h16"/><path d="M5.5 20.5v-6.5h13v6.5"/><path d="M5.5 16.5c1.5 1 3 1 4.3 0s2.9-1 4.3 0 3 1 4.4 0"/><path d="M9 14v-3M15 14v-3"/><path d="M9 8.3c-.8-.8-.4-1.8 0-2.8.4 1 .8 2 0 2.8zM15 8.3c-.8-.8-.4-1.8 0-2.8.4 1 .8 2 0 2.8z"/></g></svg>',
+  backpack: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9a5 5 0 0110 0v10.5a1.5 1.5 0 01-1.5 1.5h-7A1.5 1.5 0 017 19.5z"/><path d="M10 4.4V3.5h4v.9"/><path d="M9.5 13.5h5v4h-5z"/><path d="M7 12H5.5v6H7M17 12h1.5v6H17"/></g></svg>',
+  cap: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4c1.5 1.6 3.4 2.4 5.5 2.4s4-.8 5.5-2.4v-4"/><path d="M21.5 9.5v5"/></g></svg>',
+  flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-3.9 0-6.5-2.7-6.5-6.2 0-3.4 2.3-5.3 3.6-7.8.4 1.6 1 2.6 2 3.2.3-2.9 1.4-5.6 3.7-7.2-.3 3 .9 4.8 2.2 6.6 1.1 1.5 1.5 3 1.5 5.2 0 3.5-2.6 6.2-6.5 6.2z"/><path d="M12 21c-1.7 0-2.8-1.2-2.8-2.8 0-1.7 1.4-2.6 2.1-4 .9 1 3.5 2.3 3.5 4 0 1.6-1.1 2.8-2.8 2.8z"/></g></svg>',
 };
 function setBar({ title = "", sub = "", back = null, right = "", step = "" } = {}) {
   const lead = back ? `<button class="iconbtn" id="barback" aria-label="Tilbake">${ICON.back}</button>` : `<span class="logo">${ICON.flag}</span>`;

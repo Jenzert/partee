@@ -3631,12 +3631,33 @@ details.sheet .rfilm{margin-top:12px}
 .awideas .camchip{min-height:36px;padding-top:6px;padding-bottom:6px;display:inline-flex;align-items:center}
 /* v629: share the route so other groups land on its leaderboard */
 .rboard .rbshare{display:block;width:100%;margin-top:10px;min-height:44px}
+/* v632: the host's way to a round. Drawn line icons in place of emoji, chosen cards lie flat with one frame, no 1-2-3 box */
+.bico{display:inline-grid;place-items:center;width:1.25em;height:1.25em;flex:none;vertical-align:-.25em}
+.bico svg{width:100%;height:100%}
+.btn .bico,a.btn .bico,button .bico{margin-right:6px}
+#dice .bico,.dicebtn .bico{width:26px;height:26px;margin:0}
+.price .emo{width:44px;height:44px;margin:0 auto 8px;filter:none;color:var(--green-d)}
+.price .emo svg{width:100%;height:100%}
+.price[aria-pressed="true"] .emo{color:#fbf3dc;animation:none}
+.prices .price:last-child:nth-child(3) .emo{width:36px;height:36px;margin:0}
+.modecard .memo{display:grid;place-items:center;color:var(--green-d);padding:12px;box-sizing:border-box;animation:none}
+.modecard .memo svg{width:100%;height:100%}
+.modecard[aria-pressed="true"] .memo{color:var(--green-d);animation:none}
+.modecard[aria-pressed="true"],.price[aria-pressed="true"]{transform:none;box-shadow:0 10px 20px -12px rgba(18,63,41,.9)}
+.prices .price:last-child:nth-child(3)[aria-pressed="true"]{transform:none}
+.modecard .rec{transform:none;text-transform:none;letter-spacing:0;font-size:.7rem}
+.uteopt .ueemo{width:26px;height:26px;display:grid;place-items:center;font-size:0;filter:none;color:var(--ink-2)}
+.uteopt .ueemo svg{width:100%;height:100%}
+.uteopt[aria-pressed="true"] .ueemo{color:var(--gold-d,#b8862a);filter:none}
+.rcbars .rcend b svg{width:15px;height:15px;display:block}
+.howlobby{margin:4px 2px 0;line-height:1.45}
+
 
 
 /* v618: theme packs in the set-up */
 .packs{display:grid;gap:10px}
 .packbtn{align-items:center;padding-top:12px;padding-bottom:12px}
-.packbtn .memo{width:46px;height:46px;font-size:1.35rem}
+.packbtn .memo{width:46px;height:46px;padding:9px}
 .packbtn .packtag{display:inline-block;vertical-align:2px;margin-left:6px;font:700 .72rem var(--f-body);padding:2px 6px;border-radius:3px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);white-space:nowrap}
 </style>
 </head>
@@ -3820,7 +3841,7 @@ const DEFAULT_AWARDS = [
 let PACK = null, PACK_WHO = "";
 const PACKS = {
   utdrikning: {
-    title: "Utdrikningslag", emo: "💍", price: "79 kr", product: "no.partee.app.pakke.utdrikning",
+    title: "Utdrikningslag", icon: "ring", emo: "💍", price: "79 kr", product: "no.partee.app.pakke.utdrikning",
     blurb: "Utfordringer om bruden eller brudgommen, egne kåringer og navnet i premieutdelingen.",
     ask: "Hvem skal giftes?", ph: "Navnet til bruden eller brudgommen",
     name: w => w ? `Utdrikningslaget til ${w}` : "Utdrikningslag",
@@ -3849,7 +3870,7 @@ const PACKS = {
     },
   },
   bursdag: {
-    title: "Bursdag", emo: "🎂", price: "49 kr", product: "no.partee.app.pakke.bursdag",
+    title: "Bursdag", icon: "cake", emo: "🎂", price: "49 kr", product: "no.partee.app.pakke.bursdag",
     blurb: "Utfordringer om bursdagsbarnet, en egen regel for kvelden og hilsener fra hele gjengen.",
     ask: "Hvem har bursdag?", ph: "Navnet til bursdagsbarnet",
     name: w => w ? `Bursdagsgolf for ${w}` : "Bursdagsgolf",
@@ -3878,7 +3899,7 @@ const PACKS = {
     },
   },
   guttatur: {
-    title: "Gutta-tur", emo: "🎒", price: "49 kr", product: "no.partee.app.pakke.guttatur",
+    title: "Gutta-tur", icon: "backpack", emo: "🎒", price: "49 kr", product: "no.partee.app.pakke.guttatur",
     blurb: "Utfordringer for gjengen på tur: gamle minner, et eget håndtrykk og lagsang.",
     name: () => "Gutta-tur",
     awards: [{ title: "Kveldens tale", bonus: 2, emo: "🎙️" }, { title: "Beste turminne", bonus: 1, emo: "📖" }],
@@ -3906,7 +3927,7 @@ const PACKS = {
     },
   },
   fadder: {
-    title: "Fadderuke", emo: "🎓", price: "59 kr", product: "no.partee.app.pakke.fadder",
+    title: "Fadderuke", icon: "cap", emo: "🎓", price: "59 kr", product: "no.partee.app.pakke.fadder",
     blurb: "Bli kjent-utfordringer for nye studenter, heiarop og kåringer for fadderlagene.",
     name: () => "Fadderpubgolf",
     awards: [{ title: "Beste heiarop", bonus: 2, emo: "📣" }, { title: "Kveldens fadder", bonus: 1, emo: "🎓" }],
@@ -3934,7 +3955,7 @@ const PACKS = {
     },
   },
   noshame: {
-    title: "No Shame", emo: "🔥", price: "59 kr", product: "no.partee.app.pakke.noshame", only: true,
+    title: "No Shame", icon: "flame", emo: "🔥", price: "59 kr", product: "no.partee.app.pakke.noshame", only: true,
     blurb: "Bare drøye utfordringer. Har du skam i livet, blir den igjen hjemme.",
     name: () => "No Shame-golf",
     awards: [{ title: "Mest skamløs", bonus: 2, emo: "🔥" }, { title: "Kveldens øyeblikk", bonus: 1, emo: "📸" }],
@@ -4012,10 +4033,28 @@ const barEl = document.getElementById("bar");
 const tabsEl = document.getElementById("tabs");
 const ctaEl = document.getElementById("ctabar");
 const ICON = {
+  // v632: line icons for the host's way to a round, in place of emoji (pictures you draw, not ones the phone picks)
+  pint: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7.5h9.5L14.4 21H7.1z"/><path d="M15.4 10h1.9a2 2 0 012 2v2.6a2 2 0 01-2 2h-2.3"/><path d="M5.6 7.5a2.3 2.3 0 012.6-3.3 2.8 2.8 0 015 0 2.3 2.3 0 012.6 3.3"/><path d="M9.3 11.5v6M12.2 11.5v6"/></g></svg>',
+  cocktail: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16l-8 8.5z"/><path d="M12 14.5V21M8 21h8M7 9.2h10"/><path d="M15.5 6l2.8-3.2"/><circle cx="18.8" cy="5.6" r="1.6"/></g></svg>',
+  bubbly: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 4.5h4.6l-.3 6a2 2 0 01-4 0z" transform="rotate(-12 7.5 12)"/><path d="M7.5 12.5v7M5.5 20.5h4" transform="rotate(-12 7.5 12)"/><path d="M14.2 4.5h4.6l-.3 6a2 2 0 01-4 0z" transform="rotate(12 16.5 12)"/><path d="M16.5 12.5v7M14.5 20.5h4" transform="rotate(12 16.5 12)"/><path d="M12 2.2v1.8M10 3l.8 1M14 3l-.8 1"/></g></svg>',
+  sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>',
+  map: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z"/><path d="M9 4.5v13M15 6.5v13"/></g></svg>',
+  dice: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.9"/><g fill="currentColor"><circle cx="8.6" cy="8.6" r="1.4"/><circle cx="15.4" cy="15.4" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="15.4" cy="8.6" r="1.4"/><circle cx="8.6" cy="15.4" r="1.4"/></g></svg>',
+  pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l1-4L16 5a2.1 2.1 0 013 3L8.5 18.5z"/><path d="M14 7l3 3"/></g></svg>',
+  phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.3h3"/></g></svg>',
+  clipboard: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.5" width="14" height="17" rx="2.2"/><path d="M9 4.5V3.2h6v1.3M9 3.2h6v2.6H9z"/><path d="M8.5 11l1.4 1.4 2.6-2.6M8.5 16.2l1.4 1.4 2.6-2.6M14.5 11.5h2M14.5 16.7h2"/></g></svg>',
+  tree: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l4 5h-2l4.2 5.2h-2.4L20 18.5H4l4.2-5.5H5.8L10 7.8H8z"/><path d="M12 18.5v3"/></g></svg>',
+  hole: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V3.5l10 4-10 4"/><ellipse cx="9" cy="20" rx="5" ry="1.4"/></g></svg>',
   back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v5.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   flag: '<svg viewBox="0 0 30 34" aria-hidden="true"><ellipse cx="13" cy="30" rx="9" ry="2.6" fill="#e0ae35"/><path d="M11 30V4" stroke="#fbf3dc" stroke-width="2.6" stroke-linecap="round"/><path d="M11 4l14 5.5L11 15z" fill="#cf4630"/></svg>',
   pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  // v618: the theme packs
+  ring: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="15" r="6"/><path d="M9.5 9.6L8 6.5 10 4h4l2 2.5-1.5 3.1"/><path d="M10 4l2 2.5L14 4"/></g></svg>',
+  cake: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5h16"/><path d="M5.5 20.5v-6.5h13v6.5"/><path d="M5.5 16.5c1.5 1 3 1 4.3 0s2.9-1 4.3 0 3 1 4.4 0"/><path d="M9 14v-3M15 14v-3"/><path d="M9 8.3c-.8-.8-.4-1.8 0-2.8.4 1 .8 2 0 2.8zM15 8.3c-.8-.8-.4-1.8 0-2.8.4 1 .8 2 0 2.8z"/></g></svg>',
+  backpack: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9a5 5 0 0110 0v10.5a1.5 1.5 0 01-1.5 1.5h-7A1.5 1.5 0 017 19.5z"/><path d="M10 4.4V3.5h4v.9"/><path d="M9.5 13.5h5v4h-5z"/><path d="M7 12H5.5v6H7M17 12h1.5v6H17"/></g></svg>',
+  cap: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4c1.5 1.6 3.4 2.4 5.5 2.4s4-.8 5.5-2.4v-4"/><path d="M21.5 9.5v5"/></g></svg>',
+  flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-3.9 0-6.5-2.7-6.5-6.2 0-3.4 2.3-5.3 3.6-7.8.4 1.6 1 2.6 2 3.2.3-2.9 1.4-5.6 3.7-7.2-.3 3 .9 4.8 2.2 6.6 1.1 1.5 1.5 3 1.5 5.2 0 3.5-2.6 6.2-6.5 6.2z"/><path d="M12 21c-1.7 0-2.8-1.2-2.8-2.8 0-1.7 1.4-2.6 2.1-4 .9 1 3.5 2.3 3.5 4 0 1.6-1.1 2.8-2.8 2.8z"/></g></svg>',
 };
 function setBar({ title = "", sub = "", back = null, right = "", step = "" } = {}) {
   const lead = back ? `<button class="iconbtn" id="barback" aria-label="Tilbake">${ICON.back}</button>` : `<span class="logo">${ICON.flag}</span>`;
@@ -4935,14 +4974,14 @@ function modeBanner() {
 
 /* ---------- create ---------- */
 let draft = null;
-const PRICE_CARDS = { billig: ["🍺", "Billig pils", "snilt mot lommeboka"], blandet: ["🍹", "Blandet", "litt av alt"], egal: ["🥂", "Egal", "uansett pris"] };
+const PRICE_CARDS = { billig: [ICON.pint, "Billig pils", "snilt mot lommeboka"], blandet: [ICON.cocktail, "Blandet", "litt av alt"], egal: [ICON.bubbly, "Egal", "uansett pris"] };
 // v585: the last step shows the route once more before it is locked in a lobby: the bars in order, how far, and a way back to change it.
 function routeRecap(d) {
   const hs = d.holes || []; if (!hs.length) return "";
   const km_ = hs.filter(hasPos).length >= 2 ? routeKm(hs) : 0, ute = hs.filter(h => h.ute).length;
   const facts = [`${hs.length} ${hs.length === 1 ? "bar" : "barer"}`, km_ ? `ca. ${fmtKm(km_)} å gå` : "", ute ? `☀️ ${ute} med uteservering` : ""].filter(Boolean);
   return `<section class="recap3" aria-label="Ruta deres"><div class="lbl-row"><strong>Ruta deres</strong><button type="button" class="ghost tiny" id="recapedit">Endre ruta</button></div>
-    <ol class="rcbars">${hs.map((h, k) => `<li style="--k:${k}"><b>${k + 1}</b><span>${esc(h.name)}</span>${h.ute ? `<i aria-label=", uteservering">☀️</i>` : ""}</li>`).join("")}<li class="rcend" style="--k:${hs.length}" aria-hidden="true"><b>⛳</b><span>Mål</span></li></ol>
+    <ol class="rcbars">${hs.map((h, k) => `<li style="--k:${k}"><b>${k + 1}</b><span>${esc(h.name)}</span>${h.ute ? `<i aria-label=", uteservering">☀️</i>` : ""}</li>`).join("")}<li class="rcend" style="--k:${hs.length}" aria-hidden="true"><b>${ICON.hole}</b><span>Mål</span></li></ol>
     <p class="small muted rcfacts">${facts.join(" · ")}</p></section>`;
 }
 // v584: places with outdoor seating are easy to spot: a sun chip on the bar, and a line saying how many on the route.
@@ -4955,7 +4994,7 @@ const statRow = (holes, maps = true) => {
     ? `<div class="stat"><b>${fmtKm(d)}</b><span>gåtur</span></div><div class="stat"><b>${walkMin(d)}</b><span>min å gå</span></div>`
     : `<div class="stat"><b>${par}</b><span>par totalt</span></div><div class="stat"><b>${holes.filter(h => h.challenge).length}</b><span>utfordringer</span></div>`}</div>
   ${uteLine(holes)}
-  ${maps ? `<a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute(holes))}">🗺️ Åpne ruta i Google Maps</a>` : ""}`;
+  ${maps ? `<a class="btn soft" target="_blank" rel="noopener" href="${esc(mapsRoute(holes))}"><span class="bico" aria-hidden="true">${ICON.map}</span>Åpne ruta i Google Maps</a>` : ""}`;
 };
 // v618: theme packs. The iPhone app sells them through a small StoreKit plugin (app/partee-store); the purchase stays on the phone
 // (StoreKit knows it, and «Gjenopprett kjøp» brings it back). On the website and in claude.ai they are only shown.
@@ -4985,7 +5024,7 @@ async function buyPack(k) {
 }
 const baseAwards = d => packAwards(d.pack, (d.who || "").trim()) || (d.jul ? DEFAULT_AWARDS.map(a => a.title === "Beste antrekk" ? { ...a, title: "Beste julegenser" } : a) : DEFAULT_AWARDS);
 const packCard = (k, p, d) => { const own = owns(k), on = d.pack === k;
-  return `<button class="modecard packbtn" data-pack="${k}" aria-pressed="${on}"><span class="memo" aria-hidden="true">${p.emo}</span><span class="mtxt"><strong>${esc(p.title)}${own ? "" : ` <span class="packtag">${esc(packPrice[k] || p.price)}</span>`}</strong><small>${esc(p.blurb)}</small></span></button>`; };
+  return `<button class="modecard packbtn" data-pack="${k}" aria-pressed="${on}"><span class="memo" aria-hidden="true">${ICON[p.icon] || ""}</span><span class="mtxt"><strong>${esc(p.title)}${own ? "" : ` <span class="packtag">${esc(packPrice[k] || p.price)}</span>`}</strong><small>${esc(p.blurb)}</small></span></button>`; };
 const packSection = d => `<div class="lbl-row"><strong>Temapakker</strong><span>${packStore() ? "Kjøpes én gang, brukes hver gang" : "Kjøpes i iPhone-appen"}</span></div>
   <div class="packs">${Object.entries(PACKS).map(([k, p]) => packCard(k, p, d)).join("")}</div>
   ${PACKS[d.pack]?.ask ? `<label class="lbl-row" for="in-who"><strong>${esc(PACKS[d.pack].ask)}</strong><span></span></label><label class="inputcard"><input id="in-who" value="${esc(d.who || "")}" placeholder="${esc(PACKS[d.pack].ph)}" maxlength="40" enterkeyhint="done"></label>` : ""}
@@ -5039,7 +5078,7 @@ function renderCreate() {
     <p class="cntest${d.bump ? " chg" : ""}" id="cntest">${roundTime(d.count)}</p>
     <div class="lbl-row"><strong>Hvor dyrt?</strong><span></span></div>
     <div class="prices" role="group" aria-label="Hvor dyrt?">${Object.entries(PRICE_CARDS).map(([k, [e, t, sub]]) => `<button class="price" data-price="${k}" aria-pressed="${d.price === k}"><span class="emo" aria-hidden="true">${e}</span><strong>${t}</strong><small>${sub}</small></button>`).join("")}</div>
-    <button class="uteopt${d.uteBump ? " bump" : ""}" id="uteopt" aria-pressed="${!!d.ute}"><span class="ueemo" aria-hidden="true">☀️</span><span class="grow"><strong>Gjerne med uteservering</strong><small>${d.ute ? "Vi leter først etter steder der dere kan ta utepils" : "Trykk hvis dere vil sitte ute når det går"}</small></span><span class="uetog" aria-hidden="true"><i></i></span></button>
+    <button class="uteopt${d.uteBump ? " bump" : ""}" id="uteopt" aria-pressed="${!!d.ute}"><span class="ueemo" aria-hidden="true">${ICON.sun}</span><span class="grow"><strong>Gjerne med uteservering</strong><small>${d.ute ? "Vi leter først etter steder der dere kan ta utepils" : "Trykk hvis dere vil sitte ute når det går"}</small></span><span class="uetog" aria-hidden="true"><i></i></span></button>
     ${d.busy ? `<section class="emptycard busycard">${MASCOT}<div><h3>Leter etter barer …</h3><p class="small busyline" id="busytxt">Teller barkrakker …</p></div></section>` : ""}
     ${d.note ? `<p class="small muted">${esc(d.note)}</p>` : ""}
     <button class="ghost" id="manual" style="align-self:center">Jeg vil legge inn barene selv</button>`;
@@ -5093,17 +5132,17 @@ function renderCreate() {
   <section class="hero"><h1>Hvem <span class="hl coral">fører?</span></h1></section>
   <div class="modes" role="group" aria-label="Hvem fører?">
     <button class="modecard" data-mode="teams" aria-pressed="${!ref}" ${backend.live ? "" : "disabled"}>
-      <span class="memo" aria-hidden="true">📱</span><span class="mtxt"><strong>Hvert lag på sin mobil</strong><small>${backend.live ? "Lagene blir med via kode og fører selv. Alle ser tavla live." : "Trenger nett-synk. Se veiledningen for å skru den på."}</small></span>
+      <span class="memo" aria-hidden="true">${ICON.phone}</span><span class="mtxt"><strong>Hvert lag på sin mobil</strong><small>${backend.live ? "Lagene blir med via kode og fører selv. Alle ser tavla live." : "Trenger nett-synk. Se veiledningen for å skru den på."}</small></span>
       ${backend.live ? `<span class="rec">Anbefalt</span>` : ""}
     </button>
     <button class="modecard" data-mode="ref" aria-pressed="${ref}">
-      <span class="memo" aria-hidden="true">🧑‍⚖️</span><span class="mtxt"><strong>Én dommer fører alt</strong><small>Én mobil holder styr på alle. Ingen andre trenger appen.</small></span>
+      <span class="memo" aria-hidden="true">${ICON.clipboard}</span><span class="mtxt"><strong>Én dommer fører alt</strong><small>Én mobil holder styr på alle. Ingen andre trenger appen.</small></span>
     </button>
   </div>
   <div class="lbl-row"><strong>Navn på kvelden</strong><span>Valgfritt</span></div>
   <label class="inputcard"><input id="in-name" value="${esc(d.name)}" placeholder="${esc(defaultName(d))}" aria-label="Navn på kvelden" aria-describedby="nameideas"></label>
   <div class="nameideas${d.name.trim() ? " gone" : ""}" id="nameideas"><span class="small muted">Står det tomt, heter den «${esc(defaultName(d))}». Eller ta en:</span><span class="nichips">${nameIdeas(d).map((n, k) => `<button class="camchip" data-nidea="${esc(n)}" style="--k:${k}">${esc(n)}</button>`).join("")}</span></div>
-  <button class="modecard julbtn" id="jul" aria-pressed="${!!d.jul}"><span class="memo" aria-hidden="true">🎄</span><span class="mtxt"><strong>Julemodus</strong><small>Juleutfordringer og konfetti i rødt og grønt.</small></span><span class="sw" aria-hidden="true"><i></i></span></button>
+  <button class="modecard julbtn" id="jul" aria-pressed="${!!d.jul}"><span class="memo" aria-hidden="true">${ICON.tree}</span><span class="mtxt"><strong>Julemodus</strong><small>Juleutfordringer og konfetti i rødt og grønt.</small></span><span class="sw" aria-hidden="true"><i></i></span></button>
   ${packSection(d)}
   ${(aws => `<div class="lbl-row"><strong>Kveldens kåringer</strong><span>${ref ? "Dommeren kårer" : "Lagene stemmer"}</span></div>
   <section class="sheet awprev${d.awSeen ? "" : " in"}"><div class="awpchips">${[...aws].sort((x, y) => /bilde/i.test(y.title) - /bilde/i.test(x.title)).map((a, k) => /bilde/i.test(a.title) ? `<span class="awp pic" style="--k:${k}"><b aria-hidden="true">${AWARD_EMO[a.title] || "⭐"}</b><span>${esc(a.title)}<small class="awfix">Alltid med</small></span><i>−${a.bonus}</i></span>`
@@ -5118,16 +5157,12 @@ function renderCreate() {
   <form class="sheet" id="addp" style="gap:10px">
     <input id="in-pname" value="${esc(d.pnameDraft || "")}" placeholder="Navn" aria-label="Navn" enterkeyhint="done">
     <div class="row" style="flex-wrap:nowrap;gap:8px"><input id="in-pteam" placeholder="Lagnavn" aria-label="Lagnavn" list="teamlist" value="${esc(d.teamDraft ?? teams[teams.length - 1] ?? "")}">
-      <button type="button" class="soft" id="dice" aria-label="Foreslå lagnavn" style="flex:0 0 52px;padding:0;font-size:1.4rem">🎲</button></div>
+      <button type="button" class="soft" id="dice" aria-label="Foreslå lagnavn" style="flex:0 0 52px;padding:0"><span class="bico" aria-hidden="true">${ICON.dice}</span></button></div>
     <datalist id="teamlist">${teams.map(t => `<option value="${esc(t)}">`).join("")}</datalist>
     ${teams.length ? `<div class="row" style="gap:6px"><span class="small muted">Velg lag:</span>${teams.map(t => `<button type="button" class="pen" data-team="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : ""}
     <button type="submit" class="soft">Legg til spiller</button>
   </form>` : `
-  <section class="sheet howlobby">
-    <div class="hstep"><b>1</b><span>Du får en kode og en QR-kode å vise fram.</span></div>
-    <div class="hstep"><b>2</b><span>Hvert lag blir med på sin mobil, velger navn og maskot.</span></div>
-    <div class="hstep"><b>3</b><span>Du trykker start. Lagene fører selv, tavla er live.</span></div>
-  </section>`}
+  <p class="howlobby small muted">I lobbyen får du en kode å vise fram. Lagene blir med på hver sin mobil, og du starter når alle er klare.</p>`}
   ${routeRecap(d)}`;
   $("recapedit") && ($("recapedit").onclick = () => { d.step = 2; buzz(); rerender(); window.scrollTo(0, 0); slideIn(-1); stepFocus(); });
   d.awSeen = true;
@@ -5407,8 +5442,8 @@ function holeEditor(holes, ns, current = -1) {
           <button class="ghost" data-mv="-1" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="Flytt ${esc(h.name)} opp">↑</button>
           <button class="ghost" data-mv="1" data-i="${i}" ${i === holes.length - 1 ? "disabled" : ""} aria-label="Flytt ${esc(h.name)} ned">↓</button>
           <button class="ghost${view.editing?.has(ns + i) ? " editdone" : ""}" data-edit="${ns + i}" aria-label="${view.editing?.has(ns + i) ? "Ferdig med" : "Endre"} ${esc(h.name)}">${view.editing?.has(ns + i) ? "✓ Ferdig" : "Endre"}</button>
-          <button class="ghost" data-reroll="${i}" aria-label="Ny utfordring på ${esc(h.name)}">🎲 Ny</button>
-          ${view.editing?.has(ns + i) ? "" : `<button class="ghost" data-own="${ns + i}" data-i="${i}" aria-label="Skriv egen utfordring på ${esc(h.name)}">✏️ Egen</button>`}
+          <button class="ghost" data-reroll="${i}" aria-label="Ny utfordring på ${esc(h.name)}"><span class="bico" aria-hidden="true">${ICON.dice}</span>Ny</button>
+          ${view.editing?.has(ns + i) ? "" : `<button class="ghost" data-own="${ns + i}" data-i="${i}" aria-label="Skriv egen utfordring på ${esc(h.name)}"><span class="bico" aria-hidden="true">${ICON.pen}</span>Egen</button>`}
         </div>
       </div>
     </div>`).join("")}</div>`;
@@ -5635,8 +5670,8 @@ function joinCard(G) {
     ${view.jd.pre ? `<p class="prenote">🔁 Samme lag som sist? Vi har fylt inn navn, maskot og spillere. Endre det dere vil.</p>` : ""}
     ${G.meta.host === DEV ? `<div><span class="label">Spiller du selv?</span><h2>Lag ditt lag</h2></div>` : `<div><span class="label">${G.status === "live" ? `<i class="livedot" aria-hidden="true"></i>Runden er i gang` : "Du er invitert til"}</span><h2>${esc(G.meta.name)}</h2><p class="small invsub">${G.holes.length} hull${G.meta.area ? " på " + esc(G.meta.area) : ""} · ${G.teams.length ? G.teams.length + (G.status === "live" ? " lag er ute nå" : " lag er med") : "dere er først"}</p>${G.teams.length ? `<button type="button" class="toclaim" id="toclaim"><span class="temos" aria-hidden="true">${G.teams.slice(0, 4).map(t => esc(t.emoji)).join("")}</span><span>${G.status === "live" ? "Er laget ditt allerede ute?" : "Har laget ditt meldt seg på?"} <b>Velg det</b></span><span aria-hidden="true">↓</span></button>` : ""}${mineList().some(x => x.id !== G.gid) ? "" : `<p class="small firstnote">⛳ Pubgolf: én drink på hver bar, færrest slurker vinner. ${G.status === "live" ? "Nytt lag? Fyll inn under, så starter dere på hull 1." : "Fyll inn laget under, så er dere i gang på et minutt."}</p>`}${IN_APP ? `<p class="small inappnote">📱 Du er i appens egen nettleser. Velg «Åpne i nettleser» i menyen, så husker mobilen laget ditt hele kvelden.</p>` : ""}</div>`}
     <div class="field"><span class="flabel">Lagnavn</span>
-      <div class="row nowrap"><input id="in-tname" maxlength="24" placeholder="Lagnavn eller 🎲" aria-label="Lagnavn" value="${esc(j.name)}" enterkeyhint="${j.names.length ? "go" : "next"}" autocapitalize="words">
-      <button type="button" class="soft dicebtn" id="dice" aria-label="Foreslå lagnavn">🎲</button></div></div>
+      <div class="row nowrap"><input id="in-tname" maxlength="24" placeholder="Lagnavn" aria-label="Lagnavn" value="${esc(j.name)}" enterkeyhint="${j.names.length ? "go" : "next"}" autocapitalize="words">
+      <button type="button" class="soft dicebtn" id="dice" aria-label="Foreslå lagnavn"><span class="bico" aria-hidden="true">${ICON.dice}</span></button></div></div>
     <div class="field"><span class="flabel">Maskot</span>
       <div class="emopick" role="radiogroup" aria-label="Maskot">${(rov => TEAM_EMOJI.map(e => `<button type="button" role="radio" data-emo="${e}" aria-checked="${j.emo === e}" tabindex="${e === rov ? 0 : -1}" aria-label="${EMOJI_NAME[e] || e}${used.has(e) && j.emo !== e ? ", tatt av et annet lag" : ""}" ${used.has(e) && j.emo !== e ? 'class="taken"' : ""}>${e}</button>`).join(""))(TEAM_EMOJI.includes(j.emo) ? j.emo : TEAM_EMOJI.find(e => !used.has(e)) || TEAM_EMOJI[0])}</div></div>
     <div class="field"><span class="flabel">Hvem er på laget? <em>${j.names.length ? j.names.length + " stk" : ""}</em></span>
@@ -5695,7 +5730,7 @@ function bindJoin(G) {
     let name = $("in-tname").value.trim().slice(0, 24);
     if (!j.names.length) { toast("Skriv inn minst ett navn på laget", "✍️"); rerender(); $("in-pn")?.focus(); return; }
     if (!name) name = pick(TEAM_NAMES.filter(t => !G.teams.some(x => x.name.toLowerCase() === t.toLowerCase())));
-    if (G.teams.some(t => t.name.toLowerCase() === name.toLowerCase())) { toast("Det lagnavnet er tatt. Prøv 🎲", "🙅"); return; }
+    if (G.teams.some(t => t.name.toLowerCase() === name.toLowerCase())) { toast("Det lagnavnet er tatt. Prøv terningen for et nytt.", "🙅"); return; }
     const tid = uid(6), now = Date.now();
     // v626: the host's own team is ready from the start. The host has no «Vi er klare!» button, so it used to sit at «ikke klare» all evening,
     // and the start button always asked twice and counted the host among the teams that weren't ready.

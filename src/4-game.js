@@ -280,14 +280,18 @@ function takePhoto(G, tm, hole) { // no hole: the team photo; a hole number: a s
       let sx = 0, sy = 0, sw = img.width, sh = img.height;
       if (sw > sh * 2) { sx = (sw - sh * 2) / 2; sw = sh * 2; } else if (sh > sw * 2) { sy = (sh - sw * 2) / 2; sh = sw * 2; }
       // A busy picture that stays too heavy is made smaller instead of refused.
+      // v639: album snapshots aim for about 110 kB instead of 190: everyone downloads every one of them, and on a big
+      // night that is dozens. A dark, grainy bar photo first drops to quality .6 and .5, then a size, before anything is refused.
+      const aim = album ? 110000 : 190000;
       let url = "";
       for (const s of [side, side * .75, side * .55]) {
         const k = Math.min(1, s / Math.max(sw, sh)), c = document.createElement("canvas");
         c.width = Math.max(1, Math.round(sw * k)); c.height = Math.max(1, Math.round(sh * k));
         c.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
-        url = c.toDataURL("image/jpeg", .72);
-        if (url.length > 140000) url = c.toDataURL("image/jpeg", .5);
-        if (url.length <= 190000) break;
+        let v = c.toDataURL("image/jpeg", .72);
+        for (const q of album ? [.6, .5] : [.5]) if (v.length > (album ? aim : 140000)) v = c.toDataURL("image/jpeg", q);
+        if (!url || v.length < url.length) url = v;
+        if (url.length <= aim) break;
       }
       if (url.length > 190000) return toast("Bildet ble for stort. Prøv et annet.", "📸");
       if (album) {

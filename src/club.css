@@ -2964,3 +2964,7 @@ details.sheet .rfilm{margin-top:12px}
 .joinpic .bico{margin-right:6px}
 .refhead::before{display:none}
 .dot.now:not(:focus-visible){outline:0}
+
+/* v638: «Løpet» with many teams: how many sit between the five in front and your own lane */
+.race .racegap{margin:2px 0 -2px;text-align:center}
+.race #racemore{align-self:center;margin-top:4px}

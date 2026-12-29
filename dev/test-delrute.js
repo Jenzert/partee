@@ -53,6 +53,9 @@ let fails = 0; const check = (c, m) => { console.log(c ? "✓" : "✗", m); if (
     const p = await ctx.newPage(); p.on("pageerror", e => { console.log("ERR", e.message); fails++; }); return p; };
   const n1 = await nat("https://jenzert.github.io/partee/#rute-rut1"); await n1.goto(SITE); await wait(2000);
   check(await n1.evaluate(() => view.name === "create" && draft?.holes?.length === 4), "appen åpnet fra en rutelenke starter ruta");
+  // v635: on a cold start iOS hands the same link to both getLaunchUrl and appUrlOpen; the route opens once
+  const twice = await n1.evaluate(async () => { let n = 0; const o = window.playRoute; window.playRoute = g => { n++; }; window.__urlOpen({ url: "https://jenzert.github.io/partee/#rute-rut1" }); await new Promise(r => setTimeout(r, 200)); window.playRoute = o; return n; });
+  check(twice === 0, "samme lenke to ganger ved oppstart åpner ruta bare én gang");
   const n2 = await nat(""); await n2.goto(SITE); await wait(1200);
   await n2.evaluate(() => window.__urlOpen({ url: "https://jenzert.github.io/partee/#g-rut1" })); await wait(1500);
   check(await n2.evaluate(() => view.name === "game" && view.gid === "rut1"), "en rundelenke åpner runden mens appen er åpen");

@@ -562,8 +562,16 @@ function awardsBlock(G) {
   </section>`;
 }
 // Live reordering: a row that changes place slides from where it was (FLIP), and one that climbed flashes gold.
+// v637: a long board keeps its far-off sheets unrendered (content-visibility). Reading a row's position or a table's width
+// in there forces the whole sheet to be laid out anyway, which was most of a re-render with 36 players on an older phone.
+function nearView(el) {
+  const s = el.closest(".lazy"); if (!s) return true;
+  const c = nearView.c ||= new WeakMap(); if (c.has(s)) return c.get(s);
+  const r = s.getBoundingClientRect(), v = r.bottom > -innerHeight && r.top < innerHeight * 2; c.set(s, v); return v;
+}
 function flipRows() {
-  const els = [...app.querySelectorAll("[data-fk]")], prev = view.flipPos, now = {};
+  nearView.c = new WeakMap();
+  const els = [...app.querySelectorAll("[data-fk]")].filter(nearView), prev = view.flipPos, now = {};
   els.forEach(el => { now[el.dataset.fk] = { y: el.offsetTop, i: [...el.parentElement.children].indexOf(el) }; });
   // Runners on «Løpet» walk from the hole they were on to the new one instead of popping there.
   app.querySelectorAll(".runner[data-rk]").forEach(el => { now["r:" + el.dataset.rk] = { x: el.offsetLeft, i: -1 }; });
@@ -589,9 +597,14 @@ function bindBoard(G) {
   app.querySelectorAll(".photorow").forEach((w, n) => { const k = "pr" + n, x = (view.rowX ||= {})[k]; if (x) { const de = document.documentElement; de.style.overflowAnchor = "none"; w.scrollLeft = x; requestAnimationFrame(() => requestAnimationFrame(() => { de.style.overflowAnchor = ""; })); } w.addEventListener("scroll", () => { view.rowX[k] = w.scrollLeft; }, { passive: true }); });
   // Read every edge first, then write the classes: one layout per render instead of one per row (it showed on slow phones).
   const edge = w => [w.scrollLeft + w.clientWidth < w.scrollWidth - 2, w.scrollLeft > 2], mark = (w, [m, l]) => { w.classList.toggle("more", m); w.classList.toggle("less", l); };
-  const wraps = [...app.querySelectorAll(".table-wrap, .photorow")], edges = wraps.map(edge);
+  const all = [...app.querySelectorAll(".table-wrap, .photorow")];
   flipRows();
-  wraps.forEach((w, n) => { mark(w, edges[n]); w.addEventListener("scroll", () => mark(w, edge(w)), { passive: true }); });
+  const wraps = all.filter(nearView), edges = wraps.map(edge), later = all.filter(w => !wraps.includes(w));
+  wraps.forEach((w, n) => mark(w, edges[n]));
+  all.forEach(w => w.addEventListener("scroll", () => mark(w, edge(w)), { passive: true }));
+  // The ones further down get their fade once they come near the screen.
+  if (later.length && "IntersectionObserver" in window) { const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); mark(e.target, edge(e.target)); }), { rootMargin: "300px 0px" }); later.forEach(w => io.observe(w)); }
+  else later.forEach(w => mark(w, edge(w)));
   // v535: dots under a photo row that doesn't fit: they say there are more pictures, follow the scroll, and jump to a picture on tap.
   app.querySelectorAll(".photorow + .prdots").forEach(d => { const r = d.previousElementSibling, figs = [...r.querySelectorAll("figure")], dots = [...d.children]; let raf = 0;
     const paint = () => { raf = 0; const fit = r.scrollWidth <= r.clientWidth + 2; d.hidden = fit; if (fit) return; const rb = r.getBoundingClientRect();

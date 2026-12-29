@@ -1,7 +1,8 @@
 /* ---------- state & routing ---------- */
 let view = { name: "home" }, unsubs = [], data = {};
 // The dedupe signature walks the whole round on every update: keep the megabytes of photo data out of it.
-const sigRepl = (k, v) => k === "img" && typeof v === "string" ? v.length : v;
+// Photos count by length only: a big round carries a dozen team photos, and this runs on every update.
+const sigRepl = (k, v) => (k === "img" || k === "photo") && typeof v === "string" && v.length > 200 ? v.length : v;
 // What the screen would show for this snapshot: the server tree with our own unsent writes laid on top.
 function effSig(gid, raw) {
   if (!raw) return "";
@@ -95,12 +96,12 @@ function go(v) {
   clearSubs(); closeSheet(); stopConfetti(); document.querySelectorAll(".ceremony").forEach(e => e.remove()); view = v; data = {}; setCta("");
   if (v.name === "game") {
     try { history.replaceState(null, "", "#g-" + v.gid); } catch {}
-    data.since = Date.now();
+    data.since = Date.now(); const d0 = data;
     // Streams resend the same tree on reconnects and echoes of our own writes: skip those, a full redraw costs on old phones.
     unsubs.push(backend.watch(v.gid, raw => { let sig = ""; try { sig = JSON.stringify(raw, sigRepl); } catch {} if (data.loaded && sig && sig === data.sig) return;
       // The echo of our own write: the screen already shows it through the pending overlay, so skip a full redraw.
       const same = data.loaded && !data.fromSnap && Object.keys(pending).length && effSig(v.gid, data.raw) === effSig(v.gid, raw);
-      data.sig = sig; data.raw = raw; data.loaded = true; if (data.fromSnap) { data.fromSnap = false; net(true); } if (!same) onGameData(); saveSnap(v.gid, raw); }));
+      data.sig = sig; data.raw = raw; data.loaded = true; if (data.fromSnap) { data.fromSnap = false; net(true); } if (!same) drawSoon(d0); saveSnap(v.gid, raw); }));
     // No signal in the basement: show the last known state of the round instead of a spinner. Live data replaces it the moment it arrives.
     const d = data, snap = backend.kind === "rtdb" && ls.obj(SNAP)[v.gid];
     if (snap) setTimeout(() => { if (data === d && !d.loaded) { d.raw = snap.raw; d.loaded = true; d.fromSnap = true; net(false); onGameData(); } }, navigator.onLine === false ? 0 : 2500);
@@ -121,6 +122,14 @@ function animateIn() { playIn("enter"); }
 // The last state of the rounds this phone has open, without photos, so a reload with no signal still shows something useful.
 const SNAP = "pubgolf.snap";
 let snapTimer = 0;
+// v637: on a big night the updates come in bursts (twelve teams scoring at once). One redraw costs a few hundred ms on an
+// older phone, so updates that land within 300 ms of the last redraw are drawn together. The first one draws at once.
+function drawSoon(d) {
+  if (d.kick) return;
+  const wait = d.drawnAt ? Math.max(0, d.drawnAt + 300 - Date.now()) : 0;
+  if (!wait) return onGameData();
+  d.kick = setTimeout(() => { d.kick = 0; if (data === d) onGameData(); }, wait);
+}
 function saveSnap(gid, raw) {
   if (!raw || backend.kind !== "rtdb") return;
   clearTimeout(snapTimer); snapTimer = setTimeout(() => {

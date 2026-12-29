@@ -25,5 +25,14 @@ const EMO = /\p{Extended_Pictographic}/u;
   check(await p.locator(".hstep").count() === 0, "ingen nummererte 1-2-3-trinn");
   const rec = await p.evaluate(() => { const e = document.querySelector(".modecard .rec"); const s = getComputedStyle(e); return s.transform + " " + s.textTransform; });
   check(/^none none$/.test(rec), "«Anbefalt» står rett og i vanlig skrift: " + rec);
+  // v633: in the round, the cards have one frame and the walk card and photo nudge draw their icons
+  const c2 = await b.newContext({ viewport: { width: +process.env.VW || 375, height: 667 }, isMobile: true, hasTouch: true });
+  await c2.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.PARTEE_CONFIG={firebaseUrl:"http://localhost:9000"}` }));
+  await c2.addInitScript(() => { for (const [k, v] of Object.entries({ "pubgolf.tip": "true", "pubgolf.age18": "true", "pubgolf.dev": '"pdev9"', "pubgolf.team.livexx": '"t2"', "pubgolf.cer.livexx": "true" })) localStorage.setItem(k, v); });
+  const q = await c2.newPage(); q.on("pageerror", e => { console.log("ERR", e.message); fails++; });
+  await q.goto("http://localhost:8080/#g-livexx"); await wait(2000);
+  const frames = await q.evaluate(() => [...document.querySelectorAll("#app *, #ctabar *, #tabs, #tabs *")].filter(e => { const s = getComputedStyle(e); const b = getComputedStyle(e, "::before"); return (/inset.*inset/.test(s.boxShadow)) || (b.content !== "none" && b.display !== "none" && parseFloat(b.borderTopWidth) > 0 && parseFloat(b.top) > 2 && parseFloat(b.left) > 2); }).map(e => e.className).slice(0, 5));
+  check(frames.length === 0, "ingen dobbel ramme i runden: " + frames.join(", "));
+  check(!EMO.test(await q.evaluate(() => [...document.querySelectorAll(".walkcard .wk, .picremind .prico")].map(e => e.textContent).join(""))) && await q.locator(".walkcard .wk svg").count() === 1, "gåkortet og lagbildet har strekikoner");
   await b.close(); console.log(fails ? `${fails} feil` : "alt ok"); process.exit(fails ? 1 : 0);
 })();

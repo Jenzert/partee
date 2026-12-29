@@ -179,8 +179,8 @@ function joinCard(G) {
     ${view.jd.pre ? `<p class="prenote">🔁 Samme lag som sist? Vi har fylt inn navn, maskot og spillere. Endre det dere vil.</p>` : ""}
     ${G.meta.host === DEV ? `<div><span class="label">Spiller du selv?</span><h2>Lag ditt lag</h2></div>` : `<div><span class="label">${G.status === "live" ? `<i class="livedot" aria-hidden="true"></i>Runden er i gang` : "Du er invitert til"}</span><h2>${esc(G.meta.name)}</h2><p class="small invsub">${G.holes.length} hull${G.meta.area ? " på " + esc(G.meta.area) : ""} · ${G.teams.length ? G.teams.length + (G.status === "live" ? " lag er ute nå" : " lag er med") : "dere er først"}</p>${G.teams.length ? `<button type="button" class="toclaim" id="toclaim"><span class="temos" aria-hidden="true">${G.teams.slice(0, 4).map(t => esc(t.emoji)).join("")}</span><span>${G.status === "live" ? "Er laget ditt allerede ute?" : "Har laget ditt meldt seg på?"} <b>Velg det</b></span><span aria-hidden="true">↓</span></button>` : ""}${mineList().some(x => x.id !== G.gid) ? "" : `<p class="small firstnote">⛳ Pubgolf: én drink på hver bar, færrest slurker vinner. ${G.status === "live" ? "Nytt lag? Fyll inn under, så starter dere på hull 1." : "Fyll inn laget under, så er dere i gang på et minutt."}</p>`}${IN_APP ? `<p class="small inappnote">📱 Du er i appens egen nettleser. Velg «Åpne i nettleser» i menyen, så husker mobilen laget ditt hele kvelden.</p>` : ""}</div>`}
     <div class="field"><span class="flabel">Lagnavn</span>
-      <div class="row nowrap"><input id="in-tname" maxlength="24" placeholder="Lagnavn eller 🎲" aria-label="Lagnavn" value="${esc(j.name)}" enterkeyhint="${j.names.length ? "go" : "next"}" autocapitalize="words">
-      <button type="button" class="soft dicebtn" id="dice" aria-label="Foreslå lagnavn">🎲</button></div></div>
+      <div class="row nowrap"><input id="in-tname" maxlength="24" placeholder="Lagnavn" aria-label="Lagnavn" value="${esc(j.name)}" enterkeyhint="${j.names.length ? "go" : "next"}" autocapitalize="words">
+      <button type="button" class="soft dicebtn" id="dice" aria-label="Foreslå lagnavn"><span class="bico" aria-hidden="true">${ICON.dice}</span></button></div></div>
     <div class="field"><span class="flabel">Maskot</span>
       <div class="emopick" role="radiogroup" aria-label="Maskot">${(rov => TEAM_EMOJI.map(e => `<button type="button" role="radio" data-emo="${e}" aria-checked="${j.emo === e}" tabindex="${e === rov ? 0 : -1}" aria-label="${EMOJI_NAME[e] || e}${used.has(e) && j.emo !== e ? ", tatt av et annet lag" : ""}" ${used.has(e) && j.emo !== e ? 'class="taken"' : ""}>${e}</button>`).join(""))(TEAM_EMOJI.includes(j.emo) ? j.emo : TEAM_EMOJI.find(e => !used.has(e)) || TEAM_EMOJI[0])}</div></div>
     <div class="field"><span class="flabel">Hvem er på laget? <em>${j.names.length ? j.names.length + " stk" : ""}</em></span>
@@ -239,7 +239,7 @@ function bindJoin(G) {
     let name = $("in-tname").value.trim().slice(0, 24);
     if (!j.names.length) { toast("Skriv inn minst ett navn på laget", "✍️"); rerender(); $("in-pn")?.focus(); return; }
     if (!name) name = pick(TEAM_NAMES.filter(t => !G.teams.some(x => x.name.toLowerCase() === t.toLowerCase())));
-    if (G.teams.some(t => t.name.toLowerCase() === name.toLowerCase())) { toast("Det lagnavnet er tatt. Prøv 🎲", "🙅"); return; }
+    if (G.teams.some(t => t.name.toLowerCase() === name.toLowerCase())) { toast("Det lagnavnet er tatt. Prøv terningen for et nytt.", "🙅"); return; }
     const tid = uid(6), now = Date.now();
     // v626: the host's own team is ready from the start. The host has no «Vi er klare!» button, so it used to sit at «ikke klare» all evening,
     // and the start button always asked twice and counted the host among the teams that weren't ready.

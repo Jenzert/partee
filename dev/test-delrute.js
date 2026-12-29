@@ -45,6 +45,21 @@ let fails = 0; const check = (c, m) => { console.log(c ? "✓" : "✗", m); if (
   const k1 = await q.evaluate(() => routeKey(draft.holes));
   const k2 = await q.evaluate(() => routeKey(draft.holes.map((h, i) => i === 1 ? { ...h, name: "Nabobaren", was: h.name } : h)));
   check(k1 === k2, "en bar som byttes fordi den er stengt, holder runden på samme toppliste");
+  // v631: the app gets links from Safari's banner (app-argument) or partee://, at launch and while open
+  const nat = async launch => { const ctx = await b.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true });
+    await ctx.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.PARTEE_CONFIG={firebaseUrl:"${DB}"}` }));
+    await ctx.addInitScript(u => { localStorage.setItem("pubgolf.tip", "true"); localStorage.setItem("pubgolf.age18", "true"); localStorage.setItem("pubgolf.dev", '"native"');
+      window.Capacitor = { isNativePlatform: () => true, Plugins: { App: { addListener: (n, f) => { if (n === "appUrlOpen") window.__urlOpen = f; return Promise.resolve({ remove() {} }); }, getLaunchUrl: () => Promise.resolve(u ? { url: u } : undefined) } } }; }, launch);
+    const p = await ctx.newPage(); p.on("pageerror", e => { console.log("ERR", e.message); fails++; }); return p; };
+  const n1 = await nat("https://jenzert.github.io/partee/#rute-rut1"); await n1.goto(SITE); await wait(2000);
+  check(await n1.evaluate(() => view.name === "create" && draft?.holes?.length === 4), "appen åpnet fra en rutelenke starter ruta");
+  const n2 = await nat(""); await n2.goto(SITE); await wait(1200);
+  await n2.evaluate(() => window.__urlOpen({ url: "https://jenzert.github.io/partee/#g-rut1" })); await wait(1500);
+  check(await n2.evaluate(() => view.name === "game" && view.gid === "rut1"), "en rundelenke åpner runden mens appen er åpen");
+  await n2.evaluate(() => window.__urlOpen({ url: "partee://rute/rut1" })); await wait(1500);
+  check(await n2.evaluate(() => view.name === "create" && draft?.holes?.length === 4), "partee://rute/… åpner ruta");
+  const meta = await q.evaluate(() => document.querySelector('meta[name="apple-itunes-app"]')?.content);
+  check(meta === "app-id=6849183759, app-argument=http://localhost:8080/#rute-rut1", "Safari-banneret får med lenken til appen: " + meta);
   // a broken link says so
   const r = await mk("third"); await r.goto(SITE + "#rute-zzzz9"); await wait(1800);
   check(/Fant ikke ruta/.test(await r.locator("#toast").textContent().catch(() => "")) && await r.evaluate(() => view.name) === "home", "en død lenke sier fra og blir på forsiden");

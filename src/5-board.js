@@ -1168,6 +1168,13 @@ addEventListener("popstate", () => {
 addEventListener("hashchange", () => { if (history.state?.pt) return; if (/^#rute-/i.test(location.hash)) return startFromHash(); const m = location.hash.match(/^#g-([a-z0-9]{4,12})$/i); if (m && m[1].toLowerCase() !== view.gid) startFromHash(); });
 document.body.insertAdjacentHTML("beforeend", `<div class="netpill" id="netpill" role="status" aria-live="polite" hidden><b>Mistet nettet</b><span>Det dere fører, huskes og sendes når nettet er tilbake.</span></div>`);
 startFromHash();
+// v631: links that reach the iOS app (Safari's banner, partee:// links, later universal links) open the round or route there
+function openAppLink(u) {
+  const s = String(u || ""), r = s.match(/(?:#rute-|^partee:\/\/rute\/)([a-z0-9]{4,12})/i), g = s.match(/(?:#g-|^partee:\/\/g\/)([a-z0-9]{4,12})/i);
+  if (r) { go({ name: "home" }); return playRoute(r[1].toLowerCase()); }
+  if (g && g[1].toLowerCase() !== view?.gid) go({ name: "game", gid: g[1].toLowerCase() });
+}
+if (NATIVE) { const ap = window.Capacitor?.Plugins?.App; if (ap) { try { ap.addListener("appUrlOpen", e => openAppLink(e?.url)); ap.getLaunchUrl?.().then(e => e?.url && openAppLink(e.url)).catch(() => {}); } catch {} } }
 const fallBack = () => { if (backend.kind === "wait") { backend = localBackend(); go(view.name === "create" ? view : { ...view }); } };
 if (IN_CLAUDE) setTimeout(fallBack, 11000);
 if (IN_CLAUDE) window.claude.use("db").then(async db => {

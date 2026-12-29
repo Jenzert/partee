@@ -38,6 +38,8 @@ fs.writeFileSync(p("index.html"), `<!doctype html>
 <meta name="color-scheme" content="only light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Partee">
+<meta name="apple-itunes-app" content="app-id=6849183759">
+<script>/* v631: Safari's app banner hands a round or route link to the app (its «Åpne» button) */(function(){try{if(/^#(rute|g)-[a-z0-9]{4,12}$/i.test(location.hash))document.querySelector('meta[name="apple-itunes-app"]').content+=", app-argument="+location.href}catch(e){}})()</script>
 <title>Partee · pubgolf med gjengen</title>
 <meta name="description" content="Pubgolf med gjengen. Hvert lag fører slurkene på sin egen mobil, tavla er live.">
 <meta property="og:title" content="Partee · pubgolf med gjengen">

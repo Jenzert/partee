@@ -4315,6 +4315,7 @@ function dbBackend(db) { // claude.ai artifact database
   };
 }
 
+const FIRST_WAIT = 5 * 60000;
 function rtdbBackend(base) { // Firebase Realtime Database over REST + server-sent events, no SDK
   base = base.replace(/\/+$/, "");
   const url = (gid, rel) => `${base}/games/${gid}/${rel || "meta"}.json`;
@@ -4342,12 +4343,12 @@ function rtdbBackend(base) { // Firebase Realtime Database over REST + server-se
   return {
     live: true, kind: "rtdb",
     watch(gid, cb) {
-      let tree, closed = false, es, heard = Date.now();
+      let tree, closed = false, es, heard = Date.now(), first = false;
       const open = () => {
         es = new EventSource(`${base}/games/${gid}.json`);
-        heard = Date.now();
+        heard = Date.now(); first = false;
         es.addEventListener("keep-alive", () => { heard = Date.now(); });
-        const on = merge => e => { heard = Date.now(); try { const { path, data } = JSON.parse(e.data); tree = applyAt(tree, path, data, merge); net(true); cb(tree && tree.meta ? tree : null); } catch {} };
+        const on = merge => e => { heard = Date.now(); first = true; try { const { path, data } = JSON.parse(e.data); tree = applyAt(tree, path, data, merge); net(true); cb(tree && tree.meta ? tree : null); } catch {} };
         es.addEventListener("put", on(false));
         es.addEventListener("patch", on(true));
         es.addEventListener("cancel", () => { net(false); toast("Databasen nektet tilgang. Sjekk reglene i Firebase.", "🔒"); });
@@ -4364,11 +4365,13 @@ function rtdbBackend(base) { // Firebase Realtime Database over REST + server-se
         const away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
         // v625: the database speaks at least every 30 s (a keep-alive). A stream silent for longer than that died while
         // the phone was locked, even if it still looks open.
-        if (es && es.readyState === 1 && away < 60000 && Date.now() - heard < 40000) return;
+        if (es && es.readyState === 1 && away < 60000 && Date.now() - heard < (first ? 40000 : FIRST_WAIT)) return;
         es?.close(); open();
       };
       // v625: and while the app is open: a stream quiet for over a minute (wifi to 4G, a tunnel) is replaced.
-      const dog = setInterval(() => { if (!closed && document.visibilityState === "visible" && Date.now() - heard > 70000) { es?.close(); open(); } }, 10000);
+      // v636: but not while the first download is still on its way. A big night (many teams, many photos) arrives as one
+      // event of several megabytes, and on a slow pub connection that can take minutes: restarting it would start over forever.
+      const dog = setInterval(() => { if (!closed && document.visibilityState === "visible" && Date.now() - heard > (first || es?.readyState !== 1 ? 70000 : FIRST_WAIT)) { es?.close(); open(); } }, 10000);
       // The phone says the net is gone: show it at once instead of waiting for the stream to time out.
       // When it comes back the old stream may look open but be dead, so start a fresh one; onopen clears the pill.
       const lost = () => { if (!closed) net(false); };

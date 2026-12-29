@@ -2963,4 +2963,4 @@ details.sheet .rfilm{margin-top:12px}
 .picremind .prico svg{width:100%;height:100%}
 .joinpic .bico{margin-right:6px}
 .refhead::before{display:none}
-.dot.now{outline:0}
+.dot.now:not(:focus-visible){outline:0}

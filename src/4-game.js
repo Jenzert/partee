@@ -22,6 +22,7 @@ const TEAM_TABS = [["team", "Vårt lag", "team"], ["board", "Tavle", "board"], [
 const REF_TABS = [["ref", "Dommer", "ref"], ["board", "Tavle", "board"], ["route", "Rute", "route"], ["players", "Spillere", "people"]];
 
 function onGameData() {
+  clearTimeout(data.kick); data.kick = 0;
   const G = data.G = model(view.gid, data.raw);
   let anim = G && !data.lastStatus; // the round's first frame rises in, instead of popping over "Henter runden …"
   if (G) {
@@ -81,6 +82,7 @@ function onGameData() {
     data.lastStatus = G.status;
   }
   rerender(); if (anim) animateIn();
+  data.drawnAt = Date.now(); // measured after the redraw, so a slow phone gets its breather between bursts
 }
 const refresh = () => onGameData();
 function gameBar(G, sub) {

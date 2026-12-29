@@ -4517,7 +4517,8 @@ replayOutbox();
 /* ---------- state & routing ---------- */
 let view = { name: "home" }, unsubs = [], data = {};
 // The dedupe signature walks the whole round on every update: keep the megabytes of photo data out of it.
-const sigRepl = (k, v) => k === "img" && typeof v === "string" ? v.length : v;
+// Photos count by length only: a big round carries a dozen team photos, and this runs on every update.
+const sigRepl = (k, v) => (k === "img" || k === "photo") && typeof v === "string" && v.length > 200 ? v.length : v;
 // What the screen would show for this snapshot: the server tree with our own unsent writes laid on top.
 function effSig(gid, raw) {
   if (!raw) return "";
@@ -4611,12 +4612,12 @@ function go(v) {
   clearSubs(); closeSheet(); stopConfetti(); document.querySelectorAll(".ceremony").forEach(e => e.remove()); view = v; data = {}; setCta("");
   if (v.name === "game") {
     try { history.replaceState(null, "", "#g-" + v.gid); } catch {}
-    data.since = Date.now();
+    data.since = Date.now(); const d0 = data;
     // Streams resend the same tree on reconnects and echoes of our own writes: skip those, a full redraw costs on old phones.
     unsubs.push(backend.watch(v.gid, raw => { let sig = ""; try { sig = JSON.stringify(raw, sigRepl); } catch {} if (data.loaded && sig && sig === data.sig) return;
       // The echo of our own write: the screen already shows it through the pending overlay, so skip a full redraw.
       const same = data.loaded && !data.fromSnap && Object.keys(pending).length && effSig(v.gid, data.raw) === effSig(v.gid, raw);
-      data.sig = sig; data.raw = raw; data.loaded = true; if (data.fromSnap) { data.fromSnap = false; net(true); } if (!same) onGameData(); saveSnap(v.gid, raw); }));
+      data.sig = sig; data.raw = raw; data.loaded = true; if (data.fromSnap) { data.fromSnap = false; net(true); } if (!same) drawSoon(d0); saveSnap(v.gid, raw); }));
     // No signal in the basement: show the last known state of the round instead of a spinner. Live data replaces it the moment it arrives.
     const d = data, snap = backend.kind === "rtdb" && ls.obj(SNAP)[v.gid];
     if (snap) setTimeout(() => { if (data === d && !d.loaded) { d.raw = snap.raw; d.loaded = true; d.fromSnap = true; net(false); onGameData(); } }, navigator.onLine === false ? 0 : 2500);
@@ -4637,6 +4638,14 @@ function animateIn() { playIn("enter"); }
 // The last state of the rounds this phone has open, without photos, so a reload with no signal still shows something useful.
 const SNAP = "pubgolf.snap";
 let snapTimer = 0;
+// v637: on a big night the updates come in bursts (twelve teams scoring at once). One redraw costs a few hundred ms on an
+// older phone, so updates that land within 300 ms of the last redraw are drawn together. The first one draws at once.
+function drawSoon(d) {
+  if (d.kick) return;
+  const wait = d.drawnAt ? Math.max(0, d.drawnAt + 300 - Date.now()) : 0;
+  if (!wait) return onGameData();
+  d.kick = setTimeout(() => { d.kick = 0; if (data === d) onGameData(); }, wait);
+}
 function saveSnap(gid, raw) {
   if (!raw || backend.kind !== "rtdb") return;
   clearTimeout(snapTimer); snapTimer = setTimeout(() => {
@@ -5298,6 +5307,7 @@ const TEAM_TABS = [["team", "Vårt lag", "team"], ["board", "Tavle", "board"], [
 const REF_TABS = [["ref", "Dommer", "ref"], ["board", "Tavle", "board"], ["route", "Rute", "route"], ["players", "Spillere", "people"]];
 
 function onGameData() {
+  clearTimeout(data.kick); data.kick = 0;
   const G = data.G = model(view.gid, data.raw);
   let anim = G && !data.lastStatus; // the round's first frame rises in, instead of popping over "Henter runden …"
   if (G) {
@@ -5357,6 +5367,7 @@ function onGameData() {
     data.lastStatus = G.status;
   }
   rerender(); if (anim) animateIn();
+  data.drawnAt = Date.now(); // measured after the redraw, so a slow phone gets its breather between bursts
 }
 const refresh = () => onGameData();
 function gameBar(G, sub) {
@@ -7306,8 +7317,16 @@ function awardsBlock(G) {
   </section>`;
 }
 // Live reordering: a row that changes place slides from where it was (FLIP), and one that climbed flashes gold.
+// v637: a long board keeps its far-off sheets unrendered (content-visibility). Reading a row's position or a table's width
+// in there forces the whole sheet to be laid out anyway, which was most of a re-render with 36 players on an older phone.
+function nearView(el) {
+  const s = el.closest(".lazy"); if (!s) return true;
+  const c = nearView.c ||= new WeakMap(); if (c.has(s)) return c.get(s);
+  const r = s.getBoundingClientRect(), v = r.bottom > -innerHeight && r.top < innerHeight * 2; c.set(s, v); return v;
+}
 function flipRows() {
-  const els = [...app.querySelectorAll("[data-fk]")], prev = view.flipPos, now = {};
+  nearView.c = new WeakMap();
+  const els = [...app.querySelectorAll("[data-fk]")].filter(nearView), prev = view.flipPos, now = {};
   els.forEach(el => { now[el.dataset.fk] = { y: el.offsetTop, i: [...el.parentElement.children].indexOf(el) }; });
   // Runners on «Løpet» walk from the hole they were on to the new one instead of popping there.
   app.querySelectorAll(".runner[data-rk]").forEach(el => { now["r:" + el.dataset.rk] = { x: el.offsetLeft, i: -1 }; });
@@ -7333,9 +7352,14 @@ function bindBoard(G) {
   app.querySelectorAll(".photorow").forEach((w, n) => { const k = "pr" + n, x = (view.rowX ||= {})[k]; if (x) { const de = document.documentElement; de.style.overflowAnchor = "none"; w.scrollLeft = x; requestAnimationFrame(() => requestAnimationFrame(() => { de.style.overflowAnchor = ""; })); } w.addEventListener("scroll", () => { view.rowX[k] = w.scrollLeft; }, { passive: true }); });
   // Read every edge first, then write the classes: one layout per render instead of one per row (it showed on slow phones).
   const edge = w => [w.scrollLeft + w.clientWidth < w.scrollWidth - 2, w.scrollLeft > 2], mark = (w, [m, l]) => { w.classList.toggle("more", m); w.classList.toggle("less", l); };
-  const wraps = [...app.querySelectorAll(".table-wrap, .photorow")], edges = wraps.map(edge);
+  const all = [...app.querySelectorAll(".table-wrap, .photorow")];
   flipRows();
-  wraps.forEach((w, n) => { mark(w, edges[n]); w.addEventListener("scroll", () => mark(w, edge(w)), { passive: true }); });
+  const wraps = all.filter(nearView), edges = wraps.map(edge), later = all.filter(w => !wraps.includes(w));
+  wraps.forEach((w, n) => mark(w, edges[n]));
+  all.forEach(w => w.addEventListener("scroll", () => mark(w, edge(w)), { passive: true }));
+  // The ones further down get their fade once they come near the screen.
+  if (later.length && "IntersectionObserver" in window) { const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); mark(e.target, edge(e.target)); }), { rootMargin: "300px 0px" }); later.forEach(w => io.observe(w)); }
+  else later.forEach(w => mark(w, edge(w)));
   // v535: dots under a photo row that doesn't fit: they say there are more pictures, follow the scroll, and jump to a picture on tap.
   app.querySelectorAll(".photorow + .prdots").forEach(d => { const r = d.previousElementSibling, figs = [...r.querySelectorAll("figure")], dots = [...d.children]; let raf = 0;
     const paint = () => { raf = 0; const fit = r.scrollWidth <= r.clientWidth + 2; d.hidden = fit; if (fit) return; const rb = r.getBoundingClientRect();

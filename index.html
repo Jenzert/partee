@@ -3659,6 +3659,10 @@ details.sheet .rfilm{margin-top:12px}
 .joinpic .bico{margin-right:6px}
 .refhead::before{display:none}
 .dot.now:not(:focus-visible){outline:0}
+
+/* v638: «Løpet» with many teams: how many sit between the five in front and your own lane */
+.race .racegap{margin:2px 0 -2px;text-align:center}
+.race #racemore{align-self:center;margin-top:4px}
 </style>
 </head>
 <body>
@@ -6746,15 +6750,21 @@ function bindRef(G) {
 function raceTrack(G) {
   const n = G.holes.length;
   if (!n || !G.teams.length) return "";
-  return `<div class="lbl-row"><strong>Løpet</strong><span>Hvor lagene er nå</span></div>
-  <section class="sheet race">${G.teams.filter(t => t.players.length).map(t => {
+  // v638: with more than eight teams the race grew taller than the screen and pushed the standings far down.
+  // Then it shows the five furthest ahead and your own team; the rest open in place.
+  const all = G.teams.filter(t => t.players.length), myT = myTeamId(G.gid), many = all.length > 8, open = view.raceAll === G.gid;
+  const ahead = many ? [...all].sort((a, b) => (b.done - a.done) || (b.hole - a.hole) || ((a.holeAt || 0) - (b.holeAt || 0))) : all;
+  const shown = many && !open ? ahead.filter((t, k) => k < 5 || t.id === myT) : ahead;
+  return `<div class="lbl-row"><strong>Løpet</strong><span>${many && !open ? "De fem fremste" + (shown.length > 5 ? " og dere" : "") : "Hvor lagene er nå"}</span></div>
+  <section class="sheet race">${shown.map((t, k) => {
+    const gap = many && !open && k === 5 ? ahead.indexOf(t) - 5 : 0; // how many teams sit between the five and yours
     const p = t.done ? 1 : Math.min(t.hole, n - 1) / n, me = t.id === myTeamId(G.gid);
-    return `<div class="lane${me ? " me" : ""}" style="--nc:${tint(t.k)}">
+    return `${gap ? `<p class="racegap small muted">${gap === 1 ? "Ett lag" : gap + " lag"} mellom</p>` : ""}<div class="lane${me ? " me" : ""}" style="--nc:${tint(t.k)}">
       <div class="lname"><strong>${esc(t.name)}</strong>${me ? "<em>dere</em>" : ""}<span class="lhole">${t.done ? "I mål 🏁" : `<b class="lhn">Hull ${Math.min(t.hole, n - 1) + 1}</b> <small>· ${esc(G.holes[Math.min(t.hole, n - 1)].name)}</small>`}</span></div>
       <div class="track">${G.holes.map((_, k) => `<i style="left:calc(${k / n} * (100% - 40px) + 20px)" class="${k < t.hole || t.done ? "past" : ""}"></i>`).join("")}
         <span class="goal" aria-hidden="true">${JUL ? "🎄" : "⛳"}</span>
         <span class="runner ${t.done ? "fin" : ""}" data-rk="${esc(t.id)}" style="left:calc(${p} * (100% - 40px))">${esc(t.emoji)}</span></div>
-    </div>`; }).join("")}</section>`;
+    </div>`; }).join("")}${many ? `<button class="ghost tiny feedmore" id="racemore" aria-expanded="${open}">${open ? "Vis bare de fremste" : `Vis alle ${all.length} lagene`}</button>` : ""}</section>`;
 }
 function feedBlock(G, max = 8) {
   if (!G.feed.length) return G.status === "live" && !standings(G).finished && !G.teams.filter(t => t.players.length).every(t => t.done) ? `<div class="lbl-row"><strong>Klubbavisa</strong><span class="chip livechip"><span class="lvon">Live</span><span class="lvoff">Uten nett</span></span></div>
@@ -7379,6 +7389,7 @@ function bindBoard(G) {
     buzz(); go({ name: "create" }); window.scrollTo(0, 0);
   });
   document.getElementById("feedmore")?.addEventListener("click", () => { view.feedAll = G.gid; buzz(); rerender(); });
+  document.getElementById("racemore")?.addEventListener("click", () => { view.raceAll = view.raceAll === G.gid ? "" : G.gid; buzz(); rerender(); document.getElementById("racemore")?.focus({ preventScroll: true }); });
   // A long player list shows the top eight; the rest open in place.
   document.getElementById("plmore")?.addEventListener("click", () => { view.plAll = G.gid; buzz(); rerender(); });
   document.getElementById("wpic")?.addEventListener("click", () => { buzz(); document.getElementById("awardsec")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); });
